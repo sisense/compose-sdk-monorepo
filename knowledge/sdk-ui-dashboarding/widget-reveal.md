@@ -12,14 +12,14 @@ A narrative's text may link a figure to its source widget, `[**$5.9M**](widget:<
 
 ## Entry point
 
-| What        | Where                                                                                                                                                                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Helper      | `revealWidget(element, { color })` → stop function (@sisenseInternal) — `packages/sdk-ui/src/domains/dashboarding/reveal-widget/reveal-widget.ts#revealWidget`                                                                           |
-| Types       | `#RevealWidgetOptions` (@sisenseInternal); `REVEAL_WIDGET_ATTRIBUTE = 'data-csdk-reveal-widget'` `#REVEAL_WIDGET_ATTRIBUTE` (not entry-exported)                                                                                         |
-| Hook        | `useDashboardWidgetLinks(widgets, layout, panelRef)` (not exported) — `packages/sdk-ui/src/domains/dashboarding/hooks/use-dashboard-widget-links.ts#useDashboardWidgetLinks`                                                             |
-| Transformer | `withNarrativeWidgetLinks(widgetLinks)(widgets)` (not exported) — `packages/sdk-ui/src/domains/narrative/core/with-narrative-widget-links.ts#withNarrativeWidgetLinks`                                                                   |
-| Contract    | `NarrativeWidgetLinks` — `packages/sdk-ui/src/domains/narrative/components/narrative/types.ts#NarrativeWidgetLinks`; `NarrativeWidgetProps.widgetLinks` (@internal) — `domains/widgets/components/narrative-widget/types.ts#widgetLinks` |
-| Export      | `modules/sisense-internal/public-api/sisense-internal.ts#revealWidget`                                                                                                                                                                   |
+| What        | Where                                                                                                                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Helper      | `revealWidget(element, { color })` → stop function (@sisenseInternal) — `packages/sdk-ui/src/domains/dashboarding/reveal-widget/reveal-widget.ts#revealWidget`                                                                                  |
+| Types       | `#RevealWidgetOptions` (@sisenseInternal); `REVEAL_WIDGET_ATTRIBUTE = 'data-csdk-reveal-widget'` `#REVEAL_WIDGET_ATTRIBUTE` (not entry-exported)                                                                                                |
+| Hook        | `useDashboardWidgetLinks(widgets, layout, panelRef)` (not exported) — `packages/sdk-ui/src/domains/dashboarding/hooks/use-dashboard-widget-links.ts#useDashboardWidgetLinks`                                                                    |
+| Transformer | `withNarrativeWidgetLinks(widgetLinks)(widgets)` (not exported) — `packages/sdk-ui/src/domains/narrative/core/with-narrative-widget-links.ts#withNarrativeWidgetLinks`                                                                          |
+| Contract    | `NarrativeWidgetLinks` — `packages/sdk-ui/src/domains/narrative/components/narrative/types.ts#NarrativeWidgetLinks`; `NarrativeWidgetProps.widgetLinks` (@sisenseInternal) — `domains/widgets/components/narrative-widget/types.ts#widgetLinks` |
+| Export      | `modules/sisense-internal/public-api/sisense-internal.ts#revealWidget`                                                                                                                                                                          |
 
 ## Contract
 

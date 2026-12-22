@@ -108,4 +108,19 @@ describe('useFireOnReady', () => {
       rerender();
     }).not.toThrow();
   });
+
+  it('calls the callback of the render in which isReady rises', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = renderHook(
+      ({ isReady, callback }: { isReady: boolean; callback: () => void }) =>
+        useFireOnReady(isReady, callback),
+      { initialProps: { isReady: false, callback: first } },
+    );
+
+    rerender({ isReady: true, callback: second });
+
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
 });

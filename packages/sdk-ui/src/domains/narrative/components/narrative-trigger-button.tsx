@@ -19,12 +19,12 @@ type NarrativeTriggerButtonProps = {
  * Rendered as the built-in `WidgetHeaderTargets.NarrativeToggle` header item, which the widget
  * contributes through `config.header.items` (see `createNarrativeToggleItem`).
  *
- * @param props - Component props.
- * @param props.onClick - Callback fired when the button is clicked.
- * @param props.isVisible - Whether the narrative is currently visible; controls which icon is shown.
+ * @param props - The `onClick` callback fired when the button is clicked, and `isVisible`, whether
+ *   the narrative is currently visible, which controls which icon is shown.
  * @returns A tooltip-wrapped icon button.
  */
-export function NarrativeTriggerButton({ onClick, isVisible }: NarrativeTriggerButtonProps) {
+export function NarrativeTriggerButton(props: NarrativeTriggerButtonProps) {
+  const { onClick, isVisible } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
   const iconColor = themeSettings.widget.header.titleTextColor;

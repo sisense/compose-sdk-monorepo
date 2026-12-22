@@ -309,17 +309,23 @@ const CriteriaFilterMenuRanked: FunctionComponent<CriteriaFilterMenuProps> = (pr
 };
 
 /**
- * UI component that provides field(s) for the user to enter values for a numeric filter.
+ * UI component that provides field(s) for the user to enter values for a numeric, text or ranking
+ * filter.
+ *
+ * @param props - Filter type, arrangement, initial values, update callback, disabled flag, and
+ *   the measures and attribute of a ranking filter.
+ * @returns Criteria filter menu component.
  */
-export const CriteriaFilterMenu: FunctionComponent<CriteriaFilterMenuProps> = ({
-  filterType,
-  arrangement = 'vertical',
-  defaultValues = [],
-  onUpdate,
-  disabled,
-  measures,
-  attribute,
-}) => {
+export const CriteriaFilterMenu: FunctionComponent<CriteriaFilterMenuProps> = (props) => {
+  const {
+    filterType,
+    arrangement = 'vertical',
+    defaultValues = [],
+    onUpdate,
+    disabled,
+    measures,
+    attribute,
+  } = props;
   const { themeSettings } = useThemeContext();
   const filterInfo = CRITERIA_FILTER_MAP[filterType];
   return (

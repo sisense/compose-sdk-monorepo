@@ -54,7 +54,7 @@ treemapPrototype.squarifiedWithTopSpacing = function (
     ? result.map((item, index) => {
         const enoughHeightForLabel =
           item.height >= pxToLayoutHeight(MIN_POINT_HEIGHT_FOR_BIG_LABEL);
-        children[index].point.options.custom!.bigLabelSpacing = enoughHeightForLabel;
+        getPointCustom(children[index].point).bigLabelSpacing = enoughHeightForLabel;
 
         if (enoughHeightForLabel) {
           item.height = item.height - topLabelSpace;
@@ -258,12 +258,28 @@ function isBigLabelCase(point: Point): boolean {
   return point.options?.custom?.levelsCount !== 1 && point.options?.custom?.level === 1;
 }
 
+/**
+ * Returns the custom values of a treemap point, which every point built from the treemap data
+ * items carries.
+ *
+ * @param point - The treemap point.
+ * @returns The point's custom values.
+ */
+function getPointCustom(point: Point): NonNullable<Point['options']['custom']> {
+  const { custom } = point.options;
+  if (!custom) {
+    throw new Error('Treemap point has no custom values');
+  }
+  return custom;
+}
+
 function isEnoughSpaceForLabel(point: Point): boolean {
   const { height, width } = getPointSize(point);
-  const { level } = point.options.custom!;
+  const custom = getPointCustom(point);
+  const { level } = custom;
 
   if (isBigLabelCase(point)) {
-    return Boolean(point.options.custom!.bigLabelSpacing);
+    return Boolean(custom.bigLabelSpacing);
   }
   if (level !== 3) {
     return height >= MIN_POINT_HEIGHT_FOR_MIDDLE_LABEL && width >= MIN_POINT_WIDTH_FOR_LABEL;

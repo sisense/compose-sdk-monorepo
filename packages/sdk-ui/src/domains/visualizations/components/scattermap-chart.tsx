@@ -1,8 +1,8 @@
+import { ScattermapChartBody } from '@/domains/widgets/built-in-widgets/scattermap/definition';
 import { scattermap as scattermapManifest } from '@/domains/widgets/built-in-widgets/scattermap/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { ScattermapChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -46,5 +46,5 @@ export const ScattermapChart = asSisenseComponent({
   loadingSkeleton: scattermapManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: ScattermapChartProps) => {
-  return <Chart {...props} chartType="scattermap" />;
+  return <ScattermapChartBody {...props} />;
 });

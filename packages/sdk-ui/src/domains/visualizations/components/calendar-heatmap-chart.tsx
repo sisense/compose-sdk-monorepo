@@ -1,8 +1,8 @@
+import { CalendarHeatmapChartBody } from '@/domains/widgets/built-in-widgets/calendar-heatmap/definition';
 import { calendarHeatmap as calendarHeatmapManifest } from '@/domains/widgets/built-in-widgets/calendar-heatmap/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { CalendarHeatmapChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -41,5 +41,5 @@ export const CalendarHeatmapChart = asSisenseComponent({
   loadingSkeleton: calendarHeatmapManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: CalendarHeatmapChartProps) => {
-  return <Chart {...props} chartType="calendar-heatmap" />;
+  return <CalendarHeatmapChartBody {...props} />;
 });

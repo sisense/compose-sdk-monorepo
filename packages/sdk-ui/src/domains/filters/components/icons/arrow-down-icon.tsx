@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Downward-pointing chevron icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `fill` sets the chevron color.
+ * @returns The icon element.
+ */
 export const ArrowDownIcon = (
   props: Pick<
     SVGProps<SVGElement>,

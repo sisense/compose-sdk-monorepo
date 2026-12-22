@@ -19,10 +19,16 @@ const positionOf = (item: HeaderItem): HeaderItemPosition => item.position ?? DE
 /**
  * Filters out user items whose id collides with a built-in id (logs a `console.error` and skips
  * them — they cannot override built-ins; use `onBeforeRender` for that). Also rejects duplicate
- * ids within the user-provided list.
+ * ids within the user-provided list, checked only after that filtering.
  *
  * `builtInIds` is the full set of built-in ids (including hidden anchors), so an id stays reserved
  * even when its built-in is currently hidden.
+ *
+ * @param builtInIds - The ids of all built-in items, hidden anchors included.
+ * @param userItems - The user-provided items.
+ * @returns The user items that do not collide with a built-in id, in declaration order.
+ * @throws Error when two user items share an id that is not a built-in id. User items whose id
+ *   matches a built-in id are logged and skipped first, so they never throw.
  */
 const filterUserItems = (
   builtInIds: ReadonlySet<string>,
@@ -47,7 +53,16 @@ const filterUserItems = (
   return result;
 };
 
-/** Inserts a contiguous block of ids immediately after `anchorId` (or at the end if missing). */
+/**
+ * Inserts a contiguous block of ids immediately after `anchorId` (or at the end if missing).
+ *
+ * Mutates `order` in place.
+ *
+ * @param order - The id ordering to insert into.
+ * @param ids - The ids to insert, in order.
+ * @param anchorId - The id to insert after; the block goes at the end when it is missing or not
+ *   in `order`.
+ */
 const insertBlockAfter = (order: string[], ids: string[], anchorId?: string): void => {
   if (ids.length === 0) return;
   const anchorIndex = anchorId ? order.indexOf(anchorId) : -1;
@@ -67,6 +82,9 @@ interface RelativeGroup {
 /**
  * Groups `before`/`after` items by `(type, target)`, preserving declaration order both across
  * groups and within each group, so that items sharing an anchor render in the order declared.
+ *
+ * @param userItems - The user-provided items; items positioned otherwise are skipped.
+ * @returns The `before`/`after` groups in the order their first item was declared.
  */
 const groupRelatives = (userItems: HeaderItem[]): RelativeGroup[] => {
   const groups: RelativeGroup[] = [];
@@ -99,6 +117,11 @@ const idsByPositionType = (userItems: HeaderItem[], type: HeaderItemPosition['ty
  *
  * Any item left unresolved has a genuinely unknown target (hidden built-ins resolve, since they
  * are in the skeleton): it is logged via `console.error` and dropped.
+ *
+ * @param builtInItems - The built-in items, hidden anchors included, in their declared order.
+ * @param userItems - The user items that passed {@link filterUserItems}.
+ * @param autoAnchorId - The id `auto` items are placed after.
+ * @returns The ordered ids of every item that could be placed.
  */
 const computeOrder = (
   builtInItems: HeaderItem[],
@@ -151,6 +174,16 @@ const toResolved = (item: HeaderItem): ResolvedHeaderItem => ({
 /**
  * Resolves the final, ordered list of header items from the built-in items and the user
  * {@link HeaderConfig}.
+ *
+ * @param builtInItems - The component's built-in items in their declared order, hidden anchors
+ *   included.
+ * @param config - The user header configuration with extra items and an `onBeforeRender`
+ *   transform.
+ * @param options - The resolution options, such as the anchor of `auto` items.
+ * @returns The visible items in their final order, after `onBeforeRender`.
+ * @throws Error when two user items share an id that is not a built-in id (user items whose id
+ *   matches a built-in id are logged and skipped instead), or when `onBeforeRender` returns a
+ *   duplicate id.
  */
 export const resolveHeaderItems = (
   builtInItems: HeaderItem[],

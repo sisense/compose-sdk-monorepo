@@ -189,8 +189,21 @@ describe('date-utils', () => {
       const formatter = getDateFormatter(category, mockDateFormatter);
       const result = formatter(1609459200000); // January 1, 2021
 
-      expect(mockDateFormatter).toHaveBeenCalledWith(new Date(1609459200000), 'yyyy-MM-dd');
+      // Continuous axis points sit on UTC boundaries, so they are named in UTC
+      expect(mockDateFormatter).toHaveBeenCalledWith(new Date(1609459200000), 'yyyy-MM-dd', 'UTC');
       expect(result).toBe('2021-yyyy-MM-dd');
+    });
+
+    it('should format sub-day points in the configured timezone', () => {
+      const category: StyledColumn = {
+        column: { name: 'Date', type: 'datetime' },
+        dateFormat: 'HH:mm',
+      };
+      vi.mocked(getDataOptionGranularity).mockReturnValue('Hours');
+
+      getDateFormatter(category, mockDateFormatter)(1609459200000);
+
+      expect(mockDateFormatter).toHaveBeenCalledWith(new Date(1609459200000), 'HH:mm', undefined);
     });
 
     it('should use default date format when no dateFormat is provided', () => {
@@ -359,6 +372,75 @@ describe('date-utils', () => {
       const result = getXAxisDatetimeSettings(axis, category, values, mockDateFormatter);
 
       expect(result[0]?.labels?.formatter).toBeDefined();
+    });
+
+    it.each([
+      ['Days', 'UTC'],
+      ['Weeks', 'UTC'],
+      ['Months', 'UTC'],
+      ['Hours', undefined],
+      ['MinutesRoundTo30', undefined],
+      ['MinutesRoundTo15', undefined],
+      ['AggMinutesRoundTo1', undefined],
+    ])('should format %s axis labels in timezone %s', (granularity, timeZone) => {
+      const axis = createMockAxis();
+      const category = createMockCategory();
+      const values = [1609459200000, 1609545600000];
+
+      vi.mocked(getDataOptionGranularity).mockReturnValue(granularity);
+
+      const result = getXAxisDatetimeSettings(axis, category, values, mockDateFormatter);
+      const label = result[0]?.labels?.formatter?.call({
+        value: 1609459200000,
+        axis: { categories: [] },
+      });
+
+      expect(mockDateFormatter).toHaveBeenCalledWith(
+        new Date(1609459200000),
+        'yyyy-MM-dd',
+        timeZone,
+      );
+      expect(label).toBe('2021-yyyy-MM-dd');
+    });
+
+    describe('startOfWeek', () => {
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+      const weeksFrom = (start: number) => [0, 1, 2].map((week) => start + week * 7 * MS_PER_DAY);
+
+      it('should start weeks on Monday when weekly data starts on Mondays', () => {
+        vi.mocked(getDataOptionGranularity).mockReturnValue('Weeks');
+
+        const values = weeksFrom(Date.UTC(2024, 0, 1)); // Monday
+        const result = getXAxisDatetimeSettings(createMockAxis(), createMockCategory(), values);
+
+        expect(result[0]).toMatchObject({ startOfWeek: 1 });
+      });
+
+      it('should start weeks on Sunday when weekly data starts on Sundays', () => {
+        vi.mocked(getDataOptionGranularity).mockReturnValue('Weeks');
+
+        const values = weeksFrom(Date.UTC(2023, 11, 31)); // Sunday
+        const result = getXAxisDatetimeSettings(createMockAxis(), createMockCategory(), values);
+
+        expect(result[0]).toMatchObject({ startOfWeek: 0 });
+      });
+
+      it('should keep Thursday for weekly data without values', () => {
+        vi.mocked(getDataOptionGranularity).mockReturnValue('Weeks');
+
+        const result = getXAxisDatetimeSettings(createMockAxis(), createMockCategory(), []);
+
+        expect(result[0]).toMatchObject({ startOfWeek: 4 });
+      });
+
+      it.each(['Days', 'Hours'])('should keep Thursday for %s granularity', (granularity) => {
+        vi.mocked(getDataOptionGranularity).mockReturnValue(granularity);
+
+        const values = weeksFrom(Date.UTC(2024, 0, 1));
+        const result = getXAxisDatetimeSettings(createMockAxis(), createMockCategory(), values);
+
+        expect(result[0]).toMatchObject({ startOfWeek: 4 });
+      });
     });
 
     it('should include calendar tickPositions for monthly granularity', () => {

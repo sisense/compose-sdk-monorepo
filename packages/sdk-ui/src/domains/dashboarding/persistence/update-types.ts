@@ -1,3 +1,6 @@
+import type { Filter } from '@sisense/sdk-data';
+
+import type { WidgetChangeEvent } from '@/domains/widgets/change-events';
 import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
 
 /**
@@ -48,6 +51,11 @@ export type WidgetPropsUpdate = {
    * dimension took to show its filter. Saved as the widget's whole dimension panel and style.
    */
   readonly filterWidget?: FilterWidgetPropsUpdate;
+  /**
+   * The widget's own filters, as a pivot's header filters edit them; the whole list. Saved as the
+   * widget's filters panel. Not for filter widgets, whose filters follow `filterWidget`.
+   */
+  readonly filters?: readonly Filter[];
 };
 
 /** The filter widget props a {@link WidgetPropsUpdate} carries. */

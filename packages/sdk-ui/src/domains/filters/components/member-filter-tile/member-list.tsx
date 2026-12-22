@@ -93,6 +93,7 @@ const MemberRow: FunctionComponent<{
   );
 };
 
+/** Props of {@link MemberList}. */
 export interface MemberListProps {
   members: Member[];
   isMembersLoading?: boolean;
@@ -108,20 +109,29 @@ export interface MemberListProps {
   onSearchValueChange?: (searchString: string) => void;
 }
 
-export const MemberList: FunctionComponent<MemberListProps> = ({
-  members,
-  isMembersLoading,
-  selectedMembers,
-  onSelectMember,
-  checkAllMembers,
-  uncheckAllMembers,
-  excludeMembers,
-  enableMultiSelection,
-  disabled,
-  onListScroll,
-  searchValue,
-  onSearchValueChange,
-}) => {
+/**
+ * Searchable, scrollable list of members, shown as checkboxes with a select-all checkbox when
+ * multiple selection is enabled, and as radio buttons otherwise.
+ *
+ * @param props - Members, selection state and callbacks, search value, and the loading,
+ *   exclusion, multiple selection and disabled flags.
+ * @returns The rendered member list.
+ */
+export const MemberList: FunctionComponent<MemberListProps> = (props) => {
+  const {
+    members,
+    isMembersLoading,
+    selectedMembers,
+    onSelectMember,
+    checkAllMembers,
+    uncheckAllMembers,
+    excludeMembers,
+    enableMultiSelection,
+    disabled,
+    onListScroll,
+    searchValue,
+    onSearchValueChange,
+  } = props;
   const filteredMembers = useMemo(() => {
     if (searchValue && searchValue.trim().length > 0) {
       return members.filter((m) => m.title.toLowerCase().includes(searchValue.toLowerCase()));

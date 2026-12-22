@@ -126,9 +126,9 @@ export type TableReducerResetAction = {
 export type TableReducerAction = TableReducerBaseAction | TableReducerResetAction;
 
 /** Table sort reducer state that also carries the rendered items. */
-export type TableReducerStateWithItems = TableReducerState & { items: readonly any[] };
+export type TableReducerStateWithItems = TableReducerState & { items: readonly unknown[] };
 
 /** Table sort reducer action whose reset also carries the items to render. */
 export type TableReducerActionWithItems =
   | TableReducerBaseAction
-  | (TableReducerResetAction & { items: readonly any[] });
+  | (TableReducerResetAction & { items: readonly unknown[] });

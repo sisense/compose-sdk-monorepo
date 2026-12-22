@@ -18,16 +18,17 @@ type NestedMenuItemProps = {
   className?: string;
 };
 
-export const NestedMenuItem = ({
-  children,
-  label,
-  allowOpen,
-  disabled,
-  style,
-  className = '',
-}: NestedMenuItemProps) => {
+/**
+ * Context menu item that opens a submenu with its children while hovered.
+ *
+ * @param props - Nested menu item props; the submenu opens only while `allowOpen` is true.
+ * @returns The menu item element with its submenu.
+ */
+export const NestedMenuItem = (props: NestedMenuItemProps) => {
+  const { children, label, allowOpen, disabled, style, className = '' } = props;
   const { themeSettings } = useThemeContext();
-  const menuItemRef = useRef<HTMLDivElement | null>(null);
+  // Held in state (via a callback ref) so the submenu can anchor to it without reading a ref while rendering
+  const [menuItemElement, setMenuItemElement] = useState<HTMLDivElement | null>(null);
   const nestedMenuRef = useRef<HTMLDivElement | null>(null);
   const [isSubMenuOpen, setIsSubMenuOpen] = useState(false);
 
@@ -43,7 +44,7 @@ export const NestedMenuItem = ({
   const open = isSubMenuOpen && allowOpen;
 
   return (
-    <div ref={menuItemRef} className={`csdk-menu-item ${className}`}>
+    <div ref={setMenuItemElement} className={`csdk-menu-item ${className}`}>
       <MenuItem
         disabled={disabled}
         sx={{
@@ -80,7 +81,7 @@ export const NestedMenuItem = ({
       <Menu
         ref={nestedMenuRef}
         style={{ pointerEvents: 'none' }}
-        anchorEl={menuItemRef.current}
+        anchorEl={menuItemElement}
         anchorOrigin={{
           horizontal: 'right',
           vertical: 'top',

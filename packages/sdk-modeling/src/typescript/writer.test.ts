@@ -15,8 +15,8 @@ class WriteMemory extends Writable {
     this.buffer = '';
   }
 
-  _write(chunk: any, encoding: BufferEncoding, next: any) {
-    this.buffer += chunk;
+  _write(chunk: Buffer | string, encoding: BufferEncoding, next: (error?: Error | null) => void) {
+    this.buffer += chunk.toString();
     next();
   }
 

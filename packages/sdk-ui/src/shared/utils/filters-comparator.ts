@@ -31,32 +31,45 @@ export function isFiltersChanged(
     return false;
   }
   // if one of the filters is undefined, and other not - changed
-  if ([prevFilters, newFilters].some((filters) => filters === undefined)) {
+  if (prevFilters === undefined || newFilters === undefined) {
     return true;
   }
   // if the length of the filters is different - changed
-  if (prevFilters!.length !== newFilters!.length) {
+  if (prevFilters.length !== newFilters.length) {
     return true;
   }
   // if both filters are empty - nothing has changed
 
-  if (prevFilters!.length === 0 && newFilters!.length === 0) {
+  if (prevFilters.length === 0 && newFilters.length === 0) {
     return false;
   }
   // compare filters with ignoring randomly generated names
   // if filters at some index in the two arrays do not equal,
   // return true (filters have changed)
-  return prevFilters!.some(
-    (prevFilter, i) => !isEqualWith(prevFilter, newFilters![i], areFiltersEqual),
+  return prevFilters.some(
+    (prevFilter, i) => !isEqualWith(prevFilter, newFilters[i], areFiltersEqual),
   );
 }
 
+/**
+ * Checks whether two filters are on the same attribute.
+ *
+ * @param filterA - The first filter.
+ * @param filterB - The second filter.
+ * @returns `true` if the filters have the same attribute.
+ */
 export function haveSameAttribute(filterA: Filter, filterB: Filter) {
   return isSameAttribute(filterA.attribute, filterB.attribute);
 }
 
 /**
  * Compare filters with ignoring randomly generated things.
+ *
+ * @param filterA - The first filter.
+ * @param filterB - The second filter.
+ * @returns `true` if the filters are equal apart from their name, guid and tile collapse state.
+ *   Cascading filters are compared by their effective levels, which take the root's `disabled` and
+ *   `locked`, so stored levels that differ only in those two values do not count as a difference.
  */
 export function areFiltersEqual(filterA: Filter, filterB: Filter): boolean {
   const withCleaning = flow(withEffectiveLevels, withoutName, withoutGuid, withoutTileCollapsed);
@@ -77,7 +90,12 @@ function withEffectiveLevels(filter: Filter): Filter {
   return levels ? Object.assign({ ...filter }, { _filters: levels }) : filter;
 }
 
-/** Removes the randomly generated name from the filter. */
+/**
+ * Removes the randomly generated name from the filter.
+ *
+ * @param filter - Filter to clean.
+ * @returns The filter with an empty name.
+ */
 function withoutName(filter: Filter): Filter {
   return {
     ...filter,
@@ -110,7 +128,12 @@ function withoutTileCollapsed(filter: Filter): Filter {
     : cleaned;
 }
 
-/** Removes the randomly generated guid from the filter. */
+/**
+ * Removes the randomly generated guid from the filter.
+ *
+ * @param filter - Filter to clean.
+ * @returns The filter with an empty guid.
+ */
 function withoutGuid(filter: Filter): Filter {
   return {
     ...filter,

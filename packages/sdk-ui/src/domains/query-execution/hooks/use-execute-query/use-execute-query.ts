@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
 
-import { useQueryParamsChanged } from '@/domains/query-execution/hooks/shared/query-params-comparator';
+import {
+  areQueryParamsDifferent,
+  useQueryParamsChanged,
+} from '@/domains/query-execution/hooks/shared/query-params-comparator';
 import { type ClientApplication } from '@/infra/app/types';
 import type { CacheKey } from '@/shared/utils/create-cache';
 
@@ -10,6 +13,7 @@ import { useSisenseContext } from '../../../../infra/contexts/sisense-context/si
 import { withTracking } from '../../../../infra/decorators/hook-decorators';
 import { TranslatableError } from '../../../../infra/translation/translatable-error';
 import { useShouldLoad } from '../../../../shared/hooks/use-should-load';
+import type { ExecuteQuery } from '../../components/execute-query';
 import {
   clearExecuteQueryCache,
   clearRowCountQueryCache,
@@ -69,41 +73,76 @@ import { queryStateReducer } from '../shared/query-state-reducer';
  */
 export const useExecuteQuery = withTracking('useExecuteQuery')(useExecuteQueryInternal);
 
+/** A `loadMore` request: how many rows to load. Each call makes a new request object. */
+type LoadMoreRequest = { count: number };
+
+/** Where `loadMore` starts once paging (re)starts. Each restart makes a new object. */
+type PagingStart = { offset: number };
+
+/**
+ * Computes where the first `loadMore` starts: right after the rows of the initial query.
+ *
+ * @param params - Parameters of the query.
+ * @param app - The client application, whose query limit applies when `count` is not set.
+ * @returns The offset of the first row after the initial query's rows.
+ */
+const getInitialLoadMoreOffset = (params: ExecuteQueryParams, app: ClientApplication | undefined) =>
+  (params.offset ?? 0) + (params.count ?? app?.settings.queryLimit ?? 0);
+
 /**
  * {@link useExecuteQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the query.
+ * @returns Query state that contains the status of the query execution, the result data, or the
+ *   error if any occurred, plus functions to refetch the query and to load more rows.
  */
 export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQueryResult {
   const isParamsChanged = useQueryParamsChanged(params);
   const shouldLoad = useShouldLoad(params, isParamsChanged);
-  const [shouldForceRefetch, setShouldForceRefetch] = useState(false);
-  const [lastQueryCacheKey, setLastQueryCacheKey] = useState<CacheKey | undefined>();
-  const [lastRowCountCacheKey, setLastRowCountCacheKey] = useState<CacheKey | undefined>();
+  // Bumped by `refetch`; the query effect forces an execution when it differs from the last one
+  // it handled.
+  const [refetchRequest, setRefetchRequest] = useState(0);
+  const handledRefetchRequest = useRef(0);
+  // Read only by `refetch`, to clear the cache entries of the last execution.
+  const lastQueryCacheKey = useRef<CacheKey | undefined>(undefined);
+  const lastRowCountCacheKey = useRef<CacheKey | undefined>(undefined);
   const { isInitialized, app } = useSisenseContext();
   const isCacheEnabled = app?.settings.queryCacheConfig?.enabled;
   const executeQuery = isCacheEnabled ? executeQueryWithCache : executeQueryWithoutCache;
 
-  const [loadMoreOffset, setLoadMoreOffset] = useState(
-    (params.offset ?? 0) + (params.count ?? app?.settings.queryLimit ?? 0),
-  );
-  const [loadMoreCount, setLoadMoreCount] = useState(0);
+  const [pagingStart, setPagingStart] = useState<PagingStart>(() => ({
+    offset: getInitialLoadMoreOffset(params, app),
+  }));
+  // Set by `loadMore`; the load-more effect runs each request once.
+  const [loadMoreRequest, setLoadMoreRequest] = useState<LoadMoreRequest | undefined>(undefined);
+  const handledLoadMoreRequest = useRef<LoadMoreRequest | undefined>(undefined);
+  // Where the rows the last load-more requested end, for the paging that started at `start`.
+  // The offset is read when a request runs, not when `loadMore` is called, so a `loadMore` kept
+  // from an earlier render still continues from the latest rows.
+  const loadMoreEnd = useRef<{ start: PagingStart; offset: number } | undefined>(undefined);
   const [isAllItemsLoaded, setIsAllItemsLoaded] = useState(false);
-  const [shouldLoadMore, setShouldLoadMore] = useState(false);
   const [rowCount, setRowCount] = useState<number | undefined>(undefined);
 
   const resetLoadMore = useCallback(() => {
-    setLoadMoreOffset((params.offset ?? 0) + (params.count ?? app?.settings.queryLimit ?? 0));
+    setPagingStart({ offset: getInitialLoadMoreOffset(params, app) });
     setIsAllItemsLoaded(false);
-    setLoadMoreCount(0);
-    setShouldLoadMore(false);
+    setLoadMoreRequest(undefined);
   }, [params, app]);
 
-  useEffect(() => {
-    if (isParamsChanged) {
-      resetLoadMore();
+  // New params start paging over, during render so this render already reports it. Without a
+  // row count requested, the total of a previous query no longer applies. Compared by value: a
+  // caller that builds `params` in its render passes a new object on every render retry, which
+  // must not reset again.
+  const [pagedParams, setPagedParams] = useState(params);
+  if (isParamsChanged && areQueryParamsDifferent(pagedParams, params)) {
+    setPagedParams(params);
+    setPagingStart({ offset: getInitialLoadMoreOffset(params, app) });
+    setIsAllItemsLoaded(false);
+    setLoadMoreRequest(undefined);
+    if (!params.includeRowCount) {
+      setRowCount(undefined);
     }
-  }, [resetLoadMore, isParamsChanged]);
+  }
 
   const [queryState, dispatch] = useReducer(queryStateReducer, {
     isLoading: true,
@@ -115,25 +154,19 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
   });
 
   const refetch = useCallback(() => {
-    if (isCacheEnabled && lastQueryCacheKey) {
-      clearExecuteQueryCache(lastQueryCacheKey);
-      setLastQueryCacheKey(undefined);
+    if (isCacheEnabled && lastQueryCacheKey.current) {
+      clearExecuteQueryCache(lastQueryCacheKey.current);
+      lastQueryCacheKey.current = undefined;
     }
-    if (lastRowCountCacheKey) {
-      clearRowCountQueryCache(lastRowCountCacheKey);
-      setLastRowCountCacheKey(undefined);
+    if (lastRowCountCacheKey.current) {
+      clearRowCountQueryCache(lastRowCountCacheKey.current);
+      lastRowCountCacheKey.current = undefined;
     }
     if (!queryState.isLoading) {
       resetLoadMore();
-      setShouldForceRefetch(true);
+      setRefetchRequest((request) => request + 1);
     }
-  }, [
-    isCacheEnabled,
-    lastQueryCacheKey,
-    lastRowCountCacheKey,
-    queryState.isLoading,
-    resetLoadMore,
-  ]);
+  }, [isCacheEnabled, queryState.isLoading, resetLoadMore]);
 
   const runQuery = useCallback(
     (app: ClientApplication, params: ExecuteQueryParams, extendData = false) => {
@@ -172,16 +205,10 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
         executionConfig,
       ];
       if (isCacheEnabled) {
-        const newQueryCacheKey = createExecuteQueryCacheKey(...executeQueryParams);
-        if (lastQueryCacheKey !== newQueryCacheKey) {
-          setLastQueryCacheKey(newQueryCacheKey);
-        }
+        lastQueryCacheKey.current = createExecuteQueryCacheKey(...executeQueryParams);
       }
       if (includeRowCount) {
-        const newRowCountCacheKey = createRowCountQueryCacheKey(...executeQueryParams);
-        if (lastRowCountCacheKey !== newRowCountCacheKey) {
-          setLastRowCountCacheKey(newRowCountCacheKey);
-        }
+        lastRowCountCacheKey.current = createRowCountQueryCacheKey(...executeQueryParams);
       }
       let dataPromise: ReturnType<typeof executeQuery>;
       if (includeRowCount) {
@@ -197,7 +224,7 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
           return result.data;
         });
       } else {
-        setRowCount(undefined);
+        // The row count was reset when the params stopped requesting it.
         dataPromise = executeQuery(...executeQueryParams);
       }
 
@@ -212,7 +239,7 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
           dispatch({ type: 'error', error });
         });
     },
-    [executeQuery, isCacheEnabled, lastQueryCacheKey, lastRowCountCacheKey],
+    [executeQuery, isCacheEnabled],
   );
 
   const loadMore = useCallback(
@@ -225,37 +252,30 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
         !queryState.isError &&
         !queryState.isLoading
       ) {
-        setLoadMoreCount(count);
-        setShouldLoadMore(true);
+        // Requests made together collapse into the last one.
+        setLoadMoreRequest({ count });
       }
     },
-    [
-      params,
-      app,
-      isAllItemsLoaded,
-      setLoadMoreCount,
-      queryState.isLoading,
-      queryState.isError,
-      setShouldLoadMore,
-    ],
+    [params.enabled, app, isAllItemsLoaded, queryState.isLoading, queryState.isError],
   );
 
   useEffect(() => {
-    if (isInitialized && shouldLoadMore && app) {
-      runQuery(
-        app,
-        {
-          ...params,
-          count: loadMoreCount,
-          offset: loadMoreOffset,
-        },
-        true,
-      );
-
-      setLoadMoreOffset(loadMoreOffset + loadMoreCount);
-      setShouldLoadMore(false);
+    if (
+      isInitialized &&
+      app &&
+      loadMoreRequest &&
+      loadMoreRequest !== handledLoadMoreRequest.current
+    ) {
+      handledLoadMoreRequest.current = loadMoreRequest;
+      const { count } = loadMoreRequest;
+      const offset =
+        loadMoreEnd.current?.start === pagingStart
+          ? loadMoreEnd.current.offset
+          : pagingStart.offset;
+      loadMoreEnd.current = { start: pagingStart, offset: offset + count };
+      runQuery(app, { ...params, count, offset }, true);
     }
-  }, [isInitialized, params, loadMoreOffset, loadMoreCount, shouldLoadMore, app, runQuery]);
+  }, [isInitialized, params, loadMoreRequest, pagingStart, app, runQuery]);
 
   useEffect(() => {
     if (!isInitialized) {
@@ -264,13 +284,12 @@ export function useExecuteQueryInternal(params: ExecuteQueryParams): ExecuteQuer
         error: new TranslatableError('errors.executeQueryNoSisenseContext'),
       });
     }
-    if (shouldForceRefetch) {
-      setShouldForceRefetch(false);
-    }
+    const shouldForceRefetch = refetchRequest !== handledRefetchRequest.current;
+    handledRefetchRequest.current = refetchRequest;
     if (shouldLoad(app, shouldForceRefetch)) {
       runQuery(app, params);
     }
-  }, [app, executeQuery, isInitialized, params, runQuery, shouldLoad, shouldForceRefetch]);
+  }, [app, executeQuery, isInitialized, params, runQuery, shouldLoad, refetchRequest]);
 
   // Return the loading state on the first render, before the loading action is
   // dispatched in useEffect().

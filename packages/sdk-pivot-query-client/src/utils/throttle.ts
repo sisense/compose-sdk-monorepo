@@ -1,5 +1,3 @@
-type Timeout = number | NodeJS.Timeout;
-
 /**
  * Prevent too frequent function calling in time limit
  *
@@ -9,7 +7,7 @@ type Timeout = number | NodeJS.Timeout;
  */
 export const throttle = (func: Function, limit: number) => {
   let inThrottle: boolean;
-  let activeTimerID: Timeout;
+  let activeTimerID: ReturnType<typeof setTimeout>;
   let lastCallArgs: Array<any> | null = null;
   const resultFn = (...args: Array<any>) => {
     if (inThrottle) {
@@ -28,7 +26,7 @@ export const throttle = (func: Function, limit: number) => {
     }
   };
   resultFn.cancel = () => {
-    clearTimeout(activeTimerID as NodeJS.Timeout);
+    clearTimeout(activeTimerID);
     inThrottle = false;
   };
   return resultFn;

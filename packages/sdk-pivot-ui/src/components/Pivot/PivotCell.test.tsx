@@ -1,5 +1,5 @@
 import { TreeNodeMetadata } from '@sisense/sdk-pivot-query-client';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { PivotTreeNode } from '../../data-handling';
 import * as helpers from '../PivotCell/helpers';
@@ -80,5 +80,98 @@ describe('PivotCell Component', () => {
       ...defaultState,
       toolTipText: TEXT_CONTENT,
     });
+  });
+});
+
+describe('PivotCell HTML content', () => {
+  const UNSAFE_HTML = '<b>bold</b><img src="x" onerror="alert(1)">';
+
+  const htmlCellProps: PivotCellProps = {
+    isDataCell: false,
+    treeNode: { value: UNSAFE_HTML },
+    measure: () => {},
+    rowIndex: 1,
+    columnIndex: 1,
+    fixedWidth: false,
+    tdComponent: 'td',
+    styleObj: {},
+    allowHtml: true,
+    onSortingSettingsChanged: () => {},
+  };
+
+  const getRenderedImage = (container: HTMLElement) => container.querySelector('img');
+
+  test('renders the HTML as is when sanitizing is off', () => {
+    const { container } = render(<PivotCell {...htmlCellProps} sanitizeHtml={false} />);
+
+    expect(getRenderedImage(container)?.getAttribute('onerror')).toBe('alert(1)');
+  });
+
+  test('sanitizes the HTML when sanitizing is on', () => {
+    const { container } = render(<PivotCell {...htmlCellProps} sanitizeHtml />);
+
+    expect(container.querySelector('b')?.textContent).toBe('bold');
+    expect(getRenderedImage(container)?.hasAttribute('onerror')).toBe(false);
+  });
+
+  test('sanitizes a cell already on screen when sanitizing is turned on', () => {
+    const { container, rerender } = render(<PivotCell {...htmlCellProps} sanitizeHtml={false} />);
+    rerender(<PivotCell {...htmlCellProps} sanitizeHtml />);
+
+    expect(getRenderedImage(container)?.hasAttribute('onerror')).toBe(false);
+  });
+});
+
+describe('PivotCell hover', () => {
+  const props: PivotCellProps = {
+    isDataCell: true,
+    treeNode: { value: TEXT_CONTENT },
+    measure: () => {},
+    rowIndex: 1,
+    columnIndex: 1,
+    fixedWidth: false,
+    tdComponent: 'td',
+    styleObj: {},
+    onSortingSettingsChanged: () => {},
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const hover = (cell: HTMLElement) => {
+    fireEvent.mouseEnter(cell);
+    vi.advanceTimersByTime(100);
+    fireEvent.mouseLeave(cell);
+  };
+
+  test('reports every entry into a cell when only an enter handler is given', () => {
+    const onCellEnter = vi.fn();
+    const { container } = render(<PivotCell {...props} onCellEnter={onCellEnter} />);
+    const cell = container.firstElementChild as HTMLElement;
+
+    hover(cell);
+    hover(cell);
+
+    expect(onCellEnter).toHaveBeenCalledTimes(2);
+  });
+
+  test('reports a leave for every reported entry', () => {
+    const onCellEnter = vi.fn();
+    const onCellLeave = vi.fn();
+    const { container } = render(
+      <PivotCell {...props} onCellEnter={onCellEnter} onCellLeave={onCellLeave} />,
+    );
+    const cell = container.firstElementChild as HTMLElement;
+
+    hover(cell);
+    hover(cell);
+
+    expect(onCellEnter).toHaveBeenCalledTimes(2);
+    expect(onCellLeave).toHaveBeenCalledTimes(2);
   });
 });

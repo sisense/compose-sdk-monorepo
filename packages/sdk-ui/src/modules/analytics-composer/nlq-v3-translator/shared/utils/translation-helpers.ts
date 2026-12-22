@@ -18,10 +18,6 @@ type WithOptionalToJSON = {
 };
 
 /**
- * Returns a JSON-friendly snapshot for translation error reporting.
- * Uses `toJSON()` when present (CSDK Attribute/Measure); otherwise returns the value as-is.
- */
-/**
  * Serializes a CSDK data source to NLQ JSON (title string only).
  *
  * @param dataSource - Widget or dashboard data source.
@@ -31,14 +27,19 @@ export function translateDataSourceToJSON(dataSource: DataSource): DataSourceJSO
   return typeof dataSource === 'string' ? dataSource : dataSource.title;
 }
 
+/**
+ * Returns a JSON-friendly snapshot for translation error reporting.
+ * Uses `toJSON()` when present (CSDK Attribute/Measure); otherwise returns the value as-is.
+ *
+ * @param value - The value to snapshot.
+ * @returns The result of `value.toJSON()`, or the value itself.
+ */
 export function toNlqErrorInput(value: WithOptionalToJSON | unknown): unknown {
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    'toJSON' in value &&
-    typeof (value as WithOptionalToJSON).toJSON === 'function'
-  ) {
-    return (value as WithOptionalToJSON).toJSON!();
+  if (typeof value === 'object' && value !== null && 'toJSON' in value) {
+    const withToJSON = value as WithOptionalToJSON;
+    if (typeof withToJSON.toJSON === 'function') {
+      return withToJSON.toJSON();
+    }
   }
   return value;
 }
@@ -68,11 +69,25 @@ export function stripDelimitersFromJson<T>(value: T): T {
   return value; // numbers, booleans, null
 }
 
+/**
+ * Returns the data of a successful translation result.
+ *
+ * @param result - The translation result.
+ * @returns The translated data.
+ * @throws Error if the result is not successful.
+ */
 export function getSuccessData<T>(result: NlqTranslationResult<T>): T {
   if (!result.success) throw new Error('Expected success result');
   return result.data;
 }
 
+/**
+ * Returns the error messages of a failed translation result.
+ *
+ * @param result - The translation result.
+ * @returns The messages of the result's errors.
+ * @throws Error if the result is successful.
+ */
 export function getErrors<T>(result: NlqTranslationResult<T>): string[] {
   if (result.success) throw new Error('Expected error result');
   return result.errors.map((error) => error.message);
@@ -82,6 +97,10 @@ export function getErrors<T>(result: NlqTranslationResult<T>): string[] {
  * Asserts and narrows a `FilterRelationsNode` (which also allows a lone `Filter`) to
  * `FilterRelations`, for assertions on a relation tree's `left`/`right` children (or on a
  * translation result's top-level `filters`).
+ *
+ * @param node - The value to narrow.
+ * @returns The node as `FilterRelations`.
+ * @throws Error if the node is not a filter relations object.
  */
 export function asFilterRelations(
   node: Filter[] | FilterRelationsNode | undefined,

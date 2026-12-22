@@ -25,7 +25,7 @@ import type {
   ChartDataOptionsInternal,
   RangeChartDataOptionsInternal,
 } from '../chart-data-options/types';
-import type { ChartData, RangeChartData } from '../chart-data/types';
+import type { ChartData } from '../chart-data/types';
 import { formatAdvancedAnalyticsSeries } from './advanced-chart-options';
 import { getBoxplotChartOptions } from './boxplot-chart-options';
 import { getCartesianChartOptions } from './cartesian/cartesian-chart-options';
@@ -109,7 +109,7 @@ export const highchartsOptionsService = (
   dataOptions: ChartDataOptionsInternal,
   translate: TFunction,
   themeSettings?: CompleteThemeSettingsInternal,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ): OptionsWithAlerts<HighchartsOptionsInternal> => {
   switch (chartData.type) {
     case 'range': {
@@ -125,25 +125,28 @@ export const highchartsOptionsService = (
     }
     case 'cartesian': {
       const cartesianChartDataOptions = dataOptions as CartesianChartDataOptionsInternal;
-      const optionsWithAlerts = isForecastChart(cartesianChartDataOptions)
-        ? getRangeChartOptions(
-            { ...chartData, type: 'range' } as RangeChartData,
-            chartType,
-            chartDesignOptions,
-            createForecastDataOptions(cartesianChartDataOptions),
-            translate,
-            themeSettings,
-            dateFormatter,
-          )
-        : getCartesianChartOptions(
-            chartData,
-            chartType,
-            chartDesignOptions,
-            cartesianChartDataOptions,
-            translate,
-            themeSettings,
-            dateFormatter,
-          );
+      const { seriesOther } = chartData;
+      // Forecast data is drawn as a range chart only when it carries its second data set.
+      const optionsWithAlerts =
+        isForecastChart(cartesianChartDataOptions) && seriesOther
+          ? getRangeChartOptions(
+              { ...chartData, type: 'range', seriesOther },
+              chartType,
+              chartDesignOptions,
+              createForecastDataOptions(cartesianChartDataOptions),
+              translate,
+              themeSettings,
+              dateFormatter,
+            )
+          : getCartesianChartOptions(
+              chartData,
+              chartType,
+              chartDesignOptions,
+              cartesianChartDataOptions,
+              translate,
+              themeSettings,
+              dateFormatter,
+            );
       formatAdvancedAnalyticsSeries(optionsWithAlerts.options.series);
       return optionsWithAlerts;
     }
@@ -386,6 +389,9 @@ export type HighchartsOptionsInternal = {
   accessibility?: {
     enabled?: boolean;
     landmarkVerbosity?: 'one' | 'all';
+  };
+  time?: {
+    useUTC?: boolean;
   };
   colorAxis?: {
     min?: number;

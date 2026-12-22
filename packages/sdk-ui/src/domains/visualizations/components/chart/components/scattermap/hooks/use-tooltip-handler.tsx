@@ -68,11 +68,11 @@ export const useTooltipHandler = (options: UseTooltipHandlerOptions): TooltipHan
       });
 
       const detailsQuery: QueryDescription = {
-        dataSource,
+        dataSource: dataSource ?? undefined,
         dimensions: [translateColumnToAttribute(dataOptions.details)],
         filters: mergeFilters(filters, locationFilters),
         count: TOOLTIP_DETAILS_QUERY_COUNT,
-      } as QueryDescription;
+      };
       const detailsData = await executeQuery(detailsQuery, app);
 
       return detailsData.rows.map(([cell]) => cell.text);

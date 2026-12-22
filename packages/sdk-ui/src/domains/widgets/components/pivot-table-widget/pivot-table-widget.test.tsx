@@ -25,6 +25,7 @@ import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sis
 
 import { mockPivotTableWidgetProps } from '../../__mocks__/mocks';
 import { calcPivotTableWidgetHeight, PivotTableWidget } from './pivot-table-widget';
+import type { useWithPivotTableWidgetDrilldown } from './use-with-pivot-table-widget-drilldown.js';
 
 setupI18nMock();
 
@@ -32,8 +33,10 @@ vi.mock('@/domains/query-execution/core/execute-query');
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
 vi.mock('@/domains/visualizations/components/pivot-table/hooks/use-pivot-client');
 vi.mock('@/domains/visualizations/components/pivot-table/hooks/use-pivot-builder');
-vi.mock('./use-with-pivot-table-widget-drilldown.js', async () => ({
-  useWithPivotTableWidgetDrilldown: (params: any) => ({ propsWithDrilldown: params.propsToExtend }),
+vi.mock('./use-with-pivot-table-widget-drilldown.js', () => ({
+  useWithPivotTableWidgetDrilldown: (
+    params: Parameters<typeof useWithPivotTableWidgetDrilldown>[0],
+  ) => ({ propsWithDrilldown: params.propsToExtend }),
 }));
 
 // Only the pivot definition, so the test pulls in no other widget body.

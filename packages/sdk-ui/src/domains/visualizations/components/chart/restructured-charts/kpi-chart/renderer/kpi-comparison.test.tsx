@@ -16,6 +16,15 @@ function requireCurrent(ref: { current: HTMLDivElement | null }): HTMLDivElement
   return ref.current;
 }
 
+/** Reads `element`'s parent, failing loudly (not with a silent `null`) if it has none. */
+function requireParent(element: HTMLElement): HTMLElement {
+  const parent = element.parentElement;
+  if (!parent) {
+    throw new Error('Expected element to have a parent');
+  }
+  return parent;
+}
+
 // No i18next instance is set up in this isolated test -- `t()` is stubbed with the English
 // templates the component's formatting depends on (interpolated by hand), echoing raw keys for
 // everything else, same as react-i18next's own uninitialized fallback minus the console warning.
@@ -230,7 +239,7 @@ describe('KpiComparison', () => {
         onColor={false}
       />,
     );
-    const style = getByText('+20.00%').parentElement!.style.fontSize;
+    const style = requireParent(getByText('+20.00%')).style.fontSize;
     expect(style.endsWith('px')).toBe(true);
     expect(style).not.toBe('2.2rem');
   });
@@ -264,7 +273,7 @@ describe('KpiComparison', () => {
         areaRef={areaRef}
       />,
     );
-    expect(parseFloat(getByText('+21.00%').parentElement!.style.fontSize)).toBe(16); // height bound is 0
+    expect(parseFloat(requireParent(getByText('+21.00%')).style.fontSize)).toBe(16); // height bound is 0
 
     rerender(
       <KpiComparison
@@ -279,7 +288,7 @@ describe('KpiComparison', () => {
         areaRef={areaRef}
       />,
     );
-    expect(parseFloat(getByText('+22.00%').parentElement!.style.fontSize)).toBeGreaterThan(16);
+    expect(parseFloat(requireParent(getByText('+22.00%')).style.fontSize)).toBeGreaterThan(16);
   });
 
   it('forwards areaRef to ComparisonArea so the orchestrator can measure it externally', () => {
@@ -317,7 +326,7 @@ describe('KpiComparison', () => {
     );
     // This test only cares that the *rendered* primary text got measured and sized in px (not
     // the old fixed 2.2rem).
-    expect(getByText('82% of goal (100)').parentElement!.style.fontSize.endsWith('px')).toBe(true);
+    expect(requireParent(getByText('82% of goal (100)')).style.fontSize.endsWith('px')).toBe(true);
   });
 
   it('measures the real rendered primary text per comparison type (value, headline scale)', () => {
@@ -332,7 +341,7 @@ describe('KpiComparison', () => {
         onColor={false}
       />,
     );
-    expect(getByText('250K').parentElement!.style.fontSize.endsWith('px')).toBe(true);
+    expect(requireParent(getByText('250K')).style.fontSize.endsWith('px')).toBe(true);
   });
 
   it("renders no label line for a 'value' comparison whose label was dropped as a bare number", () => {

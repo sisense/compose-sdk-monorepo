@@ -58,7 +58,7 @@ actions.expandFilter     { visible: true }
 actions.toggleUpdateOnEveryChange { enabled: false }
 ```
 
-`@internal` members of `FiltersPanelConfig.actions` (`types.ts#FiltersPanelConfig`): `addFilter.multiSelect` `#multiSelect`, `addFilter.ranking` `#ranking`, `editFilter.multiSelect` `#multiSelect`, `editFilter.ranking` `#ranking`, `#reorderFilters`, `#convertToWidget`, `#toggleFilter`, `#expandFilter`. `#toggleUpdateOnEveryChange` is `@beta`. The rest (`addFilter.enabled`, `editFilter.enabled`, `deleteFilter`, `lockFilter`) is `@public`.
+`@internal` members of `FiltersPanelConfig.actions` (`types.ts#FiltersPanelConfig`): `addFilter.multiSelect` `#multiSelect`, `addFilter.ranking` `#ranking`, `editFilter.multiSelect` `#multiSelect`, `editFilter.ranking` `#ranking`, `#reorderFilters`, `#convertToWidget`, `#expandFilter`. `#toggleFilter` is `@sisenseInternal`, `#toggleUpdateOnEveryChange` is `@beta`. The rest (`addFilter.enabled`, `editFilter.enabled`, `deleteFilter`, `lockFilter`) is `@public`.
 
 ```text
 BORDER_COLOR = '#dadada'    BORDER_THICKNESS = '1px'    FILTER_TILE_MIN_WIDTH = 214

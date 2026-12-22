@@ -6,10 +6,54 @@ import type {
   FitValueMeasure,
   GaugeOptions,
   LegacyIndicatorChartOptions,
+  ResolvedTextStyles,
 } from '../types.js';
 import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();
+
+/**
+ * The gauge options as `render` and the draw methods read them: the relative sizes resolved to px
+ * by `Indicator.calculateRelativeSizes`, the fonts and colors resolved by
+ * `Indicator.setTextOptions`, the sizes, offset and fit measures set by `render`, and the gauge
+ * center and needle angle set by `drawGauge`.
+ */
+type GaugeRenderOptions = GaugeOptions &
+  ResolvedTextStyles & {
+    labelFont: string;
+    labelColor: string;
+    titleSectionHeight: number;
+    titleHorizontalMargin: number;
+    titleBottomMargin: number;
+    gaugeWidth: number;
+    gaugeBottomMargin: number;
+    outerArcRadius: number;
+    innerArcRadius: number;
+    lengthToTick: number;
+    tickRadius: number;
+    needleLength: number;
+    needleBaseRadius: number;
+    labelMargin: number;
+    valueSectionHeight: number;
+    secSectionHeight: number;
+    secBottomMargin: number;
+    secDividerWidth: number;
+    secTitleMinWidth: number;
+    bracketWidth: number;
+    gaugeHeight: number;
+    size: BaseMeasure['size'];
+    width: number;
+    height: number;
+    maxWidth: number;
+    maxHeight?: number;
+    offsetY: number;
+    fitValueMeasure: FitValueMeasure;
+    fitTitleMeasure?: FitTitleMeasure;
+    fitSecondaryMeasure?: FitSecondaryMeasure;
+    gaugeCenterX: number;
+    gaugeCenterY: number;
+    needleAngle: number;
+  };
 
 /**
  * Returns a base size scaled by a relative size entry, rounded to the entry's decimals.
@@ -173,40 +217,46 @@ export class Gauge {
   render(
     canvas: HTMLCanvasElement,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: LegacyIndicatorChartOptions,
     baseMeasure: BaseMeasure,
   ) {
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('The indicator canvas has no 2D rendering context');
+    }
+    // `Indicator.render` resolved the relative sizes and text styles; the rest is set below
+    const renderOptions = options as GaugeRenderOptions;
     let canvasWidth = 0;
     let canvasHeight;
 
-    options.gaugeHeight = baseMeasure.value;
-    options.size = baseMeasure.size;
-    options.maxWidth = baseMeasure.maxWidth;
-    options.maxHeight = baseMeasure.maxHeight;
-    options.offsetY = 0;
+    renderOptions.gaugeHeight = baseMeasure.value;
+    renderOptions.size = baseMeasure.size;
+    // `getBaseMeasure` always sets it; NaN keeps the arithmetic a missing one gave
+    renderOptions.maxWidth = baseMeasure.maxWidth ?? NaN;
+    renderOptions.maxHeight = baseMeasure.maxHeight;
+    renderOptions.offsetY = 0;
 
-    canvasHeight = options.gaugeHeight + options.valueSectionHeight;
+    canvasHeight = renderOptions.gaugeHeight + renderOptions.valueSectionHeight;
 
     if (data.showTitle) {
-      options.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, options);
-      canvasHeight += options.titleSectionHeight;
+      renderOptions.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, renderOptions);
+      canvasHeight += renderOptions.titleSectionHeight;
     }
 
-    options.fitValueMeasure = this.getFitValueMeasure(ctx, data, options);
+    renderOptions.fitValueMeasure = this.getFitValueMeasure(ctx, data, renderOptions);
 
     if (data.showSecondary) {
-      options.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, options);
-      canvasHeight += options.secSectionHeight;
+      renderOptions.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, renderOptions);
+      canvasHeight += renderOptions.secSectionHeight;
     }
 
-    canvasWidth = this.getCanvasWidth(data, options);
+    canvasWidth = this.getCanvasWidth(data, renderOptions);
 
-    options.width = canvasWidth;
-    options.height = canvasHeight;
+    renderOptions.width = canvasWidth;
+    renderOptions.height = canvasHeight;
 
     $indicatorHelper.setCanvasSizes(canvas, ctx, canvasWidth, canvasHeight);
-    this.draw(ctx, data, options);
+    this.draw(ctx, data, renderOptions);
   }
 
   /**
@@ -221,21 +271,18 @@ export class Gauge {
   getFitTitleMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ): FitTitleMeasure {
     const titleReservedWidth = options.bracketWidth * 2 + options.titleHorizontalMargin * 2;
     const titleMaxWidth = options.maxWidth - titleReservedWidth;
-    const fitTitleMeasure: Partial<FitTitleMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.title.text,
       titleMaxWidth,
       options.titleFont,
     );
 
-    fitTitleMeasure.width! += titleReservedWidth;
-    fitTitleMeasure.key = 'title';
-
-    return fitTitleMeasure as FitTitleMeasure;
+    return { string, width: width + titleReservedWidth, key: 'title' };
   }
 
   /**
@@ -250,21 +297,18 @@ export class Gauge {
   getFitValueMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ): FitValueMeasure {
     const valueReservedWidth = options.bracketThickness * 2;
     const valueMaxWidth = options.maxWidth - valueReservedWidth;
-    const fitValueMeasure: Partial<FitValueMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.value.text,
       valueMaxWidth,
       options.valueFont,
     );
 
-    fitValueMeasure.width! += valueReservedWidth;
-    fitValueMeasure.key = 'value';
-
-    return fitValueMeasure as FitValueMeasure;
+    return { string, width: width + valueReservedWidth, key: 'value' };
   }
 
   /**
@@ -279,7 +323,7 @@ export class Gauge {
   getFitSecondaryMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ): FitSecondaryMeasure {
     const secondaryReservedWidth = options.bracketWidth * 2 + options.secDividerWidth;
     const secondaryMaxWidth = options.maxWidth - secondaryReservedWidth;
@@ -314,30 +358,25 @@ export class Gauge {
    * @returns The canvas width in px: the widest of the gauge and the fit texts, or the whole
    *   available width when the widest text had to be cut.
    */
-  getCanvasWidth(
-    data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
-  ): number {
+  getCanvasWidth(data: IndicatorLegacyChartDataOptions, options: GaugeRenderOptions): number {
     let canvasWidth = options.gaugeWidth + options.bracketWidth * 2;
     const titleMeasure = options.fitTitleMeasure;
     const valueMeasure = options.fitValueMeasure;
     const isTitleMeasureActive = titleMeasure && titleMeasure.width > valueMeasure.width;
-    let activeMeasure = isTitleMeasureActive ? titleMeasure : valueMeasure;
+    const primaryMeasure = isTitleMeasureActive ? titleMeasure : valueMeasure;
     const secondaryMeasure = options.fitSecondaryMeasure;
     const isSecondaryMeasureActive =
-      secondaryMeasure && secondaryMeasure.width > activeMeasure.width;
+      secondaryMeasure && secondaryMeasure.width > primaryMeasure.width;
     let useMaxWidth;
 
-    activeMeasure = isSecondaryMeasureActive ? secondaryMeasure : activeMeasure;
+    const activeMeasure = isSecondaryMeasureActive ? secondaryMeasure : primaryMeasure;
 
     if (isSecondaryMeasureActive) {
       useMaxWidth =
-        activeMeasure.titleString !== data.secondaryTitle.text ||
-        activeMeasure.valueString !== data.secondary.text;
+        secondaryMeasure.titleString !== data.secondaryTitle.text ||
+        secondaryMeasure.valueString !== data.secondary.text;
     } else {
-      useMaxWidth =
-        activeMeasure.string !==
-        (data as unknown as Record<string, { text: string }>)[activeMeasure.key].text;
+      useMaxWidth = primaryMeasure.string !== (isTitleMeasureActive ? data.title : data.value).text;
     }
 
     if (useMaxWidth) {
@@ -359,7 +398,7 @@ export class Gauge {
   draw(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
     this.clearCanvas(ctx, options);
 
@@ -383,7 +422,7 @@ export class Gauge {
    * @param ctx - The canvas context to clear.
    * @param options - The gauge chart options with the background color and canvas size in px.
    */
-  clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  clearCanvas(ctx: CanvasRenderingContext2D, options: GaugeRenderOptions) {
     ctx.fillStyle = options.backgroundColor;
     ctx.fillRect(0, 0, options.width, options.height);
   }
@@ -396,13 +435,17 @@ export class Gauge {
    * @param ctx - The canvas context to draw on.
    * @param options - The gauge chart options with the title font, color and fit title measure.
    */
-  drawTitle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawTitle(ctx: CanvasRenderingContext2D, options: GaugeRenderOptions) {
+    const { fitTitleMeasure } = options;
+    if (!fitTitleMeasure) {
+      throw new Error('The indicator title is drawn before it is measured');
+    }
     ctx.font = options.titleFont;
     ctx.fillStyle = options.titleColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
-      options.fitTitleMeasure.string,
+      fitTitleMeasure.string,
       options.width / 2,
       (options.titleSectionHeight - options.titleBottomMargin) / 2,
     );
@@ -422,8 +465,8 @@ export class Gauge {
    */
   drawGauge(
     ctx: CanvasRenderingContext2D,
-    data: IndicatorLegacyChartDataOptions | any,
-    options: LegacyIndicatorChartOptions | any,
+    data: IndicatorLegacyChartDataOptions,
+    options: GaugeRenderOptions,
   ) {
     options.gaugeCenterX = options.width / 2;
     options.gaugeCenterY = options.offsetY + options.gaugeHeight - options.gaugeBottomMargin;
@@ -458,9 +501,12 @@ export class Gauge {
   drawValue(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
-    ctx.fillStyle = options.valueColor;
+    // a missing color is ignored by the canvas, so the fill style is left as it was
+    if (options.valueColor !== undefined) {
+      ctx.fillStyle = options.valueColor;
+    }
     ctx.fillRect(
       1,
       options.offsetY,
@@ -484,20 +530,24 @@ export class Gauge {
    * @param ctx - The canvas context to draw on.
    * @param options - The gauge chart options with the secondary fonts, colors and fit measure.
    */
-  drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawSecondary(ctx: CanvasRenderingContext2D, options: GaugeRenderOptions) {
+    const { fitSecondaryMeasure } = options;
+    if (!fitSecondaryMeasure) {
+      throw new Error('The indicator secondary section is drawn before it is measured');
+    }
     const y = options.height - options.secBottomMargin;
 
     ctx.font = options.secondaryTitleFont;
     ctx.fillStyle = options.secondaryTitleColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(options.fitSecondaryMeasure.titleString, options.bracketWidth, y);
+    ctx.fillText(fitSecondaryMeasure.titleString, options.bracketWidth, y);
 
     ctx.font = options.secondaryValueFont;
     ctx.fillStyle = options.secondaryValueColor;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(options.fitSecondaryMeasure.valueString, options.width - options.bracketWidth, y);
+    ctx.fillText(fitSecondaryMeasure.valueString, options.width - options.bracketWidth, y);
   }
 
   /**
@@ -510,7 +560,7 @@ export class Gauge {
   drawBrackets(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
     const y = data.showTitle ? (options.titleSectionHeight - options.titleBottomMargin) / 2 : 0;
 
@@ -545,10 +595,7 @@ export class Gauge {
    * @returns The needle angle in degrees, clockwise from the left horizontal; a value outside
    *   min / max points `overDegrees` past the start or end angle.
    */
-  getNeedleAngle(
-    data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
-  ) {
+  getNeedleAngle(data: IndicatorLegacyChartDataOptions, options: GaugeRenderOptions) {
     const min = +data.min.data;
     const max = +data.max.data;
     const value = +(data.value.data || 0);
@@ -572,12 +619,7 @@ export class Gauge {
    * @returns The angle in degrees, interpolated linearly between the start and end angles; not
    *   clamped, so a value outside min / max lands outside the dial.
    */
-  getAngle(
-    options: LegacyIndicatorChartOptions | any,
-    value: number,
-    min: number,
-    max: number,
-  ): number {
+  getAngle(options: GaugeRenderOptions, value: number, min: number, max: number): number {
     const anglePerUnit = (options.endAngle - options.startAngle) / (max - min);
 
     return (value - min) * anglePerUnit + options.startAngle;
@@ -596,10 +638,13 @@ export class Gauge {
    */
   drawConditionalDial(
     ctx: CanvasRenderingContext2D,
-    data: IndicatorLegacyChartDataOptions | any,
-    options: LegacyIndicatorChartOptions | any,
+    data: IndicatorLegacyChartDataOptions,
+    options: GaugeRenderOptions,
   ) {
     const conditions = data.conditions;
+    if (!conditions) {
+      throw new Error('The gauge conditional dial is drawn without conditions');
+    }
     const min = +data.min.data;
     const max = +data.max.data;
     const arcStartAngleRad = $indicatorHelper.degToRad(options.startAngle + 180);
@@ -720,7 +765,7 @@ export class Gauge {
   drawSimpleDial(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
     const arcStartAngleRad = $indicatorHelper.degToRad(options.startAngle + 180);
     const needleAngleRad = $indicatorHelper.degToRad(options.needleAngle + 180);
@@ -754,12 +799,15 @@ export class Gauge {
    */
   drawArc(
     ctx: CanvasRenderingContext2D,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
     startAngleRad: number,
     endAngleRad: number,
-    color: string,
+    color: string | undefined,
   ): void {
-    ctx.fillStyle = color;
+    // a missing color is ignored by the canvas, so the fill style is left as it was
+    if (color !== undefined) {
+      ctx.fillStyle = color;
+    }
     ctx.beginPath();
     ctx.arc(
       options.gaugeCenterX,
@@ -792,7 +840,7 @@ export class Gauge {
   drawTicks(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
     const minTickAngle = options.startAngle;
     const maxTickAngle = options.endAngle;
@@ -822,7 +870,7 @@ export class Gauge {
    * @param ctx - The canvas context to draw on.
    * @param options - The gauge chart options with the needle angle, size, color and gauge center.
    */
-  drawNeedle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawNeedle(ctx: CanvasRenderingContext2D, options: GaugeRenderOptions) {
     const needleAngleRad = $indicatorHelper.degToRad(options.needleAngle);
 
     ctx.fillStyle = options.needleColor;
@@ -854,7 +902,7 @@ export class Gauge {
   drawLabels(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: GaugeRenderOptions,
   ) {
     ctx.font = options.labelFont;
     ctx.fillStyle = options.labelColor;

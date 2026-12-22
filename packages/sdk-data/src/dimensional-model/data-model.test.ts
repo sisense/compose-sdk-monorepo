@@ -75,7 +75,8 @@ describe('DimensionalDataModel', () => {
       const keys = Object.keys(model);
       const duplicateKey = keys.find((key) => key.startsWith('Category (') && key.endsWith(')'));
       expect(duplicateKey).toBeDefined();
-      expect(model[duplicateKey!]).toBe(duplicateAttribute);
+      if (!duplicateKey) throw new Error('duplicate key missing');
+      expect(model[duplicateKey]).toBe(duplicateAttribute);
     });
 
     test('should handle empty metadata array', () => {

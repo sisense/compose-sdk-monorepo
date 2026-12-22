@@ -10,7 +10,7 @@ export type ToggleProps = {
   className?: string;
   disabled?: boolean;
   inline?: boolean;
-  onChange: (evt: React.ChangeEvent<HTMLInputElement>) => any;
+  onChange: (evt: React.ChangeEvent<HTMLInputElement>) => void;
   text?: string;
 };
 

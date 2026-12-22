@@ -1,9 +1,11 @@
+import type { TFunction } from '@sisense/sdk-common';
 import { measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { FunnelChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options.js';
 import { seriesSliceWarning } from '@/shared/utils/data-limit-warning';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import type { BuildContext } from '../../../types.js';
 import type { FunnelChartData } from '../types.js';
@@ -46,7 +48,7 @@ const createMockBuildContext = (
       ...designOptions,
     } as FunnelChartDesignOptions,
     extraConfig: {
-      translate: ((key: string) => key) as any,
+      translate: ((key: string) => key) as unknown as TFunction,
       themeSettings: {
         chart: {
           backgroundColor: '#ffffff',
@@ -71,7 +73,7 @@ const createMockBuildContext = (
         dashboard: {},
         filter: {},
         aiChat: {},
-      } as any,
+      } as CompleteThemeSettingsInternal,
       dateFormatter: (date: Date) => date.toISOString(),
       accessibilityEnabled: false,
       defaultNumberFormattingEnabled: true,

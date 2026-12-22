@@ -10,6 +10,11 @@ import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/updat
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
 
+import type { useDashboardModel } from '../use-dashboard-model';
+
+/**
+ * State of the dashboard model reducer: the dashboard model, or `null` before it is loaded.
+ */
 export type UseDashboardModelState = DashboardModel | null;
 
 /**
@@ -121,12 +126,8 @@ export type UseDashboardModelFilterUpdateAction = {
  * If widgetsPanelLayout is not provided, the widget will be appended to the first cell of the first column.
  *
  * WidgetModel plain payload will be deprecated in the future.
- * Instead, use the following payload:
- * {
- *   widget: WidgetModel;
- *   widgetsPanelLayout?: WidgetsPanelLayout;
- *   widgetOptions?: SpecificWidgetOptions;
- * }.
+ * Instead, use the object payload: `widget` (a `WidgetModel`) with the optional
+ * `widgetsPanelLayout` and `widgetOptions`.
  */
 export type UseDashboardModelAddWidgetAction = {
   type: UseDashboardModelActionType.ADD_WIDGET;
@@ -179,4 +180,8 @@ export type UseDashboardModelUpdateOnEveryChangeAction = {
   payload: boolean;
 };
 
+/**
+ * Payload of the add widget action: a plain widget model, or a widget model with its layout,
+ * options and tabber config.
+ */
 export type AddWidgetPayload = UseDashboardModelAddWidgetAction['payload'];

@@ -13,6 +13,15 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST API가 초기화되지 않았습니다',
     componentRenderError: '구성 요소를 렌더링할 수 없습니다',
     sisenseContextNoAuthentication: '인증 방법이 지정되지 않았습니다',
+    pivotQueryHttpNotSupported:
+      '이 버전의 Sisense에서는 HTTP로 피벗 테이블 데이터를 불러올 수 없습니다',
+    sisenseClient: {
+      disposed: 'Sisense 클라이언트가 종료되었습니다',
+      incompatible:
+        'Sisense 클라이언트는 Compose SDK {{clientVersion}}에서 생성되었지만 공급자의 버전은 {{version}}입니다',
+      urlMismatch:
+        'url 속성({{- url}})이 Sisense 클라이언트의 URL({{- clientUrl}})과 일치하지 않습니다',
+    },
     chartNoSisenseContext:
       '차트의 Sisense 컨텍스트를 찾을 수 없습니다. 수정하려면 구성 요소를 Sisense 컨텍스트 공급자로 래핑하거나 props를 통해 기존 데이터 세트를 제공하세요.',
     widgetByIdNoSisenseContext:
@@ -48,7 +57,7 @@ const translation: TranslationDictionary = {
     themeNotFound: '연결된 Sisense 환경에서 oid {{themeOid}}의 테마를 찾을 수 없습니다',
     paletteNotFound: "연결된 Sisense 환경에서 팔레트 '{{paletteName}}'을(를) 찾을 수 없습니다",
     chartTypeNotSupported: '차트 유형 {{chartType}}은(는) 지원되지 않습니다',
-    chartInvalidProps: '차트 유형에 대한 차트 props가 잘못되었습니다: {{chartType}}',
+    tableNoColumns: "테이블 데이터 옵션에는 'columns' 배열이 있어야 합니다",
     unsupportedWidgetType: '지원되지 않는 위젯 유형의 props를 추출할 수 없습니다 - {{widgetType}}',
     dashboardInvalidIdentifier:
       '대시보드 {{dashboardOid}}를 검색하지 못했습니다. 대시보드가 존재하고 현재 사용자가 액세스할 수 있는지 확인하세요.',
@@ -259,6 +268,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: '필터 설정',
+    },
+    switch: {
+      disable: '사용 중지하려면 클릭하세요',
+      enable: '사용 설정하려면 클릭하세요',
+    },
+    lock: {
+      locked: '잠김',
+      lock: '필터 잠금',
+      unlock: '필터 잠금 해제',
     },
     dateRange: {
       from: '시작',
@@ -703,6 +721,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         '피벗 테이블은 {{recordsCount}}개 레코드와 {{columnsCount}}개 열로 제한됩니다',
     },
+    headerFilter: {
+      openFilter: '{{field}} 필터',
+      openFilteredFilter: '{{field}} 필터링, 필터 적용됨',
+      lockedNote: '대시보드 소유자가 잠금',
+    },
   },
   dashboard: {
     toolbar: {
@@ -759,15 +782,12 @@ const translation: TranslationDictionary = {
         question: '그래도 추가하시겠습니까?',
         stem: '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 다음과 같이 됩니다.',
         single: {
-          unlock:
-            '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 잠금이 해제됩니다.',
           makeRegular:
             '동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 일반 필터로 변환됩니다.',
           includeAll:
             "동일한 설정의 필터 위젯은 구성할 수 없습니다. 이 필터를 대시보드에 추가하면 '모두 포함' 필터로 변환됩니다.",
         },
         changes: {
-          unlock: '잠금이 해제됩니다',
           makeRegular: '일반 필터로 변환됩니다',
           includeAll: "'모두 포함' 필터로 변환됩니다",
         },
@@ -812,6 +832,11 @@ const translation: TranslationDictionary = {
       toGo: '{{value}} 남음',
     },
     percentFormat: '{{sign}}{{value}}%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}}개 선택됨',
+      latestOfSelected: '{{period}} · {{count}}개 중 최신',
+    },
   },
   loadingOverlay: {
     label: '콘텐츠 로드 중',
@@ -909,6 +934,141 @@ const translation: TranslationDictionary = {
     median: '중앙값',
     variance: '분산',
   },
+  browser: {
+    searchPlaceholder: '검색',
+    searchAriaLabel: '검색',
+    clearSearch: '검색 지우기',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: '“{{query}}”과(와) 일치하는 항목이 없습니다',
+    noItems: '표시할 항목이 없습니다',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: '이 필터와 일치하는 항목이 없습니다',
+    clearFilters: '필터 지우기',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: '{{filter}} 검색',
+      searchPlaceholder: '검색',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: '일치하는 항목 없음',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: '{{filter}} 지우기',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: '정렬 기준',
+    },
+    nothingSelected: '선택한 항목 없음',
+    selectedCount_one: '{{count}}개 선택됨',
+    selectedCount_few: '{{count}}개 선택됨',
+    selectedCount_many: '{{count}}개 선택됨',
+    selectedCount_other: '{{count}}개 선택됨',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: '항목 선택',
+    clearSelection: '선택 해제',
+    confirmButton: '선택',
+    cancelButton: '취소',
+    list: {
+      nameColumn: '이름',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: '이 페이지의 모든 항목 선택',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: '오름차순 정렬됨',
+      sortedDescending: '내림차순 정렬됨',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: '{{column}} 열 너비 조정',
+    },
+    view: {
+      label: '보기',
+      grid: '그리드 보기',
+      list: '목록 보기',
+    },
+    pager: {
+      label: '페이지',
+      rowsPerPage: '페이지당 행 수:',
+      previous: '이전',
+      next: '다음',
+      /** Name of a page number button. */
+      goToPage: '{{page}}페이지',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{count}}개 중 {{from}}–{{to}}',
+      range_few: '{{count}}개 중 {{from}}–{{to}}',
+      range_many: '{{count}}개 중 {{from}}–{{to}}',
+      range_other: '{{count}}개 중 {{from}}–{{to}}',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: '표시할 위젯이 없습니다',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: '이 필터와 일치하는 위젯이 없습니다',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: '데이터 소스',
+        dashboard: '대시보드',
+        widgetType: '위젯 유형',
+        chartType: '차트 유형',
+        owner: '작성자',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: '최근',
+        lastModified: '마지막 수정',
+        name: '이름',
+        dashboard: '대시보드',
+        author: '작성자',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: '차트',
+        pivot: '피벗 테이블',
+        text: '텍스트',
+        filter: '필터',
+        narrative: '내러티브',
+        custom: '사용자 지정',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: '영역',
+        areamap: '영역 지도',
+        arearange: '영역 범위',
+        bar: '가로 막대',
+        boxplot: '상자 그림',
+        calendarHeatmap: '캘린더 히트맵',
+        column: '세로 막대',
+        funnel: '깔때기',
+        indicator: '지표',
+        kpi: 'KPI',
+        line: '꺾은선',
+        pie: '원형',
+        polar: '극좌표',
+        sankey: '생키',
+        scatter: '분산형',
+        scattermap: '분산형 지도',
+        streamgraph: '스트림그래프',
+        sunburst: '선버스트',
+        table: '테이블',
+        treemap: '트리맵',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '위젯 {{count}}개 중 {{from}}–{{to}}',
+      pageRange_few: '위젯 {{count}}개 중 {{from}}–{{to}}',
+      pageRange_many: '위젯 {{count}}개 중 {{from}}–{{to}}',
+      pageRange_other: '위젯 {{count}}개 중 {{from}}–{{to}}',
+      selectedCount_one: '위젯 {{count}}개 선택됨',
+      selectedCount_few: '위젯 {{count}}개 선택됨',
+      selectedCount_many: '위젯 {{count}}개 선택됨',
+      selectedCount_other: '위젯 {{count}}개 선택됨',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: '차원',
+        measures: '측정값',
+        dashboard: '대시보드',
+        dataSource: '데이터 소스',
+        author: '작성자',
+        lastModified: '수정일',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '고유 개수',
     count: '개수',
@@ -943,8 +1103,10 @@ const translation: TranslationDictionary = {
         expression: '식',
         field: '필드',
         groupByField: '필드별로 그룹화',
+        high: '상한',
         lambda: '람다',
         length: '길이',
+        low: '하한',
         mean: '평균',
         newString: '새 문자열',
         numberOfDays: '일 수',
@@ -1549,6 +1711,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           '식에 데이터가 포함되지 않은(Null) 경우 true를 반환합니다. 조건문을 작성할 때 조건으로 사용할 수 있습니다.',
+        calculatedDimension: {
+          description:
+            '식이 비어 있으면(Null) true를, 값이 있으면 false를 반환합니다. CASE WHEN 또는 IF 문의 조건에서만 사용합니다.',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          '식에 값이 있으면 true를, 비어 있으면(Null) false를 반환합니다. CASE WHEN 또는 IF 문의 조건에서만 사용합니다.',
+      },
+      BETWEEN: {
+        name: '범위 내',
+        description:
+          '식이 하한 이상이고 상한 이하이면 true를, 그렇지 않으면 false를 반환합니다. 양 끝 값을 포함합니다. 숫자 및 날짜 필드에서 사용할 수 있으며, 하한이 상한보다 크면 false를 반환합니다. CASE WHEN 또는 IF 문의 조건에서만 사용합니다.',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          '값이 있는(Null이 아닌) 첫 번째 식을 왼쪽에서 오른쪽 순서로 확인하여 반환합니다. 모두 비어 있으면(Null) Null을 반환합니다. 숫자, 텍스트 및 날짜 필드에서 사용할 수 있으며, 모든 인수는 같은 유형이어야 합니다. 마지막 인수만 상수 값일 수 있습니다.',
       },
       ORDERING: {
         name: '순서 지정',

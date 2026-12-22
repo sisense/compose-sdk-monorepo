@@ -34,6 +34,9 @@ export function formatDatetimeString(
 
 /**
  * Checks if the date is invalid.
+ *
+ * @param date - The date to check.
+ * @returns True when the date is an invalid date.
  */
 function isInvalidDate(date: Date): boolean {
   return date.toString() === 'Invalid Date';

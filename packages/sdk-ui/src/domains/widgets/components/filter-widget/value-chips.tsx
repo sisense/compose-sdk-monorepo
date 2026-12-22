@@ -43,6 +43,8 @@ export type ValueChipsProps = Pick<
   onPick: (key: string | null) => void;
   /** Filter Style's Align Horizontally — where the chips sit in the widget's width. */
   align?: FilterWidgetControlAlignHorizontal;
+  /** Draws the chips disabled and inert, the selection still readable (see `Chips`). */
+  disabled?: boolean;
 };
 
 /** The prefix of every value chips test id, such as `filter-widget-value-chips`. */
@@ -94,6 +96,7 @@ export function ValueChips(props: ValueChipsProps) {
     radius,
     controlStyle,
     className,
+    disabled,
   } = props;
   const { t } = useTranslation();
 
@@ -124,6 +127,7 @@ export function ValueChips(props: ValueChipsProps) {
       radius={radius}
       controlStyle={controlStyle}
       className={className}
+      disabled={disabled}
     />
   );
 }

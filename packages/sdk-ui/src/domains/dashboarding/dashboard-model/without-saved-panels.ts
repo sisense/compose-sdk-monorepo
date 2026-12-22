@@ -5,25 +5,28 @@ import type { SpecificWidgetOptions, WidgetsOptions } from './types.js';
 
 type PartialDtoOptions = NonNullable<SpecificWidgetOptions['partialDtoOptions']>;
 
-/** Widget options `T` without the saved panels snapshot (`partialDtoOptions.panels` and `type`). */
+/**
+ * Widget options `T` without the saved panels snapshot (`partialDtoOptions.panels`, `type`,
+ * `metadata` and `filters`).
+ */
 type WithoutSavedPanels<T> = Omit<T, 'partialDtoOptions'> & {
-  partialDtoOptions?: Omit<PartialDtoOptions, 'panels' | 'type'>;
+  partialDtoOptions?: Omit<PartialDtoOptions, 'panels' | 'type' | 'metadata' | 'filters'>;
 };
 
 /**
- * Removes the saved panels snapshot (`panels` and the `type` it belongs to) from a widget's
- * options, for output that is not written back to Fusion (generated code, dashboard JSON).
- * A `partialDtoOptions` left empty is dropped too.
+ * Removes the saved panels snapshot (`panels`, the `type` it belongs to, the saved
+ * `metadata` and `filters`) from a widget's options, for output that is not written back to Fusion (generated
+ * code, dashboard JSON). A `partialDtoOptions` left empty is dropped too.
  *
  * @param options - The widget's dashboard-level options.
- * @returns The options without `partialDtoOptions.panels` and `partialDtoOptions.type`.
+ * @returns The options without `partialDtoOptions.panels`, `type`, `metadata` and `filters`.
  */
 export function withoutSavedPanels<T extends Pick<SpecificWidgetOptions, 'partialDtoOptions'>>(
   options: T,
 ): WithoutSavedPanels<T> {
   if (!options.partialDtoOptions) return options;
-  const { panels, type, ...partialDtoOptions } = options.partialDtoOptions;
-  if (panels === undefined && type === undefined) return options;
+  const { panels, type, metadata, filters, ...partialDtoOptions } = options.partialDtoOptions;
+  if ([panels, type, metadata, filters].every((value) => value === undefined)) return options;
   if (Object.keys(partialDtoOptions).length > 0) return { ...options, partialDtoOptions };
   const { partialDtoOptions: emptied, ...rest } = options;
   void emptied;

@@ -1,6 +1,13 @@
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-export default function MessageIcon({ theme }: Themable) {
+/**
+ * Paper-plane icon for the send-message button, drawn in the theme AI chat icon color.
+ *
+ * @param props - Theme settings used to color the icon.
+ * @returns The icon as an SVG element.
+ */
+export default function MessageIcon(props: Themable) {
+  const { theme } = props;
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path

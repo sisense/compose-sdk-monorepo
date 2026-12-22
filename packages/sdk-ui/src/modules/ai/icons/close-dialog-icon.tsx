@@ -1,4 +1,15 @@
-export default function CloseDialogIcon({ fillColor = '#262E3D' }: { fillColor?: string }) {
+type CloseDialogIconProps = {
+  fillColor?: string;
+};
+
+/**
+ * Circled cross icon for closing a dialog.
+ *
+ * @param props - The cross color; defaults to dark gray.
+ * @returns The icon as an SVG element.
+ */
+export default function CloseDialogIcon(props: CloseDialogIconProps) {
+  const { fillColor = '#262E3D' } = props;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none">
       <rect x="1" y="1" width="28" height="28" rx="14" stroke="#9EA2AB" />

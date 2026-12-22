@@ -100,7 +100,12 @@ describe('labels-spacing', () => {
         });
 
         test('should handle null totalLabelRotation (defaults to 0)', () => {
-          const designOptions = createMockDesignOptions(true, 'stack100', null as any);
+          // Invalid on purpose: the rotation is optional, not nullable.
+          const designOptions = createMockDesignOptions(
+            true,
+            'stack100',
+            null as unknown as number,
+          );
           const result = getBarChartSpacingForTotalLabels(designOptions);
 
           expect(result).toEqual({

@@ -13,7 +13,13 @@ export const isElementStateColors = (
   return typeof value === 'object' && value !== null && 'default' in value;
 };
 
-/** Returns the color for an element state, falling back to the default color. */
+/**
+ * Returns the color for an element state, falling back to the default color.
+ *
+ * @param value - A single color, or colors per element state.
+ * @param state - The element state.
+ * @returns The color for the state, or `value` itself when it is a single color.
+ */
 export const getElementStateColor = (
   value: string | ElementStateColors,
   state: ElementStates,

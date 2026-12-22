@@ -4,7 +4,6 @@ import {
   isNumber as isNumberType,
   MetadataTypes,
 } from '@sisense/sdk-data';
-import isDate from 'lodash-es/isDate';
 
 import { formatDateValue } from '@/domains/query-execution/core/date-formats/index.js';
 import type { SisenseChartDataPoint } from '@/domains/visualizations/components/chart/components/sisense-chart/types';
@@ -38,7 +37,7 @@ import {
   getCompleteNumberFormatConfig,
 } from './translations/number-format-config.js';
 
-type FormatterFn = (value: any) => string;
+type FormatterFn = (value: number | string | Date) => string;
 
 // todo: move all formatters related logic into a single place
 /**
@@ -51,14 +50,13 @@ type FormatterFn = (value: any) => string;
  */
 export function createFormatter(dataOption: StyledColumn | StyledMeasureColumn) {
   const type = 'type' in dataOption.column ? dataOption.column.type : 'numeric';
-  let formatter: FormatterFn = (value: number | string | Date) => `${value}`;
+  let formatter: FormatterFn = (value) => `${value}`;
 
   if (isNumberType(type)) {
     const numberFormatConfig = getCompleteNumberFormatConfig(
       dataOption && 'numberFormatConfig' in dataOption ? dataOption.numberFormatConfig : undefined,
     );
-    formatter = (value: number | string) =>
-      applyFormatPlainText(numberFormatConfig, parseFloat(`${value}`));
+    formatter = (value) => applyFormatPlainText(numberFormatConfig, parseFloat(`${value}`));
   }
 
   if (isDatetimeType(type)) {
@@ -67,8 +65,13 @@ export function createFormatter(dataOption: StyledColumn | StyledMeasureColumn) 
       getDefaultDateFormat(getDataOptionGranularity(dataOption as StyledColumn));
     // todo: connect "app?.settings.locale" and "app?.settings.dateConfig" configurations
     const dateFormatter = (date: Date, format: string) => formatDateValue(date, format);
-    formatter = (value: Date | string) =>
-      formatDatetimeString(isDate(value) ? value.toISOString() : value, dateFormatter, dateFormat);
+    // Highcharts can hand a datetime category over as a timestamp.
+    formatter = (value) =>
+      formatDatetimeString(
+        typeof value === 'string' ? value : new Date(value).toISOString(),
+        dateFormatter,
+        dateFormat,
+      );
   }
 
   return (value?: number | string | Date) => {
@@ -100,6 +103,32 @@ export function getDataPointMetadata(
   };
 }
 
+/**
+ * Builds a data point entry, or `undefined` when the point has no value for the data option.
+ *
+ * @param dataOption - The data option the entry is for.
+ * @param value - The raw value of the point for the data option. Optional.
+ * @param getDisplayValue - Turns the value into the entry's display value.
+ * @returns The entry, or `undefined` when there is no value.
+ */
+function toDataPointEntry<V extends string | number>(
+  dataOption: StyledColumn | StyledMeasureColumn,
+  value: V | undefined,
+  getDisplayValue: (value: V) => string | undefined,
+): DataPointEntry | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  return {
+    ...getDataPointMetadata(dataOption),
+    value,
+    displayValue: getDisplayValue(value),
+  };
+}
+
+const isDataPointEntry = (entry: DataPointEntry | undefined): entry is DataPointEntry =>
+  entry !== undefined;
+
 const getBaseCartesianDataPoint = (point: HighchartsPoint): DataPoint => ({
   value: point.custom?.rawValue,
   categoryValue: point.custom?.xValue?.[0],
@@ -111,14 +140,11 @@ const getCartesianDataPoint = (
   point: HighchartsPoint,
   dataOptions: CartesianChartDataOptionsInternal,
 ): DataPoint => {
-  const categoryEntries: DataPointEntry[] = dataOptions.x.map((item, index) => {
-    const value = point.custom?.xValue?.[index];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const categoryEntries: DataPointEntry[] = dataOptions.x
+    .map((item, index) =>
+      toDataPointEntry(item, point.custom?.xValue?.[index], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const hasMultipleValues = dataOptions.y.length >= 2;
   const valueEntries: DataPointEntry[] = dataOptions.y
@@ -132,14 +158,11 @@ const getCartesianDataPoint = (
       };
     });
 
-  const breakByEntries: DataPointEntry[] = dataOptions.breakBy.map((item) => {
-    const value = point.series?.options.custom?.rawValue?.[0];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const breakByEntries: DataPointEntry[] = dataOptions.breakBy
+    .map((item) =>
+      toDataPointEntry(item, point.series?.options.custom?.rawValue?.[0], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const entries = {
     category: categoryEntries,
@@ -157,38 +180,30 @@ const getRangeDataPoint = (
   point: HighchartsPoint,
   dataOptions: RangeChartDataOptionsInternal,
 ): DataPoint => {
-  const categoryEntries: DataPointEntry[] = dataOptions.x.map((item, index) => {
-    const value = point.custom?.xValue?.[index];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const categoryEntries: DataPointEntry[] = dataOptions.x
+    .map((item, index) =>
+      toDataPointEntry(item, point.custom?.xValue?.[index], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const hasMultipleValues = dataOptions.rangeValues.length >= 2;
   const valueEntries: DataPointEntry[] = dataOptions.rangeValues
     .filter((item, index) => !hasMultipleValues || point.series.index === index)
     .flatMap((item) => {
-      return item.map((boundItem, boundIndex) => {
-        const isLowerBound = boundIndex === 0;
-        const value = isLowerBound ? point.options?.low : point.options?.high;
-        return {
-          ...getDataPointMetadata(boundItem),
-          value,
-          displayValue: createFormatter(boundItem)(value),
-        } as DataPointEntry;
-      });
+      return item
+        .map((boundItem, boundIndex) => {
+          const isLowerBound = boundIndex === 0;
+          const value = isLowerBound ? point.options?.low : point.options?.high;
+          return toDataPointEntry(boundItem, value, createFormatter(boundItem));
+        })
+        .filter(isDataPointEntry);
     });
 
-  const breakByEntries: DataPointEntry[] = dataOptions.breakBy.map((item) => {
-    const value = point.series?.options.custom?.rawValue?.[0];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const breakByEntries: DataPointEntry[] = dataOptions.breakBy
+    .map((item) =>
+      toDataPointEntry(item, point.series?.options.custom?.rawValue?.[0], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const entries = {
     category: categoryEntries,
@@ -209,49 +224,51 @@ const getScatterDataPoint = (
   const entries: NonNullable<ScatterDataPoint['entries']> = {};
 
   if (dataOptions.x) {
-    const value = point.custom.maskedX;
-    entries.x = {
-      ...getDataPointMetadata(dataOptions.x),
-      value,
+    const entry = toDataPointEntry(
+      dataOptions.x,
+      point.custom.maskedX,
       // todo: add formatter after fixing scatter option to contain raw value.
-      displayValue: value,
-    } as DataPointEntry;
+      (value) => value,
+    );
+    if (entry) {
+      entries.x = entry;
+    }
   }
 
   if (dataOptions.y) {
-    const value = point.custom.maskedY;
-    entries.y = {
-      ...getDataPointMetadata(dataOptions.y),
-      value,
-      displayValue: value,
-    } as DataPointEntry;
+    const entry = toDataPointEntry(dataOptions.y, point.custom.maskedY, (value) => value);
+    if (entry) {
+      entries.y = entry;
+    }
   }
 
   if (dataOptions.breakByPoint) {
-    const value = point.custom?.maskedBreakByPoint;
-    entries.breakByPoint = {
-      ...getDataPointMetadata(dataOptions.breakByPoint),
-      value: point.custom?.maskedBreakByPoint,
-      displayValue: value,
-    } as DataPointEntry;
+    const entry = toDataPointEntry(
+      dataOptions.breakByPoint,
+      point.custom?.maskedBreakByPoint,
+      (value) => value,
+    );
+    if (entry) {
+      entries.breakByPoint = entry;
+    }
   }
 
   if (dataOptions.breakByColor) {
-    const value = point.custom?.maskedBreakByColor;
-    entries.breakByColor = {
-      ...getDataPointMetadata(dataOptions.breakByColor),
-      value,
-      displayValue: value,
-    } as DataPointEntry;
+    const entry = toDataPointEntry(
+      dataOptions.breakByColor,
+      point.custom?.maskedBreakByColor,
+      (value) => value,
+    );
+    if (entry) {
+      entries.breakByColor = entry;
+    }
   }
 
   if (dataOptions.size) {
-    const value = point.custom.maskedSize;
-    entries.size = {
-      ...getDataPointMetadata(dataOptions.size),
-      value,
-      displayValue: value,
-    } as DataPointEntry;
+    const entry = toDataPointEntry(dataOptions.size, point.custom.maskedSize, (value) => value);
+    if (entry) {
+      entries.size = entry;
+    }
   }
 
   return {
@@ -268,14 +285,11 @@ const getFunnelDataPoint = (
   point: HighchartsPoint,
   dataOptions: CategoricalChartDataOptionsInternal,
 ): DataPoint => {
-  const categoryEntries: DataPointEntry[] = dataOptions.breakBy.map((item, index) => {
-    const value = point.custom?.xValue?.[index];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const categoryEntries: DataPointEntry[] = dataOptions.breakBy
+    .map((item, index) =>
+      toDataPointEntry(item, point.custom?.xValue?.[index], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const valueEntries: DataPointEntry[] = dataOptions.y.map((item) => {
     const value = point.custom?.rawValue;
@@ -303,14 +317,11 @@ const getPieDataPoint = (
   point: HighchartsPoint,
   dataOptions: CategoricalChartDataOptionsInternal,
 ): DataPoint => {
-  const categoryEntries: DataPointEntry[] = dataOptions.breakBy.map((item, index) => {
-    const value = point.custom?.xValue?.[index];
-    return {
-      ...getDataPointMetadata(item),
-      value,
-      displayValue: createFormatter(item)(value),
-    } as DataPointEntry;
-  });
+  const categoryEntries: DataPointEntry[] = dataOptions.breakBy
+    .map((item, index) =>
+      toDataPointEntry(item, point.custom?.xValue?.[index], createFormatter(item)),
+    )
+    .filter(isDataPointEntry);
 
   const hasMultipleValues = dataOptions.y.length >= 2;
   const valueEntries: DataPointEntry[] = dataOptions.y
@@ -339,32 +350,26 @@ const getTreemapDataPoint = (
   point: HighchartsPoint,
   dataOptions: CategoricalChartDataOptionsInternal,
 ): DataPoint => {
-  const pointLevel = point.options.custom.level!;
+  const pointLevel = point.options.custom.level;
   const isParent = pointLevel !== point.options.custom.levelsCount;
 
   const categoryEntries: DataPointEntry[] = dataOptions.breakBy
     .slice(0, pointLevel)
     .map((item, index) => {
       const value = isParent ? point.custom?.rawValues?.[index] : point.custom?.xValue?.[index];
-      return {
-        ...getDataPointMetadata(item),
-        value,
-        // todo: add formatter after fixing formatting on chart UI level. Currently it aligned.
-        displayValue: value,
-      } as DataPointEntry;
-    });
+      // todo: add formatter after fixing formatting on chart UI level. Currently it aligned.
+      return toDataPointEntry(item, value, String);
+    })
+    .filter(isDataPointEntry);
 
   const hasMultipleValues = dataOptions.y.length >= 2;
   const valueEntries: DataPointEntry[] = dataOptions.y
     .filter((item, index) => !hasMultipleValues || point.series.index === index)
     .map((item) => {
       const value = isParent ? point.value : point.custom?.rawValue;
-      return {
-        ...getDataPointMetadata(item),
-        value,
-        displayValue: createFormatter(item)(value),
-      } as DataPointEntry;
-    });
+      return toDataPointEntry(item, value, createFormatter(item));
+    })
+    .filter(isDataPointEntry);
 
   const entries = {
     category: categoryEntries,
@@ -382,29 +387,27 @@ const getBoxplotDataPoint = (
   dataOptions: BoxplotChartDataOptionsInternal,
 ): BoxplotDataPoint => {
   const isOutlierPoint = point.series.type === 'scatter';
-  const entries = {} as NonNullable<BoxplotDataPoint['entries']>;
+  const entries: NonNullable<BoxplotDataPoint['entries']> = {
+    category: [],
+    value: [],
+    outliers: [],
+  };
 
   if (isOutlierPoint) {
     const value = point.options.y;
-    entries.value = [
-      {
-        ...getDataPointMetadata(dataOptions.outliers!),
-        value,
-        displayValue: createFormatter(dataOptions.outliers!)(value),
-      } as DataPointEntry,
-    ];
+    const { outliers } = dataOptions;
+    if (!outliers) {
+      throw new Error('Boxplot outlier point has no outliers data option');
+    }
+    entries.value = [toDataPointEntry(outliers, value, createFormatter(outliers))].filter(
+      isDataPointEntry,
+    );
   } else {
     const toValueEntry = (
       option: StyledMeasureColumn | undefined,
       raw: number | undefined,
     ): DataPointEntry | undefined =>
-      option
-        ? ({
-            ...getDataPointMetadata(option),
-            value: raw,
-            displayValue: createFormatter(option)(raw),
-          } as DataPointEntry)
-        : undefined;
+      option ? toDataPointEntry(option, raw, createFormatter(option)) : undefined;
 
     entries.value = [
       toValueEntry(dataOptions.boxMin, point.options.q1),
@@ -412,18 +415,14 @@ const getBoxplotDataPoint = (
       toValueEntry(dataOptions.boxMax, point.options.q3),
       toValueEntry(dataOptions.whiskerMin, point.options.low),
       toValueEntry(dataOptions.whiskerMax, point.options.high),
-    ].filter((e): e is DataPointEntry => e !== undefined);
+    ].filter(isDataPointEntry);
   }
 
   if (dataOptions.category) {
     const value = point.custom.xValue?.[0];
     entries.category = [
-      {
-        ...getDataPointMetadata(dataOptions.category),
-        value,
-        displayValue: createFormatter(dataOptions.category)(value),
-      } as DataPointEntry,
-    ];
+      toDataPointEntry(dataOptions.category, value, createFormatter(dataOptions.category)),
+    ].filter(isDataPointEntry);
   }
 
   return {
@@ -443,9 +442,10 @@ const getCalendarHeatmapDataPoint = (
   point: HighchartsPoint,
   dataOptions: CalendarHeatmapChartDataOptionsInternal,
 ): CalendarHeatmapDataPoint => {
-  const date = new Date(point.options.date!);
-  const dateString = point.options.dateString!;
-  const value = point.options.value!;
+  // The calendar heatmap series builder sets `date` and `dateString` on every point.
+  const date = new Date(point.options.date ?? NaN);
+  const dateString = point.options.dateString ?? '';
+  const value = point.options.value;
 
   const dateEntry: DataPointEntry = {
     ...getDataPointMetadata(dataOptions.date),

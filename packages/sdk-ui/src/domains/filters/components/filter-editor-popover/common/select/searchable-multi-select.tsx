@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -62,7 +62,14 @@ type SearchableMultiSelectProps<Value> = Styleable & {
   allItemsLoaded?: boolean;
 };
 
-/** Multi-select dropdown with search. */
+/**
+ * Multi-select dropdown with search.
+ *
+ * @param props - The items and selected values, `onChange` with the new selection, the
+ *   field's width, placeholder and `className`, the search toggle and its `onSearchUpdate`,
+ *   and the list's scroll callback, loader and `allItemsLoaded` flag.
+ * @returns The select field, with its search input and the dropdown of checkable items.
+ */
 export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSelectProps<Value>) {
   const {
     items,
@@ -79,7 +86,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const [open, setOpen] = useState(false);
-  const selectElementRef = useRef<HTMLDivElement | null>(null);
+  const [selectElement, setSelectElement] = useState<HTMLDivElement | null>(null);
   const values = useMemo(() => props.values || [], [props.values]);
 
   const handleItemSelect = useCallback(
@@ -135,7 +142,7 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
       <SelectRoot width={width} className={className}>
         <SelectAnchor>
           <SelectField
-            ref={selectElementRef}
+            ref={setSelectElement}
             focus={open}
             onClick={onContainerClick}
             theme={themeSettings}
@@ -169,14 +176,14 @@ export function SearchableMultiSelect<Value = unknown>(props: SearchableMultiSel
         </SelectAnchor>
         <Popper
           open={open}
-          anchorEl={selectElementRef.current}
+          anchorEl={selectElement}
           onClose={onClose}
           style={{ maxHeight: 300 }}
           preventClickPropagation={true}
         >
           <AnchoredSearchableSelectContent
             theme={themeSettings}
-            anchorWidth={selectElementRef.current?.clientWidth}
+            anchorWidth={selectElement?.clientWidth}
             data-testid="csdk-searchable-multi-select-content"
             aria-label="Searchable multi-select content"
           >

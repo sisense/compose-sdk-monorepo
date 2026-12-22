@@ -37,10 +37,16 @@ type Props = {
   borderWidth?: number;
   borderColor?: string;
   fontFamily?: string;
+  /** Font size of the cell text, in pixels; the stylesheet default when not set. */
+  fontSize?: number;
   textColor?: string;
   backgroundColor?: string;
   fillColor?: string;
   additionalFillColor?: string;
+  /** Fill of alternate rows; `fillColor` when not set. */
+  alternatingRowsFillColor?: string;
+  /** Fill of alternate columns; `fillColor` when not set. */
+  alternatingColumnsFillColor?: string;
   fillOptions?: PivotFillOptionsProps;
   scrollBarsMargin?: number;
   isAutoHeight: boolean;
@@ -85,12 +91,16 @@ type Props = {
   activePage: number;
   isAllDataLoaded?: boolean;
   allowHtml?: boolean;
+  /** Sanitize cell HTML before it is rendered (see PivotCell). */
+  sanitizeHtml?: boolean;
   paginationOptions?: PaginationOptions;
   onPageChange?: (change: { selected: number }) => void;
   isSelectedMode?: boolean;
   rowHeight?: number;
   imageColumns?: Array<number>;
   fallbackImageUrl?: string;
+  /** Sanitizes cell HTML in place of DOMPurify (see PivotCell). */
+  htmlSanitizer?: (html: string) => string;
   addCellDomReadyPromise?: (defer?: Defer) => void;
   removeCellDomReadyPromise?: (defer?: Defer) => void;
   onItemsPerPageChange?: (itemsPerPage: number) => void;
@@ -100,6 +110,47 @@ type State = {
   pivotHeight: number;
   pivotTableHeight?: number;
   paginationPanelHeight?: number;
+  /** The user picked a rows-per-page value, so the selector stays to let them pick another */
+  isItemsPerPageChanged: boolean;
+};
+
+/**
+ * Tells whether the pagination panel is shown.
+ *
+ * The panel is hidden when all rows fit on one page. After the user picks a rows-per-page value
+ * that leaves one page, the panel stays (only the rows-per-page selector, no page buttons) while a
+ * smaller option would still split the rows, so the user can pick a smaller value again. When the
+ * rows-per-page select is always shown on its own for one page, that select is used instead.
+ *
+ * @param props - pagination related props of the pivot
+ * @param isItemsPerPageChanged - whether the user picked a rows-per-page value
+ * @returns `true` if the pagination panel is shown
+ * @internal
+ */
+export const isPaginationPanelShown = (
+  props: Pick<
+    Props,
+    | 'isPaginated'
+    | 'itemsCount'
+    | 'itemsPerPage'
+    | 'itemsPerPageOptions'
+    | 'alwaysShowItemsPerPageSelect'
+  >,
+  isItemsPerPageChanged: boolean,
+): boolean => {
+  const { isPaginated, itemsCount, itemsPerPage, itemsPerPageOptions = [] } = props;
+  if (!isPaginated) {
+    return false;
+  }
+  const isSinglePage = itemsCount <= itemsPerPage;
+  if (!isSinglePage) {
+    return true;
+  }
+  const canChangeItemsPerPage =
+    isItemsPerPageChanged &&
+    itemsPerPageOptions.length > 0 &&
+    itemsCount > Math.min(...itemsPerPageOptions);
+  return canChangeItemsPerPage && !props.alwaysShowItemsPerPageSelect;
 };
 
 export class Pivot extends React.PureComponent<Props, State> implements PivotI {
@@ -150,6 +201,7 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
 
     this.state = {
       pivotHeight: props.height,
+      isItemsPerPageChanged: false,
     };
   }
 
@@ -175,19 +227,33 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
       typeof changedProps.isAutoHeight !== 'undefined' ||
       typeof changedProps.isPaginated !== 'undefined' ||
       typeof changedProps.itemsCount !== 'undefined' ||
-      typeof changedProps.itemsPerPage !== 'undefined'
+      typeof changedProps.itemsPerPage !== 'undefined' ||
+      typeof changedProps.itemsPerPageOptions !== 'undefined' ||
+      typeof changedProps.alwaysShowItemsPerPageSelect !== 'undefined'
     ) {
       this.setState({
-        pivotHeight: this.calculatePivotHeight({
-          isAutoHeight: nextProps.isAutoHeight,
-          holderHeight: nextProps.height,
-        }),
+        pivotHeight: this.calculatePivotHeight(
+          {
+            isAutoHeight: nextProps.isAutoHeight,
+            holderHeight: nextProps.height,
+          },
+          nextProps,
+        ),
       });
     }
   }
 
-  componentDidUpdate(): void {
+  componentDidUpdate(_prevProps: Props, prevState: State): void {
     const { onEmptyChange, onTotalHeightChange, scrollBarsMargin = 0 } = this.props;
+
+    // a rows-per-page pick reaches the state in the same render as the new page size, after
+    // the height was calculated for the new props: calculate it again with the pick
+    if (prevState.isItemsPerPageChanged !== this.state.isItemsPerPageChanged) {
+      const pivotHeight = this.calculatePivotHeight({});
+      if (pivotHeight !== this.state.pivotHeight) {
+        this.setState({ pivotHeight });
+      }
+    }
 
     if (onEmptyChange) {
       this.onEmptyChangeMemoizer({
@@ -202,7 +268,11 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
     }
 
     if (onTotalHeightChange) {
-      const { pivotTableHeight, paginationPanelHeight = 0 } = this.state;
+      const { pivotTableHeight, isItemsPerPageChanged } = this.state;
+      // the panel does not report a height when it unmounts: its last height counts only while shown
+      const paginationPanelHeight = isPaginationPanelShown(this.props, isItemsPerPageChanged)
+        ? this.state.paginationPanelHeight || 0
+        : 0;
       // Don't emit until the inner PivotTable has actually reported a height. Otherwise
       // unrelated state changes (e.g. pagination height set, or props re-computed) would
       // cause `componentDidUpdate` to emit `0 + 0 + scrollBarsMargin` as the total.
@@ -280,23 +350,30 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
    * @param {number} options.holderHeight - holder height
    * @param {number|null} options.pivotTableHeight - real pivot height
    * @param {number|null} options.paginationPanelHeight - pivot navigator height
+   * @param {Props} props - the props to calculate for: the next props while they are received
    * @returns {number} - final height
    * @private
    */
-  calculatePivotHeight({
-    isAutoHeight = this.props.isAutoHeight,
-    holderHeight = this.props.height,
-    pivotTableHeight = this.state.pivotTableHeight || 0,
-    paginationPanelHeight = this.state.paginationPanelHeight || 0,
-  }: {
-    isAutoHeight?: boolean;
-    holderHeight?: number;
-    pivotTableHeight?: number;
-    paginationPanelHeight?: number;
-  }): number {
-    const { scrollBarsMargin = 0, itemsPerPage, itemsCount } = this.props;
+  calculatePivotHeight(
+    {
+      isAutoHeight = this.props.isAutoHeight,
+      holderHeight = this.props.height,
+      pivotTableHeight = this.state.pivotTableHeight || 0,
+      paginationPanelHeight = this.state.paginationPanelHeight || 0,
+    }: {
+      isAutoHeight?: boolean;
+      holderHeight?: number;
+      pivotTableHeight?: number;
+      paginationPanelHeight?: number;
+    },
+    props: Props = this.props,
+  ): number {
+    const { scrollBarsMargin = 0, itemsPerPage, itemsCount } = props;
     const isSinglePage = itemsCount <= itemsPerPage;
-    const initialHeight = isSinglePage ? holderHeight : holderHeight - paginationPanelHeight;
+    // the panel can stay on one page after the user picked a rows-per-page value
+    const reservesPanelHeight =
+      !isSinglePage || isPaginationPanelShown(props, this.state.isItemsPerPageChanged);
+    const initialHeight = reservesPanelHeight ? holderHeight - paginationPanelHeight : holderHeight;
     const initialAutoHeight = initialHeight ? initialHeight - scrollBarsMargin : 1;
     return isAutoHeight ? pivotTableHeight || initialAutoHeight : initialHeight;
   }
@@ -352,6 +429,14 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
     });
   };
 
+  onItemsPerPageChange = (itemsPerPage: number): void => {
+    this.setState({ isItemsPerPageChanged: true });
+    const { onItemsPerPageChange } = this.props;
+    if (onItemsPerPageChange) {
+      onItemsPerPageChange(itemsPerPage);
+    }
+  };
+
   onTableTotalSizeChange = (pivotTableHeight: number): void => {
     this.setState({
       pivotTableHeight,
@@ -382,10 +467,13 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
     const {
       className,
       fontFamily,
+      fontSize,
       textColor,
       backgroundColor,
       fillColor,
       additionalFillColor,
+      alternatingRowsFillColor,
+      alternatingColumnsFillColor,
       fillOptions,
       navigationPrimaryColor,
       navigationSecondaryColor,
@@ -415,19 +503,22 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
       onItemsPerPageChange,
       ...rest
     } = this.props;
-    const { pivotHeight } = this.state;
+    const { pivotHeight, isItemsPerPageChanged } = this.state;
     const isSinglePage = itemsCount <= itemsPerPage;
     const showOverlayItemsPerPageSelect = isSinglePage && alwaysShowItemsPerPageSelect;
-    const showPaginationPanel = isPaginated && !isSinglePage;
+    const showPaginationPanel = isPaginationPanelShown(this.props, isItemsPerPageChanged);
 
     return (
       <EmotionCacheProvider>
         <PivotStylingWrapper
           fontFamily={fontFamily}
+          fontSize={fontSize}
           textColor={textColor}
           backgroundColor={backgroundColor}
           fillColor={fillColor}
           additionalFillColor={additionalFillColor}
+          alternatingRowsFillColor={alternatingRowsFillColor}
+          alternatingColumnsFillColor={alternatingColumnsFillColor}
           fillOptions={fillOptions}
           navigationPrimaryColor={navigationPrimaryColor}
           navigationSecondaryColor={navigationSecondaryColor}
@@ -491,7 +582,7 @@ export class Pivot extends React.PureComponent<Props, State> implements PivotI {
                 itemsCount={itemsCount}
                 itemsPerPage={itemsPerPage}
                 itemsPerPageOptions={itemsPerPageOptions}
-                onItemsPerPageChange={onItemsPerPageChange}
+                onItemsPerPageChange={this.onItemsPerPageChange}
                 options={paginationOptions}
                 totalItemsCount={totalItemsCount}
                 limitReached={limitReached}

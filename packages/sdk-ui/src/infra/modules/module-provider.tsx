@@ -19,11 +19,14 @@ export interface ModuleProviderProps {
 
 /**
  * Registers the given modules and makes the API registry available to the children.
+ *
+ * @param props - Component props.
+ * @returns The children inside the modules context and the providers of the registered modules.
  */
-export const ModuleProvider: FunctionComponent<PropsWithChildren<ModuleProviderProps>> = ({
-  modules,
-  children,
-}) => {
+export const ModuleProvider: FunctionComponent<PropsWithChildren<ModuleProviderProps>> = (
+  props,
+) => {
+  const { modules, children } = props;
   const { apiRegistry } = useMemo(() => buildModuleRegistry(modules), [modules]);
 
   return (

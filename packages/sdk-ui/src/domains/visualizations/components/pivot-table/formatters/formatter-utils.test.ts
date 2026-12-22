@@ -1,7 +1,10 @@
 import type { JaqlPanel } from '@sisense/sdk-pivot-query-client';
 import type { PivotDataNode, PivotTreeNode } from '@sisense/sdk-pivot-ui';
 
-import type { PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type {
+  AnyColumn,
+  PivotTableDataOptionsInternal,
+} from '@/domains/visualizations/core/chart-data-options/types.js';
 
 import {
   applyCellFormattingResult,
@@ -53,11 +56,11 @@ describe('formatter-utils', () => {
 
   describe('createUnifiedDataCellFormatter', () => {
     const mockDataOptions = {} as PivotTableDataOptionsInternal;
-    const mockDataOption = { type: 'measure' };
+    const mockDataOption = { type: 'measure' } as AnyColumn;
     const mockId = 'test-id';
 
     beforeEach(() => {
-      getPivotDataOptionByJaqlIndexMock.mockReturnValue(mockDataOption as any);
+      getPivotDataOptionByJaqlIndexMock.mockReturnValue(mockDataOption);
       getPivotDataOptionIdByJaqlIndexMock.mockReturnValue(mockId);
     });
 
@@ -141,11 +144,11 @@ describe('formatter-utils', () => {
 
   describe('createUnifiedHeaderCellFormatter', () => {
     const mockDataOptions = {} as PivotTableDataOptionsInternal;
-    const mockDataOption = { type: 'dimension' };
+    const mockDataOption = { type: 'dimension' } as AnyColumn;
     const mockId = 'header-id';
 
     beforeEach(() => {
-      getPivotDataOptionByJaqlIndexMock.mockReturnValue(mockDataOption as any);
+      getPivotDataOptionByJaqlIndexMock.mockReturnValue(mockDataOption);
       getPivotDataOptionIdByJaqlIndexMock.mockReturnValue(mockId);
     });
 
@@ -201,7 +204,8 @@ describe('formatter-utils', () => {
     it('should not apply formatting when result is not an object', () => {
       const customFormatter: CustomHeaderCellFormatter = vi
         .fn()
-        .mockReturnValue('string result' as any);
+        // Invalid on purpose: a formatter that returns a non-object result.
+        .mockReturnValue('string result');
       const unifiedFormatter = createUnifiedHeaderCellFormatter(customFormatter, mockDataOptions);
 
       const cell = { content: 'original header' } as PivotTreeNode;

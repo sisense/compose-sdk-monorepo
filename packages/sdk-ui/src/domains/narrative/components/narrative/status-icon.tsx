@@ -1,5 +1,7 @@
 import type { NarrativeInsightStatus } from './types.js';
 
+type NarrativeStatusIconProps = { status: NarrativeInsightStatus };
+
 /**
  * Glyph outlines exported from the reference design, one entry per status.
  */
@@ -21,11 +23,11 @@ const STATUS_GLYPHS: Record<NarrativeInsightStatus, readonly string[]> = {
 /**
  * Renders the status mark for a narrative insight. Coloured via `currentColor`; decorative, so hidden
  * from assistive technology.
- * @param props - Component props.
- * @param props.status - The insight status the mark stands for.
+ * @param props - Component props: the insight `status` the mark stands for.
  * @returns The status glyph.
  */
-export function NarrativeStatusIcon({ status }: { status: NarrativeInsightStatus }) {
+export function NarrativeStatusIcon(props: NarrativeStatusIconProps) {
+  const { status } = props;
   return (
     <svg
       width={16}

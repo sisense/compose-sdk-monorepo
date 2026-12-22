@@ -427,18 +427,27 @@ export function withSavedPanels(saved: readonly Panel[]): (written: Panel[]) => 
 }
 
 /**
- * Takes the saved panels snapshot of a widget DTO: its panels without `filters` and the DTO
- * `type` they belong to, as stored in `partialDtoOptions`.
+ * Takes the saved panels snapshot of a widget DTO: its panels without `filters`, the DTO
+ * `type` they belong to and, when it has any, the items of its `filters` panel and the rest of
+ * its `metadata` but `ignore`, as stored in `partialDtoOptions`.
  *
  * @param widgetDto - The widget DTO, as loaded or as written.
- * @returns The `panels` and `type` of the snapshot.
+ * @returns The `panels`, `type`, `filters` and `metadata` of the snapshot.
  */
 export function panelsSnapshotOf(
   widgetDto: Pick<WidgetDto, 'type' | 'metadata'>,
-): Required<Pick<NonNullable<SpecificWidgetOptions['partialDtoOptions']>, 'panels' | 'type'>> {
+): Required<Pick<NonNullable<SpecificWidgetOptions['partialDtoOptions']>, 'panels' | 'type'>> &
+  Pick<NonNullable<SpecificWidgetOptions['partialDtoOptions']>, 'metadata' | 'filters'> {
+  const { panels = [], ignore, ...metadata } = widgetDto.metadata;
+  void ignore;
+  const filters = panels
+    .filter((panel) => panel.name === FILTERS_PANEL_NAME)
+    .flatMap((panel) => panel.items);
   return {
-    panels: (widgetDto.metadata.panels ?? []).filter((panel) => panel.name !== FILTERS_PANEL_NAME),
+    panels: panels.filter((panel) => panel.name !== FILTERS_PANEL_NAME),
     type: widgetDto.type,
+    ...(filters.length > 0 && { filters }),
+    ...(Object.keys(metadata).length > 0 && { metadata }),
   };
 }
 
@@ -452,8 +461,11 @@ export function panelsSnapshotOf(
 export function withPanelsSnapshotOf(
   widgetDto: Pick<WidgetDto, 'type' | 'metadata'>,
 ): (options?: SpecificWidgetOptions) => SpecificWidgetOptions {
-  return (options) => ({
-    ...options,
-    partialDtoOptions: { ...options?.partialDtoOptions, ...panelsSnapshotOf(widgetDto) },
-  });
+  return (options) => {
+    // a written DTO without saved filters or metadata leaves none from the previous snapshot
+    const { filters, metadata, ...kept } = options?.partialDtoOptions ?? {};
+    void filters;
+    void metadata;
+    return { ...options, partialDtoOptions: { ...kept, ...panelsSnapshotOf(widgetDto) } };
+  };
 }

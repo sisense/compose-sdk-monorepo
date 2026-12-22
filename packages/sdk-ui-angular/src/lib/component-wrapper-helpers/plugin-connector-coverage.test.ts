@@ -54,6 +54,10 @@ const calls = (node: ts.Node, name: string): boolean => {
   return found;
 };
 
+/** Whether a source calls the named function anywhere, read from its syntax tree. */
+const callsIn = (source: string, name: string): boolean =>
+  calls(ts.createSourceFile('scan.ts', source, ts.ScriptTarget.Latest, true), name);
+
 /** One place a source mounts a preact component through a `ComponentAdapter`. */
 interface MountSite {
   readonly attachesPluginConnector: boolean;
@@ -124,6 +128,15 @@ describe('the mount-site scan', () => {
     expect(site?.attachesPluginConnector).toBe(false);
   });
 
+  it('does not count a commented-out shared mount call as a call', () => {
+    expect(
+      callsIn('// injectTypedChartMount(this, LineChartPreact);', 'injectTypedChartMount'),
+    ).toBe(false);
+    expect(callsIn('injectTypedChartMount(this, LineChartPreact);', 'injectTypedChartMount')).toBe(
+      true,
+    );
+  });
+
   it('reads the whole connector list past unbalanced brackets inside string literals', () => {
     const [site] = mountSitesIn(
       [
@@ -140,14 +153,16 @@ describe('the mount-site scan', () => {
 });
 
 describe('the Angular wrapper attaches the plugin connector wherever it mounts a preact component', () => {
-  const mountSites = sourceFiles(SRC_DIR).flatMap((path) => {
+  /** Every source of the package, read once: its path relative to the source root, and its text. */
+  const sources = sourceFiles(SRC_DIR).map((path) => ({
+    file: relative(SRC_DIR, path).split('\\').join('/'),
     // eslint-disable-next-line security/detect-non-literal-fs-filename
-    const source = readFileSync(path, 'utf8');
-    return mountSitesIn(source).map((site) => ({
-      ...site,
-      file: relative(SRC_DIR, path).split('\\').join('/'),
-    }));
-  });
+    source: readFileSync(path, 'utf8'),
+  }));
+
+  const mountSites = sources.flatMap(({ file, source }) =>
+    mountSitesIn(source).map((site) => ({ ...site, file })),
+  );
 
   it('finds the mount sites of the components that render a widget host', () => {
     const files = mountSites.map(({ file }) => file);
@@ -160,6 +175,30 @@ describe('the Angular wrapper attaches the plugin connector wherever it mounts a
     expect(files).toContain('lib/components/widgets/widget-by-id.component.ts');
     // The dynamic renderer mounts a custom widget's own body.
     expect(files).toContain('lib/services/dynamic-renderer.service.ts');
+  });
+
+  // Every chart component of this package mounts a chart body, by one of two routes: the
+  // generic chart component mounts the public `Chart`, which is the one that still resolves a
+  // body in the registry, from the chart type given to it at run time; a typed chart component
+  // mounts the body of its own chart type through the shared typed chart mount, which is the
+  // mount site, and reaches no registry at all. Which body a typed component mounts is not read
+  // here — the rendering spec of the components pins that. The folder is read rather than listed, so
+  // a chart component added later is covered without touching this test.
+  it('mounts a chart body in every chart component, directly or through the shared typed mount', () => {
+    const files = new Set(mountSites.map(({ file }) => file));
+    const chartComponents = sources.filter(
+      ({ file }) => file.startsWith('lib/components/charts/') && !file.endsWith('/index.ts'),
+    );
+    const mountsOwnBody = ({ file, source }: (typeof chartComponents)[number]) =>
+      files.has(file) || callsIn(source, 'injectTypedChartMount');
+
+    expect(chartComponents.map(({ file }) => file)).toContain(
+      'lib/components/charts/chart.component.ts',
+    );
+    expect(files).toContain('lib/components/charts/chart.component.ts');
+    expect(
+      chartComponents.filter((entry) => !mountsOwnBody(entry)).map(({ file }) => file),
+    ).toEqual([]);
   });
 
   it('attaches the plugin connector at every mount site but the listed exceptions', () => {

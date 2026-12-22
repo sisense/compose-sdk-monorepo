@@ -28,6 +28,7 @@ import { SuggestionsWithIntro } from './suggestions';
 import { useChatSession } from './use-chat-session';
 import { useGetQueryRecommendationsInternal } from './use-get-query-recommendations';
 
+/** Props of {@link ChatBox}. */
 export type ChatBoxProps = {
   contextTitle: string;
   /** User-visible label of the context shown in the header; defaults to `contextTitle`. */
@@ -65,12 +66,14 @@ const FollowupQuestionsContainer = styled.div<Themable>`
   row-gap: ${({ theme }) => theme.aiChat.suggestions.gap};
 `;
 
-export default function ChatBox({
-  contextTitle,
-  contextLabel = contextTitle,
-  onGoBack,
-  contextDetails,
-}: ChatBoxProps) {
+/**
+ * Chat screen for one data topic: header, message history, suggestions and input.
+ *
+ * @param props - The data topic, its label and details, and the back handler.
+ * @returns The chat box.
+ */
+export default function ChatBox(props: ChatBoxProps) {
+  const { contextTitle, contextLabel = contextTitle, onGoBack, contextDetails } = props;
   const { t } = useTranslation();
   const {
     enableFollowupQuestions,
@@ -119,7 +122,8 @@ export default function ChatBox({
   };
 
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
-  const chatFooterRef = useRef<HTMLDivElement | null>(null);
+  // Held in state (via a callback ref) so the scroll-to-bottom button can anchor to it while rendering
+  const [chatFooterElement, setChatFooterElement] = useState<HTMLDivElement | null>(null);
 
   const handleScroll = () => {
     if (!chatContainerRef?.current) return;
@@ -185,7 +189,7 @@ export default function ChatBox({
       <ChatBody ref={chatContainerRef} theme={themeSettings} onScroll={handleScroll}>
         <ScrollToBottom
           isVisible={isScrollToBottomVisible}
-          anchorElement={chatFooterRef.current}
+          anchorElement={chatFooterElement}
           onClick={() => {
             chatContainerRef.current?.scroll({
               top: chatContainerRef.current?.scrollHeight,
@@ -227,7 +231,7 @@ export default function ChatBox({
         )}
       </ChatBody>
 
-      <ChatFooter ref={chatFooterRef} theme={themeSettings}>
+      <ChatFooter ref={setChatFooterElement} theme={themeSettings}>
         <ChatInput
           onSendMessage={sendMessage}
           disabled={isChatInputDisabled}

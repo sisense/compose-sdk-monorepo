@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Every overlay currently listening, oldest last-in-stack. Escape acts on the final
@@ -30,13 +30,17 @@ export function useDismiss<T extends HTMLElement>(active: boolean, onDismiss: ()
    * outside click — dismissing it the instant a reader touched it.
    */
   const overlayRef = useRef<HTMLDivElement>(null);
-  const token = useRef({}).current;
+  // This overlay's identity on the stack — one object for the component's whole life.
+  const [token] = useState(() => ({}));
   /* Read through a ref so the effect below depends on `active` alone. Keying it on the
      callback too meant a caller passing a fresh closure each render popped and re-pushed the
      token, moving this overlay to the top of the stack and handing it an Escape meant for the
-     one actually opened last. */
+     one actually opened last. Refreshed in a layout effect, which runs as the render commits
+     and before any listener below can hear an event. */
   const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
+  useLayoutEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
 
   useEffect(() => {
     if (!active) {

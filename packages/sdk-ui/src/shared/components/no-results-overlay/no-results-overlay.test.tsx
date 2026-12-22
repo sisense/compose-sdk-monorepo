@@ -95,6 +95,20 @@ describe('NoResultsOverlay', () => {
     expect(title).toHaveStyle({ color: 'rgb(112, 116, 125)' });
   });
 
+  it('renders icon only without title when isTitleVisible is false', async () => {
+    render(
+      <ThemeProvider skipTracking>
+        <NoResultsOverlay iconType="bar" isTitleVisible={false} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.queryByText('chartNoData')).not.toBeInTheDocument();
+    const img = await screen.findByRole('presentation');
+    expect(img).toHaveAttribute('src', noResultsImages.getNoResultOverlayImage('bar'));
+    expect(img).toHaveAttribute('alt', '');
+    expect(img).toHaveStyle({ filter: 'brightness(0.28)' });
+  });
+
   describe('NoResultsOverlay contrast (WCAG 2.1 AA)', () => {
     it.each([
       { isDark: false, label: 'light' },

@@ -101,13 +101,59 @@ describe('createCache', () => {
     expect(executionCounter).toBe(4);
   });
 
+  it('should keep the result of a call that was running when the cache was cleared out of the cache', async () => {
+    let resolveFirstCall: ((value: string) => void) | undefined;
+    const fnResolvedFromOutside = (param: number) => {
+      executionCounter++;
+      return executionCounter === 1
+        ? new Promise<string>((resolve) => {
+            resolveFirstCall = resolve;
+          })
+        : Promise.resolve(`fresh result of ${param}`);
+    };
+    const cachedFn = withCache(fnResolvedFromOutside);
+
+    const firstCall = cachedFn(1);
+    clearCache();
+    resolveFirstCall?.('result read before the clear');
+
+    expect(await firstCall).toBe('result read before the clear');
+    expect(await cachedFn(1)).toBe('fresh result of 1');
+    expect(executionCounter).toBe(2);
+  });
+
+  it('should keep the call that replaced a cleared one when the cleared one finishes', async () => {
+    const resolvers: ((value: string) => void)[] = [];
+    const fnResolvedFromOutside = () => {
+      executionCounter++;
+      return new Promise<string>((resolve) => {
+        resolvers.push(resolve);
+      });
+    };
+    const cachedFn = withCache(fnResolvedFromOutside);
+
+    const clearedCall = cachedFn(1);
+    clearCache();
+    const replacingCall = cachedFn(1);
+    resolvers[0]('stale result');
+    expect(await clearedCall).toBe('stale result');
+
+    const sharingCall = cachedFn(1);
+    resolvers[1]('fresh result');
+
+    expect(await replacingCall).toBe('fresh result');
+    expect(await sharingCall).toBe('fresh result');
+    expect(await cachedFn(1)).toBe('fresh result');
+    expect(executionCounter).toBe(2);
+  });
+
   it('should group simultaneous calls with the same params into a single execution', async () => {
     // Async function with external resolver
-    let resolvePromiseFromOutside: (value?: string) => void;
+    const outside: { resolvePromise?: (value?: string) => void } = {};
     const asyncFnWithExternalResolver = async () => {
       return new Promise((resolve) => {
         executionCounter++;
-        resolvePromiseFromOutside = resolve;
+        outside.resolvePromise = resolve;
       }).then(() => 'execution result');
     };
     const cachedFn = withCache(asyncFnWithExternalResolver);
@@ -117,7 +163,8 @@ describe('createCache', () => {
     const resultPromise2 = cachedFn(1);
 
     // Resolve the promise
-    resolvePromiseFromOutside!();
+    if (!outside.resolvePromise) throw new Error('promise resolver is missing');
+    outside.resolvePromise();
     const result = await resultPromise;
     const result2 = await resultPromise2;
 

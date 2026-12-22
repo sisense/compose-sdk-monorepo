@@ -1,5 +1,6 @@
 import type { TFunction } from '@sisense/sdk-common';
 import type { Filter } from '@sisense/sdk-data';
+import { isFilterRelations } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
 import {
@@ -44,6 +45,9 @@ export type ConnectWidgetToCommonFiltersParams = {
  * dashboard does: the filters it does not ignore become slice filters merged with its own, those
  * on an attribute it selects by become highlights, the relations among the dashboard filters
  * carry over, and its cross-filtering handlers and clear-selection item are wired to `setFilters`.
+ * A pivot that allows header filters and sets no `widgetFilters` gets its own `filters` as them,
+ * here rather than in the dashboard, so a host of `useCommonFilters` gets them too; one whose own
+ * filters are a relations tree gets header filtering turned off.
  * `useCommonFilters` renders with it; `withDashboardFilters` reads its filters. Props without data
  * options are returned as they are.
  *
@@ -102,6 +106,21 @@ export function connectWidgetToCommonFilters(
     commonFiltersConnectionProps.filters,
     initialWidgetProps.filters,
   );
+
+  // A pivot filtered from its headers edits its own filters, not the merged ones the query applies.
+  if (
+    connectedWidgetProps.widgetType === 'pivot' &&
+    connectedWidgetProps.allowHeaderFilters &&
+    connectedWidgetProps.widgetFilters === undefined
+  ) {
+    if (isFilterRelations(initialWidgetProps.filters)) {
+      // a header filter reports a flat list, which would replace the tree and drop its filters
+      connectedWidgetProps.allowHeaderFilters = false;
+    } else if (Array.isArray(initialWidgetProps.filters)) {
+      // the host's own filter objects, not the copies above: a header filter replaces one by its id
+      connectedWidgetProps.widgetFilters = initialWidgetProps.filters;
+    }
+  }
 
   if (commonFiltersConnectionProps.onDataPointClick) {
     registerDataPointClickHandler(

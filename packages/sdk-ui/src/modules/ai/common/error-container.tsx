@@ -31,7 +31,14 @@ const ActionButton = styled.div`
   cursor: pointer;
 `;
 
-export default function ErrorContainer({ text, action }: ErrorPageProps) {
+/**
+ * Centered error message with an exclamation mark icon and an optional action link.
+ *
+ * @param props - The error text and an optional action with its label and click handler.
+ * @returns The error container element.
+ */
+export default function ErrorContainer(props: ErrorPageProps) {
+  const { text, action } = props;
   const { themeSettings } = useThemeContext();
 
   return (

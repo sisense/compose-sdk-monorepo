@@ -70,8 +70,8 @@ of the whole widget. Hosts are per family, not per widget type: a new chart type
 type needs no entry.
 
 `Widget` only adds `key={props.id}` (`widget.tsx#Widget`), so a changed id remounts the widget. `CommonWidget` wraps the widget in a
-`MenuProvider` carrying `onBeforeMenuOpen` (`common-widget.tsx#CommonWidget`): a node-level provider when the handler is set,
-a pass-through otherwise (`infra/contexts/menu-provider/menu-provider.tsx#MenuProvider`).
+`MenuProvider` carrying `onBeforeMenuOpen` (`common-widget.tsx#CommonWidget`): under a menu root (which `SisenseContextProvider` mounts) a node-level provider when the handler is set,
+a pass-through otherwise; with no menu provider above it, it becomes the root itself (`infra/contexts/menu-provider/menu-provider.tsx#MenuProvider`).
 
 ### Config family
 
@@ -92,19 +92,21 @@ type WidgetChangeEvent =
   | { type: 'title/changed'; payload: { title: string } } // every titled widget, `#WidgetTitleChangedEvent`
   | { type: 'filter/changed'; payload: { filter: Filter | null; index?: number } } // filter, `#FilterWidgetFilterChangedEvent`
   | { type: 'dateLevel/changed'; payload: { attribute: Attribute; index?: number } } // filter, `#FilterWidgetDateLevelChangedEvent`
+  | { type: 'filterDisabled/changed'; payload: { disabled: boolean; index?: number } } // filter, `#FilterWidgetDisabledChangedEvent`
   | { type: 'visualizationState/changed'; payload: VisualizationStateUpdate }; // custom, `#CustomWidgetVisualizationStateChangedEvent`
 ```
 
 Per-widget unions: chart `#ChartWidgetChangeEvent`, pivot `#PivotTableWidgetChangeEvent`, filter `#FilterWidgetChangeEvent`, narrative `#NarrativeWidgetChangeEvent` (title only), custom
 `#CustomWidgetChangeEvent`. `index` is the dimension's place on a filter widget with `dimensions`, absent otherwise. `TextWidgetProps` has no `onChange`.
 
-| Event `type`                  | Emitted at                                                                                           | Delta from `widgetChangeEventToDelta`                                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `title/changed`               | `hooks/use-title-renaming.ts#commitRename`; filter auto-title `filter-widget.tsx#FilterWidget`       | `{ title }` (`event-to-delta.ts#widgetChangeEventToDelta`)                                                                         |
-| `drilldownSelections/changed` | `chart-widget.tsx#onDrilldownSelectionsChange`, `pivot-table-widget.tsx#onDrilldownSelectionsChange` | chart: `drilldownOptions.drilldownSelections` `event-to-delta.ts#drilldownSelections`; pivot: plus `#drilldownTarget`              |
-| `dateLevel/changed`           | `filter-widget.tsx#onDateLevelChange`                                                                | `{ attribute }`, filter widgets only; `{ dimensions, attribute }` with `dimensions` (`event-to-delta.ts#widgetChangeEventToDelta`) |
-| `filter/changed`              | `filter-widget.tsx#onFilterUpdate`                                                                   | `{}` — selection lives in the dashboard's common filters (`event-to-delta.ts#widgetChangeEventToDelta`)                            |
-| `visualizationState/changed`  | `custom-widget.tsx#handleVisualizationStateChange`                                                   | `{}` (falls to `default`, `event-to-delta.ts#widgetChangeEventToDelta`)                                                            |
+| Event `type`                  | Emitted at                                                                                           | Delta from `widgetChangeEventToDelta`                                                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title/changed`               | `hooks/use-title-renaming.ts#commitRename`                                                           | `{ title }` (`event-to-delta.ts#widgetChangeEventToDelta`)                                                                                    |
+| `drilldownSelections/changed` | `chart-widget.tsx#onDrilldownSelectionsChange`, `pivot-table-widget.tsx#onDrilldownSelectionsChange` | chart: `drilldownOptions.drilldownSelections` `event-to-delta.ts#drilldownSelections`; pivot: plus `#drilldownTarget`                         |
+| `dateLevel/changed`           | `filter-widget.tsx#onDateLevelChange`                                                                | `{ dimensions, attribute }`, filter widgets only — a widget without `dimensions` gets the list (`event-to-delta.ts#widgetChangeEventToDelta`) |
+| `filter/changed`              | `filter-widget.tsx#onFilterUpdate`                                                                   | `{}` — selection lives in the dashboard's common filters (`event-to-delta.ts#widgetChangeEventToDelta`)                                       |
+| `filterDisabled/changed`      | `filter-widget.tsx#onToggleDisabled`                                                                 | `{}` — the off flag is the dimension's filter's (`event-to-delta.ts#widgetChangeEventToDelta`)                                                |
+| `visualizationState/changed`  | `custom-widget.tsx#handleVisualizationStateChange`                                                   | `{}` (falls to `default`, `event-to-delta.ts#widgetChangeEventToDelta`)                                                                       |
 
 ### Small widgets without a doc of their own
 
@@ -152,7 +154,7 @@ and throws `errors.tabberInvalidConfiguration` when `customOptions.tabNames` is 
    `getWidgetType` rejects an unknown Fusion type earlier with its own message; it serves untyped
    callers.
 5. Two `isTextWidgetProps` exist: the exported `widgetType` guard (`widget-by-id/utils.ts#isTextWidgetProps`) and
-   a structural check on `styleOptions` taking `any` (`text-widget.tsx#isTextWidgetProps`). Use the first.
+   a structural check on `styleOptions` taking `unknown` (`text-widget.tsx#isTextWidgetProps`). Use the first.
 6. The change-event types are exported from no package entry, so they carry no release tags;
    `onChange` on `ChartWidgetProps` and `PivotTableWidgetProps` is `@internal`.
 7. Stale TSDoc: `change-events.ts#CustomWidgetVisualizationStateChangedEvent` and `#WidgetChangeEvent` name `useWidgetUpdatesPersistence` and say

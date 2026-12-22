@@ -18,10 +18,10 @@ const normalizeSdkVersion = (sdkVersion: string): string => {
 
 /**
  * Checks if the SDK version satisfies the required version range string.
- * Uses semver for full range support (^, ~, >=, ||, etc.).
+ * Uses semver for full range support (`^`, `~`, `>=`, `||`, etc.).
  *
  * @param sdkVersion - Current SDK version.
- * @param requiredRange - Semver range string (e.g. ">1.2.3 <=2.3.1 || ^3.0.0").
+ * @param requiredRange - Semver range string (e.g. `">1.2.3 <=2.3.1 || ^3.0.0"`).
  * @returns `true` if the SDK version satisfies the range.
  */
 const isVersionCompatible = (sdkVersion: string, requiredRange: string): boolean => {

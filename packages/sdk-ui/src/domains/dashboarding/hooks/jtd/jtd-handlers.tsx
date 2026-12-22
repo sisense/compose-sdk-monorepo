@@ -114,13 +114,14 @@ export const getJtdClickHandlerForMultiplePoints = (
   context: JtdContext,
   actions: Pick<JtdActions, 'openModal'>,
 ) => {
-  if (!data.points || data.points.length === 0) {
+  const { points } = data;
+  if (!points || points.length === 0) {
     return () => {};
   }
 
   return () => {
     // Generate filters from all selected data points and group by dimension
-    const allGeneratedFilters = data.points!.flatMap((point) => getFiltersFromDataPoint(point));
+    const allGeneratedFilters = points.flatMap((point) => getFiltersFromDataPoint(point));
 
     // Group filters by dimension expression to merge members
     const filtersByDimension = new Map<string, { attribute: Attribute; members: Set<string> }>();
@@ -128,17 +129,20 @@ export const getJtdClickHandlerForMultiplePoints = (
     allGeneratedFilters.forEach((filter) => {
       const dimensionKey = filter.attribute.expression;
 
-      if (!filtersByDimension.has(dimensionKey)) {
-        filtersByDimension.set(dimensionKey, {
+      let dimensionEntry = filtersByDimension.get(dimensionKey);
+      if (!dimensionEntry) {
+        dimensionEntry = {
           attribute: filter.attribute,
           members: new Set<string>(),
-        });
+        };
+        filtersByDimension.set(dimensionKey, dimensionEntry);
       }
+      const { members } = dimensionEntry;
 
       // Extract members from the filter (assuming it's a members filter)
       if (isMembersFilter(filter)) {
         filter.members.forEach((member: string) => {
-          filtersByDimension.get(dimensionKey)!.members.add(member);
+          members.add(member);
         });
       }
     });
@@ -161,7 +165,7 @@ export const getJtdClickHandlerForMultiplePoints = (
     );
 
     const formulaContextFilters =
-      data.points!.length > 0
+      points.length > 0
         ? handleFormulaDuplicateFilters(
             getFormulaContextFilters(data.widgetProps, data.jtdConfig),
             data.jtdConfig.sendFormulaFiltersDuplicate,
@@ -208,6 +212,8 @@ export const getJtdClickHandlerForMultiplePoints = (
  * @param context - Context data (filters).
  * @param actions - Action functions.
  * @param event - Event-related data.
+ * @returns The result of opening the target dashboard (one target) or the target menu (several),
+ *   or `undefined` when there is no menu item to show.
  */
 export const handleDataPointClick = (
   coreData: JtdCoreData,
@@ -235,7 +241,7 @@ export const handleDataPointClick = (
     // Multiple jump targets - show context menu
     const menuItem = event.getJumpToDashboardMenuItem(coreData, context, {
       openModal: actions.openModal,
-      translate: actions.translate!,
+      translate: actions.translate,
     });
 
     if (menuItem) {
@@ -276,15 +282,28 @@ export const convertPivotToDataPoint = (pivotPoint: PivotTableDataPoint): DataPo
 };
 
 /**
+ * The data of a pivot table click that may jump to a dashboard.
+ */
+type JtdPivotClickData = {
+  /** The JTD config. */
+  jtdConfig: JtdConfig;
+  /** The props of the clicked pivot widget. */
+  widgetProps: WidgetProps;
+  /** The clicked pivot cell. */
+  point: PivotTableDataPoint;
+};
+
+/**
  * Handle pivot table data point click.
  *
  * @param data - Core data with jump target (config, jump target, widget props, pivot point).
  * @param context - Context data (filters).
  * @param actions - Action functions.
- * @param eventData - Event-related data.
+ * @returns The result of opening the target dashboard, or `undefined` when the clicked cell has
+ *   no jump target.
  */
 export const handlePivotDataPointClick = (
-  data: { jtdConfig: JtdConfig; widgetProps: WidgetProps; point: PivotTableDataPoint },
+  data: JtdPivotClickData,
   context: JtdContext,
   actions: Pick<JtdActions, 'openModal' | 'openMenu' | 'translate'>,
 ) => {
@@ -329,6 +348,7 @@ export const handlePivotDataPointClick = (
  * @param dashboardFilters - The dashboard filters.
  * @param originalWidgetFilters - The original widget filters.
  * @param openModal - The open modal function.
+ * @returns The result of opening the first target dashboard.
  */
 export const handleTextWidgetClick = (
   jtdConfig: JtdConfig,

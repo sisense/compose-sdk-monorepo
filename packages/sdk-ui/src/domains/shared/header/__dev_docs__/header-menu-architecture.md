@@ -300,7 +300,7 @@ returns the final list — the only way to modify, reorder, or remove built-in i
 ### M4 — FilterTile & Dashboard adopt the same core
 
 - **FilterTile — done (SNS-130722).** Both menu-item hooks
-  (`use-filter-tile-menu-items`, `use-cascadding-filter-tile-menu-items`) now funnel through
+  (`use-filter-tile-menu-items`, `use-cascading-filter-tile-menu-items`) now funnel through
   `resolveHeaderMenuItems`, so the tile menu inherits visibility and empty-submenu pruning instead of
   passing items through raw — which had made `FilterTileMenuSubmenuItem`'s documented "a submenu with
   no items is not rendered" false for tiles. `FilterTileMenuConfig.enabled` was added alongside,

@@ -14,7 +14,7 @@ export interface AiContextProviderProps {
    *
    * When the `Chatbot` component renders, if a previous chat history exists for the current user and datamodel, it will be restored. The user may continue the conversation or clear the history.
    *
-   * When `true` a new chat session (with no history) will be created each time the `Chatbot` comoponent initializes.
+   * When `true` a new chat session (with no history) will be created each time the `Chatbot` component initializes.
    *
    * @default false
    */
@@ -44,7 +44,8 @@ export interface AiContextProviderProps {
  * @group Generative AI
  * @public
  */
-export default function AiContextProvider({ children, volatile }: AiContextProviderProps) {
+export default function AiContextProvider(props: AiContextProviderProps) {
+  const { children, volatile } = props;
   return (
     <ChatIdStorageProvider>
       <ChatApiProvider volatile={volatile}>{children}</ChatApiProvider>

@@ -4,7 +4,14 @@ import cloneDeep from 'lodash-es/cloneDeep';
 
 import type { AnyObject } from '@/shared/utils/utility-types';
 
-// A default merger function that merges a delta object into an existing object.
+/**
+ * Merges a delta object into a deep clone of an existing object.
+ *
+ * @param existingValue - The object to merge into. It is not mutated.
+ * @param delta - The properties to override.
+ * @returns A new object: a deep clone of `existingValue` with the properties of `delta` applied
+ *   (a shallow merge).
+ */
 export const defaultMerger = <P extends AnyObject>(existingValue: P, delta: Partial<P>) => {
   return {
     ...cloneDeep(existingValue),
@@ -22,6 +29,12 @@ type UseWithChangeDetectionParams<P extends AnyObject, E extends object = Partia
  * It monitors changes and triggers the provided `onChange` callback whenever a change occurs.
  *
  * This hook can handle both single object and array of objects.
+ *
+ * @param params - The target (an object or an array of objects) and the `onChange` callback.
+ * @returns The target, or each target of an array, extended with an `onChange` handler that calls
+ *   the target's own `onChange` and then the given `onChange`, which also receives the index for an
+ *   array target. A target's own `onChange` is skipped only when the target has no `onChange` key at
+ *   all: a key set to `undefined` makes the handler throw before it calls the given `onChange`.
  */
 export function useWithChangeDetection<P extends AnyObject, E extends object = Partial<P>>(
   params: UseWithChangeDetectionParams<P, E>,

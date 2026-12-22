@@ -69,6 +69,7 @@ export const DEFAULT_DASHBOARD_CONFIG: DeepRequired<
     responsive: false,
     editMode: {
       deleteWidget: { enabled: true },
+      lockFilterWidget: { enabled: true, hiddenHeaderItemIds: [] },
       duplicateWidget: { enabled: false },
       renameWidget: { enabled: false },
       enabled: false,

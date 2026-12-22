@@ -6,6 +6,17 @@ import {
   toDateBoundString,
 } from './datetime-validation-utils.js';
 
+/**
+ * Validates the bounds of a date range filter for the given date level.
+ *
+ * @param granularity - The date level of the filtered attribute.
+ * @param from - Optional lower bound, as a `Date` or an ISO string.
+ * @param to - Optional upper bound, as a `Date` or an ISO string.
+ * @param pathPrefix - Prefix of the error messages.
+ * @throws Error if both bounds are missing, a bound is not a valid ISO date (or lacks a time
+ *   component on a non-period level), `to` ends with `T23:59:59` on a non-period level, `from`
+ *   is after `to`, or identical datetime bounds would make an empty range.
+ */
 export function validateDatetimeRange(
   granularity: string,
   from: Date | string | undefined,
@@ -64,6 +75,14 @@ function validateRangeBound(bound: string, granularity: string, path: string): v
   }
 }
 
+/**
+ * Normalizes a date range bound to the string the backend expects for the given date level.
+ *
+ * @param bound - The bound, as a `Date` or a string.
+ * @param granularity - The date level of the filtered attribute.
+ * @returns The calendar date only for period levels (`Years` to `Days`); otherwise the bound's
+ *   string form unchanged. A bound that is not a valid ISO date is returned as a string unchanged.
+ */
 export function normalizeDatetimeRangeBound(bound: Date | string, granularity: string): string {
   const boundStr = toDateBoundString(bound);
   if (!isValidIsoDateString(boundStr)) {

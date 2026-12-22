@@ -9,6 +9,7 @@
  * @template K The keys to omit from each type in the union.
  *
  * @example
+ * ```ts
  * type A = { type: 'a'; foo: string };
  * type B = { type: 'b'; bar: number };
  * type U = A | B;
@@ -20,5 +21,6 @@
  * // With distributive omit:
  * type Fixed = DistributiveOmit<U, 'type'>;
  * // Result: { foo: string } | { bar: number } - still a union
+ * ```
  */
-export type DistributiveOmit<T, K extends keyof any> = T extends any ? Omit<T, K> : never;
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;

@@ -10,7 +10,14 @@ type ThumbsUpButtonProps = {
   disabled?: boolean;
 };
 
-export default function ThumbsUpButton({ onClick, disabled }: ThumbsUpButtonProps) {
+/**
+ * Thumbs-up icon button, with a tooltip, for marking an AI response as correct.
+ *
+ * @param props - The click handler and disabled state.
+ * @returns The thumbs-up button element.
+ */
+export default function ThumbsUpButton(props: ThumbsUpButtonProps) {
+  const { onClick, disabled } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
   return (

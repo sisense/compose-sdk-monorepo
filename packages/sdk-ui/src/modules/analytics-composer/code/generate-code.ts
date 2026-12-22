@@ -58,6 +58,7 @@ export const populatePlaceholders = (template: string, data: Record<string, stri
  * @param templateKey - The key of the template to use.
  * @param placeholderMap - The data to populate the template with.
  * @param uiFramework - The UI framework for the generated code.
+ * @returns The generated code.
  */
 export const generateCode = (
   templateKey: CodeTemplateKey,

@@ -79,6 +79,7 @@ export function toDashboardProps(dashboardModel: DashboardModel): DashboardProps
  * @param appSettings - Optional application settings.
  * @returns The dashboard model.
  * @internal
+ * @sisenseInternal
  */
 export function fromDashboardDto(
   dashboardDto: DashboardDto,

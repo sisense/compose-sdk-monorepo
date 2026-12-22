@@ -33,15 +33,15 @@ Paths are relative to `packages/sdk-ui/src/domains/filters/components/filter-til
 
 First match wins; the guards come from `@sisense/sdk-data`.
 
-| #   | Guard                                                                         | Tile                     | Extra props                                     |
-| --- | ----------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------- |
-| 1   | `isCustomFilter`                                                              | `CustomFilterTile`       | —                                               |
-| 2   | `isMembersFilter`                                                             | `MemberFilterTile`       | —                                               |
-| 3   | `isDateRangeFilter`                                                           | `DateRangeFilterTile`    | `attribute as LevelAttribute`, `tiled`          |
-| 4   | `isRelativeDateFilter`                                                        | `RelativeDateFilterTile` | `arrangement="vertical"`                        |
-| 5   | `isMeasureFilter` \| `isNumericFilter` \| `isTextFilter` \| `isRankingFilter` | `CriteriaFilterTile`     | —                                               |
-| 6   | `isCascadingFilter`                                                           | `CascadingFilterTile`    | —                                               |
-| 7   | none                                                                          | `UnsupportedFilterTile`  | `design={{ header: { isCollapsible: false } }}` |
+| #   | Guard                                                                       | Tile                     | Extra props                                     |
+| --- | --------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------- |
+| 1   | `isCustomFilter`                                                            | `CustomFilterTile`       | —                                               |
+| 2   | `isMembersFilter`                                                           | `MemberFilterTile`       | —                                               |
+| 3   | `isDateRangeFilter`                                                         | `DateRangeFilterTile`    | `attribute as LevelAttribute`, `tiled`          |
+| 4   | `isRelativeDateFilter`                                                      | `RelativeDateFilterTile` | `arrangement="vertical"`                        |
+| 5   | `isNumericFilter` \| `isTextFilter` \| `isRankingFilter`                    | `CriteriaFilterTile`     | —                                               |
+| 6   | `isCascadingFilter`                                                         | `CascadingFilterTile`    | —                                               |
+| 7   | none (a `MeasureFilter` ends here: the criteria tile has no measure option) | `UnsupportedFilterTile`  | `design={{ header: { isCollapsible: false } }}` |
 
 Props handed to tiles 1-6 (`filter-tile.tsx#FilterTile`): `attribute` and `title` from `filter.attribute`, `onChange` **and** `onUpdate` (both the caller's `onChange`), `onDelete`, `onEdit`, `config`, `renderHeaderTitle`, `linked`, and `dataSource` only when `defaultDataSource` is set.
 
@@ -64,7 +64,7 @@ Props handed to tiles 1-6 (`filter-tile.tsx#FilterTile`): `attribute` and `title
 header.menu.enabled            boolean, default true    filter-tile-config.ts#FilterTileMenuConfig
 header.menu.items              FilterTileMenuItem[]     filter-tile-config.ts#FilterTileMenuConfig
 actions.lockFilter.enabled     boolean, default true    filter-tile-config.ts#lockFilter
-actions.toggleFilter.visible   boolean, default true    filter-tile-config.ts#visible   @internal
+actions.toggleFilter.visible   boolean, default true    filter-tile-config.ts#visible   @sisenseInternal
 actions.expandFilter.visible   boolean, default true    filter-tile-config.ts#visible   @internal
 ```
 

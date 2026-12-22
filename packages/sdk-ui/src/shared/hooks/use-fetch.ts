@@ -35,11 +35,11 @@ export type UseQueryResult<TData, TError> = TanstackUseQueryResult<TData, TError
  * React hook that allows to make authorized fetch request to any Sisense API.
  *
  * @example
- ```tsx
-  const { data, isLoading, error } = useFetch<unknown, Error>('api/v1/elasticubes/getElasticubes', {
-    method: 'POST',
-  });
- ```
+ * ```tsx
+ * const { data, isLoading, error } = useFetch<unknown, Error>('api/v1/elasticubes/getElasticubes', {
+ *   method: 'POST',
+ * });
+ * ```
  * @returns Query state that contains the status of the query execution, the result data, or the error if any occurred.
  * @group Fusion Assets
  * @public
@@ -69,14 +69,14 @@ export const useFetch = withTracking('useFetch')(
 
     return useQuery<TData, TError>({
       queryKey: ['fetch', path, init, options?.requestConfig],
-      queryFn: async (): Promise<TData> => {
+      queryFn: (): Promise<TData> => {
         if (!httpClient) {
-          throw new TranslatableError('errors.httpClientNotFound');
+          return Promise.reject(new TranslatableError('errors.httpClientNotFound'));
         }
         return httpClient.call<TData>(httpClient.url + path, init ?? {}, {
           ...options?.requestConfig,
           skipTrackingParam: true,
-        }) as TData;
+        }) as Promise<TData>;
       },
       enabled: enabled && !!httpClient, // Ensure the query is enabled only when httpClient is available
     });

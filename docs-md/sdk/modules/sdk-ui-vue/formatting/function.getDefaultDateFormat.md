@@ -25,7 +25,8 @@ A date-format mask string.
 ## Example
 
 ```ts
-getDefaultDateFormat('months'); // 'MM/yyyy'
-getDefaultDateFormat('years');  // 'yyyy'
-getDefaultDateFormat('days');   // 'shortDate'
+getDefaultDateFormat('Months'); // 'MM/yyyy'
+getDefaultDateFormat('Years');  // 'yyyy'
+getDefaultDateFormat('Days');   // 'shortDate'
+getDefaultDateFormat('months'); // 'fullDate' (granularity values are case-sensitive)
 ```

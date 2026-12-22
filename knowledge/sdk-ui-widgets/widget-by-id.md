@@ -88,7 +88,7 @@ entry of the same mask is the hour-of-day format (`HH:mm`). Every other item (Se
 the calendar levels, a date measure through its operand) reads `mask[<level key>]` first and falls
 back to `mask.dateAndTime`. The level key is `datetimeLevelKey` (`widget-by-id/translate-widget-data-options.ts#datetimeLevelKey`): `jaql.dateTimeLevel ||
 jaql.level`, or, for a formula, the level of its single datetime operand. The callers are
-`extractDatetimeFormat` (`widget-by-id/translate-widget-data-options.ts#extractDatetimeFormat`, data options), `getDrilldownSelections`
+`extractDatetimeFormat` (`widget-by-id/translate-widget-data-options.ts#extractDatetimeFormat`, data options), `getDrilldownSelectionPoints`
 (`widget-by-id/translate-widget-drilldown-options.ts#dateFormat`, a drilled selection's label), the date-mask merge
 below, and the analytics composer (`modules/analytics-composer/widget/chart-options/get-widget-options.tsx#dateFormat`).
 
@@ -155,7 +155,7 @@ through its own `FAMILY_HOSTS` table keyed by `widgetType` (see
 ## How it connects
 
 - `WidgetById` depends on the dashboarding domain (`useGetDashboardModelInternal`, `dashboardModelTranslator`, `useComposedDashboardInternal`, `useDashboardThemeInternal`), so a single widget gets the dashboard's theme and filters exactly as `DashboardById` computes them; see [Dashboard model](../sdk-ui-dashboarding/dashboard-model.md) and [useComposedDashboard](../sdk-ui-dashboarding/composed-dashboard.md).
-- `fetchWidgetDtoModel` (`GET api/v1/dashboards/{dashboardOid}/widgets/{widgetOid}`, plus the dashboard when asked) serves `getWidgetModel` (`widget-model/get-widget-model.ts#getWidgetModel`) and `executeQueryByWidgetId` (`query-execution/hooks/use-execute-query-by-widget-id/use-execute-query-by-widget-id.ts#executeQueryByWidgetId`).
+- `fetchWidgetDtoModel` (`GET api/v1/dashboards/{dashboardOid}/widgets/{widgetOid}`, plus the dashboard when asked, then `GET api/v1/formulas/{oid}?flat=true` for each shared formula the widget references, best effort; see [Widget model](./widget-model.md)) serves `getWidgetModel` (`widget-model/get-widget-model.ts#getWidgetModel`) and `executeQueryByWidgetId` (`query-execution/hooks/use-execute-query-by-widget-id/use-execute-query-by-widget-id.ts#executeQueryByWidgetId`).
 - `infra/api/rest-api.ts` imports its DTO types from this folder's `types.ts`.
 - `registerDataPointClickHandler` `utils.ts#registerDataPointClickHandler`, `registerDataPointContextMenuHandler` `#registerDataPointContextMenuHandler`, `registerDataPointsSelectedHandler` `#registerDataPointsSelectedHandler` are how common filters and JTD add handlers to a widget; see [Common filters](../sdk-ui-dashboarding/common-filters.md).
 
@@ -171,7 +171,7 @@ through its own `FAMILY_HOSTS` table keyed by `widgetType` (see
 8. `getWidgetType` falls back to `'chart'` for any Fusion type no manifest declares, except `'filter'`, pivot, text and narrative types (`#isChartFusionWidget`); it reaches its `throw` only for those. The thrown key `errors.widgetModel.unsupportedFusionWidgetType` interpolates `{{widgetType}}` but the call passes `fusionWidgetType` (`#getWidgetType`), so the message prints the placeholder unfilled.
 9. The KPI table is the single source for both directions; add a subtype there, never as an inline comparison in a translator.
 10. Deviation: the type guards live in a component folder and are imported by most of the package, so this folder is a dependency of `dashboarding`, `narrative`, `infra/api` and the modules. Moving a guard is a cross-package change (`internal.ts`, `sisense-internal.ts` re-export by path).
-11. In highlight mode (`dashboardFiltersMode: 'select'`) `extractDashboardFiltersForWidget` makes a dashboard filter a highlight only when a panel that allows highlights holds its element: matched by `dim`, or for a calculated dimension, which has no `dim`, by `getJaqlElementCompareId` (`isHighlightFilterApplicableToWidget`, `widget-by-id/translate-dashboard-filters.ts#isHighlightFilterApplicableToWidget`). Any other filter slices.
+11. In highlight mode (`dashboardFiltersMode: 'select'`) `extractDashboardFiltersForWidget` makes a dashboard filter a highlight only when a panel that allows highlights holds its element: matched by `dim`, or for a calculated dimension, which has no `dim`, by `getJaqlElementCompareId` (`isHighlightFilterApplicableToWidget`, `widget-by-id/translate-dashboard-filters.ts#isHighlightFilterApplicableToWidget`). Any other filter slices. The panels that allow highlights are listed per Fusion widget type (`getHighlightsAllowedPanelNames`, `widget-by-id/translate-dashboard-filters.ts#getHighlightsAllowedPanelNames`); a KPI is highlighted by its `category` panel, as the KPI widget's own manifest selects on its category, while funnel, table and indicator take none. A KPI keeps only member selections as highlights: its other dashboard filters on the category (range, relative-date, condition) stay filters, with their instance id and place (`translate-dashboard-filters.ts#isHighlightKindAcceptedByWidget`), the rule the KPI chart's loader applies too, so `useExecuteQueryByWidgetId` returns the rows the card shows.
 
 ## Related
 

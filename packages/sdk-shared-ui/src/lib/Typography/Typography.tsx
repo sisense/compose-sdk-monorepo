@@ -19,11 +19,11 @@ export type TypographyProps = MuiTypographyProps & {
   dataTestId?: string;
 } & React.HTMLAttributes<HTMLSpanElement>;
 
-const Typography = React.forwardRef(
-  (
-    { children, theme = typographyTheme, dataTestId, ...rest }: TypographyProps,
-    ref: ForwardedRef<HTMLSpanElement>,
-  ) => (
+const Typography = React.forwardRef(function Typography(
+  { children, theme = typographyTheme, dataTestId, ...rest }: TypographyProps,
+  ref: ForwardedRef<HTMLSpanElement>,
+) {
+  return (
     <EmotionCacheProvider>
       <ThemeProvider theme={theme}>
         <MuiTypography ref={ref} {...rest} data-testid={dataTestId}>
@@ -31,8 +31,8 @@ const Typography = React.forwardRef(
         </MuiTypography>
       </ThemeProvider>
     </EmotionCacheProvider>
-  ),
-);
+  );
+});
 
 export default Typography;
 export { Typography };

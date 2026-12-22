@@ -19,18 +19,38 @@ type UsePivotDataServiceOptions = {
  */
 export function usePivotDataService(options: UsePivotDataServiceOptions): DataService {
   const { pivotClient, pivotBuilder, shouldBeRecreated } = options;
-  const [dataService, setDataService] = useState<DataService>(() =>
-    pivotClient.prepareDataService(),
-  );
+
+  /**
+   * The data service, and the pivot builder to hand it to once it is committed: `null` for the
+   * initial one when it is not a recreation, which the builder already has a data service of its
+   * own for.
+   */
+  const [current, setCurrent] = useState<{
+    dataService: DataService;
+    handTo: PivotBuilder | null;
+  }>(() => ({
+    dataService: pivotClient.prepareDataService(),
+    handTo: shouldBeRecreated ? pivotBuilder : null,
+  }));
+
+  // A data service is recreated on each render where `shouldBeRecreated` rises, adjusting state
+  // while rendering; a flag that stays raised across renders recreates nothing more. Only the flag
+  // is tracked: the client and builder come from memos, and a render restarted by this update
+  // still sees the flag raised (`useHasChanged` moves on only after a commit), so tracking an input
+  // that changed identity on every render would recreate on every restart without end.
+  const [wasRecreationRequested, setWasRecreationRequested] = useState(shouldBeRecreated);
+  if (wasRecreationRequested !== shouldBeRecreated) {
+    setWasRecreationRequested(shouldBeRecreated);
+    if (shouldBeRecreated) {
+      setCurrent({ dataService: pivotClient.prepareDataService(), handTo: pivotBuilder });
+    }
+  }
 
   useEffect(() => {
-    if (shouldBeRecreated) {
-      const newDataService = pivotClient.prepareDataService();
-      setDataService(newDataService);
-      pivotBuilder.updateDataService(newDataService);
-    }
-  }, [pivotClient, pivotBuilder, shouldBeRecreated]);
+    current.handTo?.updateDataService(current.dataService);
+  }, [current]);
 
+  const { dataService } = current;
   useEffect(() => {
     // Cleanup
     return () => {

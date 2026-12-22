@@ -3,6 +3,8 @@ import { AggregationTypes, DimensionalBaseMeasure } from '@sisense/sdk-data';
 
 /**
  * Concatenates Aggregation Types.
+ *
+ * @returns The JAQL names of all aggregation types, joined with `|` for use in a regex.
  */
 const concatAggTypes = (): string => {
   const values = Object.values(AggregationTypes);
@@ -82,7 +84,7 @@ const simplifyMetadataItemJaql = (item: MetadataItemJaql): MetadataItemJaql => {
  * Simplify filter.
  *
  * @param item - The MetadataItem.
- * @return The MetadataItem with simplified filter.
+ * @returns The MetadataItem with simplified filter.
  */
 const simplifyMetadataItemFilter = (item: MetadataItem): MetadataItem => {
   const simplifiedItem = item;

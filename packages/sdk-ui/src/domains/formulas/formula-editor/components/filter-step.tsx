@@ -113,7 +113,7 @@ export function FilterStep(props: FilterStepProps) {
   }, [hidden]);
 
   return (
-    <StepView $hidden={hidden}>
+    <StepView $hidden={hidden} data-testid="csdk-formula-editor-filter-view">
       <FilterBody
         ref={stepRef}
         onKeyDown={(event) => {
@@ -185,13 +185,18 @@ export function FilterStep(props: FilterStepProps) {
           <FilterIcon size={14} color={T.textSecondary} />
           {t('formulaEditor.filter.appliesToTokenOnly')}
         </StepNote>
-        <StepBackButton type="button" onClick={onBack}>
+        <StepBackButton
+          type="button"
+          onClick={onBack}
+          data-testid="csdk-formula-editor-back-button"
+        >
           {t('formulaEditor.common.back')}
         </StepBackButton>
         <StepActionButton
           type="button"
           disabled={!edited}
           onClick={() => edited && onApply(edited)}
+          data-testid="csdk-formula-editor-apply-button"
         >
           {t('formulaEditor.common.apply')}
         </StepActionButton>

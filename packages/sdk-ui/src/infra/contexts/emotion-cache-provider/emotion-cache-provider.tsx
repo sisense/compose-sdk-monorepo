@@ -44,7 +44,9 @@ function sharedCache(cssSelectorPrefix: string | undefined, nonce: string | unde
   return cache;
 }
 
+/** Props of {@link EmotionCacheProvider}. */
 export interface EmotionCacheProviderProps {
+  /** The component tree to provide the cache to. */
   children: ReactNode;
   /**
    * An ancestor CSS selector (e.g. `'#sdk-scope'`) to prepend to every Emotion
@@ -83,11 +85,12 @@ export interface EmotionCacheProviderProps {
  *
  * Caches are shared: every provider that needs the same prefix and nonce gets the
  * same cache, so remounting a subtree does not insert its styles again.
+ *
+ * @param props - The children and an optional CSS selector prefix.
+ * @returns The children, wrapped in a cache provider when a cache is needed.
  */
-export const EmotionCacheProvider: React.FC<EmotionCacheProviderProps> = ({
-  children,
-  cssSelectorPrefix,
-}) => {
+export const EmotionCacheProvider: React.FC<EmotionCacheProviderProps> = (props) => {
+  const { children, cssSelectorPrefix } = props;
   const nonce = useMemo(() => getNonceFromMetaTag(), []);
   const parentContext = useContext(EmotionCacheContext);
   const isTopLevelProvider = !parentContext;

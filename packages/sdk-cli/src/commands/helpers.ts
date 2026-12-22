@@ -31,6 +31,34 @@ type SystemSettings = {
 };
 
 /**
+ * Logs in with the given HTTP client and reports the progress to the console.
+ *
+ * @param httpClient - The HTTP client to log in with.
+ * @returns A promise that resolves once the login attempt finishes. Rejected credentials are only
+ *   logged as a failure and still resolve; the promise rejects only when the request itself fails.
+ */
+export const handleHttpClientLogin = async (httpClient: HttpClient) => {
+  console.log('Logging in... ');
+
+  try {
+    const isLoggedIn = await httpClient.login();
+    if (!isLoggedIn) {
+      console.log(
+        `Failed. ${
+          isWatAuthenticator(httpClient.auth) || isBearerAuthenticator(httpClient.auth)
+            ? 'Double-check your token'
+            : 'Wrong credentials'
+        }.\r\n`,
+      );
+    }
+    console.log('OK!\r\n');
+  } catch (err) {
+    console.log(`Error connecting to ${httpClient.url}. \r\n${err}\r\n`);
+    throw err;
+  }
+};
+
+/**
  * Creates an HTTP client for a Sisense instance and logs in with it.
  *
  * When the instance has API telemetry enabled in its system settings, the client is recreated with
@@ -62,34 +90,6 @@ async function getHttpClient(config: HttpClientConfig) {
 
   return httpClient;
 }
-
-/**
- * Logs in with the given HTTP client and reports the progress to the console.
- *
- * @param httpClient - The HTTP client to log in with.
- * @returns A promise that resolves once the login attempt finishes. Rejected credentials are only
- *   logged as a failure and still resolve; the promise rejects only when the request itself fails.
- */
-export const handleHttpClientLogin = async (httpClient: HttpClient) => {
-  console.log('Logging in... ');
-
-  try {
-    const isLoggedIn = await httpClient.login();
-    if (!isLoggedIn) {
-      console.log(
-        `Failed. ${
-          isWatAuthenticator(httpClient.auth) || isBearerAuthenticator(httpClient.auth)
-            ? 'Double-check your token'
-            : 'Wrong credentials'
-        }.\r\n`,
-      );
-    }
-    console.log('OK!\r\n');
-  } catch (err) {
-    console.log(`Error connecting to ${httpClient.url}. \r\n${err}\r\n`);
-    throw err;
-  }
-};
 
 async function retrieveDataSource(
   queryClient: QueryClient,
@@ -228,6 +228,57 @@ async function createDataModel(
 }
 
 /**
+ * A raw data source field, as `rewriteDataModel` reads it.
+ */
+type RawDataField = {
+  id: string;
+  column?: string;
+  title?: string;
+  table: string;
+  dimtype?: string;
+  dimensionTable?: boolean;
+  description?: string | null;
+  dataSource?: unknown;
+};
+
+/**
+ * The raw data model `rewriteDataModel` is given: a name, the data source, and its fields.
+ */
+type RawDataModel = {
+  name: string;
+  dataSource: DataModel['dataSource'];
+  metadata: RawDataField[];
+};
+
+/**
+ * A cleaned field, still tagged with the table it is grouped under.
+ */
+type GroupedModelField = {
+  name: string;
+  expression: string;
+  type: string;
+  group: string;
+  description?: string | null;
+  dataSource?: unknown;
+  title?: string;
+};
+
+/**
+ * A cleaned field once grouped: an attribute or a date dimension of its table.
+ */
+type ModelField = Omit<GroupedModelField, 'group'>;
+
+/**
+ * One table of the rewritten data model, holding its attributes and date dimensions.
+ */
+type ModelDimension = {
+  name: string;
+  type: string;
+  dimensions: ModelField[];
+  attributes: ModelField[];
+};
+
+/**
  * Turns the raw data source fields into the data model shape that the code writers expect.
  *
  * Fields of dimension tables are dropped. Every other field becomes a text, numeric or date
@@ -236,19 +287,20 @@ async function createDataModel(
  * @param dataModel - The raw data model: a name, the data source, and its fields as `metadata`.
  * @returns The same object, with `metadata` replaced by the per-table dimensions.
  */
-function rewriteDataModel(dataModel: any): DataModel {
+function rewriteDataModel(dataModel: unknown): DataModel {
+  const rawDataModel = dataModel as RawDataModel;
   console.log(`Cleaning metadata... `);
-  dataModel.metadata = (dataModel.metadata as any[])
+  const fields = rawDataModel.metadata
     .filter((item) => !item.dimensionTable)
     .map((item) => {
       const identityName = item.column ?? parseExpression(item.id).column;
       const title = item.title !== identityName ? item.title : undefined;
 
-      const result: Record<string, unknown> = {
+      const result: GroupedModelField = {
         name: identityName,
         expression: item.id,
         type: MetadataTypes.Dimension,
-        group: undefined,
+        group: item.table,
         description: item.description,
         dataSource: item.dataSource,
       };
@@ -256,8 +308,6 @@ function rewriteDataModel(dataModel: any): DataModel {
       if (title) {
         result.title = title;
       }
-
-      result.group = item.table;
 
       switch (item.dimtype) {
         case 'text':
@@ -279,10 +329,10 @@ function rewriteDataModel(dataModel: any): DataModel {
   console.log('OK!\r\n');
 
   console.log(`Grouping metadata... `);
-  const grouped = dataModel.metadata.reduce((r: any, a: any) => {
-    if (!r[a.group]) {
-      r[a.group] = {
-        name: a.group,
+  const grouped = fields.reduce<Record<string, ModelDimension>>((r, { group, ...field }) => {
+    if (!r[group]) {
+      r[group] = {
+        name: group,
         type: MetadataTypes.Dimension,
         dimensions: [],
         attributes: [],
@@ -291,22 +341,21 @@ function rewriteDataModel(dataModel: any): DataModel {
 
     // If the field is date, model it as a date dimension
     // otherwise, model the field as a dimension attribute.
-    if (a.type === MetadataTypes.DateDimension) {
-      r[a.group].dimensions.push(a);
+    if (field.type === MetadataTypes.DateDimension) {
+      r[group].dimensions.push(field);
     } else {
-      r[a.group].attributes.push(a);
+      r[group].attributes.push(field);
     }
-
-    delete a.group;
 
     return r;
   }, {});
 
-  dataModel.metadata = Object.values(grouped);
+  Object.assign(rawDataModel, { metadata: Object.values(grouped) });
 
   console.log('OK!\r\n');
 
-  return dataModel;
+  // The writers read the dimensions as plain objects, not as `Element` instances.
+  return dataModel as DataModel;
 }
 
 /**

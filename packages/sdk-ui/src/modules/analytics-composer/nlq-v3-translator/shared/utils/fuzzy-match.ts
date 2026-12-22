@@ -5,7 +5,8 @@ export const SUGGESTION_THRESHOLD = 3;
 
 /**
  * Finds the candidate with the smallest Levenshtein distance to the input.
- * Used to enhance "not found" errors with "Did you mean 'X'?" when distance <= SUGGESTION_THRESHOLD.
+ * Used to enhance "not found" errors with "Did you mean 'X'?" when the distance is at most
+ * `SUGGESTION_THRESHOLD`.
  *
  * @param input - The string that was not found.
  * @param candidates - Array of valid candidates to match against.

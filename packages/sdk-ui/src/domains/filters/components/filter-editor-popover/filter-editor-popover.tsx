@@ -19,7 +19,23 @@ import { FilterEditorFooterDescription } from './filter-editor-footer-descriptio
 import { FilterEditor } from './filter-editor.js';
 import type { FilterEditorConfig } from './types.js';
 
-type FilterEditorPopoverPosition = Pick<PopoverAnchorPosition, 'anchorEl'>;
+/**
+ * The element to anchor the popover to and, optionally, the points of the anchor and of the popover
+ * that meet; by default the popover's top-right corner meets the anchor's top-left one, so it opens
+ * to the anchor's left.
+ */
+type FilterEditorPopoverPosition = Pick<PopoverAnchorPosition, 'anchorEl'> &
+  Partial<Pick<PopoverAnchorPosition, 'anchorOrigin' | 'contentOrigin'>>;
+
+const DEFAULT_ANCHOR_ORIGIN: PopoverAnchorPosition['anchorOrigin'] = {
+  vertical: 'top',
+  horizontal: 'left',
+};
+
+const DEFAULT_CONTENT_ORIGIN: PopoverAnchorPosition['contentOrigin'] = {
+  vertical: 'top',
+  horizontal: 'right',
+};
 
 type FilterEditorPopoverProps = {
   filter?: Filter | null;
@@ -31,6 +47,16 @@ type FilterEditorPopoverProps = {
   defaultDataSource?: DataSource;
   dataSources?: DataSource[];
   config?: FilterEditorConfig;
+  /**
+   * Makes an empty member selection, as after Clear all, an "Include all" filter, so Apply stays
+   * enabled and applies it. Off by default: with nothing selected, Apply is disabled.
+   */
+  emptyMembersIncludeAll?: boolean;
+  /**
+   * Opens the editor read-only, with this note in its footer saying why: the filter shows as it is,
+   * its controls take no input and Apply stays disabled. Editable without it.
+   */
+  readOnlyNote?: string;
 };
 
 const ModalHeader = styled.div<Themable>`
@@ -84,6 +110,33 @@ const ModalFooter = styled.div<Themable>`
   color: ${({ theme }) => theme.general.popover.footer.textColor};
 `;
 
+// Dims the controls of a read-only editor and keeps the pointer off them; `makeInert` keeps them
+// from taking focus or keyboard input.
+const ReadOnlyContent = styled.div`
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+`;
+
+/**
+ * Makes an element and its content inert: no focus, no pointer or keyboard input. Set on the DOM
+ * rather than as the `inert` prop, which React 18, the version some hosts run, drops.
+ *
+ * @param element - The element, or `null` when it unmounts.
+ */
+const makeInert = (element: HTMLElement | null) => {
+  if (element) {
+    element.inert = true;
+    element.setAttribute('inert', '');
+  }
+};
+
+const ReadOnlyNote = styled.span`
+  font-size: 13px;
+  color: inherit;
+  white-space: nowrap;
+`;
+
 const Container = styled.div<Themable>`
   background-color: ${({ theme }) => theme.general.popover.content.backgroundColor};
   border-radius: ${({ theme }) => theme.general.popover.cornerRadius};
@@ -109,17 +162,30 @@ const DataSourceLabel = (props: DataSourceLabelProps) => {
   return <>{getDataSourceLabel(props.dataSource)}</>;
 };
 
-/** Popover for editing a filter. */
-export const FilterEditorPopover = ({
-  filter,
-  parentFilters,
-  position,
-  onChange,
-  onClose,
-  defaultDataSource,
-  dataSources,
-  config,
-}: FilterEditorPopoverProps) => {
+/**
+ * Popover for editing a filter.
+ *
+ * @param props - The `filter` to edit and the `position` to anchor the popover to (it renders
+ *   nothing until both are set), the parent filters, default data source, data sources and
+ *   editor config passed to the editor, `onChange`, called with the edited filter on Apply, and
+ *   `onClose`, called on Cancel and when the popover is dismissed. With `readOnlyNote` the
+ *   editor opens read-only.
+ * @returns The popover with the filter editor, or `null` without a filter or position.
+ */
+export const FilterEditorPopover = (props: FilterEditorPopoverProps) => {
+  const {
+    filter,
+    parentFilters,
+    position,
+    onChange,
+    onClose,
+    defaultDataSource,
+    dataSources,
+    config,
+    emptyMembersIncludeAll,
+    readOnlyNote,
+  } = props;
+  const isReadOnly = readOnlyNote !== undefined;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const popoverTheme = themeSettings.general.popover;
@@ -131,19 +197,25 @@ export const FilterEditorPopover = ({
     return null;
   }
 
+  const filterEditor = (
+    <FilterEditor
+      filter={filter}
+      parentFilters={parentFilters}
+      onChange={(filter) => setEditedFilter(filter)}
+      defaultDataSource={defaultDataSource}
+      dataSources={dataSources}
+      config={config}
+      emptyMembersIncludeAll={emptyMembersIncludeAll}
+    />
+  );
+
   return (
     <Popover
       open={shouldShowPopover}
       position={{
         anchorEl: position.anchorEl,
-        anchorOrigin: {
-          vertical: 'top',
-          horizontal: 'left',
-        },
-        contentOrigin: {
-          vertical: 'top',
-          horizontal: 'right',
-        },
+        anchorOrigin: position.anchorOrigin ?? DEFAULT_ANCHOR_ORIGIN,
+        contentOrigin: position.contentOrigin ?? DEFAULT_CONTENT_ORIGIN,
       }}
       onClose={onClose}
       aria-label="Filter editor popover"
@@ -161,14 +233,13 @@ export const FilterEditorPopover = ({
             </span>
           </ModalHeaderInfo>
         </ModalHeader>
-        <FilterEditor
-          filter={filter}
-          parentFilters={parentFilters}
-          onChange={(filter) => setEditedFilter(filter)}
-          defaultDataSource={defaultDataSource}
-          dataSources={dataSources}
-          config={config}
-        />
+        {isReadOnly ? (
+          <ReadOnlyContent ref={makeInert} data-testid="filter-editor-popover-read-only-content">
+            {filterEditor}
+          </ReadOnlyContent>
+        ) : (
+          filterEditor
+        )}
         <ModalFooter theme={themeSettings}>
           <Stack
             direction="row"
@@ -179,10 +250,15 @@ export const FilterEditorPopover = ({
               alignItems: 'center',
             }}
           >
+            {isReadOnly && (
+              <ReadOnlyNote data-testid="filter-editor-popover-read-only-note">
+                {readOnlyNote}
+              </ReadOnlyNote>
+            )}
             <FilterEditorFooterDescription filter={editedFilter} />
             <Button
-              onClick={() => editedFilter && onChange?.(editedFilter)}
-              disabled={!editedFilter}
+              onClick={() => !isReadOnly && editedFilter && onChange?.(editedFilter)}
+              disabled={isReadOnly || !editedFilter}
               data-testid="csdk-filter-editor-apply-button"
             >
               {t('filterEditor.buttons.apply')}

@@ -10,7 +10,7 @@ export type LegendPosition = 'top' | 'left' | 'right' | 'bottom' | null;
 
 /** Highcharts `legend` options, as produced from the chart legend style options. */
 export type LegendSettings = {
-  enabled: boolean;
+  enabled?: boolean;
   align?: 'center' | 'left' | 'right';
   verticalAlign?: 'top' | 'middle' | 'bottom';
   borderWidth?: number;

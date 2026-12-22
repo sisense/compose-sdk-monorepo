@@ -1,3 +1,5 @@
+import type { FilterTileMenuTargets } from './filter-tile-menu-targets.js';
+
 /**
  * Fields shared by every filter tile menu item, whichever kind it is.
  */
@@ -148,7 +150,7 @@ export interface FilterTileActionsConfig {
   /**
    * Configuration for turning the filter on and off from the tile.
    *
-   * @internal
+   * @sisenseInternal
    */
   toggleFilter?: {
     /**

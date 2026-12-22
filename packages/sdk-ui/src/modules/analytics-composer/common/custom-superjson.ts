@@ -1,4 +1,11 @@
-import type { Attribute, Dimension, JSONObject, MeasureContext } from '@sisense/sdk-data';
+import type {
+  Attribute,
+  Dimension,
+  JaqlDataSource,
+  JSONObject,
+  MeasureContext,
+  MetadataItem,
+} from '@sisense/sdk-data';
 import {
   CascadingFilter,
   CustomFilter,
@@ -60,6 +67,8 @@ import SuperJSON from 'superjson';
 // Every concrete class in @sisense/sdk-data that sets its own `__serializable` needs three things here:
 // a `deserialize*` function, a case in the dispatcher for its family (deserializeAttribute,
 // deserializeDimension, deserializeMeasure or deserializeFilter), and a `registerCustom` call.
+// An attribute, dimension or measure class also needs a `Serialized*` JSON type, added to its
+// family's union (SerializedAttribute, SerializedDimension or SerializedMeasure).
 // Formula contexts reuse those dispatchers, so they need no separate entry.
 // Without the registration, an instance passes through as a plain object, and the next serialize
 // after a JSON round trip calls `.serialize()` on that plain object and throws.
@@ -68,6 +77,117 @@ import SuperJSON from 'superjson';
 interface SerializedObject extends JSONObject {
   __serializable: string;
 }
+
+/** The JSON object type superjson requires of a serialized form; superjson does not export it. */
+type SuperJSONObject = Extract<SuperJSONResult['json'], { [key: string]: unknown }>;
+
+/** An element with a `serialize()` method, as every registered class has. */
+type SerializableElement = { serialize(): JSONObject };
+
+/**
+ * Serializes an element for superjson. `serialize()` writes plain JSON, but its `JSONObject` type
+ * also admits a `FunctionCall`, which superjson's JSON type rejects, so the result is retyped.
+ *
+ * @param element - The element to serialize.
+ * @returns The element's `serialize()` output.
+ */
+const serializeElement = (element: SerializableElement): SuperJSONObject =>
+  element.serialize() as SuperJSONObject;
+
+/* The JSON each `deserialize*` function reads: what the class's `serialize()` writes, typed as the
+   class constructor takes it. Nested elements are serialized JSON of their own family. */
+
+/** Fields `DimensionalElement.serialize()` writes for every element; older blobs may omit `title`. */
+type SerializedElementBase<C extends string> = {
+  __serializable: C;
+  name: string;
+  title?: string;
+  type?: string;
+  description?: string;
+  sort?: Sort;
+  dataSource?: JaqlDataSource;
+  composeCode?: string;
+};
+
+type SerializedAttributeFields = {
+  expression: string;
+  panel?: string;
+  indexed?: boolean;
+  merged?: boolean;
+};
+
+type SerializedLevelFields = { granularity: string; format?: string };
+
+type SerializedCalculatedFields = { context?: Record<string, unknown>; datatype?: string };
+
+type SerializedJaqlElement = {
+  __serializable: 'JaqlElement';
+  metadataItem: MetadataItem;
+  type: string;
+};
+
+type SerializedDimensionalAttribute = SerializedElementBase<'DimensionalAttribute'> &
+  SerializedAttributeFields;
+
+type SerializedDimensionalLevelAttribute = SerializedElementBase<'DimensionalLevelAttribute'> &
+  SerializedAttributeFields &
+  SerializedLevelFields;
+
+type SerializedDimensionalCalculatedAttribute =
+  SerializedElementBase<'DimensionalCalculatedAttribute'> &
+    SerializedAttributeFields &
+    SerializedCalculatedFields;
+
+type SerializedDimensionalCalculatedLevelAttribute =
+  SerializedElementBase<'DimensionalCalculatedLevelAttribute'> &
+    SerializedAttributeFields &
+    SerializedLevelFields &
+    SerializedCalculatedFields;
+
+type SerializedDimensionalDimension = SerializedElementBase<'DimensionalDimension'> & {
+  expression: string;
+  attributes: SerializedAttribute[];
+  dimensions: SerializedDimension[];
+  defaultAttribute?: SerializedAttribute;
+};
+
+type SerializedDimensionalDateDimension = SerializedElementBase<'DimensionalDateDimension'> & {
+  expression: string;
+  indexed?: boolean;
+  merged?: boolean;
+};
+
+type SerializedDimension = SerializedDimensionalDimension | SerializedDimensionalDateDimension;
+
+/** A dimension is also an attribute, so a filter or measure may hold one. */
+type SerializedAttribute =
+  | SerializedDimensionalAttribute
+  | SerializedDimensionalLevelAttribute
+  | SerializedDimensionalCalculatedAttribute
+  | SerializedDimensionalCalculatedLevelAttribute
+  | SerializedDimension;
+
+type SerializedDimensionalBaseMeasure = SerializedElementBase<'DimensionalBaseMeasure'> & {
+  attribute: SerializedAttribute;
+  aggregation: string;
+  format?: string;
+};
+
+type SerializedDimensionalCalculatedMeasure =
+  SerializedElementBase<'DimensionalCalculatedMeasure'> & {
+    expression: string;
+    format?: string;
+  } & SerializedCalculatedFields;
+
+type SerializedDimensionalMeasureTemplate = SerializedElementBase<'DimensionalMeasureTemplate'> & {
+  attribute: SerializedAttribute;
+  format?: string;
+};
+
+type SerializedMeasure =
+  | SerializedDimensionalBaseMeasure
+  | SerializedDimensionalCalculatedMeasure
+  | SerializedDimensionalMeasureTemplate;
 
 /**
  * Narrows an `is*` guard to live CSDK instances. The guards match on `__serializable`, which
@@ -84,12 +204,21 @@ const isInstanceOf =
 
 const normalizeSort = (v: Sort | undefined) => (v === undefined ? Sort.None : v);
 
-/** Reads display label from serialized element JSON (pre-MR blobs may omit `title`). */
-const resolveSerializedTitle = (v: { name?: string; title?: string }) => v.title ?? v.name ?? '';
+/** The name fields of a serialized element. */
+type SerializedElementNames = { name?: string; title?: string };
 
-const deserializeJaqlElement = (v: any) => new JaqlElement(v.metadataItem, v.type);
+/**
+ * Reads the display label from serialized element JSON (older blobs may omit `title`).
+ *
+ * @param v - The serialized element.
+ * @returns Its `title`, else its `name`, else an empty string.
+ */
+const resolveSerializedTitle = (v: SerializedElementNames) => v.title ?? v.name ?? '';
 
-const deserializeDimensionalAttribute = (v: any) =>
+const deserializeJaqlElement = (v: SerializedJaqlElement) =>
+  new JaqlElement(v.metadataItem, v.type);
+
+const deserializeDimensionalAttribute = (v: SerializedDimensionalAttribute) =>
   new DimensionalAttribute(
     v.name,
     v.expression,
@@ -104,7 +233,7 @@ const deserializeDimensionalAttribute = (v: any) =>
     resolveSerializedTitle(v),
   );
 
-const deserializeDimensionalLevelAttribute = (v: any) =>
+const deserializeDimensionalLevelAttribute = (v: SerializedDimensionalLevelAttribute) =>
   new DimensionalLevelAttribute(
     v.name,
     v.expression,
@@ -120,7 +249,7 @@ const deserializeDimensionalLevelAttribute = (v: any) =>
     resolveSerializedTitle(v),
   );
 
-const deserializeDimensionalCalculatedAttribute = (v: any) =>
+const deserializeDimensionalCalculatedAttribute = (v: SerializedDimensionalCalculatedAttribute) =>
   new DimensionalCalculatedAttribute(
     v.name,
     v.expression,
@@ -136,8 +265,9 @@ const deserializeDimensionalCalculatedAttribute = (v: any) =>
     v.datatype,
   );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- serialized JSON, like its siblings
-const deserializeDimensionalCalculatedLevelAttribute = (v: any) =>
+const deserializeDimensionalCalculatedLevelAttribute = (
+  v: SerializedDimensionalCalculatedLevelAttribute,
+) =>
   new DimensionalCalculatedLevelAttribute(
     v.name,
     v.expression,
@@ -155,8 +285,8 @@ const deserializeDimensionalCalculatedLevelAttribute = (v: any) =>
     v.datatype,
   );
 
-const deserializeAttribute = (v: any): Attribute => {
-  const className = (v as SerializedObject).__serializable;
+const deserializeAttribute = (v: SerializedAttribute): Attribute => {
+  const className = v.__serializable;
   switch (className) {
     case 'DimensionalAttribute':
       return deserializeDimensionalAttribute(v);
@@ -175,7 +305,7 @@ const deserializeAttribute = (v: any): Attribute => {
   }
 };
 
-const deserializeDimensionalDimension = (v: any) =>
+const deserializeDimensionalDimension = (v: SerializedDimensionalDimension) =>
   new DimensionalDimension(
     v.name,
     v.expression,
@@ -190,7 +320,7 @@ const deserializeDimensionalDimension = (v: any) =>
     resolveSerializedTitle(v),
   );
 
-const deserializeDimensionalDateDimension = (v: any) =>
+const deserializeDimensionalDateDimension = (v: SerializedDimensionalDateDimension) =>
   new DimensionalDateDimension(
     v.name,
     v.expression,
@@ -203,8 +333,8 @@ const deserializeDimensionalDateDimension = (v: any) =>
     resolveSerializedTitle(v),
   );
 
-function deserializeDimension(v: any): Dimension {
-  const className = (v as SerializedObject).__serializable;
+function deserializeDimension(v: SerializedDimension): Dimension {
+  const className = v.__serializable;
   switch (className) {
     case 'DimensionalDimension':
       return deserializeDimensionalDimension(v);
@@ -215,7 +345,7 @@ function deserializeDimension(v: any): Dimension {
   }
 }
 
-const deserializeDimensionalBaseMeasure = (v: any) =>
+const deserializeDimensionalBaseMeasure = (v: SerializedDimensionalBaseMeasure) =>
   new DimensionalBaseMeasure(
     v.name,
     deserializeAttribute(v.attribute),
@@ -236,8 +366,10 @@ function deserializeContextEntry(value: unknown) {
   if (!value || typeof value !== 'object' || !('__serializable' in value)) {
     return value;
   }
+  // The `in` check above guarantees the tag. `serialize()` writes the class name as the tag, so a
+  // 'JaqlElement' entry is what `JaqlElement.serialize()` wrote.
   if ((value as SerializedObject).__serializable === 'JaqlElement') {
-    return deserializeJaqlElement(value);
+    return deserializeJaqlElement(value as SerializedJaqlElement);
   }
   for (const revive of [
     deserializeAttribute,
@@ -245,7 +377,7 @@ function deserializeContextEntry(value: unknown) {
     deserializeMeasure,
     deserializeFilter,
   ]) {
-    const revived = revive(value);
+    const revived: unknown = revive(value);
     if (revived !== value) {
       return revived;
     }
@@ -259,7 +391,7 @@ function deserializeContext(context: Record<string, unknown> = {}): MeasureConte
   );
 }
 
-const deserializeDimensionalCalculatedMeasure = (v: any) =>
+const deserializeDimensionalCalculatedMeasure = (v: SerializedDimensionalCalculatedMeasure) =>
   new DimensionalCalculatedMeasure(
     v.name,
     v.expression,
@@ -273,7 +405,7 @@ const deserializeDimensionalCalculatedMeasure = (v: any) =>
     v.datatype,
   );
 
-const deserializeDimensionalMeasureTemplate = (v: any) =>
+const deserializeDimensionalMeasureTemplate = (v: SerializedDimensionalMeasureTemplate) =>
   new DimensionalMeasureTemplate(
     v.name,
     deserializeAttribute(v.attribute),
@@ -285,8 +417,8 @@ const deserializeDimensionalMeasureTemplate = (v: any) =>
     resolveSerializedTitle(v),
   );
 
-const deserializeMeasure = (v: any) => {
-  const className = (v as SerializedObject).__serializable;
+function deserializeMeasure(v: SerializedMeasure) {
+  const className = v.__serializable;
   switch (className) {
     case 'DimensionalBaseMeasure':
       return deserializeDimensionalBaseMeasure(v);
@@ -297,9 +429,10 @@ const deserializeMeasure = (v: any) => {
     default:
       return v;
   }
-};
+}
 
-const deserializeFilter = (v: any): any => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- superjson's JSON type can't reach a filter shape without a double cast
+function deserializeFilter(v: any): any {
   const className = (v as SerializedObject).__serializable;
   switch (className) {
     case 'MembersFilter':
@@ -336,14 +469,14 @@ const deserializeFilter = (v: any): any => {
       );
     case 'LogicalAttributeFilter':
       return new LogicalAttributeFilter(
-        v.filters.map((f: any) => deserializeFilter(f)),
+        v.filters.map((f: unknown) => deserializeFilter(f)),
         v.operator,
         v.config,
         v.composeCode,
       );
     case 'CascadingFilter':
       return new CascadingFilter(
-        v._filters.map((f: any) => deserializeFilter(f)),
+        v._filters.map((f: unknown) => deserializeFilter(f)),
         v.config,
         v.composeCode,
       );
@@ -376,7 +509,9 @@ const deserializeFilter = (v: any): any => {
       );
     case 'MeasureRankingFilter':
       return new MeasureRankingFilter(
-        deserializeMeasure(v.measure),
+        // The filter ranks by a base or a calculated measure, so its serialized measure revives as
+        // one of those two.
+        deserializeMeasure(v.measure) as DimensionalBaseMeasure | DimensionalCalculatedMeasure,
         v.operator,
         v.count,
         v.config,
@@ -435,153 +570,158 @@ const deserializeFilter = (v: any): any => {
     default:
       return v;
   }
-};
+}
 
-SuperJSON.registerCustom<JaqlElement, any>(
+/* superjson calls a registration's `deserialize` only with the JSON that the same registration's
+   `serialize` wrote under its name, so each `v` below is that class's `serialize()` output, typed
+   as its `Serialized*` shape. */
+SuperJSON.registerCustom<JaqlElement, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isJaqlElement),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeJaqlElement(v),
+    serialize: serializeElement,
+    deserialize: (v) => deserializeJaqlElement(v as SerializedJaqlElement),
   },
   'JaqlElement',
 );
 
-SuperJSON.registerCustom<DimensionalAttribute, any>(
+SuperJSON.registerCustom<DimensionalAttribute, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalAttribute),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalAttribute(v),
+    serialize: serializeElement,
+    deserialize: (v) => deserializeDimensionalAttribute(v as SerializedDimensionalAttribute),
   },
   'DimensionalAttribute',
 );
 
-SuperJSON.registerCustom<DimensionalLevelAttribute, any>(
+SuperJSON.registerCustom<DimensionalLevelAttribute, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalLevelAttribute),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalLevelAttribute(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalLevelAttribute(v as SerializedDimensionalLevelAttribute),
   },
   'DimensionalLevelAttribute',
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-SuperJSON.registerCustom<DimensionalCalculatedAttribute, any>(
+SuperJSON.registerCustom<DimensionalCalculatedAttribute, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalCalculatedAttribute),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalCalculatedAttribute(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalCalculatedAttribute(v as SerializedDimensionalCalculatedAttribute),
   },
   'DimensionalCalculatedAttribute',
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-SuperJSON.registerCustom<DimensionalCalculatedLevelAttribute, any>(
+SuperJSON.registerCustom<DimensionalCalculatedLevelAttribute, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalCalculatedLevelAttribute),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalCalculatedLevelAttribute(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalCalculatedLevelAttribute(
+        v as SerializedDimensionalCalculatedLevelAttribute,
+      ),
   },
   'DimensionalCalculatedLevelAttribute',
 );
 
-SuperJSON.registerCustom<DimensionalDimension, any>(
+SuperJSON.registerCustom<DimensionalDimension, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalDimension),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalDimension(v),
+    serialize: serializeElement,
+    deserialize: (v) => deserializeDimensionalDimension(v as SerializedDimensionalDimension),
   },
   'DimensionalDimension',
 );
 
-SuperJSON.registerCustom<DimensionalDateDimension, any>(
+SuperJSON.registerCustom<DimensionalDateDimension, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalDateDimension),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalDateDimension(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalDateDimension(v as SerializedDimensionalDateDimension),
   },
   'DimensionalDateDimension',
 );
 
-SuperJSON.registerCustom<DimensionalBaseMeasure, any>(
+SuperJSON.registerCustom<DimensionalBaseMeasure, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalBaseMeasure),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalBaseMeasure(v),
+    serialize: serializeElement,
+    deserialize: (v) => deserializeDimensionalBaseMeasure(v as SerializedDimensionalBaseMeasure),
   },
   'DimensionalBaseMeasure',
 );
 
-SuperJSON.registerCustom<DimensionalCalculatedMeasure, any>(
+SuperJSON.registerCustom<DimensionalCalculatedMeasure, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalCalculatedMeasure),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalCalculatedMeasure(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalCalculatedMeasure(v as SerializedDimensionalCalculatedMeasure),
   },
   'DimensionalCalculatedMeasure',
 );
 
-SuperJSON.registerCustom<DimensionalMeasureTemplate, any>(
+SuperJSON.registerCustom<DimensionalMeasureTemplate, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDimensionalMeasureTemplate),
-    serialize: (v) => v.serialize(),
-    deserialize: (v) => deserializeDimensionalMeasureTemplate(v),
+    serialize: serializeElement,
+    deserialize: (v) =>
+      deserializeDimensionalMeasureTemplate(v as SerializedDimensionalMeasureTemplate),
   },
   'DimensionalMeasureTemplate',
 );
 
-SuperJSON.registerCustom<MembersFilter, any>(
+SuperJSON.registerCustom<MembersFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isMembersFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'MembersFilter',
 );
 
-/* superjson's JSONValue constraint rejects our JSONObject, so every registration in this file
-   passes `any`, and these two pass `any` like every other registration in this file. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-SuperJSON.registerCustom<DateMeasureMembersFilter, any>(
+SuperJSON.registerCustom<DateMeasureMembersFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDateMeasureMembersFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'DateMeasureMembersFilter',
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-SuperJSON.registerCustom<DateMeasureRelativeFilter, any>(
+SuperJSON.registerCustom<DateMeasureRelativeFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDateMeasureRelativeFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'DateMeasureRelativeFilter',
 );
 
-SuperJSON.registerCustom<LogicalAttributeFilter, any>(
+SuperJSON.registerCustom<LogicalAttributeFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isLogicalAttributeFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'LogicalAttributeFilter',
 );
 
-SuperJSON.registerCustom<CascadingFilter, any>(
+SuperJSON.registerCustom<CascadingFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isCascadingFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'CascadingFilter',
 );
 
-SuperJSON.registerCustom<ExcludeFilter, any>(
+SuperJSON.registerCustom<ExcludeFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isExcludeFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'ExcludeFilter',
@@ -589,83 +729,82 @@ SuperJSON.registerCustom<ExcludeFilter, any>(
 
 // Do not register DoubleOperatorFilter as it is extended by other filters
 
-SuperJSON.registerCustom<MeasureFilter, any>(
+SuperJSON.registerCustom<MeasureFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isMeasureFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'MeasureFilter',
 );
 
-SuperJSON.registerCustom<RankingFilter, any>(
+SuperJSON.registerCustom<RankingFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isRankingFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'RankingFilter',
 );
 
-SuperJSON.registerCustom<MeasureRankingFilter, any>(
+SuperJSON.registerCustom<MeasureRankingFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isMeasureRankingFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'MeasureRankingFilter',
 );
 
-SuperJSON.registerCustom<NumericFilter, any>(
+SuperJSON.registerCustom<NumericFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isNumericFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'NumericFilter',
 );
 
-SuperJSON.registerCustom<TextFilter, any>(
+SuperJSON.registerCustom<TextFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isTextFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'TextFilter',
 );
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-SuperJSON.registerCustom<EmptyFilter, any>(
+SuperJSON.registerCustom<EmptyFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isEmptyFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'EmptyFilter',
 );
 
-SuperJSON.registerCustom<DateRangeFilter, any>(
+SuperJSON.registerCustom<DateRangeFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isDateRangeFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'DateRangeFilter',
 );
 
-SuperJSON.registerCustom<RelativeDateFilter, any>(
+SuperJSON.registerCustom<RelativeDateFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isRelativeDateFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'RelativeDateFilter',
 );
 
-SuperJSON.registerCustom<CustomFilter, any>(
+SuperJSON.registerCustom<CustomFilter, SuperJSONObject>(
   {
     isApplicable: isInstanceOf(isCustomFilter),
-    serialize: (v) => v.serialize(),
+    serialize: serializeElement,
     deserialize: (v) => deserializeFilter(v),
   },
   'CustomFilter',

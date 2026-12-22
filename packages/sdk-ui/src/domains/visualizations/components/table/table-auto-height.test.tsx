@@ -78,10 +78,11 @@ describe('Table auto height', () => {
     const totalRowCount = batchRowsCount + ROWS_PER_PAGE * 2;
     const notYetLoadedPage = batchRowsCount / ROWS_PER_PAGE + 1;
     executeQueryWithRowCountMock.mockImplementation(
-      async ({ offset, count }: { offset: number; count: number }) => ({
-        data: makeResult(Math.min(count, Math.max(0, totalRowCount - offset))),
-        rowCount: totalRowCount,
-      }),
+      ({ offset, count }: { offset: number; count: number }) =>
+        Promise.resolve({
+          data: makeResult(Math.min(count, Math.max(0, totalRowCount - offset))),
+          rowCount: totalRowCount,
+        }),
     );
     const onHeightChange = vi.fn();
 
@@ -94,7 +95,7 @@ describe('Table auto height', () => {
 
     executeQueryWithRowCountMock.mockReturnValue(new Promise(() => {}));
     onHeightChange.mockClear();
-    fireEvent.click(await findByLabelText(new RegExp(`page ${notYetLoadedPage}`, 'i')));
+    fireEvent.click(await findByLabelText(`page ${notYetLoadedPage}`, { exact: false }));
 
     // The query for the next batch never settles, so the table stays in its loading state — the
     // height must not be dropped, or the container collapses into a parent that has no height.
@@ -133,7 +134,7 @@ describe('Table auto height', () => {
     onHeightChange.mock.calls.forEach(([height]) => expect(height).toBe(shortHeight));
   });
 
-  it('never renders the container without an explicit height', async () => {
+  it('never renders the container without an explicit height', () => {
     executeQueryMock.mockReturnValue(new Promise(() => {}));
 
     const { container } = renderAutoHeightTable(vi.fn());

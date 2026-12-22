@@ -121,6 +121,10 @@ describe('formatFormula', () => {
     expect(formatFormula('[a] is not null and not [b] between 1 and 2')).toBe(
       '[a] IS NOT NULL AND NOT [b] BETWEEN 1 AND 2',
     );
+    // A call after BETWEEN is the calculated dimension's function, not the infix keyword.
+    expect(formatFormula('if(between([age], 18, 65), 1, 0)')).toBe(
+      'IF(BETWEEN([age], 18, 65), 1, 0)',
+    );
     // Not a catalogue function: left as typed, for validation to point at.
     expect(formatFormula('mySum([a])')).toBe('mySum([a])');
   });

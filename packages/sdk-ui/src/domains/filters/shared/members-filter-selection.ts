@@ -158,6 +158,8 @@ export function withMembersFilterSelection(
     deactivatedMembers: inactiveFilterMembers,
     backgroundFilter: filter.config.backgroundFilter,
     enableMultiSelection: filter.config.enableMultiSelection,
+    // A new selection never unlocks a filter.
+    locked: filter.config.locked,
   }) as MembersFilter;
 }
 
@@ -190,6 +192,9 @@ export function removeSelectedMember(
   return selectedMembers.filter((selectedMember) => selectedMember.key !== member.key);
 }
 
+/** Keys currently in the selection list: a `Set` or a `Map` keyed by member key. */
+type MemberKeyLookup = { readonly has: (key: string) => boolean };
+
 /**
  * Whether a member row checkbox should appear checked under include/exclude semantics.
  * @param memberKey - Member key.
@@ -199,7 +204,7 @@ export function removeSelectedMember(
  */
 export function isMemberVisuallySelected(
   memberKey: string,
-  selectedKeys: { readonly has: (key: string) => boolean },
+  selectedKeys: MemberKeyLookup,
   excludeMembers: boolean,
 ): boolean {
   // In exclude mode, members in the list are exclusions (unchecked); all others are checked.
@@ -230,7 +235,7 @@ export function asSelectionListMembership(
  */
 export function getSelectionListMembershipAfterToggle(
   memberKey: string,
-  selectedKeys: { readonly has: (key: string) => boolean },
+  selectedKeys: MemberKeyLookup,
   excludeMembers: boolean,
 ): boolean {
   return asSelectionListMembership(

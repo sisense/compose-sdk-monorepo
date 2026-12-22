@@ -8,6 +8,8 @@ import type {
 } from '@/domains/visualizations/core/chart-data-options/types';
 import type { DataOptionLocation } from '@/types';
 
+import type { getDataOptionLocation } from './get-data-option-location';
+
 /**
  * Retrieves a data option from the dataOptions structure at the specified location.
  *

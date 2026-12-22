@@ -28,6 +28,8 @@ type AiSettingsResponse = {
 type KnownAiFeatureFlags = {
   naturalResponseEnabled: boolean;
   queryDefinition: boolean;
+  /** Whether shared formulas offer an AI context field (`aiAssistant.aiContextEnabled`). */
+  aiContextEnabled: boolean;
 };
 
 /**
@@ -64,6 +66,8 @@ function mapAiSettingsSlice(features: FeatureMap): AiSettingsSlice {
 
   const queryDefinition = Boolean(aiAssistant?.queryDefinition ?? false);
 
+  const aiContextEnabled = Boolean(aiAssistant?.aiContextEnabled ?? false);
+
   const quotaNotification = Boolean(aiAssistant?.quotaNotification ?? false);
 
   const featureModelType =
@@ -73,6 +77,7 @@ function mapAiSettingsSlice(features: FeatureMap): AiSettingsSlice {
     featureFlags: {
       naturalResponseEnabled,
       queryDefinition,
+      aiContextEnabled,
     },
     ...(featureModelType !== undefined ? { featureModelType } : {}),
     quotaNotification,
@@ -139,7 +144,7 @@ type RoleManifest = {
 /**
  * Fusion platform settings.
  */
-type ServerSettings = {
+export type ServerSettings = {
   serverThemeSettings: ThemeSettings;
   serverLanguage: string;
   serverVersion: string;
@@ -203,7 +208,7 @@ type ServerSettings = {
     permissions: RoleManifest;
     /** From `api/globals` `user._id` — used to distinguish owned resources from shared ones. */
     id?: string;
-    /** From `api/globals` `user.firstName` — for embedded UIs (e.g. assistant greeting). */
+    /** From `api/globals` `user.firstName` — for embedded UIs, such as the assistant greeting. */
     firstName?: string;
     /** From `api/globals` `user.lastName`. */
     lastName?: string;
@@ -217,7 +222,7 @@ type ServerSettings = {
    * Use for CSS variable derivation that mirrors the main Fusion app; see also {@link ServerSettings.serverThemeSettings}.
    */
   fusionDesignSettings: LegacyDesignSettings;
-  /** Subset of `globals.brand` needed by embedded chrome (e.g. documentation link). */
+  /** Subset of `globals.brand` needed by embedded chrome, such as the documentation link. */
   fusionBrand: {
     documentationUrl: string | null;
   };
@@ -291,6 +296,25 @@ export async function getAppSettings(
   systemSettings?: SystemSettings,
 ): Promise<AppSettings> {
   const serverSettings = await loadServerSettings(httpClient, useDefaultPalette);
+  return mergeAppSettings(customConfig, serverSettings, systemSettings);
+}
+
+/**
+ * Merges already-loaded server data with a custom configuration into application settings.
+ *
+ * Synchronous counterpart of {@link getAppSettings} for callers that load the server data once and
+ * assemble several applications from it.
+ *
+ * @param customConfig - Custom application configuration.
+ * @param serverSettings - Server settings loaded by {@link loadServerSettings}.
+ * @param systemSettings - Already-fetched `api/v1/settings/system` payload.
+ * @returns - Application settings.
+ */
+export function mergeAppSettings(
+  customConfig: ConfigurableAppSettings,
+  serverSettings: ServerSettings,
+  systemSettings?: SystemSettings,
+): AppSettings {
   return merge.withOptions(
     { mergeArrays: false },
     defaultAppConfig,
@@ -350,24 +374,84 @@ function documentationUrlFromBrand(brand: unknown): string | null {
   return typeof raw === 'string' ? raw : null;
 }
 
+/** The responses the server settings are built from. */
+export type ServerSettingsSources = {
+  readonly globals: GlobalsObject;
+  readonly palette: LegacyPalette;
+  readonly aiNarration: { readonly isEnabled: boolean; readonly isSisenseAiEnabled: boolean };
+};
+
 /**
- * Loads the server settings.
+ * Loads the palette named in the design settings of the globals.
+ *
+ * @param globals - Response of `api/globals`.
  * @param httpClient - Sisense REST API client.
- * @param isWat - Whether the application is running with WAT authentication.
- * @returns - Server settings.
+ * @param useDefaultPalette - Whether to use the default theme palette instead of loading the
+ *   Fusion palette.
+ * @returns The palette.
  */
-async function loadServerSettings(
-  httpClient: Pick<HttpClient, 'get' | 'url'>,
+export async function loadLegacyPalette(
+  globals: GlobalsObject,
+  httpClient: Pick<HttpClient, 'get'>,
   useDefaultPalette = false,
-) {
-  const globals = await httpClient.get<GlobalsObject>('api/globals');
+): Promise<LegacyPalette> {
+  return useDefaultPalette
+    ? ({ colors: getDefaultThemeSettings().palette.variantColors } as LegacyPalette)
+    : getLegacyPalette(getPaletteName(globals.designSettings), httpClient);
+}
+
+/**
+ * Loads the responses the server settings are built from.
+ *
+ * @param httpClient - Sisense REST API client.
+ * @param useDefaultPalette - Whether to use the default theme palette instead of loading the
+ *   Fusion palette.
+ * @param knownGlobals - Response of `api/globals` the page already holds; loaded when absent.
+ * @param stopIfCancelled - Runs before each further request and throws to stop the loading.
+ * @returns The responses.
+ */
+export async function loadServerSettingsSources(
+  httpClient: Pick<HttpClient, 'get'>,
+  useDefaultPalette = false,
+  knownGlobals?: GlobalsObject,
+  stopIfCancelled: () => void = () => {},
+): Promise<ServerSettingsSources> {
+  const globals = knownGlobals ?? (await httpClient.get<GlobalsObject>('api/globals'));
   if (!globals) {
     throw new TranslatableError('errors.serverSettingsNotLoaded');
   }
-  const palette = useDefaultPalette
-    ? ({ colors: getDefaultThemeSettings().palette.variantColors } as LegacyPalette)
-    : await getLegacyPalette(getPaletteName(globals.designSettings), httpClient);
-  const { narrative: apiNarration } = await loadAiSettings(httpClient);
+  stopIfCancelled();
+  const palette = await loadLegacyPalette(globals, httpClient, useDefaultPalette);
+  stopIfCancelled();
+  const { narrative: aiNarration } = await loadAiSettings(httpClient);
+  return { globals, palette, aiNarration };
+}
+
+/**
+ * Loads the server settings.
+ *
+ * @param httpClient - Sisense REST API client.
+ * @param useDefaultPalette - Whether to use the default theme palette instead of loading the
+ *   Fusion palette.
+ * @returns Server settings.
+ */
+export async function loadServerSettings(
+  httpClient: Pick<HttpClient, 'get' | 'url'>,
+  useDefaultPalette = false,
+): Promise<ServerSettings> {
+  const sources = await loadServerSettingsSources(httpClient, useDefaultPalette);
+  return buildServerSettings(sources, httpClient.url);
+}
+
+/**
+ * Builds the server settings from the loaded responses.
+ *
+ * @param sources - The loaded responses.
+ * @param url - URL of the Sisense instance, for the theme fonts.
+ * @returns Server settings.
+ */
+export function buildServerSettings(sources: ServerSettingsSources, url: string): ServerSettings {
+  const { globals, palette, aiNarration: apiNarration } = sources;
   const props = globals.props;
   const unlimitedNarrativesEnabled =
     apiNarration.isSisenseAiEnabled ||
@@ -382,7 +466,7 @@ async function loadServerSettings(
   const ai = mapAiSettingsSlice(serverFeatures);
 
   const serverSettings: ServerSettings = {
-    serverThemeSettings: convertToThemeSettings(globals.designSettings, palette, httpClient.url),
+    serverThemeSettings: convertToThemeSettings(globals.designSettings, palette, url),
     serverLanguage: globals.language,
     serverVersion: globals.version,
     serverFeatures,

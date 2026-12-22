@@ -1,6 +1,7 @@
-import type { FormulaJaql } from '@sisense/sdk-data';
+import { type DataSourceField, type FormulaJaql, measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { columnFromField } from './data-source-columns';
 import { humanizeFormulaJaql, toFormulaRefs } from './shared-formula-jaql';
 
 const cost = {
@@ -115,5 +116,60 @@ describe('toFormulaRefs', () => {
         '[My Formula]': { title: 'My Formula', formula: 'sum([Cost])', context: {}, oid: 'f-1' },
       }),
     ).toEqual({ '[Cost]': column, '[My Formula]': { formulaRef: 'f-1' } });
+  });
+});
+
+describe('a saved formula on a column whose display name differs from its source name', () => {
+  const dataSource = { title: 'Sample ECommerce', type: 'elasticube' as const };
+  const fieldBase = {
+    type: 'dimension',
+    merged: false,
+    indexed: false,
+    table: 'Customers',
+    tableTitle: 'Customers',
+  };
+
+  /**
+   * Saves a formula on the column and reads it back the way the instance returns it: its context
+   * re-keyed to a generated key, in the context and in the formula text alike.
+   */
+  const roundTrip = (field: DataSourceField): FormulaJaql => {
+    const column = columnFromField(field, dataSource);
+    const saved = measureFactory
+      .customFormula('F', `COUNT([${column.name}])`, { [column.name]: column.element })
+      .jaql().jaql as FormulaJaql;
+    const [[key, item]] = Object.entries(saved.context ?? {});
+    return humanizeFormulaJaql({
+      ...saved,
+      formula: saved.formula.replace(key, '[AD795-24A]'),
+      context: { '[AD795-24A]': item },
+    });
+  };
+
+  it('reads its text column token back under the display name', () => {
+    const read = roundTrip({
+      ...fieldBase,
+      id: '[Customers.cust_country]',
+      dimtype: 'text',
+      column: 'cust_country',
+      title: 'Country',
+    });
+
+    expect(read.formula).toBe('COUNT([Country])');
+    expect(Object.keys(read.context ?? {})).toEqual(['[Country]']);
+    expect(read.context?.['[Country]']).toMatchObject({ dim: '[Customers.cust_country]' });
+  });
+
+  it('reads its date column token back under the display name', () => {
+    const read = roundTrip({
+      ...fieldBase,
+      id: '[Customers.order_dt (Calendar)]',
+      dimtype: 'datetime',
+      column: 'order_dt',
+      title: 'Order Date',
+    });
+
+    expect(read.formula).toBe('COUNT([Order Date])');
+    expect(Object.keys(read.context ?? {})).toEqual(['[Order Date]']);
   });
 });

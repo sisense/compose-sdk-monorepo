@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-types */
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 
 import { cloneObject } from '../utils/index.js';
 import { AbstractDataLoadService } from './AbstractDataLoadService.js';

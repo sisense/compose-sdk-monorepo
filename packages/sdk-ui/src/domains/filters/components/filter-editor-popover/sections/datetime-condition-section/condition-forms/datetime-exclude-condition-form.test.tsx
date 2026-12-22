@@ -582,5 +582,21 @@ describe('DatetimeExcludeConditionForm', () => {
       expect(filterChangeHandlerMock).toHaveBeenLastCalledWith(trimmedFilter);
       expect(silentChangeHandlerMock).not.toHaveBeenCalled();
     });
+
+    it('should keep only the first member and report the rebuilt filter once', async () => {
+      const { rerender } = setup(formTree(true, false));
+      const selectedValue = async (select: string) =>
+        within(await screen.findByLabelText(select)).getByLabelText('Value').textContent;
+      expect(await selectedValue('Searchable multi-select')).toBe('2013, 2012');
+
+      rerender(formTree(false, false));
+      await screen.findByLabelText('Searchable single-select');
+      // A single-select shows one member whatever it holds: turning multiselect back on shows all.
+      rerender(formTree(true, false));
+
+      expect(await selectedValue('Searchable multi-select')).toBe('2012');
+      expect(silentChangeHandlerMock).toHaveBeenCalledTimes(2);
+      expect(silentChangeHandlerMock).toHaveBeenNthCalledWith(1, trimmedFilter);
+    });
   });
 });

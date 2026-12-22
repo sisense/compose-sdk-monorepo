@@ -20,6 +20,10 @@ import type {
 /**
  * A decorator that adds lazy loading functionality to a hook.
  *
+ * @param config - The initial count, chunk size and data key of the lazy loading.
+ * @returns A function that takes a sliceable hook and returns a hook that loads the data in
+ *   chunks, accumulates them and exposes a `loadMore` function. The accumulated data is reset when
+ *   the params change.
  */
 export const withLazyLoading =
   (config: LazyLoadingConfig) =>

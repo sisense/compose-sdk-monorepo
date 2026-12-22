@@ -9,7 +9,8 @@ import { toWidgetPropsFromQuery } from './to-widget-props.js';
  * Converts query model to widget props.
  *
  * @param queryModel - Expanded query model.
- * @returns Widget props.
+ * @param config - Widget props config.
+ * @returns Widget props, or `undefined` when the query model is empty or cannot be translated.
  */
 export const toWidgetProps = (
   queryModel: ExpandedQueryModel,

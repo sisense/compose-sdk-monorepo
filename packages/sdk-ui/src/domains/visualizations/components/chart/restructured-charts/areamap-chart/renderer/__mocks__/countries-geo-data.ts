@@ -631,7 +631,7 @@ export const countriesGeoData = [
   },
   {
     geoName: 'Mauritania',
-    originalValue: 104.18386840820312,
+    originalValue: 104.183868408203125,
     formattedOriginalValue: '104.18',
     color: '#737373',
   },
@@ -745,7 +745,7 @@ export const countriesGeoData = [
   },
   {
     geoName: 'Nigeria',
-    originalValue: 12488.027954101562,
+    originalValue: 12488.0279541015625,
     formattedOriginalValue: '12.49K',
     color: '#737373',
   },
@@ -895,7 +895,7 @@ export const countriesGeoData = [
   },
   {
     geoName: 'Seychelles',
-    originalValue: 1569.1311645507812,
+    originalValue: 1569.13116455078125,
     formattedOriginalValue: '1.57K',
     color: '#737373',
   },
@@ -919,7 +919,7 @@ export const countriesGeoData = [
   },
   {
     geoName: 'Solomon Islands',
-    originalValue: 896.4793090820312,
+    originalValue: 896.47930908203125,
     formattedOriginalValue: '896.48',
     color: '#737373',
   },
@@ -949,7 +949,7 @@ export const countriesGeoData = [
   },
   {
     geoName: 'Swaziland',
-    originalValue: 706.5921020507812,
+    originalValue: 706.59210205078125,
     formattedOriginalValue: '706.59',
     color: '#737373',
   },

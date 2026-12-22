@@ -24,10 +24,13 @@ export interface DashboardHeaderTitleProps {
 
 /**
  * The dashboard title, rendered as the content of the built-in title header item.
+ *
+ * @param props - {@link DashboardHeaderTitleProps}.
+ * @returns The title text, ellipsized when it does not fit.
  */
-export const DashboardHeaderTitle = ({ title }: DashboardHeaderTitleProps) => (
+export const DashboardHeaderTitle = (props: DashboardHeaderTitleProps) => (
   <StyledDashboardHeaderTitle data-testid="dashboard-header-title">
-    {title}
+    {props.title}
   </StyledDashboardHeaderTitle>
 );
 
@@ -37,6 +40,9 @@ export const DashboardHeaderTitle = ({ title }: DashboardHeaderTitleProps) => (
  * The title can be targeted by `before`/`after`. It uses the internal `fill: 'truncate'` so it
  * takes its natural content width on the leading side and is the only item that shrinks/ellipsizes
  * under pressure (action buttons keep their size); the center spacer absorbs the free space.
+ *
+ * @param title - The dashboard title text.
+ * @returns The title header item.
  */
 export const createDashboardTitleItem = (title: string): HeaderItem => ({
   id: DashboardHeaderTargets.Title,

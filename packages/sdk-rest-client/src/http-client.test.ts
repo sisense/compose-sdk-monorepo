@@ -315,9 +315,91 @@ describe('HttpClient', () => {
     });
   });
 
+  describe('postStream', () => {
+    const streamOf = (text: string) =>
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(text));
+          controller.close();
+        },
+      });
+
+    it('posts JSON with the authentication and the tracking param and returns the body', async () => {
+      const body = streamOf('{"type":"a"}\n');
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, body });
+      const signal = new AbortController().signal;
+
+      const result = await httpClient.postStream(
+        'api/v1/stream',
+        { a: 1 },
+        { headers: { Accept: 'application/x-ndjson', 'Content-Type': 'application/json' } },
+        signal,
+      );
+
+      expect(result).toBe(body);
+      const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+      expect(url).toBe('https://example.com/api/v1/stream?trc=test');
+      expect(init).toMatchObject({
+        method: 'POST',
+        body: '{"a":1}',
+        signal,
+        headers: expect.objectContaining({
+          Accept: 'application/x-ndjson',
+          Authorization: 'Bearer test-token',
+        }),
+      });
+    });
+
+    it('throws with the status for a response the interceptors let through without success', async () => {
+      // what SSO and Fusion authentication do with a 401
+      vi.spyOn(interceptors, 'getResponseInterceptor').mockReturnValue((response) =>
+        Promise.resolve(response),
+      );
+      global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 401, body: streamOf('{}') });
+
+      await expect(httpClient.postStream('api/v1/stream', {})).rejects.toMatchObject({
+        httpStatus: 401,
+        message: expect.stringMatching(/Request failed with status 401/),
+      });
+    });
+
+    it('throws for a success without a body', async () => {
+      global.fetch = vi.fn().mockResolvedValue({ ok: true, status: 204, body: null });
+
+      await expect(httpClient.postStream('api/v1/stream', {})).rejects.toMatchObject({
+        httpStatus: 204,
+      });
+    });
+
+    it('throws the error of a failed response with its status and reason', async () => {
+      global.fetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        statusText: '',
+        headers: {
+          get: (name: string) =>
+            ({ 'Content-Type': 'application/json', 'Retry-After': '2' }[name] ?? null),
+        },
+        json: () => Promise.resolve({ error: { message: 'draining' } }),
+      });
+
+      await expect(httpClient.postStream('api/v1/stream', {})).rejects.toMatchObject({
+        httpStatus: 503,
+        serverMessage: 'draining',
+        retryAfterMs: 2000,
+      });
+    });
+  });
+
   describe('options.onError', () => {
+    const createBearerAuthenticator = () => {
+      const auth = getAuthenticator({ url: 'https://example.com/', token: 'test-token' });
+      if (!auth) throw new Error('bearer authenticator is missing');
+      return auth;
+    };
+
     it('is invoked with a classified event when a request fails', async () => {
-      const auth = getAuthenticator({ url: 'https://example.com/', token: 'test-token' })!;
+      const auth = createBearerAuthenticator();
       const onError = vi.fn();
       const client = new HttpClient('https://example.com/', auth, 'test', {}, { onError });
 
@@ -340,7 +422,7 @@ describe('HttpClient', () => {
     });
 
     it('is not invoked when the request opts out via skipErrorNotification', async () => {
-      const auth = getAuthenticator({ url: 'https://example.com/', token: 'test-token' })!;
+      const auth = createBearerAuthenticator();
       const onError = vi.fn();
       const client = new HttpClient('https://example.com/', auth, 'test', {}, { onError });
 
@@ -355,6 +437,29 @@ describe('HttpClient', () => {
         client.get('api/v1/things', {}, { skipErrorNotification: true }),
       ).rejects.toThrow(/Access denied/);
       expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('is invoked only for the failures a skipErrorNotification function does not skip', async () => {
+      const auth = createBearerAuthenticator();
+      const onError = vi.fn();
+      const client = new HttpClient('https://example.com/', auth, 'test', {}, { onError });
+      const skipErrorNotification = vi.fn((event: { status?: number }) => event.status === 503);
+      const failWith = (status: number) => {
+        global.fetch = vi.fn().mockResolvedValue({
+          ok: false,
+          status,
+          statusText: '',
+          headers: { get: () => null },
+        });
+        return client.get('api/v1/things', {}, { skipErrorNotification }).catch(() => undefined);
+      };
+
+      await failWith(503);
+      expect(onError).not.toHaveBeenCalled();
+      await failWith(500);
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0]).toMatchObject({ kind: 'server', status: 500 });
+      expect(skipErrorNotification).toHaveBeenCalledTimes(2);
     });
 
     it('defaults to an empty options object', () => {

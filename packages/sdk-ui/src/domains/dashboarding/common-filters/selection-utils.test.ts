@@ -18,6 +18,8 @@ import type {
   BoxplotDataPoint,
   CalendarHeatmapDataPoint,
   DataPoint,
+  DataPointEntry,
+  KpiDataPoint,
   PivotTableDataPoint,
   ScatterDataPoint,
   ScattermapDataPoint,
@@ -46,6 +48,25 @@ describe('selection-utils', () => {
       }) as MembersFilter,
       filterFactory.members(DM.Commerce.Gender, ['Male'], { guid: '234' }) as MembersFilter,
     ];
+
+    /* A filter switched off (by the panel or a filter widget) comes back on with what the reader
+       selected, under its own guid. */
+    it('turns a switched-off filter on again with the selection, under its guid', () => {
+      const off = filterFactory.members(DM.Commerce.Gender, ['Male'], {
+        guid: 'off-gender',
+        disabled: true,
+      });
+
+      const { filters: created, isSelection } = createCommonFiltersOverSelections(
+        [{ attribute: DM.Commerce.Gender, values: ['Female'], displayValues: ['Female'] }],
+        [off],
+      );
+
+      expect(isSelection).toBe(true);
+      expect(created[0].config.guid).toBe('off-gender');
+      expect(created[0].config.disabled).toBe(false);
+      expect((created[0] as MembersFilter).members).toEqual(['Female']);
+    });
 
     it('should create new filters by selections', () => {
       const { filters: createdFilters, isSelection } = createCommonFiltersOverSelections(
@@ -659,13 +680,13 @@ describe('selection-utils', () => {
               attribute: DM.Commerce.Date.Days,
               value: '2023-01-15',
               displayValue: 'Jan 15, 2023',
-              dataOption: {} as any,
+              dataOption: {} as DataPointEntry['dataOption'],
             },
             value: {
               attribute: DM.Commerce.Revenue,
               value: 1500,
               displayValue: '$1,500',
-              dataOption: {} as any,
+              dataOption: {} as DataPointEntry['dataOption'],
             },
           },
         },
@@ -675,13 +696,13 @@ describe('selection-utils', () => {
               attribute: DM.Commerce.Date.Days,
               value: '2023-01-16',
               displayValue: 'Jan 16, 2023',
-              dataOption: {} as any,
+              dataOption: {} as DataPointEntry['dataOption'],
             },
             value: {
               attribute: DM.Commerce.Revenue,
               value: 2000,
               displayValue: '$2,000',
-              dataOption: {} as any,
+              dataOption: {} as DataPointEntry['dataOption'],
             },
           },
         },
@@ -766,7 +787,7 @@ describe('selection-utils', () => {
           sankey: [Age Range, Gender]
           scatter: [Category ID, Category, Country, Condition]
           indicator: []
-          kpi: []
+          kpi: [Age Range, Gender]
           boxplot: [Age Range, Gender]
           scattermap: [Country]
           areamap: [Country]
@@ -820,6 +841,50 @@ describe('selection-utils', () => {
       expect(selections).toHaveLength(1);
       expect(selections[0].attribute.expression).toEqual(DM.Commerce.AgeRange.expression);
       expect(selections[0].values).toEqual(['65+']);
+    });
+
+    describe('KPI', () => {
+      const kpiDataOptions = { value: revenue, category: DM.Commerce.Date.Months };
+      const monthEntry = {
+        attribute: DM.Commerce.Date.Months,
+        dataOption: DM.Commerce.Date.Months,
+        value: '2013-03-01T00:00:00',
+        displayValue: 'Mar 2013',
+      };
+      const revenueEntry = { measure: revenue, dataOption: revenue, value: 100 };
+      /**
+       * A KPI point as the KPI chart reports it. The chart hands it to the connector as a
+       * `DataPoint`, which `KpiDataPoint` (single entries rather than lists) isn't typed as.
+       */
+      const kpiPoint = (origin: KpiDataPoint['origin']): DataPoint => {
+        const point: KpiDataPoint = {
+          origin,
+          entries: { value: revenueEntry, category: monthEntry },
+        };
+        return point as unknown as DataPoint;
+      };
+
+      it('selects the bucket of a sparkline point', () => {
+        const selections = getWidgetSelections(widgetSelectionOfKey('kpi'), kpiDataOptions, [
+          kpiPoint('sparkline'),
+        ]);
+        expect(selections).toHaveLength(1);
+        expect(selections[0].attribute.expression).toEqual(DM.Commerce.Date.Months.expression);
+        expect(selections[0].values).toEqual(['2013-03-01T00:00:00']);
+      });
+
+      it('selects nothing for the card as a whole, though it carries the headline bucket', () => {
+        const selections = getWidgetSelections(widgetSelectionOfKey('kpi'), kpiDataOptions, [
+          kpiPoint('card'),
+        ]);
+        expect(selections).toEqual([]);
+      });
+
+      it('has no selectable attribute without a category', () => {
+        expect(
+          getSelectableWidgetAttributes(widgetSelectionOfKey('kpi'), { value: revenue }, true),
+        ).toEqual([]);
+      });
     });
 
     it('reads a selection mode it does not know as "items"', () => {

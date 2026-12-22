@@ -732,7 +732,7 @@ export const styleOptionsSchema: JsonSchema = {
         "column/stackedcolumn",
         "column/stackedcolumn100"
       ],
-      "description": "Property of  {@link  StackableSubtype } .\n\nSubtype of BarChart.\n\n **Values**\n- `bar/classic` - y axis values displayed vertically.\n- `bar/stacked` - y axis values are stacked next to each other and do not overlap.\n- `bar/stacked100` - y axis values are stacked next to each other but do not overlap and combined and stretched to represent 100%.\n- `column/classic` - columns are displayed side by side.\n- `column/stackedcolumn` - columns are stacked on top of each other and do not overlap.\n- `column/stackedcolumn100` - columns are stacked on top of each other but do not overlap and combined and stretched to represent 100%."
+      "description": "Property of  {@link  StackableSubtype } .\n\nSubtype of BarChart.\n\nThe possible values are:\n\n- `bar/classic` - y axis values displayed vertically.\n- `bar/stacked` - y axis values are stacked next to each other and do not overlap.\n- `bar/stacked100` - y axis values are stacked next to each other but do not overlap and combined and stretched to represent 100%.\n- `column/classic` - columns are displayed side by side.\n- `column/stackedcolumn` - columns are stacked on top of each other and do not overlap.\n- `column/stackedcolumn100` - columns are stacked on top of each other but do not overlap and combined and stretched to represent 100%."
     },
     "TextStyle": {
       "type": "object",

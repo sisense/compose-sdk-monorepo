@@ -1,6 +1,8 @@
 /**
  * X circle icon - circle with X inside, used for quota error banner
  * From Figma design; fill #D12D04.
+ *
+ * @returns The SVG element.
  */
 export const XCircleIcon = () => {
   return (

@@ -6,6 +6,7 @@ import {
   prepareGetNlgInsightsPayload,
   type UseGetNlgInsightsParams,
 } from '@/domains/narrative/core/build-narrative-request.js';
+import type { useExecuteQuery } from '@/domains/query-execution/hooks/use-execute-query/use-execute-query';
 import type { GetNlgInsightsRequest } from '@/infra/api/narrative/narrative-api-types.js';
 import { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
@@ -38,6 +39,7 @@ export interface UseGetNlgInsightsState {
 /**
  * @param params - {@link UseGetNlgInsightsParams}.
  * @param enabled - Boolean flag to enable/disable this hook.
+ * @returns Loading, error and success flags, the text summary, the error and a refetch callback.
  */
 export const useGetNlgInsightsInternal = (
   params: GetNlgInsightsProps | GetNlgInsightsRequest,

@@ -63,21 +63,39 @@ const ContentWrapper = styled('div', {
   height: 100%;
 `;
 
-export const HorizontalCollapse = ({
-  collapsed = false,
-  onCollapsedChange,
-  children,
-  hideCollapseArrow = false,
-  arrowTestId,
-  contentTestId,
-}: {
+/**
+ * Props for {@link HorizontalCollapse}.
+ */
+interface HorizontalCollapseProps {
+  /** Whether the content is collapsed. Defaults to `false`. */
   collapsed?: boolean;
+  /** Called with the new collapsed state when the arrow is clicked. */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** The content to collapse. */
   children: ReactNode;
+  /** Hides the arrow and collapses the content to zero width. Defaults to `false`. */
   hideCollapseArrow?: boolean;
+  /** Test id of the arrow. */
   arrowTestId?: string;
+  /** Test id of the content wrapper. */
   contentTestId?: string;
-}) => {
+}
+
+/**
+ * Collapses its content horizontally, with an arrow that shows on hover to toggle it.
+ *
+ * @param props - {@link HorizontalCollapseProps}.
+ * @returns The collapsible content with its toggle arrow.
+ */
+export const HorizontalCollapse = (props: HorizontalCollapseProps) => {
+  const {
+    collapsed = false,
+    onCollapsedChange,
+    children,
+    hideCollapseArrow = false,
+    arrowTestId,
+    contentTestId,
+  } = props;
   return (
     <Wrapper>
       {!hideCollapseArrow && (

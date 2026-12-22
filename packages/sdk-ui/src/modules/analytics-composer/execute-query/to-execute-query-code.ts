@@ -53,18 +53,26 @@ const getExecutePivotQueryCode = (
   return generateCode(templateKey, pivotQueryProps, uiFramework);
 };
 
-export const toExecuteQueryCode = ({
-  queryParams,
-  uiFramework = 'react',
-}: ExecuteQueryCodeParams): string => {
+/**
+ * Generates the code that executes a query.
+ *
+ * @param params - The query params and the UI framework.
+ * @returns The generated code.
+ */
+export const toExecuteQueryCode = (params: ExecuteQueryCodeParams): string => {
+  const { queryParams, uiFramework = 'react' } = params;
   const templateKey = executeQueryTemplateKey;
   return getExecuteQueryCode(queryParams, uiFramework, templateKey);
 };
 
-export const toExecutePivotQueryCode = ({
-  pivotQueryParams,
-  uiFramework = 'react',
-}: ExecutePivotQueryCodeParams): string => {
+/**
+ * Generates the code that executes a pivot query.
+ *
+ * @param params - The pivot query params and the UI framework.
+ * @returns The generated code.
+ */
+export const toExecutePivotQueryCode = (params: ExecutePivotQueryCodeParams): string => {
+  const { pivotQueryParams, uiFramework = 'react' } = params;
   const templateKey = executePivotQueryTemplateKey;
   return getExecutePivotQueryCode(pivotQueryParams, uiFramework, templateKey);
 };

@@ -62,7 +62,11 @@ export interface MemberFilterTileProps {
   onEdit?: () => void;
   /** List of filters this filter is dependent on. */
   parentFilters?: Filter[];
-  /** Design options for the tile. @internal */
+  /**
+   * Design options for the tile.
+   *
+   * @internal
+   */
   tileDesignOptions?: FilterTileDesignOptions;
   /**
    * Configuration for the filter tile.
@@ -175,14 +179,15 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
   // `undefined`. Fall back to neutral values so the hooks below always run in a
   // stable order — returning early before them would skip hooks on the error
   // render and trigger React's "Rendered fewer hooks than expected" crash.
-  const { selectedMembers, allMembers, excludeMembers, enableMultiSelection, hasBackgroundFilter } =
-    data ?? {
-      selectedMembers: [],
-      allMembers: [],
-      excludeMembers: false,
-      enableMultiSelection: false,
-      hasBackgroundFilter: false,
-    };
+  const { selectedMembers, allMembers, excludeMembers, enableMultiSelection } = data ?? {
+    selectedMembers: [],
+    allMembers: [],
+    excludeMembers: false,
+    enableMultiSelection: false,
+  };
+
+  // The hook cannot tell: it also receives the tile's own search filter as a parent filter
+  const hasBackgroundFilter = !!filter.config.backgroundFilter && parentFilters.length === 0;
 
   const updateFilterFromMembersList = useCallback(
     (member: Member, isSelected: boolean) => {
@@ -284,9 +289,10 @@ export const MemberFilterTile: FunctionComponent<MemberFilterTileProps> = asSise
         updateFilter(newFilter);
       }}
       isDependent={parentFilters && parentFilters.length > 0}
-      design={merge(tileDesignOptions, {
-        header: { hasBackgroundFilter },
-      })}
+      design={merge(
+        { header: { hasBackgroundFilterIcon: hasBackgroundFilter } },
+        tileDesignOptions,
+      )}
       locked={filter.config.locked}
       toggleVisible={config?.actions?.toggleFilter?.visible}
       expandVisible={config?.actions?.expandFilter?.visible}

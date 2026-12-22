@@ -47,7 +47,9 @@ describe('processNode', () => {
     vi.mocked(getRequiredArgCount).mockReturnValue(1);
     vi.mocked(getMaxArgCount).mockReturnValue(2);
     vi.mocked(getCustomProcessor).mockReturnValue(undefined);
-    vi.mocked(executeFunction).mockReturnValue({ __serializable: 'DimensionalBaseMeasure' } as any);
+    vi.mocked(executeFunction).mockReturnValue({
+      __serializable: 'DimensionalBaseMeasure',
+    } as ReturnType<typeof executeFunction>);
     vi.mocked(processArg).mockReturnValue('processedArg');
   });
 

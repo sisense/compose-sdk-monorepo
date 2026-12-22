@@ -1,9 +1,25 @@
 /* eslint-disable max-depth */
 import type { IndicatorLegacyChartDataOptions } from '../indicator-legacy-chart-data-options.js';
-import type { LegacyIndicatorChartOptions, TickerOptions } from '../types.js';
+import type { ResolvedTextStyles, TickerOptions } from '../types.js';
 import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();
+
+type FitStringMeasure = {
+  string: string;
+  width: number;
+};
+
+/**
+ * The ticker options as the draw methods read them: the fonts and colors resolved by
+ * `Indicator.setTextOptions`, and the offset, width and fit text measures set by `render`.
+ */
+type TickerDrawOptions = TickerOptions &
+  ResolvedTextStyles & {
+    offsetX: number;
+    width: number;
+    fitValueMeasure: FitStringMeasure;
+  };
 
 /**
  * Canvas renderer of the ticker indicator: a single row of title, value and secondary text, with a
@@ -29,7 +45,16 @@ export class Ticker {
     options: TickerOptions,
     container: HTMLElement,
   ) {
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('The indicator canvas has no 2D rendering context');
+    }
+    // `Indicator.setTextOptions` sets the fonts before a render; an empty font is ignored by the
+    // canvas, as a missing one was
+    const valueFont = options.valueFont ?? '';
+    const titleFont = options.titleFont ?? '';
+    const secondaryValueFont = options.secondaryValueFont ?? '';
+    const secondaryTitleFont = options.secondaryTitleFont ?? '';
     const maxWidth = Math.floor(container.clientWidth) - options.horizontalMargin * 2;
     const sectionMinWidth = options.sectionMinWidth;
     let canvasWidth = 0;
@@ -42,7 +67,7 @@ export class Ticker {
     let secValueWidth = 0;
     let neededWidth;
 
-    ctx.font = options.valueFont!;
+    ctx.font = valueFont;
 
     neededWidth = $indicatorHelper.getStringWidth(ctx, data.value.text);
     options.offsetX = 0;
@@ -53,7 +78,7 @@ export class Ticker {
     }
 
     if (data.showTitle) {
-      ctx.font = options.titleFont!;
+      ctx.font = titleFont;
 
       valueWidth = $indicatorHelper.getStringWidth(ctx, data.value.text);
       titleWidth = $indicatorHelper.getStringWidth(ctx, data.title.text);
@@ -62,14 +87,14 @@ export class Ticker {
     }
 
     if (data.showSecondary) {
-      ctx.font = options.secondaryValueFont!;
+      ctx.font = secondaryValueFont;
 
       secValueWidth = $indicatorHelper.getStringWidth(ctx, data.secondary.text);
 
       secValueMinWidth = secValueWidth < sectionMinWidth ? secValueWidth : sectionMinWidth;
       neededWidth += secValueMinWidth;
 
-      ctx.font = options.secondaryTitleFont || '';
+      ctx.font = secondaryTitleFont;
 
       secTitleWidth = $indicatorHelper.getStringWidth(ctx, data.secondaryTitle.text);
       secTitleMinWidth = secTitleWidth < sectionMinWidth ? secTitleWidth : sectionMinWidth;
@@ -107,25 +132,27 @@ export class Ticker {
       : 0;
     const valueMaxWidth =
       maxWidth - canvasWidth - titleMinWidth - secTitleMinWidth - secValueMinWidth;
-    options.fitValueMeasure = $indicatorHelper.getFitStringMeasure(
+    const fitValueMeasure = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.value.text,
       valueMaxWidth,
-      options.valueFont!,
+      valueFont,
     );
-    canvasWidth += options.fitValueMeasure.width;
+    options.fitValueMeasure = fitValueMeasure;
+    canvasWidth += fitValueMeasure.width;
 
     if (data.showSecondary) {
       const secValueMaxWidth = maxWidth - canvasWidth - titleMinWidth - secTitleMinWidth;
       let secTitleMaxWidth;
 
-      options.fitSecValueMeasure = $indicatorHelper.getFitStringMeasure(
+      const fitSecValueMeasure = $indicatorHelper.getFitStringMeasure(
         ctx,
         data.secondary.text,
         secValueMaxWidth,
-        options.secondaryValueFont!,
+        secondaryValueFont,
       );
-      canvasWidth += options.fitSecValueMeasure.width;
+      options.fitSecValueMeasure = fitSecValueMeasure;
+      canvasWidth += fitSecValueMeasure.width;
       const freeWidth = maxWidth - canvasWidth;
       const freeWidthHalf = freeWidth / 2;
 
@@ -145,31 +172,34 @@ export class Ticker {
         secTitleMaxWidth = freeWidth;
       }
 
-      options.fitSecTitleMeasure = $indicatorHelper.getFitStringMeasure(
+      const fitSecTitleMeasure = $indicatorHelper.getFitStringMeasure(
         ctx,
         data.secondaryTitle.text,
         secTitleMaxWidth,
-        options.secondaryTitleFont!,
+        secondaryTitleFont,
       );
-      canvasWidth += options.fitSecTitleMeasure.width;
+      options.fitSecTitleMeasure = fitSecTitleMeasure;
+      canvasWidth += fitSecTitleMeasure.width;
     }
 
     if (data.showTitle) {
       const titleMaxWidth = maxWidth - canvasWidth;
 
-      options.fitTitleMeasure = $indicatorHelper.getFitStringMeasure(
+      const fitTitleMeasure = $indicatorHelper.getFitStringMeasure(
         ctx,
         data.title.text,
         titleMaxWidth,
-        options.titleFont!,
+        titleFont,
       );
-      canvasWidth += options.fitTitleMeasure.width;
+      options.fitTitleMeasure = fitTitleMeasure;
+      canvasWidth += fitTitleMeasure.width;
     }
 
     options.width = canvasWidth;
 
     $indicatorHelper.setCanvasSizes(canvas, ctx, canvasWidth, options.height);
-    this.draw(ctx, data, options);
+    // the fonts and colors are set by `Indicator.setTextOptions`, the rest above
+    this.draw(ctx, data, options as TickerDrawOptions);
   }
 
   /**
@@ -182,7 +212,7 @@ export class Ticker {
   draw(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: TickerDrawOptions,
   ) {
     this.clearCanvas(ctx, options);
 
@@ -211,7 +241,7 @@ export class Ticker {
    * @param ctx - The canvas context to clear.
    * @param options - The ticker chart options with the background color and canvas size in px.
    */
-  clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  clearCanvas(ctx: CanvasRenderingContext2D, options: TickerDrawOptions) {
     ctx.fillStyle = options.backgroundColor;
     ctx.fillRect(0, 0, options.width, options.height);
   }
@@ -229,7 +259,7 @@ export class Ticker {
   drawTickerBar(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: TickerDrawOptions,
   ) {
     const min = +data.min.data;
     const max = +data.max.data;
@@ -237,7 +267,10 @@ export class Ticker {
     const y = Math.round((options.height - options.barHeight) / 2);
     let markerX;
 
-    ctx.fillStyle = options.valueColor;
+    // a missing color is ignored by the canvas, so the fill style is left as it was
+    if (options.valueColor !== undefined) {
+      ctx.fillStyle = options.valueColor;
+    }
 
     if (value <= min) {
       ctx.globalAlpha = options.barOpacity;
@@ -290,7 +323,7 @@ export class Ticker {
    * @param ctx - The canvas context to draw on.
    * @param options - The ticker chart options with the divider color, size and padding in px.
    */
-  drawDivider(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawDivider(ctx: CanvasRenderingContext2D, options: TickerDrawOptions) {
     ctx.fillStyle = options.dividerColor;
     ctx.fillRect(
       options.offsetX + options.horizontalPadding,
@@ -310,12 +343,16 @@ export class Ticker {
    * @param ctx - The canvas context to draw on.
    * @param options - The ticker chart options with the title font, color and fit title measure.
    */
-  drawTitle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawTitle(ctx: CanvasRenderingContext2D, options: TickerDrawOptions) {
+    const { fitTitleMeasure } = options;
+    if (!fitTitleMeasure) {
+      throw new Error('The ticker title is drawn before it is measured');
+    }
     ctx.font = options.titleFont;
     ctx.fillStyle = options.titleColor;
-    ctx.fillText(options.fitTitleMeasure.string, options.offsetX, Math.floor(options.height / 2));
+    ctx.fillText(fitTitleMeasure.string, options.offsetX, Math.floor(options.height / 2));
 
-    options.offsetX += options.fitTitleMeasure.width + options.textPadding;
+    options.offsetX += fitTitleMeasure.width + options.textPadding;
   }
 
   /**
@@ -330,7 +367,7 @@ export class Ticker {
   drawValue(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: TickerDrawOptions,
   ) {
     ctx.font = options.valueFont;
     ctx.fillStyle = options.valueColor || data.color;
@@ -345,23 +382,19 @@ export class Ticker {
    * @param ctx - The canvas context to draw on.
    * @param options - The ticker chart options with the secondary fonts, colors and fit measures.
    */
-  drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawSecondary(ctx: CanvasRenderingContext2D, options: TickerDrawOptions) {
+    const { fitSecTitleMeasure, fitSecValueMeasure } = options;
+    if (!fitSecTitleMeasure || !fitSecValueMeasure) {
+      throw new Error('The ticker secondary section is drawn before it is measured');
+    }
     ctx.font = options.secondaryTitleFont;
     ctx.fillStyle = options.secondaryTitleColor;
-    ctx.fillText(
-      options.fitSecTitleMeasure.string,
-      options.offsetX,
-      Math.floor(options.height / 2),
-    );
+    ctx.fillText(fitSecTitleMeasure.string, options.offsetX, Math.floor(options.height / 2));
 
-    options.offsetX += options.fitSecTitleMeasure.width + options.textPadding;
+    options.offsetX += fitSecTitleMeasure.width + options.textPadding;
 
     ctx.font = options.secondaryValueFont;
     ctx.fillStyle = options.secondaryValueColor;
-    ctx.fillText(
-      options.fitSecValueMeasure.string,
-      options.offsetX,
-      Math.floor(options.height / 2),
-    );
+    ctx.fillText(fitSecValueMeasure.string, options.offsetX, Math.floor(options.height / 2));
   }
 }

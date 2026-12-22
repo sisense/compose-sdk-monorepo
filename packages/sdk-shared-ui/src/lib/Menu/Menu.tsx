@@ -48,6 +48,7 @@ export type MenuItemConfig = {
 
 type ActionableComponent = {
   component: React.ComponentType<{ onRequestClose?: () => void }>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   componentProps: any;
 };
 
@@ -289,7 +290,7 @@ class Menu extends Component<MenuProps, State> {
       );
     } else if (item.actionableComponent) {
       const { componentProps } = item.actionableComponent;
-      const Component: any = item.actionableComponent.component;
+      const Component = item.actionableComponent.component;
       const actionableComponentVisible = this.state.activeSubMenu === item.id;
       const overlay = () => <Component {...componentProps} onRequestClose={onRequestClose} />;
 

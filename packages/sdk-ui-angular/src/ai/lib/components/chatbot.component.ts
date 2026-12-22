@@ -30,32 +30,32 @@ export interface ChatbotProps extends ChatbotPropsPreact {}
  * An example of using the `ChatbotComponent`:
  *
  * ```html
-<!--Component HTML template in example.component.html-->
-<csdk-chatbot
-  [width]="chatbot.width"
-  [height]="chatbot.height"
-  [config]="chatbot.config"
-/>
+ * <!--Component HTML template in example.component.html-->
+ * <csdk-chatbot
+ *  [width]="chatbot.width"
+ *  [height]="chatbot.height"
+ *  [config]="chatbot.config"
+ * />
  * ```
  *
  * ```ts
-// Component behavior in example.component.ts
-import { Component } from '@angular/core';
-
-@Component({
-  selector: 'example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  chatbot = {
-    width: '500px',
-    height: '700px',
-    config: {
-      numOfRecommendations: 5,
-    },
-  };
-}
+ * // Component behavior in example.component.ts
+ * import { Component } from '@angular/core';
+ *
+ * @Component({
+ *  selector: 'example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  chatbot = {
+ *    width: '500px',
+ *    height: '700px',
+ *    config: {
+ *      numOfRecommendations: 5,
+ *    },
+ *  };
+ * }
  * ```
  *
  * <img src="media://angular-chatbot-example.png" width="500px" />

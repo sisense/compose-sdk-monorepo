@@ -1,7 +1,11 @@
-import { Component, Input } from '@angular/core';
-import { type IndicatorChartProps as IndicatorChartPropsPreact } from '@sisense/sdk-ui-preact';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
+import {
+  IndicatorChart as IndicatorChartPreact,
+  type IndicatorChartProps as IndicatorChartPropsPreact,
+} from '@sisense/sdk-ui-preact';
 
-import { type ChartType } from '../../sdk-ui-core-exports';
+import { injectTypedChartMount, rootId, styles, template } from '../../component-wrapper-helpers';
 import type {
   IndicatorChartEventProps,
   WithoutPreactChartEventProps,
@@ -125,20 +129,16 @@ export interface IndicatorChartProps
 @Component({
   standalone: false,
   selector: 'csdk-indicator-chart',
-  template: `
-    <csdk-chart
-      [chartType]="chartType"
-      [dataSet]="dataSet"
-      [dataOptions]="dataOptions"
-      [filters]="filters"
-      [highlights]="highlights"
-      [styleOptions]="styleOptions"
-      [beforeRender]="beforeRender"
-      [dataReady]="dataReady"
-    />
-  `,
+  template,
+  styles,
 })
-export class IndicatorChartComponent {
+export class IndicatorChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+  /**
+   * @internal
+   */
+  @ViewChild(rootId)
+  preactRef!: ElementRef<HTMLDivElement>;
+
   /**
    * {@inheritDoc @sisense/sdk-ui!IndicatorChartProps.dataSet}
    *
@@ -195,6 +195,26 @@ export class IndicatorChartComponent {
   @Input()
   dataReady: IndicatorChartProps['dataReady'];
 
-  /** @internal */
-  public chartType: ChartType = 'indicator';
+  private readonly chartMount = injectTypedChartMount(this, IndicatorChartPreact);
+
+  /**
+   * @internal
+   */
+  ngAfterViewInit() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnChanges() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnDestroy() {
+    this.chartMount.destroy();
+  }
 }

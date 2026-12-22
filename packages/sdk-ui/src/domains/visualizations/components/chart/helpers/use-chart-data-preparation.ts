@@ -15,14 +15,19 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 import type { ChartType } from '@/types';
 
 import { isData } from '../components/regular-chart/regular-chart.js';
-import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js';
-import { isRestructuredChartType } from '../restructured-charts/utils.js';
+import type { ChartBuilder } from '../restructured-charts/types.js';
 
 type UseChartDataPreparationProps = {
   dataSet: DataSource | Data | undefined;
   data: Data;
   chartDataOptions: ChartDataOptionsInternal;
   chartType: ChartType;
+  /**
+   * Builder of the chart type, as the chart body of that type closes over it, or `undefined` for a
+   * chart type that has none. This hook resolves no builder of its own. Required, so a caller that
+   * forgets the builder does not compile and silently fall back to the legacy path.
+   */
+  chartBuilder: ChartBuilder | undefined;
   /** Indicates if the chart is a forecast or trend chart for temporal routing between legacy and restructured charts processing. */
   isForecastOrTrendChart: boolean;
   attributes: Attribute[];
@@ -39,7 +44,8 @@ type UseChartDataPreparationProps = {
  * filtered. The table is then converted for the chart type.
  *
  * @param props - The data set, the loaded data and the data options it was loaded for, the chart
- *   type, the attributes and measures, and `onDataReady`.
+ *   type and the builder of its chart type (handed in, never resolved here), the attributes and
+ *   measures, and `onDataReady`.
  * @returns The chart data, or `null` while there is no data.
  * @throws When `onDataReady` returns something that is not `Data`.
  */
@@ -49,6 +55,7 @@ export function useChartDataPreparation(props: UseChartDataPreparationProps): Ch
     data,
     chartDataOptions,
     chartType,
+    chartBuilder,
     isForecastOrTrendChart,
     attributes,
     measures,
@@ -83,6 +90,7 @@ export function useChartDataPreparation(props: UseChartDataPreparationProps): Ch
     }
 
     return getChartData(
+      chartBuilder,
       chartType,
       chartDataOptions,
       dataTable,
@@ -101,20 +109,21 @@ export function useChartDataPreparation(props: UseChartDataPreparationProps): Ch
     chartDataOptions,
     onDataReady,
     chartType,
+    chartBuilder,
     isForecastOrTrendChart,
     defaultNumberFormattingEnabled,
   ]);
 }
 
 function getChartData(
+  chartBuilder: ChartBuilder | undefined,
   chartType: ChartType,
   chartDataOptions: ChartDataOptionsInternal,
   dataTable: DataTable,
   isForecastOrTrendChart = false,
   defaultNumberFormattingEnabled = true,
 ): ChartData {
-  if (isRestructuredChartType(chartType) && !isForecastOrTrendChart) {
-    const chartBuilder = getChartBuilder(chartType);
+  if (chartBuilder && !isForecastOrTrendChart) {
     if (chartBuilder.dataOptions.isCorrectDataOptionsInternal(chartDataOptions)) {
       return chartBuilder.data.getChartData(chartDataOptions, dataTable, {
         defaultNumberFormattingEnabled,

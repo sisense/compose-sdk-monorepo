@@ -18,7 +18,7 @@ import type { ThemeService } from './theme.service';
 import { type JumpToDashboardConfig, WidgetService } from './widget.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact', async (importOriginal) => {
@@ -57,6 +57,13 @@ vi.mock('../component-wrapper-helpers', () => ({
 
 const getWidgetModelMock = getWidgetModel as Mock<typeof getWidgetModel>;
 const MockHookAdapter = vi.mocked(HookAdapter);
+
+/**
+ * Types a stub of the `HookAdapter` instance the service constructs. The stub covers only the
+ * public methods; the class's private state cannot be built from a literal, hence the double cast.
+ */
+const asHookAdapter = (double: { subscribe: Mock; run: Mock; destroy: Mock }) =>
+  double as unknown as InstanceType<typeof HookAdapter>;
 const toPreactWidgetPropsMock = vi.mocked(toPreactWidgetProps);
 const toWidgetPropsMock = vi.mocked(toWidgetProps);
 
@@ -107,7 +114,7 @@ describe('WidgetService', () => {
       dataSource: 'Sample ECommerce',
       dataOptions: {},
       title: 'Test Widget',
-    } as WidgetProps;
+    };
 
     const mockJtdConfig: JumpToDashboardConfig = {
       targets: [{ id: 'target-dashboard-id', caption: 'Details' }],
@@ -132,11 +139,11 @@ describe('WidgetService', () => {
       const mockDestroy = vi.fn();
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: mockSubscribe,
           run: mockRun,
           destroy: mockDestroy,
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockWidgetProps);
@@ -161,11 +168,11 @@ describe('WidgetService', () => {
       const mockRun = vi.fn();
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: mockSubscribe,
           run: mockRun,
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockPreactProps);
@@ -189,10 +196,10 @@ describe('WidgetService', () => {
         dataPointContextMenu: vi.fn(),
       } as WidgetProps;
 
-      let subscribeCallback: ((props: any) => void) | null = null;
+      let subscribeCallback: ((props: unknown) => void) | null = null;
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             subscribeCallback = callback;
             return { unsubscribe: vi.fn() };
@@ -206,7 +213,7 @@ describe('WidgetService', () => {
             }, 0);
           }),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockWidgetProps);
@@ -226,10 +233,10 @@ describe('WidgetService', () => {
     });
 
     it('should handle null enhanced props from hook adapter', async () => {
-      let subscribeCallback: ((props: any) => void) | null = null;
+      let subscribeCallback: ((props: unknown) => void) | null = null;
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             subscribeCallback = callback;
             return { unsubscribe: vi.fn() };
@@ -242,7 +249,7 @@ describe('WidgetService', () => {
             }, 0);
           }),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockWidgetProps);
@@ -257,11 +264,11 @@ describe('WidgetService', () => {
 
     it('should initialize BehaviorSubject with base props', () => {
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn(() => ({ unsubscribe: vi.fn() })),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockWidgetProps);
@@ -278,11 +285,11 @@ describe('WidgetService', () => {
       const mockDestroy = vi.fn();
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn(() => ({ unsubscribe: mockUnsubscribe })),
           run: vi.fn(),
           destroy: mockDestroy,
-        } as any;
+        });
       });
 
       toPreactWidgetPropsMock.mockReturnValue(mockWidgetProps);

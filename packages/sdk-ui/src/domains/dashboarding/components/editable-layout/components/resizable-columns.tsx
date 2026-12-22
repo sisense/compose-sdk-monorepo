@@ -78,19 +78,22 @@ interface ResizableColumnsProps {
 
 /**
  * Renders a resizable columns component that allows for column resizing.
+ *
+ * @param props - {@link ResizableColumnsProps}.
+ * @returns A grid of columns with a resize line between each pair of neighbouring columns.
  */
-export const ResizableColumns = ({
-  children,
-  widths,
-  minColWidths,
-  maxColWidths,
-  onWidthsChange,
-  disableResize = false,
-}: ResizableColumnsProps) => {
+export const ResizableColumns = (props: ResizableColumnsProps) => {
+  const {
+    children,
+    widths,
+    minColWidths,
+    maxColWidths,
+    onWidthsChange,
+    disableResize = false,
+  } = props;
   const [totalWidth, setTotalWidth] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const [shouldTriggerOnWidthsChange, setShouldTriggerOnWidthsChange] = useState(false);
   const [internalWidths, setInternalWidths] = useSyncedState<number[]>(widths);
   const [currentlyResizingColumnIndex, setCurrentlyResizingColumnIndex] = useState<number | null>(
     null,
@@ -173,13 +176,6 @@ export const ResizableColumns = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (shouldTriggerOnWidthsChange) {
-      onWidthsChange(internalWidths);
-      setShouldTriggerOnWidthsChange(false);
-    }
-  }, [shouldTriggerOnWidthsChange, onWidthsChange, internalWidths]);
-
   return (
     <Container ref={containerRef} width={internalWidths}>
       {!Array.isArray(children)
@@ -202,7 +198,9 @@ export const ResizableColumns = ({
                   }}
                   onDragMove={(event) => onDragMoveHandler(event, columnIndex)}
                   onDragEnd={() => {
-                    setShouldTriggerOnWidthsChange(true);
+                    // dnd-kit calls the handler of the latest committed render, so these are the
+                    // widths the last drag move left.
+                    onWidthsChange(internalWidths);
                     setCurrentlyResizingColumnIndex(null);
                   }}
                 >

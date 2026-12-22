@@ -19,7 +19,7 @@ describe('Sunburst Data Options Translators', () => {
 
   it('should identify correct data options', () => {
     expect(dataOptionsTranslators.isCorrectDataOptions(sampleDataOptions)).toBe(true);
-    expect(dataOptionsTranslators.isCorrectDataOptions({} as any)).toBe(false);
+    expect(dataOptionsTranslators.isCorrectDataOptions({})).toBe(false);
   });
 
   it('should get attributes', () => {

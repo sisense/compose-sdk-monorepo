@@ -527,6 +527,9 @@ export const FACTORY_FUNCTION_SCHEMAS: Record<string, ArgSchema[]> = {
 
 /**
  * Get the schema for a specific function path.
+ *
+ * @param functionPath - Full factory path, for example `measureFactory.sum`.
+ * @returns The positional argument schemas, or `undefined` if the function is not supported.
  */
 export function getFunctionSchema(functionPath: string): ArgSchema[] | undefined {
   return FACTORY_FUNCTION_SCHEMAS[`${functionPath}`];
@@ -534,6 +537,9 @@ export function getFunctionSchema(functionPath: string): ArgSchema[] | undefined
 
 /**
  * Get required argument count for a function.
+ *
+ * @param functionPath - Full factory path, for example `measureFactory.sum`.
+ * @returns The number of required arguments; `0` if the function is not supported.
  */
 export function getRequiredArgCount(functionPath: string): number {
   const schema = getFunctionSchema(functionPath);
@@ -542,6 +548,9 @@ export function getRequiredArgCount(functionPath: string): number {
 
 /**
  * Get maximum argument count for a function.
+ *
+ * @param functionPath - Full factory path, for example `measureFactory.sum`.
+ * @returns The total number of arguments; `0` if the function is not supported.
  */
 export function getMaxArgCount(functionPath: string): number {
   const schema = getFunctionSchema(functionPath);

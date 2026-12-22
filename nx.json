@@ -34,6 +34,15 @@
     },
     "lint": {
       "dependsOn": ["^build:prod"],
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/eslint.config.mjs",
+        "{workspaceRoot}/eslint-rules/**/*",
+        "{workspaceRoot}/tsconfig.json",
+        "{workspaceRoot}/tsconfig.eslint.json",
+        "{workspaceRoot}/yarn.lock"
+      ],
       "options": {
         "args": ["--quiet"]
       },

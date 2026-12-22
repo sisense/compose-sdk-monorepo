@@ -79,6 +79,36 @@ describe('createHeaderCellHighlightFormatter', () => {
     expect(cell.state?.isSelected).toBeFalsy();
   });
 
+  it('should match a text-condition highlight literally and case-insensitively', () => {
+    const jaqlWithContainsHighlight = {
+      metadata: [
+        {
+          panel: 'rows',
+          jaql: {
+            dim: 'dimension',
+            datatype: 'text',
+            in: {
+              selected: {
+                jaql: {
+                  datatype: 'text',
+                  filter: { contains: 'a.b' },
+                },
+              },
+            },
+          },
+        },
+      ],
+    } as JaqlRequest;
+    const isHighlighted = (value: string) => {
+      const cell = { value, state: {}, userType: 'user' } as PivotTreeNode;
+      createHeaderCellHighlightFormatter()(cell, jaqlPanelItem, jaqlWithContainsHighlight);
+      return Boolean(cell.state?.isSelected);
+    };
+
+    expect(isHighlighted('A.B')).toBe(true);
+    expect(isHighlighted('axb')).toBe(false);
+  });
+
   it('should not highlight cell when no highlight filter is found', () => {
     const cell = {
       value: 'value1',

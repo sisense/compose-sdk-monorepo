@@ -53,7 +53,7 @@ const contribution: FunctionEntry = {
   example: 'CONTRIBUTION(SUM([Revenue]))',
 };
 
-const signature = () => screen.getByTestId('function-card-signature').textContent;
+const signature = () => screen.getByTestId('csdk-function-card-signature').textContent;
 
 describe('FunctionCard', () => {
   it('shows a function with one form as a call, with no pager', () => {
@@ -163,7 +163,7 @@ describe('FunctionCard', () => {
 
     // The name, the call, what it does and the example: text to select and copy.
     expect(pressed(screen.getByText('Minimum'))).toBe(true);
-    expect(pressed(screen.getByTestId('function-card-signature'))).toBe(true);
+    expect(pressed(screen.getByTestId('csdk-function-card-signature'))).toBe(true);
     expect(pressed(screen.getByText('Returns the smallest number.'))).toBe(true);
     expect(pressed(screen.getByText('Revenue'))).toBe(true);
     // The pager is a control: a click on it, the form count included, keeps the caret in the formula.

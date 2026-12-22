@@ -61,6 +61,19 @@ function makeTable(
   };
 }
 
+/**
+ * Marks rows of a table as blurred, as a query does for the rows a highlight leaves out: every cell
+ * of such a row carries `blur: true`, every cell of the others `blur: false`.
+ */
+function withBlurredRows(table: DataTable, blurred: readonly boolean[]): DataTable {
+  return {
+    ...table,
+    rows: table.rows.map((row, index) =>
+      row.map((cell) => ({ ...cell, blur: blurred[index] ?? false })),
+    ),
+  };
+}
+
 describe('kpi - getKpiChartData', () => {
   describe('headline', () => {
     it('reads the value from the single row when no category is set', () => {
@@ -965,6 +978,256 @@ describe('kpi - getKpiChartData', () => {
         { x: FEB, y: 0, categoryValue: '2026-02-01T00:00:00' },
         { x: MAR, y: 90, categoryValue: '2026-03-01T00:00:00' },
       ]);
+    });
+  });
+
+  describe('highlight', () => {
+    const APR = Date.UTC(2026, 3, 1);
+    const columns = [
+      { name: DM.Commerce.Date.Months.name, type: 'datetime' },
+      { name: revenue.name, type: 'number' },
+      { name: cost.name, type: 'number' },
+    ];
+    // JAN and MAR highlighted, FEB and APR blurred: the headline bucket is MAR, not APR.
+    const rows = [
+      [{ value: JAN, displayValue: '2026-01-01T00:00:00' }, 100, 50],
+      [{ value: FEB, displayValue: '2026-02-01T00:00:00' }, 120, 60],
+      [{ value: MAR, displayValue: '2026-03-01T00:00:00' }, 90, 70],
+      [{ value: APR, displayValue: '2026-04-01T00:00:00' }, 200, 80],
+    ];
+    const blurred = [false, true, false, true];
+    const table = withBlurredRows(makeTable(columns, rows), blurred);
+
+    it("reads a 'last' headline from the last highlighted bucket", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+      });
+
+      const result = getKpiChartData(dataOptions, table);
+
+      expect(result.value).toBe(90);
+      expect(result.valuePeriodMs).toBe(MAR);
+      expect(result.categoryValue).toBe('2026-03-01T00:00:00');
+    });
+
+    it('compares the headline bucket with the bucket right before it, highlighted or not', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        comparison: { type: 'previous-period' },
+      });
+
+      // MAR (90) against the blurred FEB (120).
+      expect(getKpiChartData(dataOptions, table).comparison).toMatchObject({
+        type: 'previous-period',
+        baseline: 120,
+        deltaValue: -30,
+      });
+    });
+
+    it('reads a row-based comparison from the headline bucket', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        comparison: { type: 'delta', value: cost },
+      });
+
+      // MAR's revenue (90) against MAR's cost (70).
+      expect(getKpiChartData(dataOptions, table).comparison).toMatchObject({
+        type: 'delta',
+        baseline: 70,
+        deltaValue: 20,
+      });
+    });
+
+    it("reads the color conditions' thresholds from the headline bucket", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: {
+          column: revenue,
+          color: {
+            type: 'conditional',
+            conditions: [{ color: '#00ff00', expression: '', operator: '>', valueMeasure: cost }],
+            defaultColor: '#ff0000',
+          },
+        },
+        category: DM.Commerce.Date.Months,
+      });
+      // MAR beats its cost (90 > 70); FEB doesn't (120 > 130 is false) and APR isn't the headline.
+      const coloredTable = withBlurredRows(
+        makeTable(columns, [rows[0], [rows[1][0], 120, 130], rows[2], rows[3]]),
+        blurred,
+      );
+
+      expect(getKpiChartData(dataOptions, coloredTable).valueColor).toBe('#00ff00');
+    });
+
+    it("keeps a 'total' headline on the total row, anchoring previous-period on the headline bucket", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        valueMode: 'total',
+        comparison: { type: 'previous-period' },
+      });
+      // Only MAR is highlighted.
+      const totalTable = withBlurredRows(
+        makeTable(
+          [...columns, { name: KPI_ROW_TYPE_COLUMN, type: 'string' }],
+          [...rows.map((row) => [...row, 'bucket']), [null, 90, 70, 'total']],
+        ),
+        [true, true, false, true, false],
+      );
+
+      const result = getKpiChartData(dataOptions, totalTable);
+
+      // The total query already aggregates the highlighted bucket only.
+      expect(result.value).toBe(90);
+      expect(result.comparison).toMatchObject({ baseline: 120, deltaValue: -30 });
+    });
+
+    it("leaves out a 'total' headline's previous-period while the highlight spans several buckets", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        valueMode: 'total',
+        comparison: { type: 'previous-period' },
+      });
+      const totalTable = withBlurredRows(
+        makeTable(
+          [...columns, { name: KPI_ROW_TYPE_COLUMN, type: 'string' }],
+          [...rows.map((row) => [...row, 'bucket']), [null, 190, 120, 'total']],
+        ),
+        [...blurred, false],
+      );
+
+      const result = getKpiChartData(dataOptions, totalTable);
+
+      // The total query already aggregates the highlighted buckets only (JAN + MAR); MAR against
+      // FEB would misstate the change of that sum.
+      expect(result.value).toBe(190);
+      expect(result.comparison).toBeUndefined();
+    });
+
+    it("keeps a 'total' headline's previous-period while nothing is highlighted", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        valueMode: 'total',
+        comparison: { type: 'previous-period' },
+      });
+      const totalTable = makeTable(
+        [...columns, { name: KPI_ROW_TYPE_COLUMN, type: 'string' }],
+        [...rows.map((row) => [...row, 'bucket']), [null, 510, 260, 'total']],
+      );
+
+      const result = getKpiChartData(dataOptions, totalTable);
+
+      // No bucket is blurred, so every one counts as unblurred: that alone must not drop the
+      // comparison of an ordinary 'total' KPI (APR against MAR).
+      expect(result.value).toBe(510);
+      expect(result.comparison).toMatchObject({ baseline: 90, deltaValue: 110 });
+    });
+
+    it("keeps a 'last' headline's previous-period while the highlight spans several buckets", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        comparison: { type: 'previous-period' },
+      });
+
+      // JAN + MAR highlighted: the headline is MAR alone, so MAR against FEB is what it shows.
+      expect(getKpiChartData(dataOptions, table).comparison).toMatchObject({
+        baseline: 120,
+        deltaValue: -30,
+      });
+    });
+
+    it('marks every sparkline point with its blur', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+      });
+
+      expect(getKpiChartData(dataOptions, table).sparklinePoints?.map(({ blur }) => blur)).toEqual(
+        blurred,
+      );
+    });
+
+    it('blurs a zero-filled bucket, which no highlighted row backs', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: { column: revenue, treatNullDataAsZeros: true },
+        category: DM.Commerce.Date.Months,
+      });
+      // No row for FEB.
+      const sparseTable = withBlurredRows(makeTable(columns, [rows[0], rows[2], rows[3]]), [
+        false,
+        false,
+        true,
+      ]);
+
+      expect(getKpiChartData(dataOptions, sparseTable).sparklinePoints).toEqual([
+        { x: JAN, y: 100, categoryValue: '2026-01-01T00:00:00', blur: false },
+        { x: FEB, y: 0, categoryValue: '2026-02-01T00:00:00', blur: true },
+        { x: MAR, y: 90, categoryValue: '2026-03-01T00:00:00', blur: false },
+        { x: APR, y: 200, categoryValue: '2026-04-01T00:00:00', blur: true },
+      ]);
+    });
+
+    it('reads a highlight that blurs no bucket as no highlight at all', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        comparison: { type: 'previous-period' },
+      });
+      const plain = getKpiChartData(dataOptions, makeTable(columns, rows));
+
+      expect(
+        getKpiChartData(
+          dataOptions,
+          withBlurredRows(makeTable(columns, rows), [false, false, false, false]),
+        ),
+      ).toEqual(plain);
+      expect(plain.value).toBe(200);
+    });
+
+    it('leaves no headline bucket for a highlight that blurs every bucket, and dims them all', () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        comparison: { type: 'previous-period' },
+      });
+
+      const result = getKpiChartData(
+        dataOptions,
+        withBlurredRows(makeTable(columns, rows), [true, true, true, true]),
+      );
+
+      // Nothing this card shows is selected: no unfiltered last bucket stands in for the headline.
+      expect(result.value).toBeUndefined();
+      expect(result.comparison).toBeUndefined();
+      expect(result.sparklinePoints?.map(({ blur }) => blur)).toEqual([true, true, true, true]);
+    });
+
+    it("leaves a 'total' headline's previous-period empty when the highlight blurs every bucket", () => {
+      const dataOptions = translateKpiChartDataOptions({
+        value: revenue,
+        category: DM.Commerce.Date.Months,
+        valueMode: 'total',
+        comparison: { type: 'previous-period' },
+      });
+      // The total query, with the highlight moved into its filters, returned no total row.
+      const totalTable = withBlurredRows(
+        makeTable(
+          [...columns, { name: KPI_ROW_TYPE_COLUMN, type: 'string' }],
+          rows.map((row) => [...row, 'bucket']),
+        ),
+        [true, true, true, true],
+      );
+
+      const result = getKpiChartData(dataOptions, totalTable);
+
+      expect(result.value).toBeUndefined();
+      expect(result.comparison).toBeUndefined();
     });
   });
 

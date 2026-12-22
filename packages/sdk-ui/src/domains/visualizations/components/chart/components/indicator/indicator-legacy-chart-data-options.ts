@@ -155,9 +155,9 @@ export const createLegacyChartDataOptions = (
 function convertToLegacyChartType(
   indicatorType: IndicatorChartDesignOptions['indicatorType'],
   numericSubtype?: NumericIndicatorSubType,
-): LegacyIndicatorChartTypes {
+): LegacyIndicatorChartTypes | undefined {
   if (indicatorType === 'numeric') {
-    return numericSubtype!;
+    return numericSubtype;
   }
   return indicatorType;
 }

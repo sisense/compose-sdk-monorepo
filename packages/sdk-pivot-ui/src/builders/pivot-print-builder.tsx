@@ -36,6 +36,8 @@ type Props = {
   imageColumns?: Array<number>;
   fallbackImageUrl?: string;
   allowHtml?: boolean;
+  sanitizeHtml?: boolean;
+  htmlSanitizer?: (html: string) => string;
   dataBars?: Array<[string, string]>;
   rangeMinMax?: Array<[string, string]>;
 };
@@ -47,6 +49,10 @@ type Options = {
   imageColumns?: Array<number>;
   fallbackImageUrl?: string;
   allowHtml?: boolean;
+  /** Sanitize cell HTML before it is printed, as on screen. */
+  sanitizeHtml?: boolean;
+  /** Sanitizes cell HTML in place of DOMPurify, as on screen. */
+  htmlSanitizer?: (html: string) => string;
 };
 
 const classes = `sisense-pivot--merged-last-level-rows
@@ -115,13 +121,16 @@ export class PivotPrintBuilder {
   constructor(dataService?: DataServiceI, options?: Options) {
     let isPreview = false;
     if (options && typeof options === 'object') {
-      const { rowHeight, imageColumns, fallbackImageUrl, allowHtml } = options;
+      const { rowHeight, imageColumns, fallbackImageUrl, allowHtml, sanitizeHtml, htmlSanitizer } =
+        options;
       this.props = {
         ...this.props,
         rowHeight,
         imageColumns,
         fallbackImageUrl,
         allowHtml,
+        sanitizeHtml,
+        htmlSanitizer,
       };
       if (options.getRootElementFn) {
         this.getRootElementFn = options.getRootElementFn;

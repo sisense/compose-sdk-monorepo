@@ -1,8 +1,28 @@
-import { getChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/chart-builder-factory';
+import { streamgraphChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/streamgraph-chart/streamgraph-chart-builder';
+import { funnelChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/categoricals/funnel-chart/funnel-chart-builder';
+import { pieChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/categoricals/pie-chart/pie-chart-builder';
+import { sunburstChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/categoricals/sunburst-chart/sunburst-chart-builder';
+import { treemapChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/categoricals/treemap-chart/treemap-chart-builder';
+import { sankeyChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/sankey-chart/sankey-chart-builder';
+import { kpiChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/kpi-chart-builder';
+import type { ChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/types';
 
 import type { BuiltInWidgetKey } from '../widget-identity/types';
 import type { BuiltInWidget } from '../widget-metadata/built-in-widget';
 import { BUILT_IN_WIDGETS } from './index';
+
+/** The builders of the types whose chart builder has style defaults of its own. */
+const BUILDERS = {
+  pie: pieChartBuilder,
+  funnel: funnelChartBuilder,
+  sunburst: sunburstChartBuilder,
+  treemap: treemapChartBuilder,
+  sankey: sankeyChartBuilder,
+  kpi: kpiChartBuilder,
+  streamgraph: streamgraphChartBuilder,
+} as const;
+
+const builderOf = (key: keyof typeof BUILDERS): ChartBuilder => BUILDERS[key];
 
 /** The types whose chart builder has style defaults of its own. */
 const TYPES_WITH_STYLE_DEFAULTS = [
@@ -37,7 +57,7 @@ describe('built-in widget style defaults', () => {
   it.each(TYPES_WITH_STYLE_DEFAULTS.filter((key) => key !== 'streamgraph'))(
     '%s: getDefaultStyleOptions returns a deep copy of the manifest defaults',
     (key) => {
-      const builderDefaults = getChartBuilder(key).designOptions.getDefaultStyleOptions?.();
+      const builderDefaults = builderOf(key).designOptions.getDefaultStyleOptions?.();
       const manifestDefaults = defaultsOf(key);
       expect(builderDefaults).toEqual(manifestDefaults);
       expect(builderDefaults).not.toBe(manifestDefaults);
@@ -48,7 +68,7 @@ describe('built-in widget style defaults', () => {
   );
 
   it('streamgraph: the chart builder merges the manifest defaults over the common defaults', () => {
-    const builderDefaults = getChartBuilder('streamgraph').designOptions.getDefaultStyleOptions?.();
+    const builderDefaults = builderOf('streamgraph').designOptions.getDefaultStyleOptions?.();
     expect(builderDefaults).toMatchObject(defaultsOf('streamgraph') ?? {});
   });
 

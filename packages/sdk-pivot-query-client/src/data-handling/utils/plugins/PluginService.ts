@@ -400,7 +400,7 @@ export class PluginService {
       };
       if (item !== null && item !== undefined && typeof item === 'object') {
         cellItem = {
-          value: item.value ? item.value : null,
+          value: item.value ?? undefined,
           content: item.content || '',
           contentType: item.contentType || DEFAULT_CONTENT_TYPE,
           style: item.style || {},

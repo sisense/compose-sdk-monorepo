@@ -32,6 +32,11 @@ const Dot = styled.div<{ color?: string }>`
   }
 `;
 
+/**
+ * Animated row of four hopping dots shown while an AI response is loading.
+ *
+ * @returns The loading indicator element.
+ */
 export default function LoadingDotsIcon() {
   const { themeSettings } = useThemeContext();
   const color = themeSettings.aiChat.icons.color;

@@ -55,12 +55,22 @@ const Button = styled.button<Themable>`
   }}
 `;
 
+/** Props for {@link SuggestionItem}. */
 export interface SuggestedItemProps {
+  /** Text of the suggested question. */
   question: string;
+  /** Called when the suggestion is clicked. */
   onClick: () => void;
 }
 
-export default function SuggestionItem({ question, onClick }: SuggestedItemProps) {
+/**
+ * Button that shows one suggested question.
+ *
+ * @param props - The question text and the click handler.
+ * @returns The suggestion button element.
+ */
+export default function SuggestionItem(props: SuggestedItemProps) {
+  const { question, onClick } = props;
   const { themeSettings } = useThemeContext();
   return (
     <Button onClick={onClick} theme={themeSettings}>

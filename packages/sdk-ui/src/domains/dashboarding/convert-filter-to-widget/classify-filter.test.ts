@@ -50,12 +50,12 @@ describe('classifyFilter — List', () => {
 });
 
 describe('classifyFilter — flags', () => {
-  it('reports a locked filter and keeps the type its clause maps to', () => {
+  it('does not report a locked filter: it keeps its lock and the type its clause maps to', () => {
     const result = classifyFilter(
       regular(textJaql({ members: ['Cell Phones'] }), { locked: true }),
     );
 
-    expect(result).toEqual({ reasons: ['locked'], ...LIST });
+    expect(result).toEqual({ reasons: [], ...LIST });
   });
 
   it('reports a primary filter', () => {
@@ -64,12 +64,12 @@ describe('classifyFilter — flags', () => {
     expect(result?.reasons).toEqual(['primary']);
   });
 
-  it('lists locked before primary when both apply', () => {
+  it('reports only primary for a locked primary filter', () => {
     const result = classifyFilter(
       regular(textJaql({ all: true }, { isPrimary: true }), { locked: true }),
     );
 
-    expect(result?.reasons).toEqual(['locked', 'primary']);
+    expect(result?.reasons).toEqual(['primary']);
   });
 });
 
@@ -225,20 +225,19 @@ describe('classifyFilter — background filter', () => {
 });
 
 describe('classifyFilter — several reasons', () => {
-  it('lists locked, primary and custom in evaluation order', () => {
+  it('lists primary and custom in evaluation order, a lock adding nothing', () => {
     const jaql = textJaql({ custom: true, isAdvanced: true, members: ['a'] }, { isPrimary: true });
 
     expect(classifyFilter(regular(jaql, { locked: true }))).toEqual({
-      reasons: ['locked', 'primary', 'custom'],
+      reasons: ['primary', 'custom'],
       ...EMPTY_LIST,
     });
   });
 
-  it('lists locked and primary before an unsupported filter', () => {
+  it('lists primary before an unsupported filter', () => {
     const jaql = textJaql({ top: 5 }, { isPrimary: true });
 
     expect(classifyFilter(regular(jaql, { locked: true }))?.reasons).toEqual([
-      'locked',
       'primary',
       'unsupported',
     ]);

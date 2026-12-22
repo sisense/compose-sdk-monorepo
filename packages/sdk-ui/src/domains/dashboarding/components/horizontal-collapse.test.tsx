@@ -1,5 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import { HorizontalCollapse } from './horizontal-collapse.js';
 
 describe('HorizontalCollapse', () => {
@@ -24,7 +26,9 @@ describe('HorizontalCollapse', () => {
     expect(onCollapsedChangeMock).toHaveBeenCalledWith(false);
 
     // Validate that the width is correct when the component is collapsed
-    const wrapperStyles = window.getComputedStyle(collapseButton.nextElementSibling!);
+    const wrapperStyles = window.getComputedStyle(
+      defined(collapseButton.nextElementSibling, 'content wrapper'),
+    );
     expect(wrapperStyles.width).toBe('8px');
   });
 
@@ -49,7 +53,7 @@ describe('HorizontalCollapse', () => {
     expect(onCollapsedChangeMock).toHaveBeenCalledWith(true);
 
     // Validate that the width is auto when the component is expanded
-    const contentWrapper = collapseButton.nextElementSibling!;
+    const contentWrapper = defined(collapseButton.nextElementSibling, 'content wrapper');
     const wrapperStyles = window.getComputedStyle(contentWrapper);
     expect(wrapperStyles.width).toBe('auto');
   });
@@ -153,7 +157,10 @@ describe('HorizontalCollapse', () => {
     expect(collapseButton).toBeInTheDocument();
 
     // Validate that the width is auto when not collapsed (collapsed defaults to false)
-    const contentWrapper = collapseButton!.nextElementSibling!;
+    const contentWrapper = defined(
+      defined(collapseButton, 'collapse button').nextElementSibling,
+      'content wrapper',
+    );
     const wrapperStyles = window.getComputedStyle(contentWrapper);
     expect(wrapperStyles.width).toBe('auto');
   });

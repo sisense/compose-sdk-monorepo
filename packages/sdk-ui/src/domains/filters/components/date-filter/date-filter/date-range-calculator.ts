@@ -7,6 +7,15 @@ type DayjsDateRange = {
   to: dayjs.Dayjs;
 };
 
+/**
+ * Sets one end of a date range to a newly selected date, moving the other end along when the
+ * range would otherwise end before it starts.
+ *
+ * @param existingDateRange - Current date range.
+ * @param newSelectedDate - Newly selected date.
+ * @param selectorMode - End of the range to set.
+ * @returns The new date range.
+ */
 export function calculateNewDateRange(
   existingDateRange: Partial<DayjsDateRange>,
   newSelectedDate: dayjs.Dayjs,

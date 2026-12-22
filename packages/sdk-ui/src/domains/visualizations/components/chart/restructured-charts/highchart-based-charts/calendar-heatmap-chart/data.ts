@@ -42,11 +42,12 @@ export type CalendarHeatmapChartData = {
  * timestamp). Passing a local-midnight Date from a positive-offset timezone (UTC+N) will return the
  * previous calendar day.
  *
- * @param value - UTC-midnight date as an ISO string, epoch milliseconds or a `Date`.
+ * @param value - UTC-midnight date as an ISO string, epoch milliseconds or a `Date`; `undefined`
+ *   gives an invalid date.
  * @returns A new `Date` at local midnight of the same calendar day.
  */
-function toLocalCalendarDate(value: string | number | Date): Date {
-  const d = new Date(value);
+function toLocalCalendarDate(value: string | number | Date | undefined): Date {
+  const d = value === undefined ? new Date(NaN) : new Date(value);
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
@@ -78,8 +79,8 @@ export function getCalendarHeatmapChartData(
 
   // Convert each row to a calendar heatmap data point
   const values: CalendarHeatmapDataValue[] = dataTable.rows.map((row) => {
-    const date = getValue(row, dateColumn)!;
-    const rawValue = getValue(row, valueColumn)!;
+    const date = getValue(row, dateColumn);
+    const rawValue = getValue(row, valueColumn);
     const { compareValue, color } = getValues(row, [valueColumn])[0];
     const isValidValue = !compareValue?.valueIsNaN && !compareValue?.valueUndefined;
     const value = isValidValue ? (rawValue as number) : undefined;

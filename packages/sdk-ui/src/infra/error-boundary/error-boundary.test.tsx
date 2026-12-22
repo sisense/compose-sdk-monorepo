@@ -8,7 +8,7 @@ import { ErrorBoundary } from './error-boundary';
 vi.mock('react-i18next', () => ({
   // Mock the useTranslation hook
   useTranslation: () => ({
-    t: (key: string, options?: any) => {
+    t: (key: string, options?: { errorMessage?: string }) => {
       if (key === 'errorBoxText') {
         return options?.errorMessage || 'Error Message';
       }

@@ -1,4 +1,13 @@
-export default function ExclamationMarkIcon({ color = '#FFCB05' }: { color?: string }) {
+type ExclamationMarkIconProps = { color?: string };
+
+/**
+ * Exclamation mark icon in a diamond (53x53), used by the error boundary box.
+ *
+ * @param props - The diamond fill `color`; defaults to `'#FFCB05'`.
+ * @returns The SVG element.
+ */
+export default function ExclamationMarkIcon(props: ExclamationMarkIconProps) {
+  const { color = '#FFCB05' } = props;
   return (
     <svg width="53px" height="53px" viewBox="0 0 53 53">
       <g stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">

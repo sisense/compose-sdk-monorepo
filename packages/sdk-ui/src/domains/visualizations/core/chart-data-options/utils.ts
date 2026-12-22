@@ -31,7 +31,7 @@ import type {
 // re-exported so existing sdk-ui imports keep working; the function moved to sdk-data
 export { getDefaultDateMeasureFormat };
 
-type AnyObject = Record<string, any>;
+type AnyObject = object;
 
 /**
  * Combines the properties of two objects, where:
@@ -169,6 +169,19 @@ export const getDataOptionTitle = (
   // Default column name — model elements expose resolved title
   return column.name;
 };
+
+/**
+ * Checks whether a styled date column says how its dates are named: by a date format, or by a
+ * granularity of its own or of its attribute.
+ *
+ * @param styledColumn - A styled date column.
+ * @returns True when the column has a date format or a granularity.
+ */
+export const hasDateFormatOrGranularity = (styledColumn: StyledColumn | undefined): boolean =>
+  !!styledColumn &&
+  (!!styledColumn.dateFormat ||
+    !!styledColumn.granularity ||
+    !!(styledColumn.column as DimensionalLevelAttribute).granularity);
 
 /**
  * Gives the date granularity of a styled column.

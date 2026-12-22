@@ -2,6 +2,17 @@ import { isValidIsoDateString, RELATIVE_DATE_LEVELS } from './datetime-validatio
 
 const MAX_RELATIVE_OFFSET = 10_000;
 
+/**
+ * Validates the arguments of a relative date filter.
+ *
+ * @param granularity - The date level of the filtered attribute.
+ * @param offset - The number of periods to shift from the anchor.
+ * @param count - The number of periods the filter covers.
+ * @param anchor - Optional anchor date, as a `Date` or an ISO string.
+ * @param pathPrefix - Prefix of the error messages.
+ * @throws Error if the level does not support relative filters, `offset` or `count` is not
+ *   finite, `count` is not positive, `offset` is out of range, or the anchor is not a valid date.
+ */
 export function validateDatetimeRelativeFilter(
   granularity: string,
   offset: number,

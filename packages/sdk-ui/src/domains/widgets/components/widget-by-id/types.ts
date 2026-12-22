@@ -171,6 +171,7 @@ export interface WidgetDto {
     ignore?: FiltersIgnoringRules;
     panels: Panel[];
     drillHistory?: PanelItem[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
     usedFormulasMapping?: any;
   };
   drillToDashboardConfig?: JtdConfigDto;
@@ -196,6 +197,7 @@ export interface WidgetDto {
     hideFromWidgetList?: boolean;
     disableExportToCSV?: boolean;
     disableExportToImage?: boolean;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
     toolbarButton?: any;
     disallowSelector?: boolean;
     disallowWidgetTitle?: boolean;
@@ -208,19 +210,24 @@ export interface WidgetDto {
    * CSDK widget model's `customOptions`.
    */
   customOptions?: Record<string, unknown>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   source?: any;
   owner?: string;
   userId?: string;
   created?: string;
   lastUpdated?: string;
   instanceType?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   selection?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   tags?: any;
   instanceid?: string;
   realTimeRefreshing?: boolean;
   dashboardid?: string;
   _dataSourcePermission?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   userAuth?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   _toDisableOptionsList?: any;
   _id?: string;
 }
@@ -1235,7 +1242,23 @@ export enum FiltersMergeStrategyEnum {
 export type FiltersMergeStrategy = `${FiltersMergeStrategyEnum}`;
 
 /**
- * The DTO style of a pivot widget: grand totals, coloring, page size and row height.
+ * The DTO style a designer sets for the whole pivot widget: font, text size, text and background
+ * colors, and the fill colors of alternate rows and columns. Every field is optional; an unset
+ * field keeps the theme or default look.
+ */
+export type PivotWidgetWholeStyle = {
+  fontFamily?: string;
+  /** Text size in pixels. */
+  fontSize?: number;
+  textColor?: string;
+  backgroundColor?: string;
+  alternatingRowsColor?: string;
+  alternatingColumnsColor?: string;
+};
+
+/**
+ * The DTO style of a pivot widget: grand totals, coloring, page size and row height, and the
+ * designer styling of the whole widget (`pivotStyle.widget`).
  */
 export type PivotWidgetStyle = {
   rowsGrandTotal?: boolean;
@@ -1250,6 +1273,9 @@ export type PivotWidgetStyle = {
   pageSize?: number | string;
   rowHeight?: number;
   automaticHeight?: boolean;
+  pivotStyle?: {
+    widget?: PivotWidgetWholeStyle;
+  };
 };
 
 /**

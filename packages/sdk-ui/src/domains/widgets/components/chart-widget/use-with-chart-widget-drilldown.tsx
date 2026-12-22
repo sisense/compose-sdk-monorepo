@@ -19,6 +19,21 @@ import { useDrilldown } from '../../../drilldown/hooks/use-drilldown.js';
 import { useSyncedDrilldownPaths } from '../../../drilldown/hooks/use-synced-drilldown-paths.js';
 import type { ChartWidgetProps } from './types';
 
+/**
+ * Returns a stable function that reads the value of the latest committed render. Call it from an
+ * event handler, never during render.
+ *
+ * @param value - The value to read.
+ * @returns A function, the same on every render, that returns the latest committed value.
+ */
+function useLatestValueGetter<T>(value: T): () => T {
+  const ref = useRef(value);
+  useEffect(() => {
+    ref.current = value;
+  }, [value]);
+  return useCallback(() => ref.current, []);
+}
+
 type UseWithChartWidgetDrilldownParams = {
   propsToExtend: ChartWidgetProps;
   onDrilldownSelectionsChange?: (selections: DrilldownSelection[]) => void;
@@ -72,11 +87,10 @@ export const useWithChartWidgetDrilldown = (
     enabled: isDrilldownApplicable,
   });
 
-  // Store drilldown paths in a ref to avoid triggering rerenders when they update
-  const drilldownPathsRef = useRef(drilldownPaths);
-  useEffect(() => {
-    drilldownPathsRef.current = drilldownPaths;
-  }, [drilldownPaths]);
+  // Read the drilldown paths through a stable getter, so the handlers below (and the chart they are
+  // passed to) do not change when the paths update. The handlers are combined with the widget's own
+  // during render, so they must not read a ref themselves.
+  const getDrilldownPaths = useLatestValueGetter(drilldownPaths);
 
   const isDrilldownEnabled = useMemo(() => {
     const hasDrilldownConfig =
@@ -100,7 +114,7 @@ export const useWithChartWidgetDrilldown = (
         initialDrilldownSelections || [],
       );
       const availableDrilldownPaths = getAvailableDrilldownPaths(
-        drilldownPathsRef.current,
+        getDrilldownPaths(),
         selectedAttributes,
       );
 
@@ -113,7 +127,13 @@ export const useWithChartWidgetDrilldown = (
         availableDrilldownPaths,
       );
     },
-    [dataOptions, initialDimension, initialDrilldownSelections, openDrilldownMenu],
+    [
+      dataOptions,
+      initialDimension,
+      initialDrilldownSelections,
+      openDrilldownMenu,
+      getDrilldownPaths,
+    ],
   );
 
   const drilldownOnDataPointContextMenu = useCallback(
@@ -124,7 +144,7 @@ export const useWithChartWidgetDrilldown = (
         initialDrilldownSelections || [],
       );
       const availableDrilldownPaths = getAvailableDrilldownPaths(
-        drilldownPathsRef.current,
+        getDrilldownPaths(),
         selectedAttributes,
       );
 
@@ -137,7 +157,13 @@ export const useWithChartWidgetDrilldown = (
         availableDrilldownPaths,
       );
     },
-    [dataOptions, initialDimension, initialDrilldownSelections, openDrilldownMenu],
+    [
+      dataOptions,
+      initialDimension,
+      initialDrilldownSelections,
+      openDrilldownMenu,
+      getDrilldownPaths,
+    ],
   );
 
   /**

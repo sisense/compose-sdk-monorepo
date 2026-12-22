@@ -20,14 +20,17 @@ import { getWidgetTypeDefaultStyleOptions } from './default-options/style-option
 const NEW_LINE = '\n';
 const VALUE_UNKNOWN = 'UNKNOWN';
 
+/** JAQL of a members filter. */
 export type MembersFilterJaql = {
   members: string[];
 };
 
+/** JAQL of a "from, not equal" filter. */
 export type FromNotEqualFilterJaql = {
   fromNotEqual: number;
 };
 
+/** JAQL of a filter that `stringifyProps` can turn into code. */
 export type FilterJaql = MembersFilterJaql | FromNotEqualFilterJaql;
 
 const stringifyFormula = (jaql: MetadataItemJaql, indent: number): string => {
@@ -40,7 +43,11 @@ const stringifyFormula = (jaql: MetadataItemJaql, indent: number): string => {
   s += ' '.repeat(indent);
   s += `  {\n`;
 
-  Object.entries(jaql.context!).forEach(([key, value]) => {
+  const { context } = jaql;
+  if (!context) {
+    throw new Error(`Cannot stringify formula '${jaql.title}': it has no context`);
+  }
+  Object.entries(context).forEach(([key, value]) => {
     const attributeName = normalizeAttributeName(
       value.table || VALUE_UNKNOWN,
       value.column || VALUE_UNKNOWN,
@@ -87,6 +94,17 @@ const stringifyJaqlElement = (jaqlElement: JaqlElement, indent: number): string 
   }
 };
 
+/**
+ * Stringifies a props value as code.
+ *
+ * Strings become quoted strings, JAQL and dimensional elements become their factory code, and
+ * arrays and objects are stringified recursively.
+ *
+ * @param props - The value to stringify.
+ * @param indent - The indent of the value, in spaces.
+ * @param wrapInQuotes - Whether to quote object keys.
+ * @returns The code, or an empty string for a falsy value.
+ */
 export const stringifyProps = (
   props: object | string,
   indent = 0,
@@ -144,7 +162,25 @@ export const stringifyProps = (
   return s;
 };
 
-export function stripDefaultsDeep(obj: any, defaults: any): any {
+/**
+ * Reads a key off any value, as `value?.[key]` does.
+ *
+ * @param value - The value to read from.
+ * @param key - The key.
+ * @returns The value at the key, or `undefined` for a nullish value.
+ */
+const readKey = (value: unknown, key: string): unknown =>
+  value === null || value === undefined ? undefined : (value as Record<string, unknown>)[key];
+
+/**
+ * Removes, deeply, the values of an object that equal their defaults.
+ *
+ * @param obj - The value to strip.
+ * @param defaults - The default values.
+ * @returns The stripped value, or `undefined` when everything equals its default.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- callers rely on the untyped result; typing it needs a wider refactor
+export function stripDefaultsDeep(obj: unknown, defaults: unknown): any {
   if (defaults === undefined) return obj;
 
   if (
@@ -159,17 +195,18 @@ export function stripDefaultsDeep(obj: any, defaults: any): any {
   if (isEqual(obj, defaults)) return undefined;
 
   if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
-    const result: Record<string, any> = {};
+    const result: Record<string, unknown> = {};
     for (const key of Object.keys(obj)) {
-      const pruned = stripDefaultsDeep(obj[key], defaults?.[key]);
+      const value = readKey(obj, key);
+      const pruned = stripDefaultsDeep(value, readKey(defaults, key));
 
       const defaultHasKey = defaults && Object.prototype.hasOwnProperty.call(defaults, key);
-      const defaultValue = defaultHasKey ? defaults[key] : undefined;
+      const defaultValue = defaultHasKey ? readKey(defaults, key) : undefined;
 
       const shouldKeep =
         pruned !== undefined ||
         !defaultHasKey ||
-        (obj[key] === undefined && defaultValue !== undefined);
+        (value === undefined && defaultValue !== undefined);
 
       if (shouldKeep) {
         result[key] = pruned;
@@ -181,8 +218,15 @@ export function stripDefaultsDeep(obj: any, defaults: any): any {
   return obj;
 }
 
+/**
+ * Removes the style options that equal the defaults of a widget type.
+ *
+ * @param styleOptions - The style options.
+ * @param chartType - The chart type, or `'pivot'` / `'pivot2'` for a pivot table.
+ * @returns The style options that differ from the defaults, or `{}` when none do.
+ */
 export function removeDefaultStyleOptionsProps(
-  styleOptions: Record<string, any>,
+  styleOptions: object,
   chartType: DynamicChartType | 'pivot' | 'pivot2',
 ) {
   if (!styleOptions || Object.keys(styleOptions).length === 0) {
@@ -201,8 +245,16 @@ export function removeDefaultStyleOptionsProps(
   return stripped ?? {};
 }
 
+/**
+ * Removes the data options that equal the defaults of a widget type.
+ *
+ * @param dataOptions - The data options.
+ * @param chartType - The chart type, or `'pivot'` / `'pivot2'` for a pivot table.
+ * @returns The data options that differ from the defaults. When all of them equal the defaults,
+ *   the data options are returned unchanged.
+ */
 export function removeDefaultDataOptionsProps(
-  dataOptions: Record<string, any>,
+  dataOptions: object,
   chartType: DynamicChartType | 'pivot' | 'pivot2',
 ) {
   const defaults = getWidgetTypeDefaultDataOptions(chartType);
@@ -217,10 +269,23 @@ export function removeDefaultDataOptionsProps(
   return stripped ?? {};
 }
 
+/**
+ * Stringifies chart data options as code.
+ *
+ * @param dataOptions - The data options.
+ * @returns The code.
+ */
 export function stringifyDataOptions(dataOptions: ChartDataOptions): string {
   return stringifyProps(dataOptions, CODE_TEMPLATES_INDENT);
 }
 
+/**
+ * Stringifies a data source as the kebab-case name used in generated code.
+ *
+ * @param dataSource - The data source.
+ * @param defaultDataSourceString - The name to use when there is no data source.
+ * @returns The data source name.
+ */
 export function stringifyDataSource(
   dataSource: DataSource | undefined,
   defaultDataSourceString = 'data-source-placeholder',
@@ -235,6 +300,13 @@ export function stringifyDataSource(
   return toKebabCase(dataSourceString);
 }
 
+/**
+ * Builds the `@sisense/sdk-data` import line that generated code needs.
+ *
+ * @param filters - The filters; a non-empty array adds `filterFactory`.
+ * @param importMeasureFactory - Whether to import `measureFactory`.
+ * @returns The import line, or an empty string when nothing is imported.
+ */
 export function stringifyExtraImports(
   filters: Filter[] | FilterRelations,
   importMeasureFactory = true,

@@ -4,19 +4,21 @@ title: ContextMenu
 
 # Function ContextMenu
 
-> **ContextMenu**(`__namedParameters`): `Element`
+> **ContextMenu**(`props`): `Element`
 
 Context menu.
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `__namedParameters` | [`ContextMenuProps`](../interfaces/interface.ContextMenuProps.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `props` | [`ContextMenuProps`](../interfaces/interface.ContextMenuProps.md) | Context menu props. |
 
 ## Returns
 
 `Element`
+
+Context menu.
 
 ## Example
 

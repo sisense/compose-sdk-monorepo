@@ -12,13 +12,26 @@ import { CloseIcon } from '@/shared/icons/close-icon';
 import { SearchIcon } from '@/shared/icons/search-icon';
 import { ElementStates } from '@/types';
 
+/** Props of {@link SearchInput}. */
 export type SearchInputProps = {
+  /**
+   * Callback invoked with the search value. It is called immediately on mount with the initial
+   * value and again whenever the callback identity changes; edits to the input are reported only
+   * after a 300 ms debounce.
+   */
   onChange: (value: string) => void;
+  /** The initial value of the input. Defaults to an empty string. */
   initialValue?: string;
 };
 
 const SEARCH_DEBOUNCE_TIME = 300; // ms
 
+/**
+ * A search input with a clear button that reports its value with a debounce.
+ *
+ * @param props - The change callback and the initial value.
+ * @returns The search input.
+ */
 export const SearchInput = (props: SearchInputProps) => {
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();

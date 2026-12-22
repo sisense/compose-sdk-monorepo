@@ -65,25 +65,32 @@ const ContentPanelWrapper = styled.div<{
   container-name: content-panel-container;
 `;
 
-export const DashboardContainer = ({
-  editMode,
-  onLayoutChange,
-  headerItems,
-  headerConfig,
-  title,
-  layoutOptions,
-  config,
-  widgets,
-  filters,
-  onFiltersChange,
-  defaultDataSource,
-  filterPanelCollapsed,
-  onFilterPanelCollapsedChange,
-  filterWidgetLinkedIds,
-  filterTilePropsMap,
-  updateOnEveryChange,
-  onApplyPendingFilters,
-}: DashboardContainerProps) => {
+/**
+ * Lays out a dashboard: its header, its widgets panel (static or editable) and its filters panel.
+ *
+ * @param props - {@link DashboardContainerProps}.
+ * @returns The dashboard layout.
+ */
+export const DashboardContainer = (props: DashboardContainerProps) => {
+  const {
+    editMode,
+    onLayoutChange,
+    headerItems,
+    headerConfig,
+    title,
+    layoutOptions,
+    config,
+    widgets,
+    filters,
+    onFiltersChange,
+    defaultDataSource,
+    filterPanelCollapsed,
+    onFilterPanelCollapsedChange,
+    filterWidgetLinkedIds,
+    filterTilePropsMap,
+    updateOnEveryChange,
+    onApplyPendingFilters,
+  } = props;
   const { themeSettings } = useThemeContext();
 
   const isLayoutResponsive = config?.widgetsPanel?.responsive ?? false;

@@ -15,27 +15,16 @@ type DimensionSource = Pick<
 >;
 
 /**
- * Whether a filter widget holds several dimensions — a `dimensions` list, even of one.
- *
- * @param props - The filter widget's props.
- * @returns True when the widget renders its `dimensions` as a row of labelled filters.
- */
-export function isMultiDimensionFilterWidget(
-  props: Pick<FilterWidgetProps, 'dimensions'>,
-): props is Pick<FilterWidgetProps, 'dimensions'> & { dimensions: FilterWidgetDimension[] } {
-  return Array.isArray(props.dimensions) && props.dimensions.length > 0;
-}
-
-/**
  * The dimensions a filter widget filters, in order: its `dimensions`, or the one its top-level
- * props describe. Every consumer that resolves, links or excludes per dimension reads them here,
- * so one widget shape cannot be handled differently from the other.
+ * props describe. The only place that reads a widget's props as one shape or the other: every
+ * consumer that draws, resolves, links, excludes or changes a dimension reads the list from here.
+ * A widget with no dimension picked yet is a list of one whose attribute has no expression.
  *
  * @param props - The filter widget's props.
  * @returns The widget's dimensions; one for a widget without `dimensions`.
  */
 export function getFilterWidgetDimensions(props: DimensionSource): FilterWidgetDimension[] {
-  if (isMultiDimensionFilterWidget(props)) return props.dimensions;
+  if (props.dimensions?.length) return props.dimensions;
   return [
     {
       attribute: props.attribute,
@@ -51,10 +40,10 @@ export function getFilterWidgetDimensions(props: DimensionSource): FilterWidgetD
 }
 
 /**
- * Applies a change to one dimension of a filter widget: an entry of `dimensions`, or the
- * top-level props of a widget without them. The first dimension of a multi-dimension widget is
- * mirrored onto the top-level `attribute`, which stays the widget's identity for hosts that read
- * only that.
+ * Applies a change to one dimension of a filter widget, as an entry of `dimensions` — a widget
+ * without them gets the list, of the one dimension its top-level props describe. The first
+ * dimension's attribute is mirrored onto the top-level `attribute`, which stays the widget's
+ * identity for hosts that read only that.
  *
  * @param props - The filter widget's props.
  * @param index - The dimension's place.
@@ -66,10 +55,7 @@ export function withFilterWidgetDimension<P extends DimensionSource>(
   index: number,
   patch: Partial<FilterWidgetDimension>,
 ): P {
-  if (!isMultiDimensionFilterWidget(props)) {
-    return index === 0 ? { ...props, ...patch } : props;
-  }
-  const { dimensions } = props;
+  const dimensions = getFilterWidgetDimensions(props);
   if (index < 0 || index >= dimensions.length) return props;
   const next = dimensions.map((dimension, i) =>
     i === index ? { ...dimension, ...patch } : dimension,

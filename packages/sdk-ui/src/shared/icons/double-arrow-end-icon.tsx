@@ -2,12 +2,23 @@ import type { SVGProps } from 'react';
 
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-export const DoubleArrowEndIcon = (
-  props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'fill' | 'onClick'> & {
-    direction: 'left' | 'right';
-    disabled?: boolean;
-  } & Themable,
-) => {
+type DoubleArrowEndIconProps = Pick<
+  SVGProps<SVGElement>,
+  'className' | 'width' | 'height' | 'fill' | 'onClick'
+> & {
+  direction: 'left' | 'right';
+  disabled?: boolean;
+} & Themable;
+
+/**
+ * "Go to end" icon: a double chevron with a bar (24x24), mirrored when it points left.
+ *
+ * @param props - SVG attributes spread onto the root `svg` element, the `direction`, a `disabled`
+ *   flag that makes the icon fully transparent, and the `theme` whose primary text color is the
+ *   fill when no `fill` is given.
+ * @returns The SVG element.
+ */
+export const DoubleArrowEndIcon = (props: DoubleArrowEndIconProps) => {
   const inversionClassNames = props.direction === 'left' ? 'csdk-scale-x-[-1]' : '';
   const disablingClassNames = props.disabled ? 'csdk-opacity-0' : '';
   return (

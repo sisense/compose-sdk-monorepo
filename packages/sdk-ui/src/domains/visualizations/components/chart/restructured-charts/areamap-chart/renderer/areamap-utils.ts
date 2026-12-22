@@ -9,13 +9,14 @@ import type { GeoDataElement } from '../types.js';
  *
  * @param geoDataElement - The area the event is about.
  * @param dataOptions - The chart's internal data options, used to describe each entry.
- * @returns The geo data element with `geo` and, when set, `color` entries.
+ * @returns The geo data element with `geo` and `color` entries; `color` is empty without a color
+ *   data option.
  */
 export function getAreamapDataPoint(
   geoDataElement: GeoDataElement,
   dataOptions: AreamapChartDataOptionsInternal,
 ) {
-  const entries = {} as NonNullable<AreamapDataPoint['entries']>;
+  const entries: NonNullable<AreamapDataPoint['entries']> = { geo: [], color: [] };
 
   if (dataOptions.geo) {
     entries.geo = [

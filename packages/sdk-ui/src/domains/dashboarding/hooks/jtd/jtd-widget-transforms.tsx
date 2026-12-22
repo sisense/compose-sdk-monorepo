@@ -419,7 +419,7 @@ export const applyRightClickNavigationForPivot = (
  * Applies hyperlink styling to pivot table cells for PIVOT_LINK navigation.
  * @param widgetProps - Pivot table widget props.
  * @param config - JTD configuration.
- * @param hyperlinkColor
+ * @param hyperlinkColor - The color of the hyperlink text. Defaults to the default hyperlink color.
  * @returns Updated widget props with hyperlink styling.
  */
 export const applyPivotLinkStyling = (

@@ -1,6 +1,11 @@
-import { act, renderHook } from '@testing-library/react';
+import { createElement, useLayoutEffect } from 'react';
+
+import { act, render, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { columnChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/column-chart/column-chart-builder';
+import { sankeyChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/sankey-chart/sankey-chart-builder';
+import type { ChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/types';
 import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
 import type { ChartType } from '@/types';
 
@@ -20,6 +25,7 @@ const sankeyEmptyLinks = {
 
 type HookInput = {
   chartType: ChartType;
+  chartBuilder: ChartBuilder | undefined;
   isLoading: boolean;
   hasNoDimensions: boolean;
   chartData: ChartData | null;
@@ -31,6 +37,7 @@ describe('useChartOnReady', () => {
     const { result } = renderHook(() =>
       useChartOnReady({
         chartType: 'sankey',
+        chartBuilder: sankeyChartBuilder,
         isLoading: false,
         hasNoDimensions: false,
         chartData: sankeyWithLinks,
@@ -43,6 +50,7 @@ describe('useChartOnReady', () => {
     const { result } = renderHook(() =>
       useChartOnReady({
         chartType: 'column',
+        chartBuilder: columnChartBuilder,
         isLoading: false,
         hasNoDimensions: false,
         chartData: null,
@@ -55,6 +63,7 @@ describe('useChartOnReady', () => {
     const { result } = renderHook(() =>
       useChartOnReady({
         chartType: 'indicator',
+        chartBuilder: undefined,
         isLoading: false,
         hasNoDimensions: false,
         chartData: null,
@@ -68,6 +77,7 @@ describe('useChartOnReady', () => {
     const { result } = renderHook(() =>
       useChartOnReady({
         chartType: 'sankey',
+        chartBuilder: sankeyChartBuilder,
         isLoading: false,
         hasNoDimensions: false,
         chartData: sankeyWithLinks,
@@ -89,6 +99,7 @@ describe('useChartOnReady', () => {
     renderHook(() =>
       useChartOnReady({
         chartType: 'sankey',
+        chartBuilder: sankeyChartBuilder,
         isLoading: false,
         hasNoDimensions: false,
         chartData: sankeyEmptyLinks,
@@ -105,6 +116,7 @@ describe('useChartOnReady', () => {
     const { result, rerender } = renderHook(() =>
       useChartOnReady({
         chartType: 'sankey',
+        chartBuilder: sankeyChartBuilder,
         isLoading,
         hasNoDimensions: false,
         chartData: sankeyWithLinks,
@@ -141,6 +153,7 @@ describe('useChartOnReady', () => {
     const { result, rerender } = renderHook((props: HookInput) => useChartOnReady(props), {
       initialProps: {
         chartType: 'column',
+        chartBuilder: columnChartBuilder,
         isLoading: true,
         hasNoDimensions: false,
         chartData: null,
@@ -150,6 +163,7 @@ describe('useChartOnReady', () => {
 
     rerender({
       chartType: 'column',
+      chartBuilder: columnChartBuilder,
       isLoading: false,
       hasNoDimensions: false,
       chartData: sankeyWithLinks,
@@ -165,6 +179,7 @@ describe('useChartOnReady', () => {
       renderCount++;
       return useChartOnReady({
         chartType: 'column',
+        chartBuilder: columnChartBuilder,
         isLoading: false,
         hasNoDimensions: false,
         chartData: sankeyWithLinks,
@@ -186,6 +201,7 @@ describe('useChartOnReady', () => {
     const { rerender } = renderHook((props: HookInput) => useChartOnReady(props), {
       initialProps: {
         chartType: 'column',
+        chartBuilder: columnChartBuilder,
         isLoading: true,
         hasNoDimensions: false,
         chartData: null,
@@ -195,6 +211,7 @@ describe('useChartOnReady', () => {
 
     rerender({
       chartType: 'column',
+      chartBuilder: columnChartBuilder,
       isLoading: false,
       hasNoDimensions: false,
       chartData: sankeyWithLinks,
@@ -202,5 +219,77 @@ describe('useChartOnReady', () => {
     });
 
     expect(onReady).not.toHaveBeenCalled();
+  });
+});
+
+describe('useChartOnReady callback freshness', () => {
+  it('calls the latest onReady after the handler is replaced, and does not refire for it', () => {
+    const firstOnReady = vi.fn();
+    const nextOnReady = vi.fn();
+    const input = (overrides: Partial<HookInput>): HookInput => ({
+      chartType: 'sankey',
+      chartBuilder: sankeyChartBuilder,
+      isLoading: false,
+      hasNoDimensions: false,
+      chartData: sankeyWithLinks,
+      ...overrides,
+    });
+    const { result, rerender } = renderHook((props: HookInput) => useChartOnReady(props), {
+      initialProps: input({ onReady: firstOnReady }),
+    });
+    act(() => result.current.onRendererReady?.());
+    expect(firstOnReady).toHaveBeenCalledTimes(1);
+
+    rerender(input({ onReady: nextOnReady }));
+    expect(nextOnReady).not.toHaveBeenCalled();
+
+    rerender(input({ onReady: nextOnReady, isLoading: true }));
+    rerender(input({ onReady: nextOnReady, isLoading: false }));
+    act(() => result.current.onRendererReady?.());
+
+    expect(firstOnReady).toHaveBeenCalledTimes(1);
+    expect(nextOnReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('evaluates a paint reported from a child layout effect against the render being committed', () => {
+    // Highcharts draws in a layout effect of a child component, which React runs before any
+    // effect of the chart that renders it; the paint must already see that render's inputs.
+    const log: string[] = [];
+    const onReady = vi.fn(() => log.push('onReady'));
+    type Props = { isLoading: boolean; chartData: ChartData | null };
+    const Renderer = ({
+      onPaint,
+      chartData,
+    }: {
+      onPaint?: () => void;
+      chartData: ChartData | null;
+    }) => {
+      useLayoutEffect(() => {
+        if (!chartData) return;
+        onPaint?.();
+        log.push('painted');
+      }, [chartData, onPaint]);
+      return null;
+    };
+    const Chart = ({ isLoading, chartData }: Props) => {
+      const { onRendererReady } = useChartOnReady({
+        chartType: 'sankey',
+        chartBuilder: sankeyChartBuilder,
+        isLoading,
+        hasNoDimensions: false,
+        chartData,
+        onReady,
+      });
+      return createElement(Renderer, { onPaint: onRendererReady, chartData });
+    };
+
+    const { rerender } = render(createElement(Chart, { isLoading: true, chartData: null }));
+    expect(onReady).not.toHaveBeenCalled();
+
+    rerender(createElement(Chart, { isLoading: false, chartData: sankeyWithLinks }));
+
+    // fired from the paint itself, inside the child's layout effect, and only once
+    expect(log).toEqual(['onReady', 'painted']);
+    expect(onReady).toHaveBeenCalledTimes(1);
   });
 });

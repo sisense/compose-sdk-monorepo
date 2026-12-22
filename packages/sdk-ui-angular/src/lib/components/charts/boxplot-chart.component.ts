@@ -1,7 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { type BoxplotChartProps as BoxplotChartPropsPreact } from '@sisense/sdk-ui-preact';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  BoxplotChart as BoxplotChartPreact,
+  type BoxplotChartProps as BoxplotChartPropsPreact,
+} from '@sisense/sdk-ui-preact';
 
-import { type ChartType } from '../../sdk-ui-core-exports';
+import { injectTypedChartMount, rootId, styles, template } from '../../component-wrapper-helpers';
 import type {
   BoxplotChartEventProps,
   WithoutPreactChartEventProps,
@@ -55,23 +59,16 @@ export interface BoxplotChartProps
 @Component({
   standalone: false,
   selector: 'csdk-boxplot-chart',
-  template: `
-    <csdk-chart
-      [chartType]="chartType"
-      [dataSet]="dataSet"
-      [dataOptions]="dataOptions"
-      [filters]="filters"
-      [highlights]="highlights"
-      [styleOptions]="styleOptions"
-      [beforeRender]="beforeRender"
-      [dataReady]="dataReady"
-      (dataPointClick)="dataPointClick.emit($any($event))"
-      (dataPointContextMenu)="dataPointContextMenu.emit($any($event))"
-      (dataPointsSelect)="dataPointsSelect.emit($any($event))"
-    />
-  `,
+  template,
+  styles,
 })
-export class BoxplotChartComponent {
+export class BoxplotChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+  /**
+   * @internal
+   */
+  @ViewChild(rootId)
+  preactRef!: ElementRef<HTMLDivElement>;
+
   /**
    * {@inheritDoc @sisense/sdk-ui!BoxplotChartProps.dataSet}
    *
@@ -152,6 +149,26 @@ export class BoxplotChartComponent {
   @Output()
   dataPointsSelect = new EventEmitter<BoxplotDataPointsEvent>();
 
-  /** @internal */
-  public chartType: ChartType = 'boxplot';
+  private readonly chartMount = injectTypedChartMount(this, BoxplotChartPreact);
+
+  /**
+   * @internal
+   */
+  ngAfterViewInit() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnChanges() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnDestroy() {
+    this.chartMount.destroy();
+  }
 }

@@ -94,25 +94,41 @@ function createExcludeMembersFilterMatcher(filterJaql: FilterJaqlInternal): Filt
   };
 }
 
+/**
+ * Turns a text-condition operand into the form text conditions compare: its text form
+ * (so numbers, `null` and `undefined` are compared as `"12"`, `"null"` and `"undefined"`),
+ * upper-cased for a case-insensitive match. The value is used literally, never as a pattern.
+ *
+ * @param value - The filter value or the cell value.
+ * @returns The upper-cased text form of the value.
+ */
+function toMatchableText(value: unknown): string {
+  return String(value).toUpperCase();
+}
+
 function createTextFilterMatcher(filterJaql: FilterJaqlInternal): FilterMatcher {
   const filter = filterJaql.filter as ConditionFilterJaql;
   const conditionFilterType = getSelectedConditionOption(filter);
 
   if (conditionFilterType === ConditionFilterType.STARTS_WITH) {
+    const startsWith = toMatchableText(filter.startsWith);
     return (value?: string | number) => {
-      return new RegExp(`^${filter.startsWith}`, 'i').test(value as string);
+      return toMatchableText(value).startsWith(startsWith);
     };
   }
 
   if (conditionFilterType === ConditionFilterType.ENDS_WITH) {
+    const endsWith = toMatchableText(filter.endsWith);
     return (value?: string | number) => {
-      return new RegExp(`${filter.endsWith}$`, 'i').test(value as string);
+      return toMatchableText(value).endsWith(endsWith);
     };
   }
 
-  if (conditionFilterType === ConditionFilterType.CONTAINS) {
+  // CONTAINS is selected only when `contains` is set
+  if (conditionFilterType === ConditionFilterType.CONTAINS && filter.contains !== undefined) {
+    const contains = toMatchableText(filter.contains);
     return (value?: string | number) => {
-      return new RegExp(filter.contains!, 'i').test(value as string);
+      return toMatchableText(value).includes(contains);
     };
   }
 
@@ -127,20 +143,27 @@ function createTextFilterMatcher(filterJaql: FilterJaqlInternal): FilterMatcher 
   }
 
   if (conditionFilterType === ConditionFilterType.DOESNT_START_WITH) {
+    const doesntStartWith = toMatchableText(filter.doesntStartWith);
     return (value?: string | number) => {
-      return !new RegExp(`^${filter.doesntStartWith}`, 'i').test(value as string);
+      return !toMatchableText(value).startsWith(doesntStartWith);
     };
   }
 
   if (conditionFilterType === ConditionFilterType.DOESNT_END_WITH) {
+    const doesntEndWith = toMatchableText(filter.doesntEndWith);
     return (value?: string | number) => {
-      return !new RegExp(`${filter.doesntEndWith}$`, 'i').test(value as string);
+      return !toMatchableText(value).endsWith(doesntEndWith);
     };
   }
 
-  if (conditionFilterType === ConditionFilterType.DOESNT_CONTAIN) {
+  // DOESNT_CONTAIN is selected only when `doesntContain` is set
+  if (
+    conditionFilterType === ConditionFilterType.DOESNT_CONTAIN &&
+    filter.doesntContain !== undefined
+  ) {
+    const doesntContain = toMatchableText(filter.doesntContain);
     return (value?: string | number) => {
-      return !new RegExp(filter.doesntContain!, 'i').test(value as string);
+      return !toMatchableText(value).includes(doesntContain);
     };
   }
 
@@ -185,6 +208,14 @@ function createNumericFilterMatcher(filterJaql: FilterJaqlInternal): FilterMatch
     };
   }
 
+  if (conditionFilterType === ConditionFilterType.BETWEEN_NOT_EQUAL) {
+    return (value?: string | number) => {
+      return (
+        Number(value) > Number(filter.fromNotEqual) && Number(value) < Number(filter.toNotEqual)
+      );
+    };
+  }
+
   if (conditionFilterType === ConditionFilterType.BETWEEN) {
     return (value?: string | number) => {
       return Number(filter.to) >= Number(value) && Number(value) >= Number(filter.from);
@@ -220,7 +251,11 @@ function createNumericFilterMatcher(filterJaql: FilterJaqlInternal): FilterMatch
 export function createFilterMatcher(filterJaql: FilterJaql): FilterMatcher {
   const filterJaqlInternal = filterJaql as FilterJaqlInternal;
   const { datatype } = filterJaqlInternal;
-  const filter = filterJaqlInternal.filter!;
+  const { filter } = filterJaqlInternal;
+  if (filter === undefined || filter === null) {
+    // without a filter part the condition checks below would fail reading it
+    throw new Error('createFilterMatcher: filterJaql.filter is required');
+  }
 
   if (isSpecificItemsFilter(filter)) {
     return createMembersFilterMatcher(filterJaqlInternal);

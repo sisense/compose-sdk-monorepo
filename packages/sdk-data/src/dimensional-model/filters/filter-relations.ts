@@ -21,12 +21,15 @@ import type {
   Measure,
 } from '../interfaces.js';
 import { isLevelAttribute } from '../interfaces.js';
+import { isDimensionalCalculatedMeasure } from '../measures/measures.js';
 import { MetadataTypes } from '../types.js';
 import * as filterFactory from './factory.js';
 import {
   isCascadingFilter,
   isDateMeasureMembersFilter,
   isDateMeasureRelativeFilter,
+  isMeasureFilter,
+  isMeasureRankingFilter,
 } from './filters.js';
 
 /**
@@ -145,6 +148,17 @@ export function mergeFiltersOrFilterRelations(
 }
 
 /**
+ * Error thrown when an unknown node type is encountered in filter relations.
+ *
+ * @internal
+ */
+export class UnknownRelationsNodeError extends Error {
+  constructor() {
+    super('Broken filter relations. Unknown node type.');
+  }
+}
+
+/**
  * Splits filters or filter relations into filters and relations rules.
  *
  * @param filtersOrFilterRelations - A flat filters array or a filter relations tree to split.
@@ -230,7 +244,13 @@ export function combineFiltersAndRelations(
 
   function traverse(node: FilterRelationsRuleNode): Filter | FilterRelations {
     if (isRelationsRuleIdNode(node)) {
-      return filters.find((filter) => filter.config.guid === node.instanceid)!;
+      const filter = filters.find(({ config }) => config.guid === node.instanceid);
+      if (!filter) {
+        throw new Error(
+          `Broken filter relations. No filter with GUID "${node.instanceid}" among the filters.`,
+        );
+      }
+      return filter;
     }
     if (isRelationsRule(node)) {
       const func = node.operator === 'AND' ? filterFactory.logic.and : filterFactory.logic.or;
@@ -253,16 +273,24 @@ export function isTrivialSingleNodeRelations(
   return !!relations && 'instanceid' in relations;
 }
 
+/** Flags controlling how {@link calculateNewRelations} diffs the filters. */
+type CalculateNewRelationsOptions = {
+  /**
+   * When `true`, a new filter on the same attribute as an existing one (but with a different
+   * GUID) is treated as an in-place replacement rather than a remove + add pair, preserving the
+   * original relation tree structure.
+   */
+  shouldReplaceSameAttributeFilters?: boolean;
+};
+
 /**
  * Calculates new relations based on the changes in filters.
  *
  * @param prevFilters - The previous array of filters that the relations were built for.
  * @param prevRelations - The previous relation rules.
  * @param newFilters - The updated array of filters to build new relations for.
- * @param options - Optional flags controlling how the diff is computed:
- *   - `shouldReplaceSameAttributeFilters`: when `true`, a new filter on the same attribute as
- *     an existing one (but with a different GUID) is treated as an in-place replacement rather
- *     than a remove + add pair, preserving the original relation tree structure.
+ * @param options - Optional flags controlling how the diff is computed; see
+ *   {@link CalculateNewRelationsOptions}.
  * @returns The relations rules updated for the added, removed and replaced filters; the previous
  *   relations when nothing changed, or `null` when there were no previous relations.
  * @internal
@@ -271,9 +299,7 @@ export function calculateNewRelations(
   prevFilters: Filter[],
   prevRelations: FilterRelationsRules,
   newFilters: Filter[],
-  options: {
-    shouldReplaceSameAttributeFilters?: boolean;
-  } = {},
+  options: CalculateNewRelationsOptions = {},
 ): FilterRelationsRules {
   // If there are no previous relations - no need to recalculate them
   if (prevRelations === null) {
@@ -480,21 +506,18 @@ function removeFilterFromRelations(
   const leftAfterRemoval = removeFilterFromRelations(filter, relations.left);
   const rightAfterRemoval = removeFilterFromRelations(filter, relations.right);
 
-  if (leftAfterRemoval === null && !!rightAfterRemoval) {
+  // with one side removed, the other side (or null, when both are removed) takes the node's place
+  if (leftAfterRemoval === null) {
     return rightAfterRemoval;
   }
 
-  if (rightAfterRemoval === null && !!leftAfterRemoval) {
+  if (rightAfterRemoval === null) {
     return leftAfterRemoval;
   }
 
-  if (leftAfterRemoval === null && rightAfterRemoval === null) {
-    return null;
-  }
-
   return {
-    left: leftAfterRemoval!,
-    right: rightAfterRemoval!,
+    left: leftAfterRemoval,
+    right: rightAfterRemoval,
     operator: relations.operator,
   };
 }
@@ -732,17 +755,6 @@ export function filterRelationRulesToFilterRelationsModel(
  */
 export function findFilterByGuid(filters: Filter[], guid: string): Filter | undefined {
   return filters.find((filter) => filter.config.guid === guid);
-}
-
-/**
- * Error thrown when an unknown node type is encountered in filter relations.
- *
- * @internal
- */
-export class UnknownRelationsNodeError extends Error {
-  constructor() {
-    super('Broken filter relations. Unknown node type.');
-  }
 }
 
 /** @internal */
@@ -1101,6 +1113,19 @@ export function getFilterCompareId(filter: Filter): string {
   // dimension would share an identity and mergeFilters would keep only one of them.
   if (isDateMeasureMembersFilter(filter) || isDateMeasureRelativeFilter(filter)) {
     return `${filter.measure.id}_${attributeCompareId}`;
+  }
+
+  // A filter on a formula holds its first operand in `attribute`. Fusion matches widget and
+  // dashboard filters by `dim`, which a formula filter has none of, so a formula filter never
+  // replaces a dashboard filter on that column. Its identity is the formula with its context,
+  // which already covers every operand, so the first operand (which depends on the order of the
+  // context keys) is left out. A filter on a base measure keeps the column's identity: Fusion lets
+  // a widget filter on SUM(X) replace a dashboard filter on X.
+  if (
+    (isMeasureFilter(filter) || isMeasureRankingFilter(filter)) &&
+    isDimensionalCalculatedMeasure(filter.measure)
+  ) {
+    return `measure:${getMeasureCompareId(filter.measure)}`;
   }
 
   return attributeCompareId;

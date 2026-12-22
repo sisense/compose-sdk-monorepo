@@ -62,7 +62,7 @@ describe('Table: live DataSource with two dimensions plus trend/forecast', () =>
     // backend's unrequested confidence-band columns alongside the forecast measure —
     // so the response is always consistent with the real (aliased) query, regardless
     // of the exact alias string `withUniqueMeasureNames` assigns.
-    executeQueryMock.mockImplementation(async (queryDescription: QueryDescription) => {
+    executeQueryMock.mockImplementation((queryDescription: QueryDescription) => {
       const { dimensions, measures } = queryDescription;
       const forecastMeasure = measures.find(isForecastMeasure);
 
@@ -78,7 +78,7 @@ describe('Table: live DataSource with two dimensions plus trend/forecast', () =>
       ];
       const row = columns.map((_, i) => (i < dimensions.length ? `value-${i}` : (i + 1) * 10));
 
-      return { columns, rows: [row] };
+      return Promise.resolve({ columns, rows: [row] });
     });
   });
 

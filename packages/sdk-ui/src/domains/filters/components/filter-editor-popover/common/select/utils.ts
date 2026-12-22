@@ -2,6 +2,14 @@ import type { PopoverAnchorPosition } from '@/shared/components/popover';
 
 import type { SelectItem } from './types.js';
 
+/**
+ * Places a popover below its anchor, or above it when the content does not fit below.
+ *
+ * @param anchorEl - The element the popover is anchored to.
+ * @param contentHeight - The popover content height, in pixels.
+ * @returns The anchor position: below the anchor when there is no anchor or height, or the
+ *   content fits between the anchor and the bottom of the window; above it otherwise.
+ */
 export const calculatePopoverPosition = (
   anchorEl: HTMLDivElement | null,
   contentHeight?: number,
@@ -35,6 +43,14 @@ export const calculatePopoverPosition = (
 
 const MAX_DISPLAY_ITEMS = 3;
 
+/**
+ * Builds the text a select field shows for its selected values.
+ *
+ * @param items - The select items, which supply the labels.
+ * @param values - The selected values.
+ * @returns The labels of the selected items, comma-separated, for up to three values, a
+ *   `N selected` count for more, or `undefined` when none is selected.
+ */
 export function getSelectedItemsDisplayValue<Value>(
   items: SelectItem<Value>[],
   values: Value[],

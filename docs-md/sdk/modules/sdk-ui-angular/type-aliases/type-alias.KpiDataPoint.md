@@ -22,6 +22,10 @@ that one bucket, its value and its category, and carries no comparison, which de
 headline rather than a bucket. It goes to the same handler as the card's, and the card's own
 event does not fire with it.
 
+In a dashboard, a sparkline point is what cross-filters: clicking one selects its bucket of the
+category, as clicking a point of a line chart over the same category would. The card as a whole
+selects nothing.
+
 Either way, every zone is exposed through the standard `entries` structure, keyed by the
 [KpiChartDataOptions](../interfaces/interface.KpiChartDataOptions.md) field it comes from.
 

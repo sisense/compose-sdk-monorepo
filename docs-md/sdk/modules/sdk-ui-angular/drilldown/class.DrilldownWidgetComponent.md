@@ -102,12 +102,16 @@ Constructor for the `DrilldownWidgetComponent`.
 
 #### config
 
-> **config**?: `Omit`\< [`DrilldownWidgetConfig`](../../sdk-ui/type-aliases/type-alias.DrilldownWidgetConfig.md) \| `undefined`, "breadcrumbsComponent \| contextMenuComponent" \> & \{
+> **config**?: `Omit`\< [`DrilldownWidgetConfig`](../../sdk-ui/type-aliases/type-alias.DrilldownWidgetConfig.md), `"breadcrumbsComponent"` \| `"contextMenuComponent"` \> & \{
   `breadcrumbsComponent?`: (`drilldownBreadcrumbsProps`) => `HTMLDivElement`;
   `contextMenuComponent?`: (`contextMenuProps`) => `HTMLDivElement`;
  }
 
-An object that allows users to pass advanced configuration options as a prop for the `DrilldownWidget` component.
+Advanced configuration options for the drilldown widget.
+
+With `isBreadcrumbsDetached: true`, the widget does not render the breadcrumbs itself. It passes them
+as `breadcrumbsComponent` in the `drilldownResultChange` event, and `breadcrumbsComponent.render(element)`
+draws them into an element of your choice.
 
 > ##### `config.breadcrumbsComponent`
 >

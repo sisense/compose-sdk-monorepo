@@ -7,10 +7,15 @@ type ToolbarStyle = {
   textColor: string;
   backgroundColor: string;
 };
+/** Props for the chat toolbar. */
 export interface Props {
+  /** Title shown after the left navigation. */
   title: string;
+  /** Content at the start of the toolbar, such as a back button. */
   leftNav: ReactNode;
+  /** Content pushed to the end of the toolbar. */
   rightNav?: JSX.Element;
+  /** Text and background colors of the toolbar. */
   style: ToolbarStyle;
 }
 

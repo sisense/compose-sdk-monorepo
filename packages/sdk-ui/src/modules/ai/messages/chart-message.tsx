@@ -25,7 +25,16 @@ type ChartMessageProps = {
   content: NlqResponseData;
 };
 
-export default function ChartMessage({ content }: ChartMessageProps) {
+/**
+ * Chat message that renders an NLQ response as an inline chart widget, with a toolbar to refresh
+ * it or open it in an expanded dialog. Throws a translatable error when the response cannot be
+ * turned into a chart widget.
+ *
+ * @param props - The NLQ response to render.
+ * @returns The chart message element.
+ */
+export default function ChartMessage(props: ChartMessageProps) {
+  const { content } = props;
   const [expanded, setExpanded] = useState(false);
   // The toolbar's "Refresh" remounts the inline chart, which re-runs its query. The widget's own
   // refresh is internal to it, so the message owns this instead of reaching inside the widget.

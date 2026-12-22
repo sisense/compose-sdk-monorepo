@@ -59,8 +59,8 @@ describe('Tabber Style Options Translation', () => {
       });
 
       // Verify that tabs and activeTab are not in the result
-      expect((result as any).tabs).toBeUndefined();
-      expect((result as any).activeTab).toBeUndefined();
+      expect((result as Record<string, unknown>).tabs).toBeUndefined();
+      expect((result as Record<string, unknown>).activeTab).toBeUndefined();
     });
 
     it('should handle NONE tab corner radius', () => {

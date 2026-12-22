@@ -51,7 +51,7 @@ export interface DateRangeFilterTileProps extends Omit<DateRangeFilterTilePropsP
  * })
  * export class FiltersComponent {
  *   DM = DM;
-
+ *
  *   dateRangeFilterTileProps = {
  *     title: 'Range Filter',
  *     attribute: DM.ER.Date.Years,

@@ -20,6 +20,7 @@ interface UseGetAttributeStatsParams extends HookEnableParam {
   defaultDataSource?: DataSource;
 }
 
+/** Count of distinct values of a numeric attribute, and its minimum and maximum. */
 export type NumericAttributeStats = {
   count: number;
   min: number;
@@ -30,6 +31,7 @@ type TextAttributeStats = {
   count: number;
 };
 
+/** Count of distinct values of a datetime attribute, and its earliest and latest dates. */
 export type DatetimeAttributeStats = {
   count: number;
   min: string;
@@ -46,6 +48,14 @@ type AttributeStatsState<T = AttributeStats> = {
   data: T | undefined;
 };
 
+/**
+ * Queries the count of distinct values of an attribute and, unless it is a text attribute, its
+ * minimum and maximum.
+ *
+ * @param params - The attribute, the filters to apply, the data source to use when the attribute
+ *   has none, and `enabled`.
+ * @returns The query state, with the stats as `data` once loaded.
+ */
 export const useGetAttributeStats = <T = AttributeStats>(
   params: UseGetAttributeStatsParams,
 ): AttributeStatsState<T> => {

@@ -22,23 +22,22 @@ import {
   newDateFormatWithUnicodeMillisecondsMasks,
 } from './simple-date-format-replacers.js';
 
+/** Date format string: `date-fns` tokens plus the Sisense-specific masks expanded here. */
 export type DateFormat = string;
 
-const dateLevels = [
-  'years',
-  'quarters',
-  'months',
-  'weeks',
-  'days',
-  'dateAndTime',
-  'minutes',
-] as const;
 /**
  * @expandType
  *
  * @public
  */
-export type DateLevel = (typeof dateLevels)[number];
+export type DateLevel =
+  | 'years'
+  | 'quarters'
+  | 'months'
+  | 'weeks'
+  | 'days'
+  | 'dateAndTime'
+  | 'minutes';
 export const YEARS: DateLevel = 'years';
 export const QUARTERS: DateLevel = 'quarters';
 export const MONTHS: DateLevel = 'months';
@@ -109,9 +108,10 @@ export const defaultDateConfig: DateConfig = Object.freeze({
 });
 
 /**
- * Safely formats a date value, handling special cases like 'N\A'.
+ * Safely formats a date value, handling special cases like `N\A`.
  *
- * @param value - The date value to format, can be a Date object, ISO string, or special value like 'N\A'.
+ * @param value - The date value to format, can be a Date object, ISO string, or special value
+ *   like `N\A`.
  * @param format - The date format to apply.
  * @param locale - Optional locale for formatting.
  * @param cfg - Optional date configuration.
@@ -153,6 +153,12 @@ function withUtcYear(date: Date, year: number): Date {
 /**
  * Internal function that applies date formatting rules.
  * Returns a formatted date, according to the provided date format string.
+ *
+ * @param date - The date to format.
+ * @param format - The date format to apply.
+ * @param locale - Locale for formatting; defaults to the base `date-fns` locale.
+ * @param cfg - Date configuration (fiscal year, first day of the week, date level and time zone).
+ * @returns The formatted date.
  */
 function applyDateFormat(
   date: Date,
@@ -217,6 +223,12 @@ function applyDateFormat(
   });
 }
 
+/**
+ * Returns the default date mask for a date granularity.
+ *
+ * @param granularity - The date level (granularity) of the data, e.g. `Years` or `Minutes`.
+ * @returns The default date mask; `fullDate` for an unknown or missing granularity.
+ */
 export function getDefaultDateMask(granularity?: string) {
   switch (granularity) {
     case DateLevels.Years:

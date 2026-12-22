@@ -70,5 +70,5 @@ export abstract class ElementWriter<T> implements Writer {
     this.name = name;
   }
 
-  abstract write(stream: NodeJS.WritableStream, ident: number): any;
+  abstract write(stream: NodeJS.WritableStream, ident: number): void;
 }

@@ -10,16 +10,22 @@ import type { FilterRelationsRules } from '@/shared/utils/filter-relations';
 import { FILTER_TILE_MIN_WIDTH } from '../constants.js';
 import { FilterRelationsTooltip } from './filter-relations-tooltip.js';
 
-/**
- * Filter relations tile component.
- */
-export function FilterRelationsTile({
-  relations,
-  filters,
-}: {
+type FilterRelationsTileProps = {
+  /** AND/OR relations between the filters. */
   relations: FilterRelationsRules;
+  /** Filters the relations refer to. */
   filters: Filter[];
-}) {
+};
+
+/**
+ * Filter relations tile component: a banner saying that an AND/OR formula applies to the filters,
+ * with a tooltip that spells the formula out.
+ *
+ * @param props - {@link FilterRelationsTileProps}.
+ * @returns The filter relations tile.
+ */
+export function FilterRelationsTile(props: FilterRelationsTileProps) {
+  const { relations, filters } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
   return (

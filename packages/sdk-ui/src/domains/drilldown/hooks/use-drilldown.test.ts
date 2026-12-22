@@ -3,6 +3,9 @@ import { act } from 'react';
 import { createAttribute } from '@sisense/sdk-data';
 import { renderHook } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
+import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types';
+
 import { useDrilldown } from './use-drilldown.js';
 
 const ageRange = createAttribute({
@@ -23,7 +26,7 @@ const category = createAttribute({
   expression: '[Commerce.Category]',
 });
 
-const openMenuMock = vi.fn();
+const openMenuMock = vi.fn<OpenMenuFn>();
 
 describe('useDrilldown', () => {
   beforeEach(() => {
@@ -81,14 +84,17 @@ describe('useDrilldown', () => {
 
     act(() => openDrilldownMenu(menuPosition, [], [ageRange]));
 
-    const lastCall = openMenuMock.mock.lastCall as any;
+    const lastCall = openMenuMock.mock.lastCall;
 
     expect(lastCall).toBeDefined();
 
-    expect(lastCall[0].position).toStrictEqual(menuPosition);
-    expect(lastCall[0].itemSections[0].id).toBe('drilldown-chart-points-selection');
-    expect(lastCall[0].itemSections[1].id).toBe('drilldown-drill-directions');
-    expect(lastCall[0].itemSections[1].items[0].caption).toBe(ageRange.name);
+    const [menu] = defined(lastCall, 'openMenu call');
+    expect(menu.position).toStrictEqual(menuPosition);
+    expect(menu.itemSections[0].id).toBe('drilldown-chart-points-selection');
+    expect(menu.itemSections[1].id).toBe('drilldown-drill-directions');
+    expect(defined(menu.itemSections[1].items, 'drill direction items')[0].caption).toBe(
+      ageRange.name,
+    );
   });
 
   it('should not include drill section when no drill targets exist', () => {
@@ -117,16 +123,18 @@ describe('useDrilldown', () => {
 
     act(() => openDrilldownMenu(menuPosition, [], []));
 
-    const lastCall = openMenuMock.mock.lastCall as any;
+    const lastCall = openMenuMock.mock.lastCall;
     expect(lastCall).toBeDefined();
 
-    expect(lastCall[0].position).toStrictEqual(menuPosition);
-    expect(lastCall[0].itemSections).toHaveLength(1);
-    expect(lastCall[0].itemSections[0].id).toBe('drilldown-chart-points-selection');
+    const [menu] = defined(lastCall, 'openMenu call');
+    expect(menu.position).toStrictEqual(menuPosition);
+    expect(menu.itemSections).toHaveLength(1);
+    expect(menu.itemSections[0].id).toBe('drilldown-chart-points-selection');
   });
 
   it('should make selection via menu item', () => {
-    const onDrilldownSelectionsChange = vi.fn();
+    const onDrilldownSelectionsChange =
+      vi.fn<NonNullable<Parameters<typeof useDrilldown>[0]['onDrilldownSelectionsChange']>>();
     const menuPosition = {
       left: 10,
       top: 20,
@@ -162,16 +170,19 @@ describe('useDrilldown', () => {
       ),
     );
 
-    const lastCall = openMenuMock.mock.lastCall as any;
+    const lastCall = openMenuMock.mock.lastCall;
     expect(lastCall).toBeDefined();
 
-    act(() => lastCall[0].itemSections[1].items[0].onClick());
+    const [menu] = defined(lastCall, 'openMenu call');
+    const drillItems = defined(menu.itemSections[1].items, 'drill direction items');
+    act(() => defined(drillItems[0].onClick, 'drill direction onClick')());
 
-    const lastCallDrilldown = onDrilldownSelectionsChange.mock.lastCall as any;
+    const lastCallDrilldown = onDrilldownSelectionsChange.mock.lastCall;
     expect(lastCallDrilldown).toBeDefined();
 
-    expect(lastCallDrilldown[0][0]).toMatchObject(params.initialDrilldownSelections[0]);
-    expect(lastCallDrilldown[0][1]).toMatchObject({
+    const [selections] = defined(lastCallDrilldown, 'onDrilldownSelectionsChange call');
+    expect(selections[0]).toMatchObject(params.initialDrilldownSelections[0]);
+    expect(selections[1]).toMatchObject({
       points: [
         {
           categoryValue: 'Cell Phones',

@@ -1,3 +1,5 @@
+import type { WidgetConfig } from '@/domains/widgets/components/widget/widget-config.js';
+
 /**
  * Location where the narrative is displayed in the widget.
  *

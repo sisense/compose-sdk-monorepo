@@ -25,8 +25,12 @@ export interface PluginProviderProps {
  * both mount points (`SisenseContextProvider`, `CustomPluginContextProvider`) render, validates once
  * with `useValidatedPlugins` and renders `WidgetDefinitionRegistryProvider` around it, with the
  * plugins' custom widgets in the registry's `'plugin'` tier.
+ *
+ * @param props - Component props.
+ * @returns The children inside the plugin context.
  */
-export const PluginProvider: React.FC<PluginProviderProps> = ({ widgetPlugins, children }) => {
+export const PluginProvider: React.FC<PluginProviderProps> = (props) => {
+  const { widgetPlugins, children } = props;
   const contextValue = useMemo(() => ({ widgetPlugins }), [widgetPlugins]);
 
   return <PluginContext.Provider value={contextValue}>{children}</PluginContext.Provider>;

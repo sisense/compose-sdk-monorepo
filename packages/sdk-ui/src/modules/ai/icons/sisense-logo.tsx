@@ -1,7 +1,18 @@
 const SISENSE_BLACK = '#000000';
 const SISENSE_WHITE = '#FFFFFF';
 
-export default function SisenseLogo({ isDarkBackground = false }: { isDarkBackground: boolean }) {
+type SisenseLogoProps = {
+  isDarkBackground: boolean;
+};
+
+/**
+ * Sisense logo, drawn in white on a dark background and in black otherwise.
+ *
+ * @param props - Whether the logo sits on a dark background.
+ * @returns The icon as an SVG element.
+ */
+export default function SisenseLogo(props: SisenseLogoProps) {
+  const { isDarkBackground = false } = props;
   const fillColor = isDarkBackground ? SISENSE_WHITE : SISENSE_BLACK;
   return (
     <svg

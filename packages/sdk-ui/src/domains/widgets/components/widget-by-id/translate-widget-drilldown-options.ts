@@ -39,26 +39,45 @@ const hasDrilldownSelection = (item?: PanelItem): boolean => {
   return false;
 };
 
+/**
+ * Reads the points of a drilled selection: the members its drill filter selects, each labelled
+ * with the format of the column drilled from when that column is a date.
+ *
+ * @param parent - The panel item drilled from.
+ * @param filter - The drill filter of the drilled item.
+ * @returns The selected points; none when the filter lists no members.
+ */
+const getDrilldownSelectionPoints = (
+  parent: PanelItem,
+  filter: IncludeMembersFilterJaql | undefined,
+): DataPoint[] => {
+  const { jaql, format: { mask } = {} } = parent;
+  // the same resolution the data reader applies, so a drilled Days & Time member is labelled
+  // with the format its column shows
+  const dateFormat = readDatetimeMaskFormat(jaql, mask);
+
+  return (
+    filter?.members?.map(
+      dateFormat
+        ? (member) => ({
+            categoryValue: member,
+            categoryDisplayValue: formatDateValue(member, dateFormat),
+          })
+        : (member) => ({ categoryValue: member }),
+    ) ?? []
+  );
+};
+
 /* eslint complexity: ['error', 9] */
 const getDrilldownSelections = (
   item?: PanelItem,
 ): { nextDimension: Attribute; points: DataPoint[] }[] => {
   if (item?.parent && item.through && 'filter' in item.through.jaql) {
     const nextDimension = createDataColumn(item).column as Attribute;
-    const { jaql, format: { mask } = {} } = item.parent;
-    // the same resolution the data reader applies, so a drilled Days & Time member is labelled
-    // with the format its column shows
-    const dateFormat = readDatetimeMaskFormat(jaql, mask);
-
-    const points =
-      (item.through.jaql.filter as IncludeMembersFilterJaql)?.members?.map(
-        dateFormat
-          ? (member) => ({
-              categoryValue: member,
-              categoryDisplayValue: formatDateValue(member, dateFormat),
-            })
-          : (member) => ({ categoryValue: member }),
-      ) ?? [];
+    const points = getDrilldownSelectionPoints(
+      item.parent,
+      item.through.jaql.filter as IncludeMembersFilterJaql,
+    );
 
     return [...getDrilldownSelections(item.parent), { nextDimension, points }];
   }

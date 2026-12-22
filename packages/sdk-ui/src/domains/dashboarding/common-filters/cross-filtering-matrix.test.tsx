@@ -122,7 +122,7 @@ describe('cross-filtering per widget type', () => {
       sankey: selection in highlights; handlers [click, select, contextMenu]; clearSelection yes
       scatter: selection in highlights; handlers [click, select, contextMenu]; clearSelection yes
       indicator: selection in filters; handlers []; clearSelection no
-      kpi: selection in filters; handlers [contextMenu]; clearSelection no
+      kpi: selection in highlights; handlers [click, contextMenu]; clearSelection yes
       boxplot: selection in highlights; handlers [click, select, contextMenu]; clearSelection yes
       scattermap: selection in highlights; handlers [click]; clearSelection yes
       areamap: selection in highlights; handlers [click]; clearSelection yes

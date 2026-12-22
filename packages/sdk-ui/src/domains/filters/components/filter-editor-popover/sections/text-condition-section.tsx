@@ -36,6 +36,7 @@ import {
   getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
+  withMembersLimitedToSelectionMode,
 } from './utils.js';
 
 const TextCondition = {
@@ -168,13 +169,17 @@ type TextConditionSectionProps = {
   showListLoader?: boolean;
 };
 
-/** Filter editor section for text conditions. */
-export const TextConditionSection = ({
-  filter,
-  selected,
-  multiSelectEnabled,
-  onChange,
-}: TextConditionSectionProps) => {
+/**
+ * Filter editor section for text conditions.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, whether
+ *   multi-selection is enabled, and `onChange`, called with the filter the section now
+ *   describes, or `null` while it is incomplete.
+ * @returns The selectable section with the condition select and the selected condition's
+ *   members select, value input or ranking controls.
+ */
+export const TextConditionSection = (props: TextConditionSectionProps) => {
+  const { filter, selected, multiSelectEnabled, onChange } = props;
   const { t } = useTranslation();
   const { membersOnlyMode, rankingVisible } = useFilterEditorContext();
   const [condition, setCondition] = useState<TextConditionType>(getTextFilterCondition(filter));
@@ -228,21 +233,21 @@ export const TextConditionSection = ({
     [filter, onChange],
   );
 
+  // Turning multiselect off keeps one member, the first in sort order, of the section being edited.
+  const [lastMultiSelectEnabled, setLastMultiSelectEnabled] = useState(multiSelectEnabled);
+  if (lastMultiSelectEnabled !== multiSelectEnabled) {
+    setLastMultiSelectEnabled(multiSelectEnabled);
+    if (selected && !multiSelectEnabled) {
+      setSelectedMembers(withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled));
+    }
+  }
+
   useEffect(() => {
     if (multiSelectChanged && selected) {
-      let newSelectedMembers = selectedMembers;
-
-      if (!multiSelectEnabled) {
-        if (selectedMembers.length > 1) {
-          newSelectedMembers = [selectedMembers.sort()[0]];
-        }
-        setSelectedMembers(newSelectedMembers);
-      }
-
       prepareAndChangeFilter({
         condition,
         value,
-        selectedMembers: newSelectedMembers,
+        selectedMembers,
         multiSelectEnabled,
         rankingCount,
         rankingMeasure,

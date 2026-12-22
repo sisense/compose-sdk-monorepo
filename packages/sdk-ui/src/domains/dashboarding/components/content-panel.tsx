@@ -124,8 +124,10 @@ export interface ContentPanelProps {
  * A React component used for rendering a layout of widgets.
  *
  * @param props - {@link ContentPanelProps}.
+ * @returns The widgets laid out in a grid of columns, rows and cells.
  */
-export const ContentPanel = ({ layout, responsive, widgets }: ContentPanelProps) => {
+export const ContentPanel = (props: ContentPanelProps) => {
+  const { layout, responsive, widgets } = props;
   const { themeSettings } = useThemeContext();
   const widgetRegistry = useWidgetDefinitionRegistry();
 

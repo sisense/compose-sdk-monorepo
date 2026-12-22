@@ -24,6 +24,7 @@ export function Trackable(target: unknown, propertyKey: string, descriptor: Prop
   return descriptor;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 type ConstructorOf<T> = { new (...args: any[]): T };
 
 type SubType<Base, Condition> = Pick<
@@ -32,7 +33,7 @@ type SubType<Base, Condition> = Pick<
     [Key in keyof Base]: Base[Key] extends Condition ? Key : never;
   }[keyof Base]
 >;
-type MethodsOnly<T> = SubType<T, (...args: any[]) => any>;
+type MethodsOnly<T> = SubType<T, (...args: never[]) => unknown>;
 type MethodsArray<T> = T extends infer C ? (keyof MethodsOnly<C>)[] : [];
 
 /**

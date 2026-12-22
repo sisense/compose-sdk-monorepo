@@ -1,5 +1,6 @@
 import type { RoleManifest } from './role-manifest.js';
 
+/** The current user, as returned in `api/globals`. */
 export type User = {
   _id: string;
   roleManifest: RoleManifest;

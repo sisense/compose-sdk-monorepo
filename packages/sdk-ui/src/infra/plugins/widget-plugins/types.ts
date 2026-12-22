@@ -5,6 +5,7 @@ import type { DeepPartial } from 'ts-essentials';
 
 import type { WidgetAbilities } from '@/domains/widgets/widget-identity/types';
 import type { DataPanelInput } from '@/domains/widgets/widget-metadata/types';
+import type { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
 import type { AnyObject } from '@/shared/utils/utility-types';
 import type { AbstractDataPointWithEntries, GenericDataOptions } from '@/types';
 
@@ -347,6 +348,7 @@ export type CustomVisualization<Props = CustomVisualizationProps> = (props: Prop
  * as a widget `id`), so the registry cannot know each exact shape — the prop
  * type is intentionally erased here. Do not consume prop types from this alias.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the plugin registry erases each visualization's prop type
 export type AnyCustomVisualization = CustomVisualization<any>;
 
 /**
@@ -397,7 +399,7 @@ export interface CustomVisualizationEventProps<
  * @example
  * ```tsx
  * const handleClick: CustomVisualizationDataPointEventHandler<MyChartDataPoint> = (point, event) => {
- *   console.log('Clicked:', point.entries.category[0].value);
+ *   console.log('Clicked:', point.entries.category[0]?.value);
  * };
  * ```
  * @beta
@@ -431,7 +433,7 @@ export type CustomVisualizationDataPointEventHandler<
  * }
  *
  * const onDataPointClick = (point: MyChartDataPoint) => {
- *   console.log('Clicked category:', point.entries.category[0].value);
+ *   console.log('Clicked category:', point.entries.category[0]?.value);
  * };
  * ```
  * @beta

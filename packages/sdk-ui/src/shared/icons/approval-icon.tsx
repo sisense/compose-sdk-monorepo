@@ -1,3 +1,8 @@
+/**
+ * Approval icon: a check mark (24x24).
+ *
+ * @returns The SVG element.
+ */
 export const ApprovalIcon = () => {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">

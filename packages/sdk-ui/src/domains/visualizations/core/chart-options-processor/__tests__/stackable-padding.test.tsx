@@ -1,8 +1,11 @@
+import type { SeriesBarOptions, SeriesColumnOptions } from '@sisense/sisense-charts';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import { BarChart, ColumnChart } from '@/index';
+
+type BarLikeSeries = SeriesBarOptions | SeriesColumnOptions;
 
 // Mock data for testing
 const mockData = {
@@ -33,8 +36,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should apply itemPadding property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that itemPadding is applied as pointPadding to series
-        expect((options.series?.[0] as any)?.pointPadding).toBe(0.3);
-        expect((options.series?.[1] as any)?.pointPadding).toBe(0.3);
+        expect((options.series?.[0] as BarLikeSeries | undefined)?.pointPadding).toBe(0.3);
+        expect((options.series?.[1] as BarLikeSeries | undefined)?.pointPadding).toBe(0.3);
         return options;
       });
 
@@ -58,8 +61,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should apply groupPadding property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that groupPadding is applied to series
-        expect((options.series?.[0] as any)?.groupPadding).toBe(0.4);
-        expect((options.series?.[1] as any)?.groupPadding).toBe(0.4);
+        expect((options.series?.[0] as BarLikeSeries | undefined)?.groupPadding).toBe(0.4);
+        expect((options.series?.[1] as BarLikeSeries | undefined)?.groupPadding).toBe(0.4);
         return options;
       });
 
@@ -82,8 +85,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should apply both itemPadding and groupPadding properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.15);
         expect(series1?.groupPadding).toBe(0.25);
         expect(series2?.pointPadding).toBe(0.15);
@@ -112,8 +115,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should use default values when padding properties are not provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use default values: itemPadding = 0.01, groupPadding = 0.1
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.01);
         expect(series1?.groupPadding).toBe(0.1);
         expect(series2?.pointPadding).toBe(0.01);
@@ -136,8 +139,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle zero padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0);
         expect(series1?.groupPadding).toBe(0);
         expect(series2?.pointPadding).toBe(0);
@@ -165,8 +168,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle maximum padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(1);
         expect(series1?.groupPadding).toBe(1);
         expect(series2?.pointPadding).toBe(1);
@@ -197,8 +200,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should apply itemPadding property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that itemPadding is applied as pointPadding to series
-        expect((options.series?.[0] as any)?.pointPadding).toBe(0.35);
-        expect((options.series?.[1] as any)?.pointPadding).toBe(0.35);
+        expect((options.series?.[0] as BarLikeSeries | undefined)?.pointPadding).toBe(0.35);
+        expect((options.series?.[1] as BarLikeSeries | undefined)?.pointPadding).toBe(0.35);
         return options;
       });
 
@@ -222,8 +225,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should apply groupPadding property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that groupPadding is applied to series
-        expect((options.series?.[0] as any)?.groupPadding).toBe(0.45);
-        expect((options.series?.[1] as any)?.groupPadding).toBe(0.45);
+        expect((options.series?.[0] as BarLikeSeries | undefined)?.groupPadding).toBe(0.45);
+        expect((options.series?.[1] as BarLikeSeries | undefined)?.groupPadding).toBe(0.45);
         return options;
       });
 
@@ -246,8 +249,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should apply both itemPadding and groupPadding properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.2);
         expect(series1?.groupPadding).toBe(0.3);
         expect(series2?.pointPadding).toBe(0.2);
@@ -276,8 +279,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should use default values when padding properties are not provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use default values: itemPadding = 0.01, groupPadding = 0.1
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.01);
         expect(series1?.groupPadding).toBe(0.1);
         expect(series2?.pointPadding).toBe(0.01);
@@ -300,8 +303,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle zero padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0);
         expect(series1?.groupPadding).toBe(0);
         expect(series2?.pointPadding).toBe(0);
@@ -329,8 +332,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle maximum padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(1);
         expect(series1?.groupPadding).toBe(1);
         expect(series2?.pointPadding).toBe(1);
@@ -361,8 +364,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should handle undefined padding properties gracefully', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should fallback to default values when padding properties are undefined
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.01); // Default itemPadding
         expect(series1?.groupPadding).toBe(0.1); // Default groupPadding
         expect(series2?.pointPadding).toBe(0.01);
@@ -390,8 +393,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle mixed padding properties correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         // itemPadding should be 0.5, groupPadding should be default 0.1
         expect(series1?.pointPadding).toBe(0.5);
         expect(series1?.groupPadding).toBe(0.1);
@@ -420,8 +423,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle fractional padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.123);
         expect(series1?.groupPadding).toBe(0.456);
         expect(series2?.pointPadding).toBe(0.123);
@@ -449,8 +452,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
 
     it('should handle negative padding values correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(-0.1);
         expect(series1?.groupPadding).toBe(-0.2);
         expect(series2?.pointPadding).toBe(-0.1);
@@ -481,8 +484,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should preserve default padding values for Column charts', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Column charts should use default values when no padding options provided
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.01); // Default itemPadding
         expect(series1?.groupPadding).toBe(0.1); // Default groupPadding
         expect(series2?.pointPadding).toBe(0.01);
@@ -506,8 +509,8 @@ describe('Stackable Padding - itemPadding and groupPadding Props', () => {
     it('should preserve default padding values for Bar charts', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Bar charts should use default values when no padding options provided
-        const series1 = options.series?.[0] as any;
-        const series2 = options.series?.[1] as any;
+        const series1 = options.series?.[0] as BarLikeSeries | undefined;
+        const series2 = options.series?.[1] as BarLikeSeries | undefined;
         expect(series1?.pointPadding).toBe(0.01); // Default itemPadding
         expect(series1?.groupPadding).toBe(0.1); // Default groupPadding
         expect(series2?.pointPadding).toBe(0.01);

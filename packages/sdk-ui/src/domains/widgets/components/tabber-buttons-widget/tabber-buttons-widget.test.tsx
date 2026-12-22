@@ -2,13 +2,14 @@ import React from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
 import type { TabberButtonsWidgetProps } from '@/props';
 
 import { TabberButtonsWidget, tabsIntervalToCss, tabsSizeToCss } from './tabber-buttons-widget.js';
 import type { TabberButtonsWidgetCustomOptions, TabberButtonsWidgetStyleOptions } from './types.js';
 
 vi.mock('@/infra/decorators/component-decorators/as-sisense-component', () => ({
-  asSisenseComponent: () => (Component: any) => Component,
+  asSisenseComponent: () => (Component: unknown) => Component,
 }));
 
 const baseTabsConfig: TabberButtonsWidgetCustomOptions = {
@@ -122,8 +123,10 @@ describe('TabberButtonsWidget Component Comprehensive Tests', () => {
     const inactiveTabElement = screen.getByText('Tab One').parentElement;
 
     // Use getComputedStyle to obtain the CSS properties.
-    const activeStyles = window.getComputedStyle(activeTabElement!);
-    const inactiveStyles = window.getComputedStyle(inactiveTabElement!);
+    const activeStyles = window.getComputedStyle(defined(activeTabElement, 'active tab element'));
+    const inactiveStyles = window.getComputedStyle(
+      defined(inactiveTabElement, 'inactive tab element'),
+    );
 
     // Assert active tab styles:
     expect(activeStyles.color).toBe('rgb(255, 0, 0)'); // red
@@ -146,8 +149,10 @@ describe('TabberButtonsWidget Component Comprehensive Tests', () => {
     render(<TabberButtonsWidget {...baseProps} styleOptions={customStyle} />);
     const activeTabElement = screen.getByText('Tab One').parentElement;
     const inactiveTabElement = screen.getByText('Tab Two').parentElement;
-    const activeStyles = window.getComputedStyle(activeTabElement!);
-    const inactiveStyles = window.getComputedStyle(inactiveTabElement!);
+    const activeStyles = window.getComputedStyle(defined(activeTabElement, 'active tab element'));
+    const inactiveStyles = window.getComputedStyle(
+      defined(inactiveTabElement, 'inactive tab element'),
+    );
 
     // Expect both backgrounds to be transparent.
     // Depending on the browser/JSDOM, transparent can appear as 'rgba(0, 0, 0, 0)'.
@@ -165,8 +170,10 @@ describe('TabberButtonsWidget Component Comprehensive Tests', () => {
     render(<TabberButtonsWidget {...baseProps} styleOptions={customStyle} />);
     const activeTabElement = screen.getByText('Tab One').parentElement;
     const inactiveTabElement = screen.getByText('Tab Two').parentElement;
-    const activeStyles = window.getComputedStyle(activeTabElement!);
-    const inactiveStyles = window.getComputedStyle(inactiveTabElement!);
+    const activeStyles = window.getComputedStyle(defined(activeTabElement, 'active tab element'));
+    const inactiveStyles = window.getComputedStyle(
+      defined(inactiveTabElement, 'inactive tab element'),
+    );
 
     // Active tab should be transparent since selectedBackgroundColor is not provided
     expect(activeStyles.backgroundColor).toBe('rgba(0, 0, 0, 0)');

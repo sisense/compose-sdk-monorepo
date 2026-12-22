@@ -102,7 +102,7 @@ export function FunctionCard(props: FunctionCardProps) {
           </TopRow>
         )}
         {signature && (
-          <SignatureLine data-testid="function-card-signature">
+          <SignatureLine data-testid="csdk-function-card-signature">
             <Signature
               name={entry.name}
               params={signature.params}
@@ -115,7 +115,7 @@ export function FunctionCard(props: FunctionCardProps) {
             />
           </SignatureLine>
         )}
-        <Text data-testid="function-card-description">
+        <Text data-testid="csdk-function-card-description">
           {signature?.description ?? entry.description}
         </Text>
         {entry.note && <Note>{entry.note}</Note>}
@@ -123,7 +123,7 @@ export function FunctionCard(props: FunctionCardProps) {
       {example && (
         <ExampleBand>
           <Overline>{t('formulaEditor.functionCard.example')}</Overline>
-          <BandFormula data-testid="function-card-example">
+          <BandFormula data-testid="csdk-function-card-example">
             <FormulaText text={clauseLines(example)} />
           </BandFormula>
         </ExampleBand>

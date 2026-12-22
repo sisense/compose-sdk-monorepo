@@ -97,19 +97,19 @@ export type DashboardModelsSuccessState = {
  * **Note:** Dashboard and Widget extensions based on JS scripts and add-ons in Fusion – for example, Blox and Jump To Dashboard – are not supported.
  *
  * @example
- ```tsx
-  const { dashboards, isLoading, isError } = useGetDashboardModels();
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-  if (isError) {
-    return <div>Error</div>;
-  }
-  if (dashboards) {
-    return <div>{`Total Dashboards: ${dashboards.length}`}</div>;
-  }
-  return null;
- ```
+ * ```tsx
+ * const { dashboards, isLoading, isError } = useGetDashboardModels();
+ * if (isLoading) {
+ *   return <div>Loading...</div>;
+ * }
+ * if (isError) {
+ *   return <div>Error</div>;
+ * }
+ * if (dashboards) {
+ *   return <div>{`Total Dashboards: ${dashboards.length}`}</div>;
+ * }
+ * return null;
+ * ```
  * @returns Load state that contains the status of the execution, the result dashboards, or the error if any.
  * @group Fusion Assets
  * @fusionEmbed
@@ -123,6 +123,8 @@ export const useGetDashboardModels = withTracking('useGetDashboardModels')(
  * {@link useGetDashboardModels} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the dashboards to be retrieved.
+ * @returns Load state that contains the status of the execution, the result dashboards, or the
+ *   error if any.
  */
 export function useGetDashboardModelsInternal(params: GetDashboardModelsParams = {}) {
   const isParamsChanged = useHasChanged(params, ['includeWidgets']);
@@ -169,6 +171,8 @@ export function useGetDashboardModelsInternal(params: GetDashboardModelsParams =
 
 /**
  * Translates the data state to a dashboard models state.
+ * @param dataState - The data state to be translated.
+ * @returns The dashboard models state, with the loaded data under `dashboards`.
  * @internal
  */
 export function translateToDashboardsResponse(dataState: DataState<DashboardModel[]>) {

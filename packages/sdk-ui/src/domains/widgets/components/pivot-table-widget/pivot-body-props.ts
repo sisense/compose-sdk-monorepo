@@ -6,12 +6,25 @@ import type { PivotTableWidgetStyleOptions } from '@/types';
 import type { PivotTableWidgetProps } from './types';
 
 /**
- * The widget props the pivot body reads. The cell formatters are display data, not interaction,
- * so they stay widget props.
+ * The widget props the pivot body reads. The cell formatters and scripts are display data, not
+ * interaction, so they stay widget props; so do the cell events, which only report to the host app.
  */
 export type PivotBodyWidgetProps = Pick<
   PivotTableWidgetProps,
-  'dataOptions' | 'filters' | 'highlights' | 'onDataCellFormat' | 'onHeaderCellFormat'
+  | 'dataOptions'
+  | 'filters'
+  | 'highlights'
+  | 'onDataCellFormat'
+  | 'onHeaderCellFormat'
+  | 'htmlSanitizer'
+  | 'widgetFilters'
+  | 'allowHeaderFilters'
+  | 'onFiltersChange'
+  | 'lockedFilters'
+  | 'pivotScripts'
+  | 'onPivotCellClick'
+  | 'onPivotCellEnter'
+  | 'onPivotCellLeave'
 >;
 
 /**
@@ -30,6 +43,8 @@ export interface PivotBodyHostState {
   readonly onHeightChange: ((height: number) => void) | undefined;
   readonly onDataPointClick: PivotTableWidgetProps['onDataPointClick'];
   readonly onDataPointContextMenu: PivotTableWidgetProps['onDataPointContextMenu'];
+  /** Called once the body shows the result of a query. */
+  readonly onReady: PivotTableWidgetProps['onReady'];
 }
 
 /**
@@ -63,17 +78,27 @@ export const toPivotBodyProps = (
   onHeightChange: hostState.onHeightChange,
   onDataPointClick: hostState.onDataPointClick,
   onDataPointContextMenu: hostState.onDataPointContextMenu,
+  onReady: hostState.onReady,
   onDataCellFormat: widgetProps.onDataCellFormat,
   onHeaderCellFormat: widgetProps.onHeaderCellFormat,
+  htmlSanitizer: widgetProps.htmlSanitizer,
+  widgetFilters: widgetProps.widgetFilters,
+  allowHeaderFilters: widgetProps.allowHeaderFilters,
+  onFiltersChange: widgetProps.onFiltersChange,
+  lockedFilters: widgetProps.lockedFilters,
+  pivotScripts: widgetProps.pivotScripts,
+  onPivotCellClick: widgetProps.onPivotCellClick,
+  onPivotCellEnter: widgetProps.onPivotCellEnter,
+  onPivotCellLeave: widgetProps.onPivotCellLeave,
 });
 
 const noop = () => {};
 
 /**
  * Host state for rendering a pivot body outside a host, for example in a preview: no drilldown,
- * no auto height, the first refresh, and interaction handlers that do nothing, so no handler of
- * the widget props is called. The data source is the widget's own; there is no app
- * default to fall back to.
+ * no auto height, the first refresh, no readiness callback, and interaction handlers that do
+ * nothing, so no handler of the widget props is called. The data source is the widget's own;
+ * there is no app default to fall back to.
  *
  * @param widgetProps - The widget props the body is rendered for.
  * @returns The neutral host state for these props.
@@ -87,4 +112,5 @@ export const neutralPivotBodyHostState = (
   onHeightChange: undefined,
   onDataPointClick: noop,
   onDataPointContextMenu: noop,
+  onReady: undefined,
 });

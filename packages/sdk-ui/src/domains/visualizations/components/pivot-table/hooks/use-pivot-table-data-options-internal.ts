@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { translatePivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options.js';
 import type {
@@ -30,12 +30,16 @@ export const usePivotTableDataOptionsInternal = (
 ): UsePivotTableDataOptionsInternalResult => {
   const { dataOptions } = props;
   const [dataOptionsInternal, setDataOptionsInternal] = useState<PivotTableDataOptionsInternal>(
-    translatePivotTableDataOptions(dataOptions),
+    () => translatePivotTableDataOptions(dataOptions),
   );
 
-  useEffect(() => {
+  // New public data options are translated again, adjusting state while rendering, which drops a
+  // sort made in the pivot UI.
+  const [translatedDataOptions, setTranslatedDataOptions] = useState(dataOptions);
+  if (translatedDataOptions !== dataOptions) {
+    setTranslatedDataOptions(dataOptions);
     setDataOptionsInternal(translatePivotTableDataOptions(dataOptions));
-  }, [dataOptions]);
+  }
 
   return {
     dataOptionsInternal,

@@ -5,6 +5,9 @@ import { useGetDashboardModelInternal } from '../use-get-dashboard-model';
 import type { UseDashboardPersistenceResult } from './use-dashboard-persistence';
 import { useDashboardPersistence } from './use-dashboard-persistence';
 
+/**
+ * Parameters of {@link useDashboardModel}.
+ */
 export interface UseDashboardModelParams extends GetDashboardModelParams {
   /**
    * Boolean flag indicating whether changes to the dashboard state should be saved to the dashboard in Fusion.
@@ -14,6 +17,10 @@ export interface UseDashboardModelParams extends GetDashboardModelParams {
   persist?: boolean;
 }
 
+/**
+ * Result of {@link useDashboardModel}: the load state of the dashboard model and the function to
+ * dispatch changes to it.
+ */
 export interface UseDashboardModelResult extends UseDashboardPersistenceResult {
   /**
    * Whether the dashboard model is loading.
@@ -44,14 +51,20 @@ export const useDashboardModel = withTracking('useDashboardModel')(useDashboardM
 
 /**
  * {@link useDashboardModel} without tracking to be used inside other hooks or components in Compose SDK.
+ *
+ * @param params - Parameters of the dashboard to load and of its persistence.
+ * @returns The load state of the dashboard model and the function to dispatch changes to it.
  */
-export function useDashboardModelInternal({
-  dashboardOid,
-  includeWidgets,
-  includeFilters,
-  persist = true,
-  sharedMode = false,
-}: UseDashboardModelParams): UseDashboardModelResult {
+export function useDashboardModelInternal(
+  params: UseDashboardModelParams,
+): UseDashboardModelResult {
+  const {
+    dashboardOid,
+    includeWidgets,
+    includeFilters,
+    persist = true,
+    sharedMode = false,
+  } = params;
   // Pure data fetching
   const {
     dashboard: fetchedDashboard,

@@ -22,7 +22,9 @@ Each variant carries its own baseline, so invalid combinations are unrepresentab
 
 Variants:
 
-- `{ type: 'previous-period' }` — compares the last category bucket against the one before it.
+- `{ type: 'previous-period' }` — compares the last category bucket (the last highlighted one
+  while a highlight on the category is active) against the one before it. Left out of a
+  `'total'` headline that sums several highlighted buckets; see [KpiValueMode](type-alias.KpiValueMode.md).
   Requires [KpiChartDataOptions.category](../interfaces/interface.KpiChartDataOptions.md#category).
 - `{ type: 'delta', value }` — compares against a second measure, reporting the difference and
   the percent change with an up/down arrow.

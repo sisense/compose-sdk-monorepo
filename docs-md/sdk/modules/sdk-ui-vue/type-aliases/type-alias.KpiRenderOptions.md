@@ -36,6 +36,7 @@ Resolved comparison shown on the card, when a comparison is configured and compu
 ### `sparklinePoints`
 
 **sparklinePoints**?: \{
+  `blur?`: `boolean`;
   `categoryDisplayValue?`: `string`;
   `categoryValue?`: `number` \| `string`;
   `x`: `number`;
@@ -56,6 +57,13 @@ added itself (a missing date bucket drawn as zero) carries its own date, written
 form as the buckets around it; in the rare case that form can't be reproduced, it has no
 `categoryValue`. With a `category` configured, a point without `categoryValue` is not
 clickable: its click and right-click are consumed and no event fires.
+
+`blur` is set on every point while a highlight on the category is active (it leaves out at
+least one bucket), and on none otherwise: `true` for a bucket the highlight leaves out, and
+`false` for a highlighted one, which the sparkline emphasizes (a column sparkline dims the
+left-out columns, a line or area sparkline marks the highlighted points). An added zero bucket
+counts as left out, even when the selection is that bucket (a click on the zero point): no row
+backs it, so the card then has no headline value either.
 
 ***
 

@@ -4,13 +4,15 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
+import { columnChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/column-chart/column-chart-builder';
+import type { ChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/types';
 
 import type {
   CartesianChartDataOptions,
   ChartDataOptionsInternal,
 } from '../../../core/chart-data-options/types';
+import { useTranslatedDataOptions } from './translate-data-options';
 import { useSyncedData } from './use-synced-data';
-import { useTranslatedDataOptions } from './use-translated-data-options';
 
 vi.mock('@/infra/contexts/sisense-context/sisense-context', async (importOriginal) => {
   const actual = await importOriginal<
@@ -98,12 +100,14 @@ describe('useSyncedData', () => {
       breakBy: [],
     });
 
-    // as a chart does: each rerender with new options translates them again
+    // as a chart does: each rerender with new options translates them again, with the
+    // translation of the column chart's builder, as the chart body hands it on
+    const columnBuilder: ChartBuilder = columnChartBuilder;
     const renderSyncedData = () => {
       const loadData = vi.fn().mockResolvedValue({ columns: [], rows: [] });
       const { rerender } = renderHook(
         (options: CartesianChartDataOptions) => {
-          const translated = useTranslatedDataOptions(options, 'column');
+          const translated = useTranslatedDataOptions(columnBuilder.dataOptions, options, 'column');
           return useSyncedData({
             dataSet: dataSource,
             chartDataOptions: translated.dataOptions,

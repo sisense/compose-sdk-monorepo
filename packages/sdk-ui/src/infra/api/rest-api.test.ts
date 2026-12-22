@@ -213,7 +213,10 @@ describe('Rest API', () => {
   describe('addWidgetToDashboard', () => {
     it('should send correct post to add a widget with correct dashboardId', async () => {
       const dashboardId = '123';
-      await restApi.addWidgetToDashboard(dashboardId, {} as any);
+      await restApi.addWidgetToDashboard(
+        dashboardId,
+        {} as Parameters<RestApi['addWidgetToDashboard']>[1],
+      );
       expect(httpPostMock).toHaveBeenCalledWith(`api/v1/dashboards/${dashboardId}/widgets?`, {});
     });
   });
@@ -286,10 +289,31 @@ describe('Rest API', () => {
       expect(httpGetMock).toHaveBeenCalledWith('api/v1/formulas/2?flat=true');
       expect(sharedFormulas).toEqual({ 1: { oid: '1' }, 2: { oid: '2' } });
     });
+
+    it('should reject when a formula fails to load', async () => {
+      const error = new Error('404');
+      httpGetMock.mockResolvedValueOnce({ oid: '1' }).mockRejectedValueOnce(error);
+      await expect(restApi.getSharedFormulas(['1', '2'])).rejects.toBe(error);
+    });
+
+    it('should leave out a formula that fails to load, without a notification, with skipUnavailable', async () => {
+      const error = new Error('404');
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      httpGetMock.mockResolvedValueOnce({ oid: '1' }).mockRejectedValueOnce(error);
+      const sharedFormulas = await restApi.getSharedFormulas(['1', '2'], { skipUnavailable: true });
+      expect(warnSpy).toHaveBeenCalledWith('Loading shared formula 2 failed:', error);
+      warnSpy.mockRestore();
+      expect(httpGetMock).toHaveBeenCalledWith(
+        'api/v1/formulas/2?flat=true',
+        {},
+        { skipErrorNotification: true },
+      );
+      expect(sharedFormulas).toEqual({ 1: { oid: '1' } });
+    });
   });
 
   describe('useRestApi', () => {
-    it('useRestApi should load and return restApi', async () => {
+    it('useRestApi should load and return restApi', () => {
       useSisenseContextMock.mockReturnValueOnce({
         app: {
           httpClient: httpClientMock,
@@ -308,7 +332,7 @@ describe('Rest API', () => {
       expect(result.current.restApi).toBeTruthy();
     });
 
-    it('useRestApi should wait until clientApp initialized', async () => {
+    it('useRestApi should wait until clientApp initialized', () => {
       const { result } = renderHook(() => useRestApi());
       expect(result.current.isReady).toBeFalsy();
     });

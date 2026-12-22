@@ -27,7 +27,7 @@ import {
   RankingConditionControls,
   withoutRankingConditions,
 } from '../ranking-condition/index.js';
-import { getMembersWithDeactivated } from '../utils.js';
+import { getMembersWithDeactivated, withMembersLimitedToSelectionMode } from '../utils.js';
 import type { NumericConditionFilterData, NumericConditionType } from './types.js';
 import { NumericCondition } from './types.js';
 import {
@@ -95,13 +95,17 @@ type NumericConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for numeric conditions. */
-export const NumericConditionSection = ({
-  filter,
-  selected,
-  multiSelectEnabled,
-  onChange,
-}: NumericConditionSectionProps) => {
+/**
+ * Filter editor section for numeric conditions.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, whether
+ *   multi-selection is enabled, and `onChange`, called with the filter the section now
+ *   describes, or `null` while it is incomplete or invalid.
+ * @returns The selectable section with the condition select and the selected condition's
+ *   members select, value input or ranking controls.
+ */
+export const NumericConditionSection = (props: NumericConditionSectionProps) => {
+  const { filter, selected, multiSelectEnabled, onChange } = props;
   const { t } = useTranslation();
   const { membersOnlyMode, rankingVisible } = useFilterEditorContext();
   const [condition, setCondition] = useState<NumericConditionType>(
@@ -160,21 +164,21 @@ export const NumericConditionSection = ({
     [filter, onChange],
   );
 
+  // Turning multiselect off keeps one member, the first in sort order, of the section being edited.
+  const [lastMultiSelectEnabled, setLastMultiSelectEnabled] = useState(multiSelectEnabled);
+  if (lastMultiSelectEnabled !== multiSelectEnabled) {
+    setLastMultiSelectEnabled(multiSelectEnabled);
+    if (selected && !multiSelectEnabled) {
+      setSelectedMembers(withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled));
+    }
+  }
+
   useEffect(() => {
     if (multiSelectChanged && selected) {
-      let newSelectedMembers = selectedMembers;
-
-      if (!multiSelectEnabled) {
-        if (selectedMembers.length > 1) {
-          newSelectedMembers = [selectedMembers.sort()[0]];
-        }
-        setSelectedMembers(newSelectedMembers);
-      }
-
       prepareAndChangeFilter({
         condition,
         value,
-        selectedMembers: newSelectedMembers,
+        selectedMembers,
         multiSelectEnabled,
         rankingCount,
         rankingMeasure,

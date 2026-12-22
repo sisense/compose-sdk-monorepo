@@ -1,3 +1,5 @@
+import type { MouseEventHandler, ReactNode } from 'react';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,7 +43,17 @@ vi.mock('@/domains/widgets/components/widget', () => ({
 }));
 
 vi.mock('./components/resizable-row', () => ({
-  ResizableRow: ({ children, id, height, onHeightChange }: any) => (
+  ResizableRow: ({
+    children,
+    id,
+    height,
+    onHeightChange,
+  }: {
+    children: ReactNode;
+    id: string;
+    height: number;
+    onHeightChange?: (height: number) => void;
+  }) => (
     <div data-testid={`resizable-row-${id}`} data-height={height}>
       <button data-testid={`resize-row-${id}`} onClick={() => onHeightChange?.(200)}>
         Resize Row
@@ -52,7 +64,15 @@ vi.mock('./components/resizable-row', () => ({
 }));
 
 vi.mock('./components/resizable-columns', () => ({
-  ResizableColumns: ({ children, widths, onWidthsChange }: any) => (
+  ResizableColumns: ({
+    children,
+    widths,
+    onWidthsChange,
+  }: {
+    children: ReactNode;
+    widths: number[];
+    onWidthsChange?: (widths: number[]) => void;
+  }) => (
     <div data-testid="resizable-columns" data-widths={widths.join(',')}>
       <button data-testid="resize-columns" onClick={() => onWidthsChange?.([60, 40])}>
         Resize Columns
@@ -63,9 +83,17 @@ vi.mock('./components/resizable-columns', () => ({
 }));
 
 vi.mock('./components/draggable-widget-wrapper', () => ({
-  DraggableWidgetWrapper: ({ children, id, dragHandleOptions }: any) => {
+  DraggableWidgetWrapper: ({
+    children,
+    id,
+    dragHandleOptions,
+  }: {
+    children: ReactNode | ((withDragHandle: (content: ReactNode) => ReactNode) => ReactNode);
+    id: string;
+    dragHandleOptions?: { icon?: { visible?: boolean } };
+  }) => {
     // Handle render prop pattern where children is a function
-    const withDragHandle = (content: any) => content;
+    const withDragHandle = (content: ReactNode) => content;
     const renderedChildren = typeof children === 'function' ? children(withDragHandle) : children;
 
     return (
@@ -81,7 +109,7 @@ vi.mock('./components/draggable-widget-wrapper', () => ({
 }));
 
 vi.mock('./components/cell-drop-overlay', () => ({
-  CellDropOverlay: ({ id, widgetId }: any) => (
+  CellDropOverlay: ({ id, widgetId }: { id: string; widgetId: string }) => (
     <div data-testid={`cell-drop-overlay-${id}`} data-widget-id={widgetId}>
       Cell Drop Zone
     </div>
@@ -89,7 +117,15 @@ vi.mock('./components/cell-drop-overlay', () => ({
 }));
 
 vi.mock('./components/row-drop-overlay', () => ({
-  RowDropOverlay: ({ id, columnIndex, rowIndex }: any) => (
+  RowDropOverlay: ({
+    id,
+    columnIndex,
+    rowIndex,
+  }: {
+    id: string;
+    columnIndex: number;
+    rowIndex?: number;
+  }) => (
     <div data-testid={`row-drop-overlay-${id}`} data-column={columnIndex} data-row={rowIndex}>
       Row Drop Zone
     </div>
@@ -97,7 +133,7 @@ vi.mock('./components/row-drop-overlay', () => ({
 }));
 
 vi.mock('@/shared/hooks/use-synced-state', () => ({
-  useSyncedState: (initialValue: any) => {
+  useSyncedState: <T,>(initialValue: T) => {
     const setValue = vi.fn();
     return [initialValue, setValue];
   },
@@ -129,7 +165,13 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }));
 
 vi.mock('@/shared/components/menu/menu-button', () => ({
-  MenuButton: ({ onClick, ariaLabel }: any) => (
+  MenuButton: ({
+    onClick,
+    ariaLabel,
+  }: {
+    onClick?: MouseEventHandler<HTMLButtonElement>;
+    ariaLabel?: string;
+  }) => (
     <button data-testid="menu-button" onClick={onClick} aria-label={ariaLabel}>
       Menu
     </button>

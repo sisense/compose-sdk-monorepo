@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { Attribute, Column } from '@sisense/sdk-data';
 import { createAttribute } from '@sisense/sdk-data';
@@ -73,22 +73,42 @@ export function useWithPivotTableWidgetDrilldown(
         initialDrilldownSelections,
       ),
   );
-  // Use ref to avoid re-rendering and getting actual value on the same render cycle (needed for onDrilldownSelectionsChange callback)
+  // The inputs the location was last derived from: when any of them changes, the location is
+  // derived again (and kept as it is when there is no target or no selections to derive it from).
+  const [locationSource, setLocationSource] = useState({
+    dataOptions: propsToExtend.dataOptions,
+    drilldownTarget: initialDrilldownTarget,
+    drilldownSelections: initialDrilldownSelections,
+  });
+  if (
+    locationSource.dataOptions !== propsToExtend.dataOptions ||
+    locationSource.drilldownTarget !== initialDrilldownTarget ||
+    locationSource.drilldownSelections !== initialDrilldownSelections
+  ) {
+    setLocationSource({
+      dataOptions: propsToExtend.dataOptions,
+      drilldownTarget: initialDrilldownTarget,
+      drilldownSelections: initialDrilldownSelections,
+    });
+    if (initialDrilldownTarget && initialDrilldownSelections) {
+      setInitialDimensionLocation(
+        getInitialDimensionLocation(
+          propsToExtend.dataOptions,
+          initialDrilldownTarget,
+          initialDrilldownSelections,
+        ),
+      );
+    }
+  }
+
+  // Mirrors the location for `onDrilldownSelectionsChange`, which runs in the same event as the
+  // drilldown menu selection that sets a new location, before that location renders.
   const initialDimensionLocationRef = useRef<DataOptionLocation | undefined>(
     initialDimensionLocation,
   );
-
-  useEffect(() => {
-    if (initialDrilldownTarget && initialDrilldownSelections) {
-      const location = getInitialDimensionLocation(
-        propsToExtend.dataOptions,
-        initialDrilldownTarget,
-        initialDrilldownSelections,
-      );
-      initialDimensionLocationRef.current = location;
-      setInitialDimensionLocation(location);
-    }
-  }, [propsToExtend.dataOptions, initialDrilldownTarget, initialDrilldownSelections]);
+  useLayoutEffect(() => {
+    initialDimensionLocationRef.current = initialDimensionLocation;
+  }, [initialDimensionLocation]);
 
   const initialDimension = useMemo(() => {
     return (
@@ -234,9 +254,13 @@ export function useWithPivotTableWidgetDrilldown(
       : propsToExtend.filters;
   }, [propsToExtend.filters, drilldownFilters]);
 
-  const onDataPointContextMenuWithDrilldown = useMemo(
-    () => combineHandlers([drilldownOnDataPointContextMenu, propsToExtend.onDataPointContextMenu]),
-    [drilldownOnDataPointContextMenu, propsToExtend.onDataPointContextMenu],
+  // Combined when called, not during render: the drilldown handler uses the location ref, which
+  // only an event may read or write.
+  const { onDataPointContextMenu } = propsToExtend;
+  const onDataPointContextMenuWithDrilldown = useCallback(
+    (point: PivotTableDataPoint, event: MouseEvent) =>
+      combineHandlers([drilldownOnDataPointContextMenu, onDataPointContextMenu])(point, event),
+    [drilldownOnDataPointContextMenu, onDataPointContextMenu],
   );
 
   const propsWithDrilldown = useMemo(

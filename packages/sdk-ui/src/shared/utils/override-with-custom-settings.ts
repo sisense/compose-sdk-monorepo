@@ -8,21 +8,23 @@ import cloneDeep from 'lodash-es/cloneDeep';
  * @param defaultOptions - The default options to override.
  * @returns The overridden options object.
  * @example
-  const customSettings = { a: { b: { c: 'custom_cc' } } };
-  const defaultOptions = { aa: { bb: { cc: 'cc' } }, cc: 'cc' };
-  const customSettingsToDefaultOptionsDictionary = {
-    'aa.bb.cc': 'a.b.c',
-    cc: 'a.b.c',
-  };
-  const overriddenOptions = overrideWithCustomSettings(
-      customSettings,
-      customSettingsToDefaultOptionsDictionary,
-      defaultOptions,
-    );
-  // overriddenOptions = { aa: { bb: { cc: 'custom_cc' } }, cc: 'custom_cc' };
+ * ```ts
+ * const customSettings = { a: { b: { c: 'custom_cc' } } };
+ * const defaultOptions = { aa: { bb: { cc: 'cc' } }, cc: 'cc' };
+ * const customSettingsToDefaultOptionsDictionary = {
+ *   'aa.bb.cc': 'a.b.c',
+ *   cc: 'a.b.c',
+ * };
+ * const overriddenOptions = overrideWithCustomSettings(
+ *   customSettings,
+ *   customSettingsToDefaultOptionsDictionary,
+ *   defaultOptions,
+ * );
+ * // overriddenOptions = { aa: { bb: { cc: 'custom_cc' } }, cc: 'custom_cc' };
+ * ```
  */
-export function overrideWithCustomSettings<DefaultOptions extends Record<string, any>>(
-  customSettings: Record<string, any>,
+export function overrideWithCustomSettings<DefaultOptions extends object>(
+  customSettings: unknown,
   defaultOptionsToCustomSettingsDictionary: Record<string, string>,
   defaultOptions: DefaultOptions,
 ): DefaultOptions {
@@ -32,7 +34,7 @@ export function overrideWithCustomSettings<DefaultOptions extends Record<string,
     const customSettingPath = defaultOptionsToCustomSettingsDictionary[defaultOptionPath];
     const customSettingValue = getCustomSettingValue(customSettings, customSettingPath);
 
-    if (customSettingValue) {
+    if (customSettingValue && isObject(overriddenOptions)) {
       setNestedValue(overriddenOptions, defaultOptionPath, customSettingValue);
     }
   }
@@ -62,10 +64,7 @@ function setNestedValue(obj: Record<string, unknown>, keyPath: string, value: un
   }
 }
 
-function getCustomSettingValue(
-  customSettings: Record<string, unknown>,
-  customSettingPath: string,
-): unknown {
+function getCustomSettingValue(customSettings: unknown, customSettingPath: string): unknown {
   const keys = customSettingPath.split('.');
   let value: unknown = customSettings;
 

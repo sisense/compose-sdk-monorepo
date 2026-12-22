@@ -1,7 +1,9 @@
+import type { BaseJaql, IncludeMembersFilterJaql } from '@sisense/sdk-data';
 import { createAttribute, filterFactory, measureFactory, MetadataTypes } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 import omit from 'lodash-es/omit';
 
+import { defined } from '@/__test-helpers__/defined';
 import { Commerce } from '@/__test-helpers__/sample-ecommerce';
 import { advancedLineChartWidgetDto } from '@/domains/dashboarding/dashboard-model/__mocks__/advanced-line-chart-widget.js';
 import { sampleEcommerceDashboard as dashboardMock } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-ecommerce-dashboard.js';
@@ -20,15 +22,23 @@ import type {
   BoxplotWidgetStyle,
   CalendarHeatmapWidgetStyle,
   CartesianWidgetStyle,
+  IndicatorWidgetStyle,
   KpiWidgetStyle,
+  PieWidgetStyle,
   PivotWidgetStyle,
   ScattermapWidgetStyle,
   ScatterWidgetStyle,
   TabberWidgetDtoStyle,
+  TableWidgetStyle,
+  WidgetDesign,
 } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { AppSettings } from '@/infra/app/settings/settings';
-import type { CompleteThemeSettingsInternal, PivotTableWidgetStyleOptions } from '@/types';
+import type {
+  CompleteThemeSettingsInternal,
+  CustomWidgetStyleOptions,
+  PivotTableWidgetStyleOptions,
+} from '@/types';
 
 import type { WidgetModel } from '../widget-model.js';
 import {
@@ -38,6 +48,7 @@ import {
   fromPivotTableWidgetProps,
   fromWidgetDto,
   fromWidgetProps,
+  toChartProps,
   toChartWidgetProps,
   toCommonWidgetProps,
   toCustomWidgetProps,
@@ -80,13 +91,14 @@ const minimalChartJtdDto: JtdConfigDto = {
 };
 
 describe('WidgetModelTranslator', () => {
-  const mockIndicatorWidgetDto = dashboardMock.widgets![0];
-  const mockLineWidgetDto = dashboardMock.widgets![7];
-  const mockTableWidgetDto = dashboardMock.widgets![9];
-  const mockPieWidgetDto = dashboardMock.widgets![2];
-  const mockScatterWidgetDto = dashboardMock.widgets![6];
-  const mockPolarFilteredWidgetDto = dashboardMock.widgets![10];
-  const mockTreemapWidgetDto = dashboardMock.widgets![11];
+  const dashboardWidgets = defined(dashboardMock.widgets, 'sample dashboard widgets');
+  const mockIndicatorWidgetDto = dashboardWidgets[0];
+  const mockLineWidgetDto = dashboardWidgets[7];
+  const mockTableWidgetDto = dashboardWidgets[9];
+  const mockPieWidgetDto = dashboardWidgets[2];
+  const mockScatterWidgetDto = dashboardWidgets[6];
+  const mockPolarFilteredWidgetDto = dashboardWidgets[10];
+  const mockTreemapWidgetDto = dashboardWidgets[11];
 
   let resWidgetDto: WidgetDto;
 
@@ -185,13 +197,17 @@ describe('WidgetModelTranslator', () => {
 
       const columnsPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'columns');
       expect(columnsPanel).toBeDefined();
-      expect(columnsPanel!.items).toHaveLength(2);
-      expect((columnsPanel!.items[0].jaql as any).dim).toBe('[Commerce.Brand ID]');
-      expect((columnsPanel!.items[1].jaql as any).dim).toBe('[Brand.Brand]');
+      expect(defined(columnsPanel, 'columnsPanel').items).toHaveLength(2);
+      expect((defined(columnsPanel, 'columnsPanel').items[0].jaql as BaseJaql).dim).toBe(
+        '[Commerce.Brand ID]',
+      );
+      expect((defined(columnsPanel, 'columnsPanel').items[1].jaql as BaseJaql).dim).toBe(
+        '[Brand.Brand]',
+      );
 
       // Style round-trip
-      const mockStyle = mockTableWidgetDto.style as any;
-      const resultStyle = resWidgetDto.style as any;
+      const mockStyle = mockTableWidgetDto.style as TableWidgetStyle;
+      const resultStyle = resWidgetDto.style as TableWidgetStyle;
       expect(resultStyle.pageSize).toBe(mockStyle.pageSize);
       expect(resultStyle['colors/headers']).toBe(mockStyle['colors/headers']);
       expect(resultStyle['colors/rows']).toBe(mockStyle['colors/rows']);
@@ -246,15 +262,19 @@ describe('WidgetModelTranslator', () => {
 
       const columnsPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'columns');
       expect(columnsPanel).toBeDefined();
-      expect(columnsPanel!.items).toHaveLength(2);
+      expect(defined(columnsPanel, 'columnsPanel').items).toHaveLength(2);
 
       // Attribute column comes first
-      expect((columnsPanel!.items[0].jaql as any).dim).toBe('[Brand.Brand]');
-      expect((columnsPanel!.items[0].jaql as any).agg).toBeUndefined();
+      expect((defined(columnsPanel, 'columnsPanel').items[0].jaql as BaseJaql).dim).toBe(
+        '[Brand.Brand]',
+      );
+      expect((defined(columnsPanel, 'columnsPanel').items[0].jaql as BaseJaql).agg).toBeUndefined();
 
       // Measure column with aggregation
-      expect((columnsPanel!.items[1].jaql as any).dim).toBe('[Commerce.Revenue]');
-      expect((columnsPanel!.items[1].jaql as any).agg).toBe('sum');
+      expect((defined(columnsPanel, 'columnsPanel').items[1].jaql as BaseJaql).dim).toBe(
+        '[Commerce.Revenue]',
+      );
+      expect((defined(columnsPanel, 'columnsPanel').items[1].jaql as BaseJaql).agg).toBe('sum');
     });
 
     it('should create a valid WidgetDto for the "indicator" chart', () => {
@@ -267,7 +287,7 @@ describe('WidgetModelTranslator', () => {
 
       expect(resWidgetDto.metadata.panels.filter(({ name }) => name === 'filters').length).toBe(1);
       expect(resWidgetDto.subtype).toBe('indicator/gauge');
-      expect((resWidgetDto.style as any).skin).toBe('1');
+      expect((resWidgetDto.style as IndicatorWidgetStyle).skin).toBe('1');
       expect(resWidgetDto.type).toBe(mockIndicatorWidgetDto.type);
     });
 
@@ -280,7 +300,10 @@ describe('WidgetModelTranslator', () => {
       // console.log(JSON.stringify(resWidgetDto, null, 2));
 
       expect(resWidgetDto.metadata.panels.filter(({ name }) => name === 'filters').length).toBe(1);
-      expect((resWidgetDto.style as any).convolution.minimalIndependentSlicePercentage).toBe(3);
+      const pieStyle = resWidgetDto.style as PieWidgetStyle;
+      expect(
+        defined(pieStyle.convolution, 'pie convolution').minimalIndependentSlicePercentage,
+      ).toBe(3);
       expect(resWidgetDto.type).toBe(mockPieWidgetDto.type);
     });
 
@@ -374,17 +397,17 @@ describe('WidgetModelTranslator', () => {
 
       const pointPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'point');
       expect(pointPanel).toBeDefined();
-      expect(pointPanel!.items).toEqual([]);
+      expect(defined(pointPanel, 'pointPanel').items).toEqual([]);
 
       // Other populated slots still get items.
       const xPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'x-axis');
-      expect(xPanel!.items).toHaveLength(1);
+      expect(defined(xPanel, 'xPanel').items).toHaveLength(1);
       const breakByColorPanel = resWidgetDto.metadata.panels.find(
         ({ name }) => name === 'Break By / Color',
       );
-      expect(breakByColorPanel!.items).toHaveLength(1);
+      expect(defined(breakByColorPanel, 'breakByColorPanel').items).toHaveLength(1);
       const sizePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'size');
-      expect(sizePanel!.items).toHaveLength(1);
+      expect(defined(sizePanel, 'sizePanel').items).toHaveLength(1);
     });
 
     it('should keep "point" items when at least one axis is a measure', () => {
@@ -402,7 +425,7 @@ describe('WidgetModelTranslator', () => {
       resWidgetDto = toWidgetDto(widgetWithMeasureY);
 
       const pointPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'point');
-      expect(pointPanel!.items).toHaveLength(1);
+      expect(defined(pointPanel, 'pointPanel').items).toHaveLength(1);
     });
 
     it('should drop "point" items when only one axis is populated', () => {
@@ -420,7 +443,7 @@ describe('WidgetModelTranslator', () => {
       resWidgetDto = toWidgetDto(widgetWithOneAxis);
 
       const pointPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'point');
-      expect(pointPanel!.items).toEqual([]);
+      expect(defined(pointPanel, 'pointPanel').items).toEqual([]);
     });
 
     describe('kpi subtype derivation', () => {
@@ -502,7 +525,10 @@ describe('WidgetModelTranslator', () => {
 
         expect(dto.subtype).toBe('kpi/goal');
         const target = dto.metadata.panels.find(({ name }) => name === 'target');
-        expect(target!.items[0].jaql).toEqual({ formula: '250000', title: '250000' });
+        expect(defined(target, 'target').items[0].jaql).toEqual({
+          formula: '250000',
+          title: '250000',
+        });
       });
 
       it('derives kpi/value from a plain value comparison', () => {
@@ -610,8 +636,8 @@ describe('WidgetModelTranslator', () => {
         ({ name }) => name === 'Break By / Color',
       );
       expect(breakByColorPanel).toBeDefined();
-      expect(breakByColorPanel!.items).toHaveLength(1);
-      expect(breakByColorPanel!.items[0].format?.members).toEqual({
+      expect(defined(breakByColorPanel, 'breakByColorPanel').items).toHaveLength(1);
+      expect(defined(breakByColorPanel, 'breakByColorPanel').items[0].format?.members).toEqual({
         Male: { color: '#ff0000', colored: true, isHandPickedColor: true },
         Female: { color: '#00ff00', colored: true, isHandPickedColor: true },
       });
@@ -710,13 +736,13 @@ describe('WidgetModelTranslator', () => {
         expect(panelNames).toEqual(['geo', 'color', 'size', 'details']);
 
         const geoPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'geo');
-        expect(geoPanel!.items).toHaveLength(1);
-        expect(geoPanel!.items[0].geoLevel).toBe('country');
+        expect(defined(geoPanel, 'geoPanel').items).toHaveLength(1);
+        expect(defined(geoPanel, 'geoPanel').items[0].geoLevel).toBe('country');
 
         const colorPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'color');
-        expect(colorPanel!.items).toHaveLength(1);
+        expect(defined(colorPanel, 'colorPanel').items).toHaveLength(1);
         const sizePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'size');
-        expect(sizePanel!.items).toHaveLength(1);
+        expect(defined(sizePanel, 'sizePanel').items).toHaveLength(1);
       });
 
       it('should translate scattermap markers style (fill + size defaults + min/max) back into the DTO style', () => {
@@ -773,7 +799,7 @@ describe('WidgetModelTranslator', () => {
         resWidgetDto = toWidgetDto(widgetWithStateLevel);
 
         const geoPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'geo');
-        expect(geoPanel!.items[0].geoLevel).toBe('state');
+        expect(defined(geoPanel, 'geoPanel').items[0].geoLevel).toBe('state');
       });
 
       it('should omit geoLevel when the column level is "auto"', () => {
@@ -792,7 +818,7 @@ describe('WidgetModelTranslator', () => {
         resWidgetDto = toWidgetDto(widgetWithAutoLevel);
 
         const geoPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'geo');
-        expect(geoPanel!.items[0].geoLevel).toBeUndefined();
+        expect(defined(geoPanel, 'geoPanel').items[0].geoLevel).toBeUndefined();
       });
 
       it('should write marker min/max to the size panel item format.size (Fusion reads this at widget load)', () => {
@@ -811,8 +837,8 @@ describe('WidgetModelTranslator', () => {
         resWidgetDto = toWidgetDto(widgetWithMarkers);
 
         const sizePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'size');
-        expect(sizePanel!.items).toHaveLength(1);
-        expect(sizePanel!.items[0].format?.size).toEqual({ min: 8, max: 40 });
+        expect(defined(sizePanel, 'sizePanel').items).toHaveLength(1);
+        expect(defined(sizePanel, 'sizePanel').items[0].format?.size).toEqual({ min: 8, max: 40 });
       });
 
       it('should not attach format.size when no marker-size options are provided', () => {
@@ -823,7 +849,7 @@ describe('WidgetModelTranslator', () => {
         resWidgetDto = toWidgetDto(widgetNoSizeStyle);
 
         const sizePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'size');
-        expect(sizePanel!.items[0].format?.size).toBeUndefined();
+        expect(defined(sizePanel, 'sizePanel').items[0].format?.size).toBeUndefined();
       });
 
       it('should apply Fusion scattermap defaults when the WidgetModel has no markers style', () => {
@@ -910,9 +936,9 @@ describe('WidgetModelTranslator', () => {
         expect(panelNames).toEqual(['geo', 'color']);
 
         const geoPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'geo');
-        expect(geoPanel!.items).toHaveLength(1);
+        expect(defined(geoPanel, 'geoPanel').items).toHaveLength(1);
         const colorPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'color');
-        expect(colorPanel!.items).toHaveLength(1);
+        expect(defined(colorPanel, 'colorPanel').items).toHaveLength(1);
       });
 
       it('should map AreamapStyleOptions.mapType = "usa" to subtype = "areamap/usa"', () => {
@@ -959,7 +985,7 @@ describe('WidgetModelTranslator', () => {
 
         const filterPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'filters');
         expect(filterPanel).toBeDefined();
-        expect(filterPanel!.items).toEqual([]);
+        expect(defined(filterPanel, 'filterPanel').items).toEqual([]);
       });
     });
 
@@ -1055,14 +1081,18 @@ describe('WidgetModelTranslator', () => {
         expect(panelNames).toEqual(['category', 'value']);
 
         const categoryPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'category');
-        expect(categoryPanel!.items).toHaveLength(1);
-        expect((categoryPanel!.items[0].jaql as any).dim).toBe('[Commerce.Age Range]');
+        expect(defined(categoryPanel, 'categoryPanel').items).toHaveLength(1);
+        expect((defined(categoryPanel, 'categoryPanel').items[0].jaql as BaseJaql).dim).toBe(
+          '[Commerce.Age Range]',
+        );
 
         const valuePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'value');
-        expect(valuePanel!.items).toHaveLength(1);
-        expect((valuePanel!.items[0].jaql as any).dim).toBe('[Commerce.Cost]');
+        expect(defined(valuePanel, 'valuePanel').items).toHaveLength(1);
+        expect((defined(valuePanel, 'valuePanel').items[0].jaql as BaseJaql).dim).toBe(
+          '[Commerce.Cost]',
+        );
         // value is treated as an attribute (no agg), matching the extractor's read
-        expect((valuePanel!.items[0].jaql as any).agg).toBeUndefined();
+        expect((defined(valuePanel, 'valuePanel').items[0].jaql as BaseJaql).agg).toBeUndefined();
       });
 
       it('should round-trip whisker (iqr) and outliers from dataOptions back into the DTO style', () => {
@@ -1201,7 +1231,7 @@ describe('WidgetModelTranslator', () => {
 
         const filterPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'filters');
         expect(filterPanel).toBeDefined();
-        expect(filterPanel!.items).toEqual([]);
+        expect(defined(filterPanel, 'filterPanel').items).toEqual([]);
       });
     });
 
@@ -1279,13 +1309,17 @@ describe('WidgetModelTranslator', () => {
         expect(panelNames).toEqual(['date', 'color']);
 
         const datePanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'date');
-        expect(datePanel!.items).toHaveLength(1);
-        expect((datePanel!.items[0].jaql as any).dim).toBe('[Commerce.Date (Calendar)]');
+        expect(defined(datePanel, 'datePanel').items).toHaveLength(1);
+        expect((defined(datePanel, 'datePanel').items[0].jaql as BaseJaql).dim).toBe(
+          '[Commerce.Date (Calendar)]',
+        );
 
         const colorPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'color');
-        expect(colorPanel!.items).toHaveLength(1);
-        expect((colorPanel!.items[0].jaql as any).dim).toBe('[Commerce.Revenue]');
-        expect((colorPanel!.items[0].jaql as any).agg).toBe('sum');
+        expect(defined(colorPanel, 'colorPanel').items).toHaveLength(1);
+        expect((defined(colorPanel, 'colorPanel').items[0].jaql as BaseJaql).dim).toBe(
+          '[Commerce.Revenue]',
+        );
+        expect((defined(colorPanel, 'colorPanel').items[0].jaql as BaseJaql).agg).toBe('sum');
       });
 
       it('should round-trip view/domain/week/grayout flags through the DTO style', () => {
@@ -1395,7 +1429,7 @@ describe('WidgetModelTranslator', () => {
 
         const filterPanel = resWidgetDto.metadata.panels.find(({ name }) => name === 'filters');
         expect(filterPanel).toBeDefined();
-        expect(filterPanel!.items).toEqual([]);
+        expect(defined(filterPanel, 'filterPanel').items).toEqual([]);
       });
     });
 
@@ -1409,10 +1443,11 @@ describe('WidgetModelTranslator', () => {
 
       const filterPanel = resWidgetDto.metadata.panels.filter(({ name }) => name === 'filters');
       expect(filterPanel.length).toBe(1);
-      expect((filterPanel[0].items[0].jaql as any).dim).toBe('[Country.Country]');
-      expect((filterPanel[0].items[0].jaql as any).filter.members).toEqual(
-        expect.arrayContaining(['France', 'Israel', 'Ukraine']),
-      );
+      expect((filterPanel[0].items[0].jaql as BaseJaql).dim).toBe('[Country.Country]');
+      expect(
+        (filterPanel[0].items[0].jaql as BaseJaql & { filter: IncludeMembersFilterJaql }).filter
+          .members,
+      ).toEqual(expect.arrayContaining(['France', 'Israel', 'Ukraine']));
 
       expect(resWidgetDto.type).toBe(mockPolarFilteredWidgetDto.type);
     });
@@ -1448,8 +1483,59 @@ describe('WidgetModelTranslator', () => {
     });
   });
 
+  describe('pivot table background and widget container background (fromWidgetDto + toWidgetDto)', () => {
+    const appSettings = {
+      serverFeatures: { widgetDesignStyle: { key: 'widgetDesignStyle', active: true } },
+    } as AppSettings;
+    const widgetDesign = {
+      widgetBackgroundColor: '#ffffff',
+      widgetSpacing: 'small',
+      widgetCornerRadius: 'small',
+      widgetShadow: 'dark',
+    };
+    const pivotWidgetDto = (style: Record<string, unknown>): WidgetDto => {
+      const widgetDto = cloneDeep(
+        defined(samplePivotDashboard.widgets, 'sample pivot dashboard widgets')[0],
+      );
+      widgetDto.style = { ...widgetDto.style, ...style };
+      return widgetDto;
+    };
+
+    it('keeps the table background apart from the container background', () => {
+      const widgetModel = fromWidgetDto(
+        pivotWidgetDto({ widgetDesign, pivotStyle: { widget: { backgroundColor: '#111111' } } }),
+        undefined,
+        appSettings,
+      );
+
+      expect(widgetModel.styleOptions).toMatchObject({
+        tableBackgroundColor: '#111111',
+        backgroundColor: '#ffffff',
+      });
+
+      const style = toWidgetDto(widgetModel, undefined, undefined, appSettings)
+        .style as PivotWidgetStyle & {
+        widgetDesign?: { widgetBackgroundColor?: string };
+      };
+      expect(style.pivotStyle?.widget?.backgroundColor).toBe('#111111');
+      expect(style.widgetDesign?.widgetBackgroundColor).toBe('#ffffff');
+    });
+
+    it('saves no table style for a pivot that has only a container background', () => {
+      const widgetModel = fromWidgetDto(pivotWidgetDto({ widgetDesign }), undefined, appSettings);
+
+      expect(widgetModel.styleOptions).not.toHaveProperty('tableBackgroundColor');
+      const { style } = toWidgetDto(widgetModel, undefined, undefined, appSettings);
+      expect(style).toHaveProperty('widgetDesign.widgetBackgroundColor', '#ffffff');
+      expect(style).not.toHaveProperty('pivotStyle');
+    });
+  });
+
   describe('fromPivotTableWidgetProps + toWidgetDto', () => {
-    const mockPivotWidgetDto = samplePivotDashboard.widgets![0];
+    const mockPivotWidgetDto = defined(
+      samplePivotDashboard.widgets,
+      'sample pivot dashboard widgets',
+    )[0];
 
     const getPivotWidgetTransformChain = (widgetDto: WidgetDto) => {
       const widget = fromWidgetDto(widgetDto);
@@ -1482,15 +1568,19 @@ describe('WidgetModelTranslator', () => {
       expect(columnsPanel).toBeDefined();
       expect(valuesPanel).toBeDefined();
 
-      expect(rowsPanel!.items).toHaveLength(1);
-      expect((rowsPanel!.items[0].jaql as any).dim).toBe('[Brand.Brand]');
+      expect(defined(rowsPanel, 'rowsPanel').items).toHaveLength(1);
+      expect((defined(rowsPanel, 'rowsPanel').items[0].jaql as BaseJaql).dim).toBe('[Brand.Brand]');
 
-      expect(columnsPanel!.items).toHaveLength(1);
-      expect((columnsPanel!.items[0].jaql as any).dim).toBe('[Commerce.Gender]');
+      expect(defined(columnsPanel, 'columnsPanel').items).toHaveLength(1);
+      expect((defined(columnsPanel, 'columnsPanel').items[0].jaql as BaseJaql).dim).toBe(
+        '[Commerce.Gender]',
+      );
 
-      expect(valuesPanel!.items).toHaveLength(1);
-      expect((valuesPanel!.items[0].jaql as any).dim).toBe('[Commerce.Cost]');
-      expect((valuesPanel!.items[0].jaql as any).agg).toBe('sum');
+      expect(defined(valuesPanel, 'valuesPanel').items).toHaveLength(1);
+      expect((defined(valuesPanel, 'valuesPanel').items[0].jaql as BaseJaql).dim).toBe(
+        '[Commerce.Cost]',
+      );
+      expect((defined(valuesPanel, 'valuesPanel').items[0].jaql as BaseJaql).agg).toBe('sum');
     });
 
     it('should translate style options (colors, pageSize, automaticHeight)', () => {
@@ -1500,15 +1590,16 @@ describe('WidgetModelTranslator', () => {
 
       const expectedStyle = mockPivotWidgetDto.style as PivotWidgetStyle;
       const resultStyle = resWidgetDto.style as PivotWidgetStyle;
+      const expectedColors = defined(expectedStyle.colors, 'expected pivot colors');
 
       expect(resultStyle.pageSize).toBe(expectedStyle.pageSize);
       expect(resultStyle.automaticHeight).toBe(expectedStyle.automaticHeight);
       expect(resultStyle.colors).toMatchObject({
-        rows: expectedStyle.colors!.rows,
-        columns: expectedStyle.colors!.columns,
-        headers: expectedStyle.colors!.headers,
-        members: expectedStyle.colors!.members,
-        totals: expectedStyle.colors!.totals,
+        rows: expectedColors.rows,
+        columns: expectedColors.columns,
+        headers: expectedColors.headers,
+        members: expectedColors.members,
+        totals: expectedColors.totals,
       });
     });
 
@@ -1632,7 +1723,7 @@ describe('WidgetModelTranslator', () => {
         expect(widgetModel.description).toBe('Test custom widget');
 
         // Verify style options are copied as-is
-        const styleOptions = widgetModel.styleOptions as any;
+        const styleOptions = widgetModel.styleOptions as CustomWidgetStyleOptions;
         expect(styleOptions.customProperty).toBe('customValue');
         expect(styleOptions.anotherProperty).toBe(123);
 
@@ -1669,7 +1760,7 @@ describe('WidgetModelTranslator', () => {
 
         const widgetModel = fromWidgetDto(customWidgetDto);
 
-        const styleOptions = widgetModel.styleOptions as any;
+        const styleOptions = widgetModel.styleOptions as CustomWidgetStyleOptions;
         expect(styleOptions.customProperty).toBe('value');
         // Widget design should be flattened into style options for unknown custom widgets
         expect(styleOptions.backgroundColor).toBe('#00FF00');
@@ -1721,7 +1812,7 @@ describe('WidgetModelTranslator', () => {
 
         const widgetModel = fromWidgetDto(lineChartDto, undefined, appSettings);
 
-        const styleOptions = widgetModel.styleOptions as any;
+        const styleOptions = widgetModel.styleOptions;
         expect(styleOptions.backgroundColor).toBe('#0000FF');
         expect(styleOptions.spaceAround).toBeDefined();
         expect(styleOptions.cornerRadius).toBeDefined();
@@ -1749,7 +1840,7 @@ describe('WidgetModelTranslator', () => {
 
         const widgetModel = fromWidgetDto(lineChartDto, undefined, appSettings);
 
-        const styleOptions = widgetModel.styleOptions as any;
+        const styleOptions = widgetModel.styleOptions;
         expect(styleOptions.backgroundColor).toBeUndefined();
       });
     });
@@ -1834,11 +1925,11 @@ describe('WidgetModelTranslator', () => {
         // Verify customOptions transformation
         const customOptions = widgetModel.customOptions;
         expect(customOptions).toBeDefined();
-        expect(customOptions!.tabNames).toEqual(['TAB 1', 'TAB 2']);
-        expect(customOptions!.activeTab).toBe(1);
+        expect(defined(customOptions, 'customOptions').tabNames).toEqual(['TAB 1', 'TAB 2']);
+        expect(defined(customOptions, 'customOptions').activeTab).toBe(1);
 
         // Verify style options are normalized and cleaned
-        const styleOptions = widgetModel.styleOptions as any;
+        const styleOptions = widgetModel.styleOptions as CustomWidgetStyleOptions;
         expect(styleOptions.tabs).toBeUndefined();
         expect(styleOptions.activeTab).toBeUndefined();
         expect(styleOptions.showSeparators).toBe(true);
@@ -1846,15 +1937,18 @@ describe('WidgetModelTranslator', () => {
         expect(styleOptions.selectedColor).toBe('#94F5F0');
 
         // Test toCustomWidgetProps transformation
-        const customWidgetProps = toCustomWidgetProps(widgetModel) as any;
+        const customWidgetProps = toCustomWidgetProps(widgetModel);
         expect(customWidgetProps.customOptions).toBeDefined();
-        expect(customWidgetProps.customOptions.tabNames).toEqual(['TAB 1', 'TAB 2']);
-        expect(customWidgetProps.customOptions.activeTab).toBe(1);
-        expect(customWidgetProps.styleOptions.tabsConfig).toBeUndefined();
+        expect(defined(customWidgetProps.customOptions, 'customOptions').tabNames).toEqual([
+          'TAB 1',
+          'TAB 2',
+        ]);
+        expect(defined(customWidgetProps.customOptions, 'customOptions').activeTab).toBe(1);
+        expect(defined(customWidgetProps.styleOptions, 'styleOptions').tabsConfig).toBeUndefined();
       });
 
       it('should apply widget design to WidgetsTabber when feature is enabled', () => {
-        const tabberStyle: TabberWidgetDtoStyle & { widgetDesign: any } = {
+        const tabberStyle: TabberWidgetDtoStyle & { widgetDesign: WidgetDesign } = {
           activeTab: '0',
           showTitle: false,
           showSeparators: true,
@@ -1929,7 +2023,7 @@ describe('WidgetModelTranslator', () => {
         expect(styleOptions.cornerRadius).toBe('Large');
         expect(styleOptions.shadow).toBe('Light');
         expect(styleOptions.header).toBeDefined();
-        expect(styleOptions.header!.titleTextColor).toBe('#000000');
+        expect(defined(styleOptions.header, 'styleOptions.header').titleTextColor).toBe('#000000');
       });
 
       it('round-trips a tabber widget back to a WidgetsTabber DTO (duplicate scenario)', () => {
@@ -1996,8 +2090,11 @@ describe('WidgetModelTranslator', () => {
         const recovered = fromWidgetDto(resultDto);
         expect(recovered.widgetType).toBe('custom');
         expect(recovered.customWidgetType).toBe('tabber-buttons');
-        expect(recovered.customOptions!.tabNames).toEqual(['TAB 1', 'TAB 2']);
-        expect(recovered.customOptions!.activeTab).toBe(1);
+        expect(defined(recovered.customOptions, 'recovered.customOptions').tabNames).toEqual([
+          'TAB 1',
+          'TAB 2',
+        ]);
+        expect(defined(recovered.customOptions, 'recovered.customOptions').activeTab).toBe(1);
       });
     });
 
@@ -2177,6 +2274,14 @@ describe('WidgetModelTranslator', () => {
       });
     });
 
+    it('toChartProps and toChartWidgetProps throw for a custom widget, which has no chart type', () => {
+      const model = fromCustomWidgetProps(makeCustomWidgetProps());
+
+      expect(model.chartType).toBeUndefined();
+      expect(() => toChartProps(model)).toThrow('custom');
+      expect(() => toChartWidgetProps(model)).toThrow('custom');
+    });
+
     it('fromWidgetProps dispatches custom widgets through fromCustomWidgetProps and stamps the oid', () => {
       const props = { id: 'custom-1', widgetType: 'custom' as const, ...makeCustomWidgetProps() };
 
@@ -2201,11 +2306,17 @@ describe('WidgetModelTranslator', () => {
       expect(panelNames).toContain('breakBy');
       expect(panelNames[panelNames.length - 1]).toBe('filters');
 
-      const categoryPanel = dto.metadata.panels.find((p) => p.name === 'category')!;
+      const categoryPanel = defined(
+        dto.metadata.panels.find((p) => p.name === 'category'),
+        'category panel',
+      );
       const categoryJaql = categoryPanel.items[0].jaql as { dim?: string };
       expect(categoryJaql.dim).toBe('[Commerce.Age Range]');
 
-      const valuePanel = dto.metadata.panels.find((p) => p.name === 'value')!;
+      const valuePanel = defined(
+        dto.metadata.panels.find((p) => p.name === 'value'),
+        'value panel',
+      );
       const valueJaql = valuePanel.items[0].jaql as { dim?: string; agg?: string };
       expect(valueJaql.dim).toBe('[Commerce.Revenue]');
       expect(valueJaql.agg).toBe('sum');
@@ -2697,11 +2808,14 @@ describe('WidgetModelTranslator', () => {
       expect(model.filters).toEqual(props.dimensionFilters);
       // The control styling moves to filterWidgetData; the container style stays.
       expect(model.styleOptions).toEqual({ backgroundColor: '#ff0000' });
+      // One dimension is written as the list of one, with the header setting as it reads: off.
       expect(model.filterWidgetData).toEqual({
         attribute: Commerce.AgeRange,
         filterType: 'members',
         isMultiselect: false,
         controlStyleOptions: { primaryText: '#131F29', size: 'l', borderEnabled: false },
+        dimensions: [{ attribute: Commerce.AgeRange, filterType: 'members', isMultiselect: false }],
+        showTitle: false,
       });
     });
 
@@ -2715,6 +2829,8 @@ describe('WidgetModelTranslator', () => {
         attribute: Commerce.AgeRange,
         filterType: 'members',
         isMultiselect: true,
+        dimensions: [{ attribute: Commerce.AgeRange, filterType: 'members', isMultiselect: true }],
+        showTitle: false,
       });
     });
 

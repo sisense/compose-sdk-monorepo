@@ -2,7 +2,14 @@ import { type ButtonHTMLAttributes, forwardRef, type FunctionComponent } from 'r
 
 import Tooltip from '@mui/material/Tooltip';
 
+/** Props of the filter buttons: the native button attributes. */
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
+/**
+ * Filled button in the primary theme color.
+ *
+ * @param props - Native button attributes; `className` is appended to the button classes.
+ * @returns The rendered component.
+ */
 export const PrimaryButton: FunctionComponent<ButtonProps> = (props) => {
   return (
     <button
@@ -17,10 +24,16 @@ export const PrimaryButton: FunctionComponent<ButtonProps> = (props) => {
   );
 };
 
+/**
+ * Plain secondary button that forwards its ref to the native button element.
+ *
+ * @param props - Native button attributes; `className` is appended to the button classes.
+ * @returns The rendered component.
+ */
 export const SecondaryButton: FunctionComponent<ButtonProps> = forwardRef<
   HTMLButtonElement,
   ButtonProps
->((props, ref) => {
+>(function SecondaryButton(props, ref) {
   return (
     <button
       {...props}
@@ -35,11 +48,20 @@ export const SecondaryButton: FunctionComponent<ButtonProps> = forwardRef<
   );
 });
 
+/** Props of {@link SecondaryButtonWithTooltip}. */
 export type ButtonWithTooltipProps = ButtonProps & {
+  /** Text of the tooltip. */
   tooltipTitle: string;
+  /** Whether hovering the button no longer opens the tooltip. */
   disableTooltip: boolean;
 };
 
+/**
+ * {@link SecondaryButton} wrapped in a tooltip.
+ *
+ * @param props - Tooltip title and toggle, plus the props of the wrapped secondary button.
+ * @returns The rendered component.
+ */
 export const SecondaryButtonWithTooltip: FunctionComponent<ButtonWithTooltipProps> = (props) => {
   const { tooltipTitle, disableTooltip, children, disabled, ...buttonProps } = props;
   return (
@@ -59,6 +81,12 @@ export const SecondaryButtonWithTooltip: FunctionComponent<ButtonWithTooltipProp
   );
 };
 
+/**
+ * Button without a background, styled as a link.
+ *
+ * @param props - Native button attributes; `className` is appended to the button classes.
+ * @returns The rendered component.
+ */
 export const LinkButton: FunctionComponent<ButtonProps> = (props) => {
   return (
     <button

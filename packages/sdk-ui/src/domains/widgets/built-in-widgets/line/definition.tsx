@@ -1,4 +1,5 @@
-import { LineChart } from '@/domains/visualizations/components/line-chart';
+import { asChartBody } from '@/domains/visualizations/components/chart/chart-body';
+import { lineChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/line-chart/line-chart-builder';
 import type { LineChartProps } from '@/props';
 
 import type { WidgetDefinition } from '../../widget-definitions/types';
@@ -6,8 +7,19 @@ import { defineBuiltInDefinition } from '../define-built-in-definition';
 import { line } from './manifest';
 
 /**
- * Widget definition of the built-in line chart: its manifest plus the chrome-less `LineChart` body.
+ * The chrome-less body of the built-in line chart, built from its manifest and its builder. The
+ * body closes over the builder, and that closure is the only route by which the render path reaches
+ * it. Exported because the typed public chart of this type renders it directly: it is bound to its
+ * chart type statically, so it needs no registry lookup, and both paths draw the same component.
+ */
+export const LineChartBody = asChartBody(line, lineChartBuilder);
+
+/**
+ * Widget definition of the built-in line chart: its manifest and the chrome-less body of its chart
+ * type. The record carries no builder: the body closes over it, nothing reads one from a
+ * definition, the definition contract stays free of `ChartBuilder`, and a reference held here would
+ * keep the builder in the main chunk once bodies load lazily.
  */
 export const lineDefinition = defineBuiltInDefinition(line, {
-  visualization: { Component: LineChart },
+  visualization: { Component: LineChartBody },
 }) satisfies WidgetDefinition<LineChartProps>;

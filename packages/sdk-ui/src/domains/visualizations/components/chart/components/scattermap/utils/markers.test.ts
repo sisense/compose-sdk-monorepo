@@ -54,6 +54,6 @@ describe('removeMarkers', () => {
 
   it('should handle empty array of markers', () => {
     const markers: Leaflet.CircleMarker[] = [];
-    removeMarkers(markers); // Should not throw an error
+    expect(() => removeMarkers(markers)).not.toThrow();
   });
 });

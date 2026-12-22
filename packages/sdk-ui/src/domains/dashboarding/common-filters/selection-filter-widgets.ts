@@ -108,7 +108,7 @@ const newDimensionOf = (
     planFilterConversion(stored, {
       defaultDataSource: defaultDataSource ? convertJaqlDataSource(defaultDataSource) : undefined,
     });
-  // A filter that needs a confirmation to convert — primary, locked, a clause no widget holds — gets
+  // A filter that needs a confirmation to convert — primary, a clause no widget holds — gets
   // no dimension: a selection never asks.
   if (!plan || plan.reasons.length) return null;
   const props = plannedWidgetToProps(plan.widget, filter.config.guid);
@@ -145,9 +145,10 @@ export type PlanSelectionFilterWidgetsParams = {
 /**
  * The filter widgets a selection adds: every filter it wrote on a field that no filter widget
  * dimension shows becomes a List dimension, the way *Add to dashboard* converts a filter, without a
- * menu, a dialog or a rewrite of the filter. Per data source, the dimensions are added to the filter
- * widget a selection created before — the first in the layout — or make one new widget that carries
- * the mark; a filter widget without the mark is never extended. The filters a dimension already
+ * menu, a dialog or a rewrite of the filter. Per data source, the dimensions are added to the first
+ * filter widget in the layout a selection created before that is not locked — every filter it shows
+ * locked — or make one new widget that carries the mark; a filter widget without the mark, or a
+ * locked one, is never extended. The filters a dimension already
  * shows are left to it: it follows them.
  *
  * @param params - The dashboard and what the selection wrote. See {@link PlanSelectionFilterWidgetsParams}.
@@ -170,13 +171,25 @@ export function planSelectionFilterWidgets(
     links: widgetsOptions[widget.id]?.filterWidgetOptions,
   }));
   const claims = claimFilterWidgetFilters(filters, peers);
-  const shown = new Set(
-    peers.flatMap((peer) =>
+  const shownByWidget = new Map(
+    peers.map((peer) => [
+      peer.widgetId,
       resolveFilterWidgetDimensionFilters(filters, peer.dimensions, peer.links, (index) =>
         isClaimedElsewhereBy(claims, peer.widgetId, index),
-      ).flatMap((filter) => (filter ? [filter.config.guid] : [])),
+      ).flatMap((filter) => (filter ? [filter] : [])),
+    ]),
+  );
+  const shown = new Set(
+    [...shownByWidget.values()].flatMap((shownFilters) =>
+      shownFilters.map((filter) => filter.config.guid),
     ),
   );
+  // A widget is locked when it shows a filter and every filter it shows is locked; read here, once,
+  // when the selection is planned. A partly locked widget, or one showing no filter, is not.
+  const isLocked = (widgetId: string) => {
+    const shownFilters = shownByWidget.get(widgetId) ?? [];
+    return shownFilters.length > 0 && shownFilters.every((filter) => filter.config.locked === true);
+  };
 
   const newDimensions = filters
     .filter(
@@ -197,10 +210,13 @@ export function planSelectionFilterWidgets(
   });
 
   return [...byDataSource.entries()].map(([key, group]): SelectionFilterWidgetChange => {
+    // A locked marked widget is never extended: the first one that is not locked takes the
+    // dimensions, and with none a new marked widget is created.
     const marked = filterWidgets.find(
       (widget) =>
         isCreatedByCrossFiltering(widgetsOptions, widget.id) &&
-        dataSourceKey(widget.dataSource ?? defaultDataSource) === key,
+        dataSourceKey(widget.dataSource ?? defaultDataSource) === key &&
+        !isLocked(widget.id),
     );
     const dimensions = group.map((entry) => entry.dimension);
     const dimensionFilters = group.flatMap((entry) => entry.dimensionFilters);

@@ -5,7 +5,7 @@ import {
 } from '@/domains/visualizations/core/chart-options-processor/data-points';
 import type { DataPointEntry, PivotTableDataPoint } from '@/types';
 
-import type { ColumnDataNode, PivotTableCellPayload, RowDataNode } from './types';
+import type { PivotTableCellPayload } from './types';
 import { getTreeNodeByLevel, isGrandTotalTreeNode, isSubTotalTreeNode, safeModulo } from './utils';
 
 /**
@@ -105,17 +105,29 @@ export const getPivotTableDataPoint = (
     let availableColumnDataOptions = dataOptions.columns;
 
     if (isSubTotalColumnCell) {
-      availableColumnDataOptions = dataOptions.columns?.filter(
-        (_item, index) => index <= cellPayload.columnTreeNode!.level,
-      );
+      const { columnTreeNode } = cellPayload;
+
+      availableColumnDataOptions = dataOptions.columns?.filter((_item, index) => {
+        if (!columnTreeNode) {
+          throw new Error('Column tree node is required for subtotal column cell');
+        }
+
+        return index <= columnTreeNode.level;
+      });
     }
     if (isGrandTotalColumnCell) {
       availableColumnDataOptions = undefined;
     }
 
     columnsEntries = availableColumnDataOptions?.map((item, index) => {
+      const { columnTreeNode } = cellPayload;
+
+      if (!columnTreeNode) {
+        throw new Error('columnTreeNode is unexpectedly undefined');
+      }
+
       const level = dataOptions.values?.length === 1 ? index + 1 : index;
-      const columnNode = getTreeNodeByLevel(cellPayload.columnTreeNode!, level);
+      const columnNode = getTreeNodeByLevel(columnTreeNode, level);
       const value = columnNode.value;
       const displayValue = columnNode.content;
 
@@ -183,12 +195,16 @@ export const getPivotTableDataPoint = (
   }
 
   if (isCaptionRowCell && !isGrandTotalRowCell) {
-    const rowDataNode = cellPayload.dataNode as RowDataNode;
+    const rowDataNode = cellPayload.dataNode;
     const dataOptionIndex = isSubTotalRowCell ? rowDataNode.level : rowDataNode.index;
-    const rowDataOption = dataOptions.rows?.[dataOptionIndex];
+    const rowDataOption =
+      dataOptionIndex === undefined ? undefined : dataOptions.rows?.[dataOptionIndex];
+    if (!rowDataOption) {
+      throw new Error(`Rows data option at index ${dataOptionIndex} is missing`);
+    }
     rowsEntries = [
       {
-        ...getDataPointMetadata(rowDataOption!, {
+        ...getDataPointMetadata(rowDataOption, {
           dataOptionName: 'rows',
           dataOptionIndex: dataOptionIndex,
         }),
@@ -199,12 +215,15 @@ export const getPivotTableDataPoint = (
   }
 
   if (isCaptionColumnCell && !isGrandTotalColumnCell) {
-    const columnDataNode = cellPayload.dataNode as ColumnDataNode;
+    const columnDataNode = cellPayload.dataNode;
     const dataOptionIndex = columnDataNode.level;
     const columnDataOption = dataOptions.columns?.[dataOptionIndex];
+    if (!columnDataOption) {
+      throw new Error(`Columns data option at index ${dataOptionIndex} is missing`);
+    }
     columnsEntries = [
       {
-        ...getDataPointMetadata(columnDataOption!, {
+        ...getDataPointMetadata(columnDataOption, {
           dataOptionName: 'columns',
           dataOptionIndex: dataOptionIndex,
         }),
@@ -215,12 +234,15 @@ export const getPivotTableDataPoint = (
   }
 
   if (isCaptionValueCell) {
-    const columnDataNode = cellPayload.dataNode as ColumnDataNode;
+    const columnDataNode = cellPayload.dataNode;
     const index = safeModulo(columnDataNode.index, dataOptions.values?.length);
     const valueDataOption = dataOptions.values?.[index];
+    if (!valueDataOption) {
+      throw new Error(`Values data option at index ${index} is missing`);
+    }
     valuesEntries = [
       {
-        ...getDataPointMetadata(valueDataOption!, {
+        ...getDataPointMetadata(valueDataOption, {
           dataOptionName: 'values',
           dataOptionIndex: index,
         }),
@@ -229,9 +251,10 @@ export const getPivotTableDataPoint = (
       },
     ];
 
-    if (columnDataNode.parent) {
+    const { parent } = columnDataNode;
+    if (parent) {
       columnsEntries = dataOptions.columns?.map((item, index) => {
-        const columnNode = getTreeNodeByLevel(columnDataNode.parent!, index);
+        const columnNode = getTreeNodeByLevel(parent, index);
         const value = columnNode.value;
         const displayValue = columnNode.content;
 

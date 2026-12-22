@@ -226,6 +226,50 @@ describe('DataTableWrapper column resize', () => {
   });
 });
 
+describe('DataTableWrapper resized widths', () => {
+  beforeEach(() => {
+    resetFdtCapture();
+  });
+
+  const renderTable = (table: typeof dataTable) => (
+    <DataTableWrapper
+      dataTable={table}
+      dataOptions={dataOptions}
+      height={400}
+      width={600}
+      themeSettings={themeSettings}
+      onSortUpdate={vi.fn()}
+      customStyles={{ columns: { resizable: true } }}
+    />
+  );
+
+  const lastRenderedColumnWidths = () =>
+    fdtCapture.columns.slice(-dataTable.columns.length).map((column) => column.width);
+
+  it('keeps a resized width across new rows and drops it when the columns change', () => {
+    const { rerender } = render(renderTable(dataTable));
+    const [computedAgeWidth] = lastRenderedColumnWidths();
+
+    act(() => {
+      fdtCapture.tableProps?.onColumnResizeEndCallback?.(200, '0');
+    });
+    expect(lastRenderedColumnWidths()[0]).toBe(200);
+
+    // Paging: same columns, other rows.
+    rerender(renderTable({ ...dataTable, rows: [dataTable.rows[1]] }));
+    expect(lastRenderedColumnWidths()[0]).toBe(200);
+
+    // A different column schema resets the resized widths.
+    const renamed = {
+      ...dataTable,
+      columns: [{ ...dataTable.columns[0], name: 'Age' }, dataTable.columns[1]],
+    };
+    rerender(renderTable(renamed));
+    expect(lastRenderedColumnWidths()[0]).not.toBe(200);
+    expect(computedAgeWidth).not.toBe(200);
+  });
+});
+
 describe("DataTableWrapper 'auto' column width", () => {
   const TABLE_WIDTH = 600;
   // DataTableWrapper lays 'auto' columns out over the table width minus its horizontal padding

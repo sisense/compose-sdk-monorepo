@@ -1,14 +1,20 @@
 /** @vitest-environment jsdom */
-import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
-import type { PivotBuilder } from '@sisense/sdk-pivot-ui';
+import { EMPTY_PIVOT_QUERY_RESULT_DATA, filterFactory } from '@sisense/sdk-data';
+import {
+  EVENT_FIRST_PAGE_RENDERED,
+  type PivotBuilder,
+  type PivotHeaderFilterOptions,
+} from '@sisense/sdk-pivot-ui';
 import { type JaqlQueryPayload, type QueryExecutionConfig } from '@sisense/sdk-query-client';
 import { act, render, waitFor } from '@testing-library/react';
 
 import { setupI18nMock } from '@/__test-helpers__';
+import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { executePivotQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { type ClientApplication } from '@/infra/app/types';
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context';
 import type { SisenseContextPayload } from '@/infra/contexts/sisense-context/sisense-context';
+import type { PivotTableProps } from '@/props';
 
 import { mockPivotTableProps } from './__mocks__/mocks';
 import { PivotBuilderMock } from './__mocks__/pivot-builder-mock';
@@ -102,6 +108,26 @@ describe('PivotTable', () => {
     expect(await findByTestId('csdk-loading-overlay')).not.toHaveAttribute('data-variant');
   });
 
+  it('passes its onReady to the pivot, which calls it once the first page is drawn', async () => {
+    executePivotQueryMock.mockImplementation(
+      (query: { dataSource: unknown }, _app: unknown, config?: QueryExecutionConfig) => {
+        config?.onBeforeQuery?.({ datasource: query.dataSource } as unknown as JaqlQueryPayload);
+        return Promise.resolve(EMPTY_PIVOT_QUERY_RESULT_DATA);
+      },
+    );
+    const pivotBuilder = new PivotBuilderMock();
+    const updateJaql = vi.spyOn(pivotBuilder, 'updateJaql');
+    vi.mocked(usePivotBuilder).mockImplementation(() => pivotBuilder as unknown as PivotBuilder);
+    const onReady = vi.fn();
+    render(<PivotTable {...mockPivotTableProps} onReady={onReady} />);
+    await waitFor(() => expect(updateJaql).toHaveBeenCalledTimes(1));
+    expect(onReady).not.toHaveBeenCalled();
+
+    act(() => pivotBuilder.emit(EVENT_FIRST_PAGE_RENDERED));
+
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
   it('reloads the data and stays on screen when the refresh counter goes up', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     executePivotQueryMock.mockImplementation(
@@ -136,5 +162,67 @@ describe('PivotTable', () => {
     expect(hookOrderErrors).toEqual([]);
 
     consoleError.mockRestore();
+  });
+
+  it("gives the host's HTML sanitizer to the pivot", async () => {
+    executePivotQueryMock.mockResolvedValue(EMPTY_PIVOT_QUERY_RESULT_DATA);
+    const pivotBuilder = new PivotBuilderMock();
+    const renderSpy = vi.spyOn(pivotBuilder, 'render');
+    vi.mocked(usePivotBuilder).mockImplementation(() => pivotBuilder as unknown as PivotBuilder);
+    const htmlSanitizer = (html: string) => html;
+
+    render(<PivotTable {...mockPivotTableProps} htmlSanitizer={htmlSanitizer} />);
+
+    await waitFor(() =>
+      expect(renderSpy).toHaveBeenLastCalledWith(expect.objectContaining({ htmlSanitizer })),
+    );
+  });
+
+  describe('header filtering (AC-19)', () => {
+    const widgetFilters = [filterFactory.members(DM.Commerce.Gender, ['Female'])];
+
+    const renderWithBuilderSpy = (props: Partial<PivotTableProps>) => {
+      executePivotQueryMock.mockResolvedValue(EMPTY_PIVOT_QUERY_RESULT_DATA);
+      const pivotBuilder = new PivotBuilderMock();
+      const renderSpy = vi.spyOn(pivotBuilder, 'render');
+      vi.mocked(usePivotBuilder).mockImplementation(() => pivotBuilder as unknown as PivotBuilder);
+      const view = render(
+        <PivotTable {...mockPivotTableProps} widgetFilters={widgetFilters} {...props} />,
+      );
+      return { ...view, renderSpy };
+    };
+
+    it('draws no filter button when not allowed', async () => {
+      const { renderSpy } = renderWithBuilderSpy({
+        allowHeaderFilters: false,
+        onFiltersChange: vi.fn(),
+      });
+
+      await waitFor(() => expect(renderSpy).toHaveBeenCalled());
+      expect(renderSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ headerFilter: undefined }),
+      );
+    });
+
+    it('draws the filter buttons, a filtered field marked as such, and no strip when allowed', async () => {
+      const { renderSpy, queryByText } = renderWithBuilderSpy({
+        allowHeaderFilters: true,
+        onFiltersChange: vi.fn(),
+      });
+
+      await waitFor(() =>
+        expect(renderSpy).toHaveBeenLastCalledWith(
+          expect.objectContaining({ headerFilter: expect.any(Object) }),
+        ),
+      );
+      const [{ headerFilter }] = renderSpy.mock.lastCall as unknown as [
+        { headerFilter: PivotHeaderFilterOptions },
+      ];
+      const states = Array.from({ length: 10 }, (_, jaqlIndex) => headerFilter.getState(jaqlIndex));
+      expect(states).toContainEqual(
+        expect.objectContaining({ isFiltered: true, label: 'Filter Gender, filtered' }),
+      );
+      expect(queryByText(/Filtered:/)).toBeNull();
+    });
   });
 });

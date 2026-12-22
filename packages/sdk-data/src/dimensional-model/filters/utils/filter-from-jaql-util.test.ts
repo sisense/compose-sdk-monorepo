@@ -20,6 +20,7 @@ import {
 } from '../filters.js';
 import {
   createAttributeFromFilterJaql,
+  createCalculatedMeasureFromFilterJaql,
   createMeasureFromFilterJaql,
   createMeasureFromRankingFilterJaql,
 } from './attribute-measure-util.js';
@@ -660,6 +661,26 @@ describe('filter-from-jaql-util', () => {
         const filter = createFilterFromJaqlInternal(jaql, guid);
         expect(filter).not.toBeInstanceOf(DateRangeFilter);
       });
+
+      test('keeps both bounds of a fromNotEqual/toNotEqual condition', () => {
+        const jaql: FilterJaqlInternal = {
+          title: 'Cost',
+          table: 'Commerce',
+          column: 'Cost',
+          dim: '[Commerce.Cost]',
+          datatype: 'numeric',
+          // The JAQL type allows one bound at a time, but betweenNotEqual writes both.
+          filter: { fromNotEqual: 1, toNotEqual: 5 } as FilterJaqlInternal['filter'],
+        };
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectEqualFilters(
+          filter,
+          filterFactory.betweenNotEqual(createAttributeFromFilterJaql(jaql), 1, 5, { guid }),
+        );
+        expect(filter.jaql().jaql.filter).toEqual({ fromNotEqual: 1, toNotEqual: 5 });
+      });
     });
 
     describe('RankingFilter', () => {
@@ -960,6 +981,278 @@ describe('filter-from-jaql-util', () => {
       });
     });
 
+    describe('MeasureFilter on a formula', () => {
+      const datasource = {
+        address: 'LocalHost',
+        title: 'Sample ECommerce',
+        id: 'localhost_aSampleIAAaECommerce',
+        database: 'aSampleIAAaECommerce',
+      };
+      // A widget filter on a formula measure, as Fusion saves it: formula + context, no `dim`.
+      const formulaJaql = (
+        filter: Record<string, unknown>,
+        overrides: Record<string, unknown> = {},
+      ): FilterJaqlInternal =>
+        ({
+          type: 'measure',
+          formula: '([8A1B2-C3D], [4E5F6-A7B]) / [8A1B2-C3D]',
+          context: {
+            '[8A1B2-C3D]': {
+              table: 'Commerce',
+              column: 'Visit ID',
+              dim: '[Commerce.Visit ID]',
+              datatype: 'numeric',
+              agg: 'count',
+              title: '# of unique Visit ID',
+            },
+            '[4E5F6-A7B]': {
+              table: 'Commerce',
+              column: 'Condition',
+              dim: '[Commerce.Condition]',
+              datatype: 'text',
+              title: 'Condition',
+              filter: { explicit: true, multiSelection: true, members: ['Used'] },
+            },
+          },
+          title: 'Share of used',
+          datatype: 'numeric',
+          datasource,
+          filter,
+          ...overrides,
+        } as unknown as FilterJaqlInternal);
+
+      // The filtered context entry gets a fresh guid on each read, so compare what the filter
+      // sends and generates rather than the instances.
+      const expectSameFilter = (actual: Filter, expected: Filter) => {
+        expect(actual.constructor).toBe(expected.constructor);
+        expect(actual.jaql()).toEqual(expected.jaql());
+        expect(actual.composeCode).toBe(expected.composeCode);
+        expect(actual.serialize()).toBeDefined();
+      };
+
+      const expectedMeasure = (jaql: FilterJaqlInternal) => {
+        const measure = createCalculatedMeasureFromFilterJaql(jaql);
+        expect(measure).toBeDefined();
+        if (!measure) throw new Error('expected a calculated measure');
+        return measure;
+      };
+
+      it('reads each value condition as a measure filter', () => {
+        [
+          {
+            operator: ConditionFilterType.GREATER_THAN,
+            factoryFunc: filterFactory.measureGreaterThan,
+          },
+          {
+            operator: ConditionFilterType.GREATER_THAN_OR_EQUAL,
+            factoryFunc: filterFactory.measureGreaterThanOrEqual,
+          },
+          { operator: ConditionFilterType.EQUALS, factoryFunc: filterFactory.measureEquals },
+          { operator: ConditionFilterType.LESS_THAN, factoryFunc: filterFactory.measureLessThan },
+          {
+            operator: ConditionFilterType.LESS_THAN_OR_EQUAL,
+            factoryFunc: filterFactory.measureLessThanOrEqual,
+          },
+        ].forEach(({ operator, factoryFunc }) => {
+          const jaql = formulaJaql({ [operator]: 0, isBetween: false });
+
+          const filter = createFilterFromJaqlInternal(jaql, guid);
+
+          expectSameFilter(filter, factoryFunc(expectedMeasure(jaql), 0, { guid }));
+          expect(filter.composeCode).toBeDefined();
+        });
+      });
+
+      it('reads a between condition and a numeric range as measureBetween', () => {
+        [
+          { from: 1, to: 5, isBetween: true },
+          { from: 1, to: 5 },
+        ].forEach((condition) => {
+          const jaql = formulaJaql(condition);
+
+          const filter = createFilterFromJaqlInternal(jaql, guid);
+
+          expectSameFilter(
+            filter,
+            filterFactory.measureBetween(expectedMeasure(jaql), 1, 5, { guid }),
+          );
+        });
+      });
+
+      it('reads a fromNotEqual/toNotEqual condition as measureBetweenNotEqual', () => {
+        const jaql = formulaJaql({ fromNotEqual: 1, toNotEqual: 5 });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectSameFilter(
+          filter,
+          filterFactory.measureBetweenNotEqual(expectedMeasure(jaql), 1, 5, { guid }),
+        );
+        expect(filter.jaql().jaql.filter).toEqual({ fromNotEqual: 1, toNotEqual: 5 });
+      });
+
+      it.each([
+        ['a condition', { fromNotEqual: 0, filter: { from: -10, to: 10 } }],
+        ['a range', { from: -10, to: 10, filter: { from: -5, to: 5 } }],
+      ])('keeps %s with a nested filter as the saved JAQL', (_name, condition) => {
+        const jaql = formulaJaql(condition);
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expect(filter.jaql()).toEqual(createGenericFilter(jaql, guid).jaql());
+      });
+
+      it('keeps a not-between condition as the saved JAQL, formula included', () => {
+        const jaql = formulaJaql({ exclude: { from: 1, to: 5 } });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expect(filter.jaql()).toEqual(createGenericFilter(jaql, guid).jaql());
+        expect(filter.jaql().jaql).toMatchObject({ formula: jaql.formula });
+      });
+
+      it('writes back the saved formula, context and condition', () => {
+        const jaql = formulaJaql({ fromNotEqual: 0, isBetween: false });
+
+        const { jaql: written } = createFilterFromJaqlInternal(jaql, guid).jaql() as {
+          jaql: FilterJaqlInternal;
+        };
+
+        expect(written.formula).toBe(jaql.formula);
+        expect(Object.keys(written.context ?? {})).toEqual(Object.keys(jaql.context ?? {}));
+        expect(written.filter).toEqual({ fromNotEqual: 0 });
+      });
+
+      it.each(['numeric', 'text'])('writes back the datatype %s that was saved', (datatype) => {
+        const jaql = formulaJaql({ fromNotEqual: 0 }, { datatype });
+
+        const { jaql: written } = createFilterFromJaqlInternal(jaql, guid).jaql() as {
+          jaql: FilterJaqlInternal;
+        };
+
+        expect(written.datatype).toBe(datatype);
+      });
+
+      it('writes numeric when no datatype was saved', () => {
+        const jaql = formulaJaql({ fromNotEqual: 0 }, { datatype: undefined });
+
+        const { jaql: written } = createFilterFromJaqlInternal(jaql, guid).jaql() as {
+          jaql: FilterJaqlInternal;
+        };
+
+        expect(written.datatype).toBe('numeric');
+      });
+
+      it.each([
+        ['top', filterFactory.measureTopRanking],
+        ['bottom', filterFactory.measureBottomRanking],
+      ] as const)('maps a %s ranking to the matching ranking filter', (operator, factory) => {
+        const jaql = formulaJaql({ [operator]: 10 });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectSameFilter(filter, factory(expectedMeasure(jaql), 10, { guid }));
+        expect(filter.composeCode).toContain(
+          `filterFactory.measure${
+            operator === 'top' ? 'Top' : 'Bottom'
+          }Ranking(measureFactory.customFormula(`,
+        );
+      });
+
+      it('reads a one-member list as an equals filter on the measure', () => {
+        const jaql = formulaJaql({ explicit: true, multiSelection: true, members: ['0'] });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectSameFilter(filter, filterFactory.measureEquals(expectedMeasure(jaql), 0, { guid }));
+      });
+
+      it.each([[null], [''], [' '], ['0x10'], ['1e3'], [true], ['abc']])(
+        'falls back to a pass-through filter for the non-numeric member %j',
+        (member) => {
+          const jaql = formulaJaql({ explicit: true, multiSelection: true, members: [member] });
+
+          const filter = createFilterFromJaqlInternal(jaql, guid);
+
+          expect(filter.jaql()).toEqual(createGenericFilter(jaql, guid).jaql());
+        },
+      );
+
+      it('falls back to a pass-through filter when the member is deactivated', () => {
+        const jaql = formulaJaql({
+          explicit: true,
+          multiSelection: true,
+          members: ['0'],
+          filter: { turnedOff: true, exclude: { members: ['0'] } },
+        });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expect(filter.jaql()).toEqual(createGenericFilter(jaql, guid).jaql());
+      });
+
+      it('reads a negative decimal member as an equals filter', () => {
+        const jaql = formulaJaql({ explicit: true, multiSelection: true, members: ['-2.5'] });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectSameFilter(
+          filter,
+          filterFactory.measureEquals(expectedMeasure(jaql), -2.5, { guid }),
+        );
+      });
+
+      it('falls back to a pass-through filter for a list of several members', () => {
+        const jaql = formulaJaql({ explicit: true, multiSelection: true, members: ['0', '1'] });
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expect(filter.jaql()).toEqual(createGenericFilter(jaql, guid).jaql());
+      });
+
+      it('reads a filter on a shared formula once the dashboard has resolved its reference', () => {
+        // Fusion saves a shared formula as `{ formulaRef: oid }`; the dashboard loader swaps in the
+        // shared formula itself, a formula with its own context.
+        const shared = formulaJaql({});
+        const jaql = {
+          type: 'measure',
+          formula: '[7A55C-F14]',
+          context: {
+            '[7A55C-F14]': {
+              title: shared.title,
+              formula: shared.formula,
+              context: shared.context,
+            },
+          },
+          title: 'Shared share of used',
+          datatype: 'numeric',
+          datasource,
+          filter: { fromNotEqual: 1, isBetween: false },
+        } as unknown as FilterJaqlInternal;
+
+        const filter = createFilterFromJaqlInternal(jaql, guid);
+
+        expectSameFilter(
+          filter,
+          filterFactory.measureGreaterThan(expectedMeasure(jaql), 1, { guid }),
+        );
+        const { jaql: written } = filter.jaql() as { jaql: FilterJaqlInternal };
+        expect(written.context?.['[7A55C-F14]']).toMatchObject({ formula: shared.formula });
+      });
+
+      it('writes a ranking back with the formula and its context', () => {
+        const jaql = formulaJaql({ top: 20 });
+
+        const { jaql: written } = createFilterFromJaqlInternal(jaql, guid).jaql() as {
+          jaql: FilterJaqlInternal;
+        };
+
+        expect(written.formula).toBe(jaql.formula);
+        expect(Object.keys(written.context ?? {})).toEqual(Object.keys(jaql.context ?? {}));
+        expect(written.filter).toEqual({ top: 20 });
+      });
+    });
+
     describe('Advanced filter (pass-through JAQL)', () => {
       test('should handle', () => {
         const jaql: FilterJaqlInternal = {
@@ -994,30 +1287,6 @@ describe('filter-from-jaql-util', () => {
             title: 'sum Revenue',
             filter: {
               filterType: 'INVALID',
-            },
-            datasource: {
-              address: 'LocalHost',
-              title: 'Sample ECommerce',
-              id: 'localhost_aSampleIAAaECommerce',
-              database: 'aSampleIAAaECommerce',
-            },
-          },
-          {
-            type: 'measure',
-            formula: 'QUARTILE([042C4-365], 2)',
-            context: {
-              '[042C4-365]': {
-                table: 'Commerce',
-                column: 'Revenue',
-                dim: '[Commerce.Revenue]',
-                datatype: 'numeric',
-                title: 'Revenue',
-              },
-            },
-            title: 'QUARTILE([Revenue], 2)',
-            datatype: 'numeric',
-            filter: {
-              fromNotEqual: '500',
             },
             datasource: {
               address: 'LocalHost',

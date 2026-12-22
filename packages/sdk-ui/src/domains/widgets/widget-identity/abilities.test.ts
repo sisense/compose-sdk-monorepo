@@ -1,6 +1,6 @@
 import { expectTypeOf } from 'vitest';
 
-import { RESTRUCTURED_CHART_TYPES } from '@/domains/visualizations/components/chart/restructured-charts/restructured-chart-types';
+import { CHART_DATA_OPTIONS } from '@/domains/visualizations/components/chart/restructured-charts/chart-data-options-map';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
 
 import { BUILT_IN_WIDGETS } from '../built-in-widgets';
@@ -130,13 +130,18 @@ describe('widget abilities', () => {
     ] as const;
     const chartKeys = BUILT_IN_KEYS.filter((key) => BUILT_IN_WIDGETS[key].widgetType === 'chart');
     const signals = (key: BuiltInWidgetKey) => abilitiesOfKey(key).signalsReady;
+    // The chart types that have a builder: the keys of `CHART_DATA_OPTIONS`, which
+    // `built-in-definitions.data-options.test.ts` pins to the chart bodies built with one.
+    const keysWithBuilder = chartKeys.filter((key) =>
+      Object.keys(CHART_DATA_OPTIONS).includes(key),
+    );
 
     // Every chart type with a `ChartBuilder` signals: that is what the renderers report.
-    RESTRUCTURED_CHART_TYPES.forEach((chartType) => expect(signals(chartType)).toBe(true));
+    keysWithBuilder.forEach((chartType) => expect(signals(chartType)).toBe(true));
     // The ones the TSDoc names do not, and neither does any other chart type without a builder.
     chartTypesIgnoringOnReady.forEach((chartType) => expect(signals(chartType)).toBe(false));
     expect(chartKeys.filter((key) => !signals(key))).toEqual(
-      chartKeys.filter((key) => !RESTRUCTURED_CHART_TYPES.some((type) => type === key)),
+      chartKeys.filter((key) => !keysWithBuilder.includes(key)),
     );
     /* And the TSDoc's list is exactly that set, so a chart type that stops (or starts) signalling
        fails here until the prop's documentation is brought back in step. */
@@ -183,14 +188,14 @@ describe('widget abilities', () => {
       sankey                | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | yes          | -          | 400x400
       scatter               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
       indicator             | query   | dataPointClick                                         | -          | -         | yes        | yes           | -         | -            | -          | 200x200
-      kpi                   | query   | dataPointClick, dataPointContextMenu                   | -          | -         | yes        | yes           | -         | yes          | -          | 400x400
+      kpi                   | query   | dataPointClick, dataPointContextMenu                   | yes        | -         | yes        | yes           | -         | yes          | -          | 400x400
       boxplot               | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
       scattermap            | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | -            | -          | 400x400
       areamap               | query   | dataPointClick                                         | yes        | -         | yes        | yes           | yes       | yes          | -          | 400x400
       calendar-heatmap      | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | -         | yes        | yes           | yes       | yes          | -          | 400x400
       arearange             | query   | dataPointClick, dataPointContextMenu, dataPointsSelect | yes        | yes       | yes        | yes           | yes       | -            | -          | 400x400
       table                 | query   | -                                                      | -          | -         | yes        | yes           | -         | -            | yes        | 400x500
-      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | yes           | -         | -            | yes        | 400x500
+      pivot                 | query   | dataPointClick, dataPointContextMenu                   | yes        | yes       | yes        | yes           | -         | yes          | yes        | 400x500
       text                  | none    | widgetClick                                            | -          | -         | yes        | -             | -         | -            | -          | 400x400
       narrative             | none    | -                                                      | -          | -         | -          | yes           | -         | yes          | yes        | 400x400
       filter                | members | -                                                      | -          | -         | -          | yes           | -         | yes          | yes        | 400x400

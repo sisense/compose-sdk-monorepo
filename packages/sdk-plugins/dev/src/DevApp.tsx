@@ -1,5 +1,5 @@
 import type { FunctionComponent } from 'react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import {
   type CustomVisualizationProps,
@@ -50,10 +50,15 @@ interface PluginPreviewProps {
 
 const PluginPreview = ({ plugin, devPreviewProps }: PluginPreviewProps) => {
   const [styleOptions, setStyleOptions] = useState(devPreviewProps.styleOptions);
+  const [prevPreviewStyleOptions, setPrevPreviewStyleOptions] = useState(
+    devPreviewProps.styleOptions,
+  );
 
-  useEffect(() => {
+  // Reset the edited style options when the preview props bring new ones
+  if (prevPreviewStyleOptions !== devPreviewProps.styleOptions) {
+    setPrevPreviewStyleOptions(devPreviewProps.styleOptions);
     setStyleOptions(devPreviewProps.styleOptions);
-  }, [devPreviewProps.styleOptions]);
+  }
 
   const customWidget = plugin.customWidget;
 

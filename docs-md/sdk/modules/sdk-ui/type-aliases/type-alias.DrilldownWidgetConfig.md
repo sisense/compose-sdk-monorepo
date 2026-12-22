@@ -22,7 +22,7 @@ React component to be rendered as breadcrumbs.
 
 ### `contextMenuComponent`
 
-**contextMenuComponent**?: (`contextMenuProps`) => `JSX.Element`
+**contextMenuComponent**?: (`contextMenuProps`) => `ReactElement`\< `any`, `any` \>
 
 React component to be rendered as context menu.
 
@@ -36,7 +36,7 @@ React component to be rendered as context menu.
 
 #### Returns
 
-`JSX.Element`
+`ReactElement`\< `any`, `any` \>
 
 ***
 

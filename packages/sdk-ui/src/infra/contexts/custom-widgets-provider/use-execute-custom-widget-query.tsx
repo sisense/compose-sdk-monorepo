@@ -15,6 +15,7 @@ import type { GenericDataOptions } from '@/types';
 
 import { withTracking } from '../../decorators/hook-decorators';
 import { formatDataSet } from '../../formatting';
+import type { CustomWidgetComponent } from './types';
 
 /**
  * State of a query execution retrieving data of a custom widget.
@@ -58,6 +59,8 @@ export interface ExecuteCustomWidgetQueryParams
  * });
  * ```
  *
+ * @param dataOptions - The data options to convert.
+ * @returns The attributes (`dimensions`) and measures (`measures`) found in the data options.
  * @group Dashboards
  * @public
  */
@@ -88,18 +91,15 @@ export function extractDimensionsAndMeasures(dataOptions: GenericDataOptions) {
 /**
  * {@link useExecuteCustomWidgetQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
+ * @param params - The data source, data options, filters and other query parameters.
+ * @returns The query state, with the data formatted by the data options.
  * @internal
  */
-export function useExecuteCustomWidgetQueryInternal({
-  dataSource,
-  dataOptions,
-  filters,
-  highlights,
-  count,
-  offset,
-  ungroup,
-  onBeforeQuery,
-}: ExecuteCustomWidgetQueryParams): CustomWidgetQueryState {
+export function useExecuteCustomWidgetQueryInternal(
+  params: ExecuteCustomWidgetQueryParams,
+): CustomWidgetQueryState {
+  const { dataSource, dataOptions, filters, highlights, count, offset, ungroup, onBeforeQuery } =
+    params;
   const appSettings = useAppSettings();
   const { dimensions, measures } = extractDimensionsAndMeasures(dataOptions);
   const {

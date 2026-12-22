@@ -7,7 +7,7 @@ import {
 /**
  * Converts query params to CSDK code.
  *
- * @param queryParams - The query params.
+ * @param executeQueryCodeParams - The query params and the UI framework.
  * @returns CSDK code string.
  */
 export const toExecuteQueryCode = (executeQueryCodeParams: ExecuteQueryCodeParams): string => {

@@ -1,5 +1,48 @@
 # Changelog
 
+## [2.43.0] - 2026-12-22
+
+### Added
+- Add `starterPrompts` option to `AssistantConfig` to show your own starter prompts on the `Assistant` welcome screen (beta)
+- Support cross-filtering from `KpiChart` sparkline points in dashboards
+- Support Jump to Dashboard from `KpiChart` sparkline points, filtering the target dashboard by the clicked point
+- Add `fontFamily`, `fontSize`, `textColor`, `tableBackgroundColor`, `alternatingRowsFillColor` and `alternatingColumnsFillColor` style options to `PivotTable`
+- Support calculated measures in `filterFactory.measureTopRanking` and `filterFactory.measureBottomRanking`
+- Add an on/off switch to each filter of `FilterWidget` in dashboards (internal testing)
+- Add locking of filters from the `FilterWidget` menu, with locked filters shown as read-only (internal testing)
+
+### Changed
+- Change KPI widgets in dashboards to highlight members selected on their category instead of being filtered by them
+- Change `widgetModelTranslator.toChartProps` and `toChartWidgetProps` to throw an error for widgets without a chart type
+- Filter fixes:
+  - Fix numeric levels of `CascadingFilterTile` showing as unsupported filters
+  - Fix `FilterTile` failing on measure filters, which are now shown as unsupported
+  - Fix `MemberFilterTile` not showing the background filter icon
+  - Fix pivot header highlighting failing or matching wrong members for text filters with special characters such as `.` or `(`
+- `PivotTable` fixes:
+  - Fix pivot tables loading forever when the connection drops during a query
+  - Fix sorting of calculated dimensions that have no data type
+  - Fix the rows per page selector disappearing after picking more rows than the pivot has
+  - Fix the scrollbar covering the resize handle and sort button of the last column
+  - Fix long words being cut off in fixed-width columns
+  - Fix HTML lists in cells losing their bullets, numbers and indentation
+  - Fix data bars being drawn for zero values and single-row results
+- Fix charts with a continuous date axis showing columns and points under the wrong day, week, hour or minute label
+- Fix `ScattermapChart` tooltip details ignoring the chart filters
+- Fix `displayValue` in `IndicatorChart` click events ignoring the measure's number format
+- Fix data points in chart click events including entries for missing values
+- Fix widgets with shared formulas failing to load by ID outside a dashboard
+- Fix CSV and Excel downloads saving no file when retried after a failed download
+- Fix superseded or canceled chart and table queries continuing to run on the server
+- Improve the error shown when `Table` is given data options without `columns`
+- Fix the `config` input type of the Angular `DrilldownWidgetComponent` rejecting options such as `isBreadcrumbsDetached`
+- Fix default imports of the pre-built translations in the Angular and Vue packages
+- Fix TypeScript errors in the SDK typings when `skipLibCheck` is off
+- Change `FilterWidget` to label each filter with its attribute name instead of using it as the widget title (internal testing)
+- Improve formula editor with `ISNULL`, `ISNOTNULL`, `BETWEEN` and `COALESCE` functions in calculated dimensions (internal testing)
+- Fix formula editor showing source names instead of display names in reopened shared formulas (internal testing)
+
+
 ## [2.42.0] - 2026-12-08
 
 ### Added

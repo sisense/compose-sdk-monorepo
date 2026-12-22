@@ -25,12 +25,12 @@ const mockIsDimensionalLevelAttribute = vi.fn();
 const mockCreateLevelAttribute = vi.fn();
 
 vi.mock('@/domains/visualizations/core/chart-data-options/utils', async () => {
-  const actual = (await vi.importActual(
-    '@/domains/visualizations/core/chart-data-options/utils',
-  )) as any;
+  const actual = await vi.importActual<
+    typeof import('@/domains/visualizations/core/chart-data-options/utils')
+  >('@/domains/visualizations/core/chart-data-options/utils');
   return {
     ...actual,
-    normalizeColumn: (...args: any[]) => {
+    normalizeColumn: (...args: Parameters<typeof actual.normalizeColumn>) => {
       // Use the mock only if it has been configured, otherwise use actual
       return mockNormalizeColumn.getMockImplementation()
         ? mockNormalizeColumn(...args)
@@ -40,10 +40,12 @@ vi.mock('@/domains/visualizations/core/chart-data-options/utils', async () => {
 });
 
 vi.mock('@sisense/sdk-data', async () => {
-  const actual = (await vi.importActual('@sisense/sdk-data')) as any;
+  const actual = await vi.importActual<typeof import('@sisense/sdk-data')>('@sisense/sdk-data');
   return {
     ...actual,
-    isDimensionalLevelAttribute: (...args: any[]) => {
+    isDimensionalLevelAttribute: (
+      ...args: Parameters<typeof actual.isDimensionalLevelAttribute>
+    ) => {
       return mockIsDimensionalLevelAttribute.getMockImplementation()
         ? mockIsDimensionalLevelAttribute(...args)
         : actual.isDimensionalLevelAttribute(...args);
@@ -52,10 +54,12 @@ vi.mock('@sisense/sdk-data', async () => {
 });
 
 vi.mock('@/shared/utils/create-level-attribute.js', async () => {
-  const actual = (await vi.importActual('@/shared/utils/create-level-attribute.js')) as any;
+  const actual = await vi.importActual<typeof import('@/shared/utils/create-level-attribute.js')>(
+    '@/shared/utils/create-level-attribute.js',
+  );
   return {
     ...actual,
-    createLevelAttribute: (...args: any[]) => {
+    createLevelAttribute: (...args: Parameters<typeof actual.createLevelAttribute>) => {
       return mockCreateLevelAttribute.getMockImplementation()
         ? mockCreateLevelAttribute(...args)
         : actual.createLevelAttribute(...args);

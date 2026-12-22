@@ -10,11 +10,13 @@ Utility function for converting data options to parameters for executing a query
 
 ## Parameters
 
-| Parameter | Type |
-| :------ | :------ |
-| `dataOptions` | [`GenericDataOptions`](../type-aliases/type-alias.GenericDataOptions.md) |
+| Parameter | Type | Description |
+| :------ | :------ | :------ |
+| `dataOptions` | [`GenericDataOptions`](../type-aliases/type-alias.GenericDataOptions.md) | The data options to convert. |
 
 ## Returns
+
+The attributes (`dimensions`) and measures (`measures`) found in the data options.
 
 ### `dimensions`
 

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import type { Filter } from '@sisense/sdk-data';
 import { render, waitFor } from '@testing-library/react';
 import { merge as deepMerge } from 'ts-deepmerge';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,7 +102,7 @@ vi.mock('@/common/hooks/use-defaults', () => ({
 }));
 
 describe('JtdDashboard', () => {
-  const mockFilters = [{ attribute: { name: 'test' } }] as any[];
+  const mockFilters = [{ attribute: { name: 'test' } }] as Filter[];
 
   beforeEach(() => {
     vi.clearAllMocks();

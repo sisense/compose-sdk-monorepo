@@ -1,5 +1,5 @@
 /* eslint-disable class-methods-use-this */
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 
 import { DataLoadServiceI, JaqlRequest } from './types.js';
 

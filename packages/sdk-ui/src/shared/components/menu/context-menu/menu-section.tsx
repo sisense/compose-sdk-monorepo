@@ -9,7 +9,14 @@ type MenuSectionProps = {
   children: ReactNode;
 };
 
-export const MenuSection = ({ children }: MenuSectionProps) => {
+/**
+ * Themed context menu section title.
+ *
+ * @param props - The section title content.
+ * @returns The section header element.
+ */
+export const MenuSection = (props: MenuSectionProps) => {
+  const { children } = props;
   const { themeSettings } = useThemeContext();
   return (
     <ListSubheader

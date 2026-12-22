@@ -86,6 +86,12 @@ const EMBEDDED_WIDGETS = [
   { name: 'Line Chart', value: 'line-chart' },
 ];
 
+/** Returns the value, failing the test when it is null or undefined */
+function defined<T>(value: T | null | undefined, what: string): T {
+  if (value == null) throw new Error(`${what} is missing`);
+  return value;
+}
+
 /** Calls the handler with merged defaults so individual tests only override what matters */
 async function callHandler(overrides: Record<string, unknown> = {}) {
   const options = {
@@ -113,11 +119,13 @@ describe('createPluginCommand handler', () => {
     mockedGetTemplatePath.mockImplementation((name: string) => `/dist/templates/${name}`);
 
     // widgets.json for loadEmbeddedWidgets
-    mockedReadFile.mockImplementation(async (filePath: unknown) => {
+    mockedReadFile.mockImplementation((filePath: unknown) => {
       const p = String(filePath);
-      if (p.endsWith('widgets.json')) return JSON.stringify(EMBEDDED_WIDGETS);
-      if (p.endsWith('package.json')) return JSON.stringify({ name: 'tpl', dependencies: {} });
-      return '';
+      if (p.endsWith('widgets.json')) return Promise.resolve(JSON.stringify(EMBEDDED_WIDGETS));
+      if (p.endsWith('package.json')) {
+        return Promise.resolve(JSON.stringify({ name: 'tpl', dependencies: {} }));
+      }
+      return Promise.resolve('');
     });
 
     // writeFile is a no-op
@@ -139,7 +147,7 @@ describe('createPluginCommand handler', () => {
   describe('directory handling', () => {
     it('creates the project directory when it does not exist', async () => {
       // Only the target project path doesn't exist; template directories do
-      mockedDirectoryExists.mockImplementation(async (p: string) => p !== PROJECT_PATH);
+      mockedDirectoryExists.mockImplementation((p: string) => Promise.resolve(p !== PROJECT_PATH));
       await callHandler();
       expect(mockedMkdir).toHaveBeenCalledWith(PROJECT_PATH, { recursive: true });
     });
@@ -215,7 +223,9 @@ describe('createPluginCommand handler', () => {
         (call[0] as Array<{ name: string }>).some((q) => q.name === 'pluginName'),
       );
       expect(namePromptCall).toBeDefined();
-      const question = (namePromptCall![0] as Array<{ default?: string }>)[0];
+      const question = (
+        defined(namePromptCall, 'plugin name prompt call')[0] as Array<{ default?: string }>
+      )[0];
       expect(question.default).toBe('my-custom-plugin');
     });
 
@@ -241,8 +251,11 @@ describe('createPluginCommand handler', () => {
       const templatePromptCall = mockedPrompt.mock.calls.find((call) =>
         (call[0] as Array<{ name: string }>).some((q) => q.name === 'template'),
       );
-      const choices = (templatePromptCall![0] as Array<{ choices: Array<{ name: string }> }>)[0]
-        .choices;
+      const choices = (
+        defined(templatePromptCall, 'template prompt call')[0] as Array<{
+          choices: Array<{ name: string }>;
+        }>
+      )[0].choices;
       expect(choices.map((c) => c.name)).toContain('Empty Project');
     });
   });
@@ -268,7 +281,7 @@ describe('createPluginCommand handler', () => {
         ([config]) => String(config.from) === String(/PLUGIN_NAME/g),
       );
       expect(nameReplacement).toBeDefined();
-      expect(nameReplacement![0].to).toBe(PLUGIN_NAME);
+      expect(defined(nameReplacement, 'PLUGIN_NAME replacement')[0].to).toBe(PLUGIN_NAME);
     });
 
     it('applies PLUGIN_DISPLAY_NAME token replacement to src files', async () => {
@@ -298,7 +311,7 @@ describe('createPluginCommand handler', () => {
           String(config.from) === String(/PLUGIN_NAME/g),
       );
       expect(pkgNameReplacement).toBeDefined();
-      expect(pkgNameReplacement![0].to).toBe('my-plugin');
+      expect(defined(pkgNameReplacement, 'package.json name replacement')[0].to).toBe('my-plugin');
     });
 
     it('strips leading hyphens produced by a leading underscore in the package.json name field', async () => {
@@ -310,7 +323,7 @@ describe('createPluginCommand handler', () => {
           String(config.from) === String(/PLUGIN_NAME/g),
       );
       expect(pkgNameReplacement).toBeDefined();
-      expect(pkgNameReplacement![0].to).toBe('foo');
+      expect(defined(pkgNameReplacement, 'package.json name replacement')[0].to).toBe('foo');
     });
 
     it('ensures the src directory exists before copying', async () => {
@@ -364,8 +377,11 @@ describe('createPluginCommand handler', () => {
         (call[0] as Array<{ name: string }>).some((q) => q.name === 'template'),
       );
       expect(templatePromptCall).toBeDefined();
-      const choices = (templatePromptCall![0] as Array<{ choices: Array<{ value: string }> }>)[0]
-        .choices;
+      const choices = (
+        defined(templatePromptCall, 'template prompt call')[0] as Array<{
+          choices: Array<{ value: string }>;
+        }>
+      )[0].choices;
       const values = choices.map((c) => c.value);
 
       expect(values.filter((v) => v === 'empty')).toHaveLength(1); // no duplicate
@@ -410,13 +426,13 @@ describe('createPluginCommand handler', () => {
     it('uses name-derived path {cwd}/{name} when --path is not provided', async () => {
       const expectedPath = path.join(process.cwd(), PLUGIN_NAME);
       mockedExistsSync.mockReturnValue(false);
-      mockedDirectoryExists.mockImplementation(async (p: string) => p !== expectedPath);
+      mockedDirectoryExists.mockImplementation((p: string) => Promise.resolve(p !== expectedPath));
       await callHandler({ path: undefined });
       expect(mockedMkdir).toHaveBeenCalledWith(expectedPath, { recursive: true });
     });
 
     it('uses the explicit --path when provided', async () => {
-      mockedDirectoryExists.mockImplementation(async (p: string) => p !== PROJECT_PATH);
+      mockedDirectoryExists.mockImplementation((p: string) => Promise.resolve(p !== PROJECT_PATH));
       await callHandler({ path: PROJECT_PATH });
       expect(mockedMkdir).toHaveBeenCalledWith(PROJECT_PATH, { recursive: true });
     });
@@ -424,7 +440,7 @@ describe('createPluginCommand handler', () => {
     it('treats positional arg as the plugin name, deriving path from it', async () => {
       const expectedPath = path.join(process.cwd(), 'my-custom-name');
       mockedExistsSync.mockReturnValue(false);
-      mockedDirectoryExists.mockImplementation(async (p: string) => p !== expectedPath);
+      mockedDirectoryExists.mockImplementation((p: string) => Promise.resolve(p !== expectedPath));
       // positional [name] maps to options.name in yargs
       await callHandler({ name: 'my-custom-name', path: undefined });
       expect(mockedMkdir).toHaveBeenCalledWith(expectedPath, { recursive: true });
@@ -440,7 +456,9 @@ describe('createPluginCommand handler', () => {
 
   describe('copyRepository error paths', () => {
     it('exits when the repository template directory is not found', async () => {
-      mockedDirectoryExists.mockImplementation(async (p: string) => !p.endsWith('templates/repo'));
+      mockedDirectoryExists.mockImplementation((p: string) =>
+        Promise.resolve(!p.endsWith('templates/repo')),
+      );
       const exitSpy = vi.spyOn(process, 'exit').mockImplementation((_code?: number) => {
         throw new Error(`process.exit(${_code})`);
       });
@@ -463,27 +481,27 @@ describe('createPluginCommand handler', () => {
 
   describe('plugin name validation', () => {
     it('rejects a blank plugin name via the validate function', async () => {
-      mockedPrompt.mockImplementationOnce(async (questions: unknown) => {
+      mockedPrompt.mockImplementationOnce((questions: unknown) => {
         const q = (questions as Array<{ validate?: (v: string) => boolean | string }>)[0];
         expect(q.validate?.('')).toBe('The plugin name cannot be blank');
-        return { pluginName: 'valid-name' };
+        return Promise.resolve({ pluginName: 'valid-name' });
       });
       await callHandler({ name: undefined });
     });
 
     it('rejects plugin names with invalid characters', async () => {
-      mockedPrompt.mockImplementationOnce(async (questions: unknown) => {
+      mockedPrompt.mockImplementationOnce((questions: unknown) => {
         const q = (questions as Array<{ validate?: (v: string) => boolean | string }>)[0];
         expect(q.validate?.('invalid name!')).toBe(
           'The plugin name can only contain letters, numbers, hyphens, and underscores',
         );
-        return { pluginName: 'valid-name' };
+        return Promise.resolve({ pluginName: 'valid-name' });
       });
       await callHandler({ name: undefined });
     });
 
     it('rejects punctuation-only names that normalize to an empty npm package name', async () => {
-      mockedPrompt.mockImplementationOnce(async (questions: unknown) => {
+      mockedPrompt.mockImplementationOnce((questions: unknown) => {
         const q = (questions as Array<{ validate?: (v: string) => boolean | string }>)[0];
         expect(q.validate?.('---')).toBe(
           'The plugin name can only contain letters, numbers, hyphens, and underscores',
@@ -491,16 +509,16 @@ describe('createPluginCommand handler', () => {
         expect(q.validate?.('___')).toBe(
           'The plugin name can only contain letters, numbers, hyphens, and underscores',
         );
-        return { pluginName: 'valid-name' };
+        return Promise.resolve({ pluginName: 'valid-name' });
       });
       await callHandler({ name: undefined });
     });
 
     it('accepts a valid plugin name', async () => {
-      mockedPrompt.mockImplementationOnce(async (questions: unknown) => {
+      mockedPrompt.mockImplementationOnce((questions: unknown) => {
         const q = (questions as Array<{ validate?: (v: string) => boolean | string }>)[0];
         expect(q.validate?.('my-plugin')).toBe(true);
-        return { pluginName: 'my-plugin' };
+        return Promise.resolve({ pluginName: 'my-plugin' });
       });
       await callHandler({ name: undefined });
     });
@@ -511,12 +529,12 @@ describe('createPluginCommand handler', () => {
         .mockReturnValueOnce(true) // findAvailableName: my-custom-plugin exists → try next
         .mockReturnValueOnce(false) // findAvailableName: my-custom-plugin2 is free → use as default
         .mockReturnValueOnce(true); // validate('my-custom-plugin'): folder exists → show warning
-      mockedPrompt.mockImplementationOnce(async (questions: unknown) => {
+      mockedPrompt.mockImplementationOnce((questions: unknown) => {
         const q = (questions as Array<{ validate?: (v: string) => boolean | string }>)[0];
         const result = q.validate?.('my-custom-plugin');
         expect(typeof result).toBe('string');
         expect(result).toContain('already exists');
-        return { pluginName: 'my-custom-plugin2' };
+        return Promise.resolve({ pluginName: 'my-custom-plugin2' });
       });
       await callHandler({ name: undefined, path: undefined });
     });
@@ -542,7 +560,10 @@ describe('createPluginCommand handler', () => {
           tree: [{ type: 'blob', path: `${TREE_PREFIX}index.tsx` }],
         },
       });
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, text: async () => '// code' }));
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: true, text: () => Promise.resolve('// code') }),
+      );
     });
 
     afterEach(() => {

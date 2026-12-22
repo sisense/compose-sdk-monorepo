@@ -5,6 +5,7 @@ import type {
 } from '@/infra/api/narrative/narrative-api-types.js';
 import type { ExpandedQueryModel } from '@/modules/analytics-composer';
 
+/** The data model a chat is about. */
 export interface ChatContext {
   /** Identity name of the data model, used for chats and queries. */
   title: string;
@@ -13,14 +14,17 @@ export interface ChatContext {
   displayName?: string | null;
 }
 
+/** Extra context of a chat, such as the dashboard it was opened from. */
 export interface ChatContextDetails {
   dashboardId?: string;
 }
+/** An assistant message with a text answer. */
 export interface TextMessage {
   role: 'assistant';
   content: string; // stringified json { answer: string }
   type: 'text';
 }
+/** An assistant message with an NLQ result. */
 export interface NlqMessage {
   role: 'assistant';
   content: string; // stringified json
@@ -30,8 +34,10 @@ interface RegularMessage {
   role: 'user' | 'assistant';
   content: string;
 }
+/** A message in a chat history. */
 export type ChatMessage = RegularMessage | NlqMessage | TextMessage;
 
+/** A chat session and its history. */
 export interface Chat {
   chatId: string;
   contextId: string;
@@ -42,8 +48,10 @@ export interface Chat {
   userId: string;
   chatHistory: ChatMessage[];
 }
+/** A chat session without its history. */
 export type ChatWithoutHistory = Omit<Chat, 'chatHistory'>;
 
+/** The body of a request that sends a message to a chat. */
 export interface ChatRequest {
   text?: string;
   timezone?: string;
@@ -95,13 +103,16 @@ export interface NlqResponseData extends ExpandedQueryModel {
    */
   timestamp?: string;
 }
+/** A chat response that carries an NLQ result. */
 export interface NlqResponse {
   data: NlqResponseData;
   timestamp: string;
   responseType: 'nlq';
 }
+/** A chat response: an NLQ result, a text answer or an error. */
 export type ChatResponse = NlqResponse | TextResponse | ErrorResponse;
 
+/** Options of a query recommendations request. */
 export interface QueryRecommendationConfig {
   numOfRecommendations: number;
   userPrompt?: string;
@@ -134,17 +145,20 @@ export const NLQ_RESULT_CHART_TYPES = [
   'bar',
 ] as const;
 /**
- * NLQ result chart types @expandType
+ * NLQ result chart types.
  *
+ * @expandType
  * @public
  */
 export type NlqResultChartType = (typeof NLQ_RESULT_CHART_TYPES)[number];
+/** The body of a request that gets an NLQ result. */
 export interface GetNlqResultRequest {
   text: string;
   timezone?: string;
   chartTypes: NlqResultChartType[];
 }
 
+/** The body of a request that sends feedback on an AI response. */
 export type SendFeedbackRequest = SendAiFeedbackRequest;
 
 /**

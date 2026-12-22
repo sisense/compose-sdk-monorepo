@@ -7,10 +7,12 @@ import { DateFilter } from './date-filter.js';
 
 describe('DateFilter Component', () => {
   const mockOnChange = vi.fn();
+  const fromDate = '2022-01-01';
+  const toDate = '2022-01-15';
 
   const defaultProps: DateRangeFilterProps = {
     onChange: mockOnChange,
-    value: { from: '2022-01-01', to: '2022-01-15' },
+    value: { from: fromDate, to: toDate },
     limit: { minDate: '2021-12-01', maxDate: '2022-02-28' },
     isDependent: false,
   };
@@ -44,10 +46,27 @@ describe('DateFilter Component', () => {
     await waitFor(() => expect(screen.getByText('Jan 2022')).toBeInTheDocument());
   });
 
+  it('should open the date range selector popover under the filter fields', async () => {
+    const { user } = setup(<DateFilter {...defaultProps} />);
+    const filterContainer = screen.getByLabelText('date range filter');
+    vi.spyOn(filterContainer, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ x: 200, y: 100, width: 100, height: 20 }),
+    );
+
+    await user.click(screen.getByText(fromDate));
+
+    // Bottom-center of the fields: an unanchored popover would sit at the viewport margin instead.
+    await waitFor(() => {
+      const paper = document.querySelector<HTMLElement>('.MuiPopover-paper');
+      expect(paper?.style.top).toBe('120px');
+      expect(paper?.style.left).toBe('250px');
+    });
+  });
+
   it('should call "onChange" callback with updated date', async () => {
     const { user } = setup(<DateFilter {...defaultProps} />);
-    const fromButton = screen.getByText(defaultProps.value.from!);
-    const toButton = screen.getByText(defaultProps.value.to!);
+    const fromButton = screen.getByText(fromDate);
+    const toButton = screen.getByText(toDate);
 
     await user.click(fromButton);
 
@@ -72,7 +91,7 @@ describe('DateFilter Component', () => {
 
   it('should change current calendar year/month', async () => {
     const { user } = setup(<DateFilter {...defaultProps} />);
-    const fromButton = screen.getByText(defaultProps.value.from!);
+    const fromButton = screen.getByText(fromDate);
 
     await user.click(fromButton);
 

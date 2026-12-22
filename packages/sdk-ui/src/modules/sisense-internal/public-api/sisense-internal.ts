@@ -84,6 +84,13 @@ export type {
   VisualizationSkeletonVariant,
   WidgetMetadata,
 } from '@/domains/widgets/widget-metadata/types';
+// The data options keys of a widget type, projected from its metadata (React-free)
+export { dataOptionsKeysOf } from '@/domains/widgets/widget-metadata/data-options-keys';
+export type {
+  DataOptionsKey,
+  DataOptionsKeyCardinality,
+  DataOptionsKeyKind,
+} from '@/domains/widgets/widget-metadata/data-options-keys';
 
 // The registered widget types — the React twin of `getWidgetMetadata`, for a host that needs every
 // widget type the app can render, plugins included. Registration stays with `useCustomWidgets`.
@@ -127,6 +134,17 @@ export type {
 export { useAppSettings } from '@/shared/hooks/use-app-settings';
 export { useHttpClient } from '@/shared/hooks/use-http-client';
 export type { AiFeatureFlags, AppSettings } from '@/infra/app/settings/settings';
+
+// Mark every request of a subtree with telemetry headers (e.g. requests made by an assistant).
+export {
+  RequestHeadersProvider,
+  type RequestHeadersProviderProps,
+} from '@/infra/contexts/sisense-context/request-headers-provider';
+
+// One connection shared by every SisenseContextProvider of the page, through its `client` prop.
+export { createSisenseClient } from '@/infra/client/create-sisense-client';
+export type { SisenseClient, SisenseClientOptions } from '@/infra/client/types';
+export type { GlobalsObject } from '@/infra/app/settings/types';
 
 // QuotaNotification component and hooks
 export { QuotaNotification } from '@/shared/components/quota-notification/quota-notification.js';
@@ -173,6 +191,12 @@ export type {
 export type { NlqChartWidgetStyleOptions } from '@/types';
 export { isChartWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 export { isPivotTableWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
+// The pivot cell transforms, global styles and cell events of a host's widget scripts.
+export type {
+  PivotScriptCellEvent,
+  PivotScriptCellEventHandler,
+  PivotScripts,
+} from '@/domains/visualizations/components/pivot-table/pivot-scripts.js';
 export { isCustomWidgetProps } from '@/domains/widgets/components/widget-by-id/utils';
 // Read by the Fusion Embed code popup from the host's runtime bundle.
 export { getChartType } from '@/domains/widgets/components/widget-by-id/utils.js';

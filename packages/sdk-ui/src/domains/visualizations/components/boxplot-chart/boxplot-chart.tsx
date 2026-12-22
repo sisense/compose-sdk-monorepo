@@ -1,8 +1,8 @@
+import { BoxplotChartBody } from '@/domains/widgets/built-in-widgets/boxplot/definition';
 import { boxplot as boxplotManifest } from '@/domains/widgets/built-in-widgets/boxplot/manifest';
 
 import { asSisenseComponent } from '../../../../infra/decorators/component-decorators/as-sisense-component';
 import type { BoxplotChartProps } from '../../../../props';
-import { Chart } from '../chart';
 import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -44,5 +44,5 @@ export const BoxplotChart = asSisenseComponent({
   loadingSkeleton: boxplotManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: BoxplotChartProps) => {
-  return <Chart {...props} chartType="boxplot" />;
+  return <BoxplotChartBody {...props} />;
 });

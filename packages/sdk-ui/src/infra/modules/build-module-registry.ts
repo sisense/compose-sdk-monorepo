@@ -31,6 +31,9 @@ const registryKey = (moduleName: string, fieldName: string): string => `${module
  * Creates a fresh registry for every API field across the resolved modules.
  * Each `createRegistry` is invoked exactly once, so each `ModuleProvider`
  * instance owns isolated state.
+ *
+ * @param resolvedModules - The resolved modules.
+ * @returns The registries keyed by `moduleName.fieldName`.
  */
 const createModulesApiRegistry = (
   resolvedModules: ReadonlyArray<ResolvedModule>,
@@ -53,6 +56,11 @@ const createModulesApiRegistry = (
 /**
  * Routes a single `(target, contribution)` pair from one module's integrations
  * into the matching target API fields, invoking `register` for each field.
+ *
+ * @param fromModule - The contributing module.
+ * @param target - The module whose API fields receive the contribution.
+ * @param contribution - The contributed values, keyed by API field name.
+ * @param registries - The registries keyed by `moduleName.fieldName`.
  */
 const applyContributionToTarget = (
   fromModule: Module,
@@ -74,6 +82,9 @@ const applyContributionToTarget = (
  * Applies each module's integrations against the resolved graph in topological
  * order — producers receive their contributions before any consumer below them
  * is initialised.
+ *
+ * @param resolved - The resolved modules, in topological order.
+ * @param registries - The registries keyed by `moduleName.fieldName`.
  */
 const applyIntegrations = (
   resolved: ReadonlyArray<ResolvedModule>,
@@ -111,6 +122,9 @@ const applyIntegrations = (
  * - Builds and validates the module graph (`buildModuleGraph`).
  * - Creates a fresh registry per API field via `ApiField.createRegistry`.
  * - Applies every contribution in topological order via `ApiField.register`.
+ *
+ * @param modules - The user-provided modules.
+ * @returns The modules in topological order and their API registry.
  */
 export const buildModuleRegistry = (modules: ReadonlyArray<Module> = []): ModulesRegistry => {
   const resolvedModules = buildModuleGraph([CoreModule, ...modules]);

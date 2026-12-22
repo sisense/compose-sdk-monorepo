@@ -5,6 +5,7 @@ import { TreeServiceI } from '@sisense/sdk-pivot-query-client';
 
 import { TableSize } from '../../sizing/index.js';
 import { Styles } from '../../utils/types.js';
+import type { PivotHeaderFilterOptions } from '../Pivot/HeaderFilterButton.js';
 import { AnchorCell } from './AnchorCell.js';
 import { COLGROUP, COLUMN, ROW, TABLE, TBODY } from './classes.js';
 import { SizeMap } from './types.js';
@@ -36,8 +37,14 @@ type Props = {
   columnsTreeService?: TreeServiceI;
   cornerTreeService?: TreeServiceI;
   cellRenderer: (props: CellRenderProps) => React.ReactElement | null;
+  /** Whether cell HTML is sanitized (see PivotCell): a change re-renders the cells. */
+  sanitizeHtml?: boolean;
   onGridUpdated?: () => void;
   isMobile?: boolean;
+  /** Sanitizes cell HTML (see PivotCell): a new function re-renders the cells. */
+  htmlSanitizer?: (html: string) => string;
+  /** Header filtering (see PivotCell): a new value re-renders the cells. */
+  headerFilter?: PivotHeaderFilterOptions;
 };
 
 type State = {};

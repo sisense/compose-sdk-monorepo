@@ -27,6 +27,9 @@ import {
   NarrativeTopSlotShell,
 } from './narrative-top-slot-shell.js';
 
+/**
+ * Props of {@link WidgetNarrativeInteractive}.
+ */
 export type WidgetNarrativeInteractiveProps = {
   text: string;
   isError?: boolean;
@@ -59,8 +62,14 @@ const FeedbackColumn = styled.div<Themable>`
   row-gap: ${({ theme }) => theme.aiChat.body.gapBetweenMessages};
 `;
 
-/** Sparkle AI icon rendered next to every narrative. */
-export function NarrativeAiIcon({ theme }: Themable) {
+/**
+ * Sparkle AI icon rendered next to every narrative.
+ *
+ * @param props - The theme settings, whose brand color fills the icon.
+ * @returns The AI icon.
+ */
+export function NarrativeAiIcon(props: Themable) {
+  const { theme } = props;
   const iconColor = theme.general.brandColor;
 
   return (
@@ -160,11 +169,14 @@ function NarrativeFeedbackRow({
   themeSettings: Themable['theme'];
 }) {
   const [selection, setSelection] = useState<FeedbackSelection>(null);
+  const [selectionTargetKey, setSelectionTargetKey] = useState(narrativeTargetKey);
   const { t } = useTranslation();
 
-  useEffect(() => {
+  // A new narrative clears the rating given to the previous one.
+  if (selectionTargetKey !== narrativeTargetKey) {
+    setSelectionTargetKey(narrativeTargetKey);
     setSelection(null);
-  }, [narrativeTargetKey]);
+  }
 
   const onClick = useCallback(
     (type: 'up' | 'down') => {
@@ -285,17 +297,22 @@ function NarrativeFeedbackShell({
 
 /**
  * Chart-area narrative text with optional thumbs feedback; mirrors legacy ChartInsights without `modules/ai`.
+ *
+ * @param props - The narrative text, its loading and error states, the narrative request the
+ *   feedback refers to, and the collapsible's height limits and callback.
+ * @returns The narrative row with the AI icon, the collapsible text and the feedback buttons.
  */
-export function WidgetNarrativeInteractive({
-  text,
-  isError,
-  isLoading,
-  narrativeRequest,
-  onCollapsedChange,
-  constrainedHeightPx,
-  maxConstrainedHeightPx,
-  noCollapse,
-}: WidgetNarrativeInteractiveProps) {
+export function WidgetNarrativeInteractive(props: WidgetNarrativeInteractiveProps) {
+  const {
+    text,
+    isError,
+    isLoading,
+    narrativeRequest,
+    onCollapsedChange,
+    constrainedHeightPx,
+    maxConstrainedHeightPx,
+    noCollapse,
+  } = props;
   const { themeSettings } = useThemeContext();
 
   return (

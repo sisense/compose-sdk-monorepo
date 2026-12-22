@@ -81,7 +81,8 @@ export function generateContinuousMonthLabels(
       (index + initialOffset) / CALENDAR_HEATMAP_DEFAULTS.DAYS_IN_WEEK,
     );
 
-    if (!monthsMap.has(monthKey)) {
+    const monthData = monthsMap.get(monthKey);
+    if (!monthData) {
       monthsMap.set(monthKey, {
         firstDate: date,
         lastDate: date,
@@ -89,7 +90,6 @@ export function generateContinuousMonthLabels(
         lastColumn: columnPosition,
       });
     } else {
-      const monthData = monthsMap.get(monthKey)!;
       monthData.lastDate = date;
       monthData.lastColumn = columnPosition;
     }
@@ -105,7 +105,7 @@ export function generateContinuousMonthLabels(
   const categories: string[] = new Array(totalColumns).fill('');
 
   // Calculate label positions for each month
-  Array.from(monthsMap.entries()).forEach(([monthKey, monthData]) => {
+  Array.from(monthsMap.values()).forEach((monthData) => {
     const { firstDate, firstColumn, lastColumn } = monthData;
     const availableWidth = (lastColumn - firstColumn) * cellSize;
 

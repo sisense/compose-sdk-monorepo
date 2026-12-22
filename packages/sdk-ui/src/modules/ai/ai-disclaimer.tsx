@@ -20,7 +20,19 @@ const AiDisclaimerContainer = styled.div<Themable>`
   color: ${({ theme }) => theme.aiChat.secondaryTextColor};
 `;
 
-export default function AiDisclaimer({ theme }: { theme: CompleteThemeSettingsInternal }) {
+type AiDisclaimerProps = {
+  /** Theme settings that color the disclaimer text. */
+  theme: CompleteThemeSettingsInternal;
+};
+
+/**
+ * Disclaimer under the chat input saying that the answers are AI-generated and asking the user to rate them.
+ *
+ * @param props - {@link AiDisclaimerProps}.
+ * @returns The disclaimer text.
+ */
+export default function AiDisclaimer(props: AiDisclaimerProps) {
+  const { theme } = props;
   const { t } = useTranslation();
 
   return (

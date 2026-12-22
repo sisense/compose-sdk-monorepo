@@ -18,7 +18,6 @@
  *
  *   plugins: [{ ...csdkEnvSwitcher(), apply: 'serve' }, ...],
  */
-
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,16 +30,39 @@ const dir = dirname(fileURLToPath(import.meta.url));
  * @returns {import('vite').Plugin}
  */
 export function csdkEnvSwitcher() {
-  const script = readFileSync(resolve(dir, 'env-switcher.js'), 'utf8');
+  const file = resolve(dir, 'env-switcher.js');
   let viteEnv = {};
   return {
     name: 'csdk-env-switcher',
     configResolved(config) {
       viteEnv = config.env;
     },
+    // Dev server: env-switcher.js is not a module, so Vite would not reload the page when it changes.
+    configureServer(server) {
+      server.watcher.add(file);
+      server.watcher.on('change', (changed) => {
+        if (changed === file) server.ws.send({ type: 'full-reload' });
+      });
+    },
     transformIndexHtml: () => {
       if (viteEnv.VITE_APP_DISABLE_DEMO_BAR === 'true') return [];
-      return [{ tag: 'script', attrs: {}, children: script, injectTo: 'body' }];
+      // The built-in env, so the widget can check and refresh its token. The token is in the bundle already.
+      const defaultEnv = JSON.stringify({
+        url: viteEnv.VITE_APP_SISENSE_URL || '',
+        token: viteEnv.VITE_APP_SISENSE_TOKEN || '',
+      }).replace(/</g, '\\u003c');
+      return [
+        {
+          tag: 'script',
+          attrs: {},
+          // Read on every request, so the dev server never serves a stale copy.
+          children: `window.__CSDK_DEMO_DEFAULT_ENV__ = ${defaultEnv};\n${readFileSync(
+            file,
+            'utf8',
+          )}`,
+          injectTo: 'body',
+        },
+      ];
     },
   };
 }

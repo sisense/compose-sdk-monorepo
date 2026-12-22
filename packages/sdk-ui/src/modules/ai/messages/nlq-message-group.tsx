@@ -28,8 +28,13 @@ interface NlqMessageGroupProps {
 
 /**
  * Renders a NLQ response as a series of chat messages/buttons.
+ *
+ * @param props - The NLQ response, and whether its feedback buttons always show rather than only
+ *   on hover.
+ * @returns The NLQ message group element.
  */
-export default function NlqMessageGroup({ data, alwaysShowFeedback }: NlqMessageGroupProps) {
+export default function NlqMessageGroup(props: NlqMessageGroupProps) {
+  const { data, alwaysShowFeedback } = props;
   const { chatMode = 'analyze', enableInsights } = useChatConfig();
   const { themeSettings } = useThemeContext();
 

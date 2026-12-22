@@ -21,6 +21,7 @@ import {
   isFunnelReversed,
   MAX_FUNNEL_WIDTH,
 } from './funnel-plot-options.js';
+import type { HighchartsDataPointContext } from './tooltip-utils.js';
 
 describe('getFunnelPlotOptions', () => {
   it('should return the plotOptions with a formatter', () => {
@@ -101,10 +102,13 @@ describe('getFunnelPlotOptions', () => {
         { y: [measureWithoutConfig], breakBy: [] },
         false,
       );
-      const formatter = (
-        options.funnel as any
-      ) /* PlotOptions.funnel.dataLabels.formatter is not typed */.dataLabels.formatter;
-      const result = formatter.call({ y: 54321, point: { name: '' }, series: { name: 'Revenue' } });
+      const formatter = options.funnel?.dataLabels.formatter;
+      if (!formatter) throw new Error('funnel dataLabels formatter is missing');
+      const result = formatter.call({
+        y: 54321,
+        point: { name: '' },
+        series: { name: 'Revenue' },
+      } as HighchartsDataPointContext);
       expect(result).toContain('54321');
       expect(result).not.toContain('54.32K');
     });
@@ -119,11 +123,14 @@ describe('getFunnelPlotOptions', () => {
         { y: [measureWithConfig], breakBy: [] },
         false,
       );
-      const formatter = (
-        options.funnel as any
-      ) /* PlotOptions.funnel.dataLabels.formatter is not typed */.dataLabels.formatter;
+      const formatter = options.funnel?.dataLabels.formatter;
+      if (!formatter) throw new Error('funnel dataLabels formatter is missing');
       // 42 * 100 = 4,200% — confirms formatting was applied, not raw String(42)
-      const result = formatter.call({ y: 42, point: { name: '' }, series: { name: 'Revenue' } });
+      const result = formatter.call({
+        y: 42,
+        point: { name: '' },
+        series: { name: 'Revenue' },
+      } as HighchartsDataPointContext);
       expect(result).toContain('4,200%');
     });
   });

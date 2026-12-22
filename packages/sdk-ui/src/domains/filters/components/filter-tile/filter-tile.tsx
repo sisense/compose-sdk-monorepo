@@ -3,7 +3,6 @@ import {
   isCascadingFilter,
   isCustomFilter,
   isDateRangeFilter,
-  isMeasureFilter,
   isMembersFilter,
   isNumericFilter,
   isRankingFilter,
@@ -60,23 +59,26 @@ export interface FilterTileProps {
 /**
  * Facade component that renders a filter tile based on filter type.
  *
+ * @param props - Filter tile props.
+ * @returns The filter tile that matches the filter's type, or an unsupported-filter tile.
  * @group Filter Tiles
  * @shortDescription Facade component rendering a filter tile based on filter type
  * @public
  */
-export const FilterTile: React.FC<FilterTileProps> = ({
-  filter,
-  onChange,
-  onDelete,
-  onEdit,
-  defaultDataSource,
-  config,
-  renderHeaderTitle,
-  linked,
-}: FilterTileProps) => {
+export const FilterTile: React.FC<FilterTileProps> = (props: FilterTileProps) => {
+  const {
+    filter,
+    onChange,
+    onDelete,
+    onEdit,
+    defaultDataSource,
+    config,
+    renderHeaderTitle,
+    linked,
+  } = props;
   const attribute = filter.attribute;
   const title = attribute.title;
-  const props = {
+  const tileProps = {
     attribute,
     title,
     onChange,
@@ -90,17 +92,17 @@ export const FilterTile: React.FC<FilterTileProps> = ({
   };
   // checking for custom filters first to prevent conversion attempts
   if (isCustomFilter(filter)) {
-    return <CustomFilterTile {...props} filter={filter} />;
+    return <CustomFilterTile {...tileProps} filter={filter} />;
   }
 
   if (isMembersFilter(filter)) {
-    return <MemberFilterTile {...props} filter={filter} />;
+    return <MemberFilterTile {...tileProps} filter={filter} />;
   }
 
   if (isDateRangeFilter(filter)) {
     return (
       <DateRangeFilterTile
-        {...props}
+        {...tileProps}
         filter={filter}
         attribute={attribute as LevelAttribute}
         tiled
@@ -109,20 +111,15 @@ export const FilterTile: React.FC<FilterTileProps> = ({
   }
 
   if (isRelativeDateFilter(filter)) {
-    return <RelativeDateFilterTile {...props} filter={filter} arrangement="vertical" />;
+    return <RelativeDateFilterTile {...tileProps} filter={filter} arrangement="vertical" />;
   }
 
-  if (
-    isMeasureFilter(filter) ||
-    isNumericFilter(filter) ||
-    isTextFilter(filter) ||
-    isRankingFilter(filter)
-  ) {
-    return <CriteriaFilterTile {...props} filter={filter} />;
+  if (isNumericFilter(filter) || isTextFilter(filter) || isRankingFilter(filter)) {
+    return <CriteriaFilterTile {...tileProps} filter={filter} />;
   }
 
   if (isCascadingFilter(filter)) {
-    return <CascadingFilterTile {...props} filter={filter} onChange={onChange} />;
+    return <CascadingFilterTile {...tileProps} filter={filter} onChange={onChange} />;
   }
 
   return (

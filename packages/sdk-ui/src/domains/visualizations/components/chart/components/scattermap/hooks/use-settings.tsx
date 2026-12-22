@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSisenseContext } from '../../../../../../../infra/contexts/sisense-context/sisense-context.js';
 
@@ -16,19 +16,17 @@ export const useGeoSettings = () => {
   const { app } = useSisenseContext();
   const [geoSettings, setGeoSettings] = useState<GeoSettings | null>(null);
 
-  const getSettings = useCallback(async () => {
-    if (!app) return;
-    const settingsResponse = await app.httpClient.get<{ geo: GeoSettings }>(
-      'api/v1/settings/system',
-    );
-    if (!settingsResponse) return;
-
-    setGeoSettings(settingsResponse.geo);
-  }, [setGeoSettings, app]);
-
   useEffect(() => {
-    getSettings();
-  }, [app, getSettings]);
+    if (!app) return;
+    app.httpClient
+      .get<{ geo: GeoSettings }>('api/v1/settings/system')
+      .then((settingsResponse) => {
+        if (settingsResponse) setGeoSettings(settingsResponse.geo);
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to load the geo settings', error);
+      });
+  }, [app]);
 
   return geoSettings;
 };

@@ -5,7 +5,7 @@ import { NOT_AVAILABLE_TEXT } from '@/shared/const';
 
 import { useThemeContext } from '../../../../../../infra/contexts/theme-provider';
 import type { IndicatorDataPointEventHandler } from '../../../../../../props';
-import type { IndicatorDataPoint } from '../../../../../../types';
+import type { IndicatorDataPoint, StyledMeasureColumn } from '../../../../../../types';
 import type {
   ChartDataOptionsInternal,
   IndicatorChartDataOptionsInternal,
@@ -62,15 +62,19 @@ const createIndicatorDataPoint = (
    * screen.
    *
    * @param value - The entry's value.
-   * @param dataOption - The entry's data option, which carries the number format.
+   * @param dataOption - The entry's data option, whose number format is applied.
    * @param text - Text the data already carries for the value.
    * @returns The display value.
    */
-  const createDisplayValue = (value: number | undefined, dataOption: any, text?: string) => {
+  const createDisplayValue = (
+    value: number | undefined,
+    dataOption: StyledMeasureColumn,
+    text?: string,
+  ) => {
     if (value === undefined) return undefined;
     if (!Number.isFinite(value)) return `#${NOT_AVAILABLE_TEXT}`;
     if (text !== undefined) return text;
-    const formatConfig = getCompleteNumberFormatConfig(dataOption);
+    const formatConfig = getCompleteNumberFormatConfig(dataOption.numberFormatConfig);
     return applyFormatPlainText(formatConfig, value);
   };
 

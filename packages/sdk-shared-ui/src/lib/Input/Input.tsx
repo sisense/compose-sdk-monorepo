@@ -1,5 +1,5 @@
 import type { JSX, MouseEventHandler } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import classnames from 'classnames';
 
@@ -20,6 +20,9 @@ export interface InputProps
   placeholder?: string;
   search?: boolean;
   dataTestId?: string;
+  /**
+   * @deprecated Has no effect: the input is always controlled and shows `value`. Use `value`.
+   */
   defaultValue?: string;
   value?: string;
   autoFocus?: boolean;
@@ -64,15 +67,18 @@ const Input = (props: InputProps): JSX.Element => {
     ariaLabel = 'input',
   } = props;
 
-  const [inputValue, setInputValue] = useState(defaultValue || value || '');
+  // `defaultValue` does not seed the internal value: it follows the `value` prop from the start.
+  const [inputValue, setInputValue] = useState(value || '');
+  const [prevValue, setPrevValue] = useState(value);
   const [passwordIsVisible, setPasswordIsVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { name: iconName = '', placement: iconPlacement } = icon || {};
 
-  useEffect(() => {
+  if (prevValue !== value) {
+    setPrevValue(value);
     setInputValue(value || '');
-  }, [value]);
+  }
 
   return (
     <div className={classnames(styles.component, className)}>

@@ -1,9 +1,16 @@
 import { act, useState } from 'react';
 
 import type { Filter, FilterRelations, MembersFilter } from '@sisense/sdk-data';
-import { attributeFactory, filterFactory, MetadataTypes } from '@sisense/sdk-data';
+import {
+  attributeFactory,
+  filterFactory,
+  isIncludeAllMembersFilter,
+  measureFactory,
+  MetadataTypes,
+} from '@sisense/sdk-data';
 import { fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
@@ -30,7 +37,8 @@ import {
   withWidgetRegistry,
 } from '@/infra/plugins/__test-helpers__/widget-abilities-registry';
 import type { DataPointEventHandler, DataPointsEventHandler } from '@/props';
-import type { CartesianChartDataOptions, DataPoint } from '@/types';
+import { getFiltersArray } from '@/shared/utils/filter-relations';
+import type { CartesianChartDataOptions, DataPoint, KpiDataPoint } from '@/types';
 
 import { useCommonFilters } from './use-common-filters.js';
 
@@ -109,26 +117,25 @@ describe('useCommonFilters', () => {
   /**
    * Helper function to get property from widget props
    */
-  const getProperty = (widget: WidgetProps, key: keyof WidgetProps | keyof ChartWidgetProps) => {
+  const getProperty = <K extends keyof ChartWidgetProps>(
+    widget: WidgetProps,
+    key: K,
+  ): ChartWidgetProps[K] => {
     return isTextWidgetProps(widget)
-      ? key === 'dataOptions'
-        ? {}
-        : []
-      : // Dynamic property access across a widget-props union in a test helper; `any` mirrors the
-        // previous (implicit-any) behavior so call sites can spread/index the result freely.
-        (widget as any)[key];
+      ? ((key === 'dataOptions' ? {} : []) as ChartWidgetProps[K])
+      : // Dynamic property access across the widget-props union, read as chart-widget props.
+        (widget as ChartWidgetProps)[key];
   };
 
   /**
    * Helper function to get data point related callback from chart widget props
    */
-  const getChartDataPointHandler = (
+  const getChartDataPointHandler = <H extends DataPointEventHandler | DataPointsEventHandler>(
     widget: WidgetProps,
     key: 'onDataPointClick' | 'onDataPointsSelected',
-  ) => {
-    // Dynamic handler lookup on chart-widget props in a test helper; `any` mirrors the previous
-    // (implicit-any) behavior so the result is assignable to the various handler types.
-    return isChartWidgetProps(widget) ? (widget as any)[key] : undefined;
+  ): H | undefined => {
+    // The chart-widget handler props are unions over chart types; the caller names the one it uses.
+    return isChartWidgetProps(widget) ? (widget[key] as H | undefined) : undefined;
   };
 
   /**
@@ -182,10 +189,10 @@ describe('useCommonFilters', () => {
       const widgetPropsWithTwoCategories = {
         ...widgetPropsMock,
         dataOptions: {
-          ...getProperty(widgetPropsMock, 'dataOptions'),
+          ...(getProperty(widgetPropsMock, 'dataOptions') as CartesianChartDataOptions),
           category: [DM.Commerce.AgeRange, DM.Commerce.Gender],
         },
-      };
+      } as WidgetProps;
       const emptyIncludeAllFilter = filterFactory.members(DM.Commerce.Gender, []);
       const meaningfulFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18']);
       const { result } = renderUseCommonFilters({
@@ -242,6 +249,56 @@ describe('useCommonFilters', () => {
 
       expect(getProperty(connectedWidget, 'highlights')).toEqual([]);
       expect(getProperty(connectedWidget, 'filters')).toEqual([backgroundFilter]);
+    });
+
+    describe('pivot header filters', () => {
+      const ownFilter = filterFactory.members(DM.Commerce.Condition, ['New']);
+      const dashboardFilter = filterFactory.members(DM.Commerce.AgeRange, ['0-18']);
+      const pivotProps = (props: object = {}) =>
+        ({
+          id: 'pivot-1',
+          widgetType: 'pivot',
+          dataOptions: { rows: [DM.Commerce.Condition], values: [] },
+          filters: [ownFilter],
+          ...props,
+        } as WidgetProps);
+      const widgetFiltersOf = (widget: WidgetProps) =>
+        (widget as { widgetFilters?: Filter[] }).widgetFilters;
+      const connect = (props: WidgetProps) =>
+        renderUseCommonFilters({
+          initialFilters: [dashboardFilter],
+        }).result.current.connectToWidgetProps(props, { applyMode: 'filter' });
+
+      it('gives a pivot that allows header filters its own filters as widgetFilters', () => {
+        const connected = connect(pivotProps({ allowHeaderFilters: true }));
+
+        expect(widgetFiltersOf(connected)).toEqual([ownFilter]);
+        expect(getProperty(connected, 'filters')).toEqual([dashboardFilter, ownFilter]);
+      });
+
+      it('keeps the widgetFilters the host passes', () => {
+        const hostFilters = [filterFactory.members(DM.Commerce.Gender, ['Male'])];
+        const connected = connect(
+          pivotProps({ allowHeaderFilters: true, widgetFilters: hostFilters }),
+        );
+
+        expect(widgetFiltersOf(connected)).toEqual(hostFilters);
+      });
+
+      it('turns header filters off on a pivot whose own filters are a relations tree', () => {
+        const relations = filterFactory.logic.or(
+          ownFilter,
+          filterFactory.members(DM.Commerce.Gender, ['Male']),
+        );
+        const connected = connect(pivotProps({ allowHeaderFilters: true, filters: relations }));
+
+        expect((connected as { allowHeaderFilters?: boolean }).allowHeaderFilters).toBe(false);
+        expect(widgetFiltersOf(connected)).toBeUndefined();
+      });
+
+      it('sets no widgetFilters on a pivot without header filters', () => {
+        expect(widgetFiltersOf(connect(pivotProps()))).toBeUndefined();
+      });
     });
 
     it('should connect common filters as filters to widget props', () => {
@@ -319,7 +376,7 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      const onDataPointClickHandler: DataPointEventHandler = getChartDataPointHandler(
+      const onDataPointClickHandler = getChartDataPointHandler<DataPointEventHandler>(
         connectedWidget,
         'onDataPointClick',
       );
@@ -366,7 +423,7 @@ describe('useCommonFilters', () => {
       const connectedWidget = result.current.connectToWidgetProps(widgetPropsMock, {
         shouldAffectFilters: true,
       });
-      const onDataPointClickHandler: DataPointEventHandler = getChartDataPointHandler(
+      const onDataPointClickHandler = getChartDataPointHandler<DataPointEventHandler>(
         connectedWidget,
         'onDataPointClick',
       );
@@ -404,7 +461,7 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      const onDataPointClickHandler: DataPointEventHandler = getChartDataPointHandler(
+      const onDataPointClickHandler = getChartDataPointHandler<DataPointEventHandler>(
         connectedWidget,
         'onDataPointClick',
       );
@@ -451,7 +508,7 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      const onDataPointsSelectedHandler: DataPointsEventHandler = getChartDataPointHandler(
+      const onDataPointsSelectedHandler = getChartDataPointHandler<DataPointsEventHandler>(
         connectedWidget,
         'onDataPointsSelected',
       );
@@ -515,10 +572,10 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      const onDataPointContextMenuHandler: DataPointEventHandler = getProperty(
+      const onDataPointContextMenuHandler = getProperty(
         connectedWidget,
         'onDataPointContextMenu',
-      );
+      ) as DataPointEventHandler | undefined;
 
       expect(onDataPointContextMenuHandler).toBeDefined();
 
@@ -545,12 +602,14 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      expect((getProperty(connectedWidget, 'highlights')[0] as MembersFilter).members).toEqual([
-        '65+',
-      ]);
-      expect((getProperty(connectedWidget, 'highlights')[0] as MembersFilter).config.guid).toEqual(
-        initialFilters[0].config.guid,
-      );
+      expect(
+        (defined(getProperty(connectedWidget, 'highlights'), 'highlights')[0] as MembersFilter)
+          .members,
+      ).toEqual(['65+']);
+      expect(
+        (defined(getProperty(connectedWidget, 'highlights'), 'highlights')[0] as MembersFilter)
+          .config.guid,
+      ).toEqual(initialFilters[0].config.guid);
       expect(getProperty(connectedWidget, 'filters')).toEqual(
         getProperty(connectedWidget, 'filters'),
       );
@@ -699,7 +758,7 @@ describe('useCommonFilters', () => {
         shouldAffectFilters: true,
       });
 
-      const onDataPointClickHandler: DataPointEventHandler = getChartDataPointHandler(
+      const onDataPointClickHandler = getChartDataPointHandler<DataPointEventHandler>(
         connectedWidget,
         'onDataPointClick',
       );
@@ -931,7 +990,7 @@ describe('useCommonFilters', () => {
       expect(read(connected, 'onDataPointClick')).toBeTypeOf('function');
     });
 
-    it('keeps the KPI context-menu handler while the KPI is no selection source', () => {
+    it('keeps the KPI context-menu handler while a KPI without a category is no selection source', () => {
       const { result } = renderUseCommonFilters({ initialFilters: [selection] });
 
       const connected = result.current.connectToWidgetProps(builtInWidgetProps('kpi'));
@@ -939,6 +998,78 @@ describe('useCommonFilters', () => {
       expect(read(connected, 'onDataPointContextMenu')).toBeTypeOf('function');
       expect(read(connected, 'onDataPointsSelected')).toBeUndefined();
       expect(read(connected, 'onDataPointClick')).toBeUndefined();
+    });
+
+    describe('a KPI with a category', () => {
+      const kpi = (): WidgetProps => ({
+        id: 'kpi',
+        widgetType: 'chart',
+        chartType: 'kpi',
+        dataOptions: {
+          value: measureFactory.sum(DM.Commerce.Revenue),
+          category: DM.Commerce.AgeRange,
+        },
+      });
+      // A KPI point as the KPI chart reports it. The chart hands it to the connector as a
+      // `DataPoint`, which `KpiDataPoint` (single entries rather than lists) isn't typed as.
+      const kpiPoint = (origin: KpiDataPoint['origin']): DataPoint => {
+        const point: KpiDataPoint = {
+          origin,
+          entries: {
+            category: {
+              attribute: DM.Commerce.AgeRange,
+              dataOption: { column: DM.Commerce.AgeRange },
+              value: '65+',
+            },
+          },
+        };
+        return point as unknown as DataPoint;
+      };
+
+      it('is highlighted by a selection on its category', () => {
+        const { result } = renderUseCommonFilters({ initialFilters: [selection] });
+
+        const connected = result.current.connectToWidgetProps(kpi());
+
+        expect(read(connected, 'highlights')).toEqual([selection]);
+        expect(read(connected, 'filters')).toEqual([]);
+      });
+
+      it('selects from a sparkline point click, never from a card click', () => {
+        const setFilters = vi.fn();
+        const { result } = renderHook(
+          () => useCommonFilters({ filters: [selection], setFilters }),
+          { wrapper: withWidgetRegistry(createTestWidgetRegistry()) },
+        );
+
+        const connected = result.current.connectToWidgetProps(kpi());
+        const onDataPointClick = read(connected, 'onDataPointClick') as DataPointEventHandler;
+
+        act(() => onDataPointClick(kpiPoint('card'), nativeEvent<PointerEvent>()));
+        expect(setFilters).not.toHaveBeenCalled();
+
+        act(() => onDataPointClick(kpiPoint('sparkline'), nativeEvent<PointerEvent>()));
+        expect(setFilters).toHaveBeenCalledTimes(1);
+        const [[filters]] = setFilters.mock.calls as [[MembersFilter[]]];
+        expect(filters[0].members).toEqual(['65+']);
+      });
+
+      it('opens no selection menu for a right-click on the card', () => {
+        const openMenu = vi.fn();
+        const { result } = renderHook(
+          () => useCommonFilters({ filters: [selection], setFilters: () => {}, openMenu }),
+          { wrapper: withWidgetRegistry(createTestWidgetRegistry()) },
+        );
+
+        const connected = result.current.connectToWidgetProps(kpi());
+        const onContextMenu = read(connected, 'onDataPointContextMenu') as DataPointEventHandler;
+
+        act(() => onContextMenu(kpiPoint('card'), nativeEvent<PointerEvent>()));
+        expect(openMenu).not.toHaveBeenCalled();
+
+        act(() => onContextMenu(kpiPoint('sparkline'), nativeEvent<PointerEvent>()));
+        expect(openMenu).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('throws without a widget definition registry', () => {
@@ -1047,6 +1178,58 @@ describe('useCommonFilters', () => {
       });
 
       expect(originalOnChange).toHaveBeenCalledWith(titleEvent);
+    });
+
+    describe('without `dimensions` — one dimension, as saved before several', () => {
+      const genderFilter = filterFactory.members(DM.Commerce.Gender, ['Male'], {
+        guid: 'f-gender',
+      });
+      const oneDimensionWidget: WidgetProps = {
+        id: 'fw-1',
+        widgetType: 'filter',
+        attribute: DM.Commerce.Gender,
+        filterType: 'members',
+      };
+      const connect = (
+        view: ReturnType<typeof renderUseCommonFilters>,
+        options?: Parameters<ReturnType<typeof useCommonFilters>['connectToWidgetProps']>[1],
+      ) => {
+        const props = view.result.current.connectToWidgetProps(oneDimensionWidget, options);
+        if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+        return props;
+      };
+
+      it('hands the widget its dimension as a list of one, with its dashboard filter', () => {
+        const connected = connect(renderUseCommonFilters({ initialFilters: [genderFilter] }));
+
+        expect(connected.dimensions).toEqual([
+          expect.objectContaining({
+            attribute: DM.Commerce.Gender,
+            filterType: 'members',
+            filter: genderFilter,
+          }),
+        ]);
+        expect(connected.filter).toBe(genderFilter);
+      });
+
+      it('links a new filter at the first place, which is also the widget’s own link', async () => {
+        const setFilterWidgetOptions = vi.fn();
+        const view = renderUseCommonFilters();
+        const pick = filterFactory.members(DM.Commerce.Gender, ['Female']);
+
+        act(() => {
+          connect(view, { setFilterWidgetOptions }).onChange?.({
+            type: 'filter/changed',
+            payload: { filter: pick, index: 0 },
+          });
+        });
+
+        await waitFor(() => expect(view.result.current.filters).toContainEqual(pick));
+        expect(setFilterWidgetOptions).toHaveBeenCalledWith({
+          filterId: pick.config.guid,
+          filterIds: [pick.config.guid],
+        });
+      });
     });
 
     describe('with several dimensions', () => {
@@ -1212,5 +1395,220 @@ describe('useCommonFilters', () => {
         expect(props.parentFilters).toEqual(snapshot);
       });
     });
+  });
+});
+
+describe('useCommonFilters — the filter widget switch', () => {
+  const gender = filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'f-gender' });
+  const age = filterFactory.members(DM.Commerce.AgeRange, ['19-24'], { guid: 'f-age' });
+  const widget: WidgetProps = {
+    id: 'fw',
+    widgetType: 'filter',
+    attribute: DM.Commerce.Gender,
+    dimensions: [{ attribute: DM.Commerce.Gender }, { attribute: DM.Commerce.AgeRange }],
+  };
+  const connect = (
+    view: ReturnType<typeof renderUseCommonFilters>,
+    options?: Parameters<ReturnType<typeof useCommonFilters>['connectToWidgetProps']>[1],
+  ) => {
+    const props = view.result.current.connectToWidgetProps(widget, options);
+    if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+    return props;
+  };
+  const flip = (view: ReturnType<typeof renderUseCommonFilters>, disabled: boolean, index = 0) =>
+    act(() => {
+      connect(view).onChange?.({ type: 'filterDisabled/changed', payload: { disabled, index } });
+    });
+
+  it('shows the switch as the dashboard says, and leaves a widget’s own setting otherwise', () => {
+    const view = renderUseCommonFilters({ initialFilters: [gender] });
+
+    expect(connect(view, { toggleVisible: true }).toggleVisible).toBe(true);
+    expect(connect(view, { toggleVisible: false }).toggleVisible).toBe(false);
+    expect(connect(view).toggleVisible).toBeUndefined();
+  });
+
+  it('turns the dimension’s filter off, and on again, keeping its clause and guid', async () => {
+    const view = renderUseCommonFilters({ initialFilters: [gender, age] });
+
+    flip(view, true, 1);
+    await waitFor(() =>
+      expect(
+        getFiltersArray(view.result.current.filters).find((f) => f.config.guid === 'f-age')?.config
+          .disabled,
+      ).toBe(true),
+    );
+    const off = getFiltersArray(view.result.current.filters).find(
+      (f) => f.config.guid === 'f-age',
+    ) as MembersFilter;
+    expect(off.members).toEqual(['19-24']);
+    // The other dimension's filter is left as it was.
+    expect(
+      getFiltersArray(view.result.current.filters).find((f) => f.config.guid === 'f-gender')?.config
+        .disabled,
+    ).toBeFalsy();
+
+    flip(view, false, 1);
+    await waitFor(() =>
+      expect(
+        getFiltersArray(view.result.current.filters).find((f) => f.config.guid === 'f-age')?.config
+          .disabled,
+      ).toBe(false),
+    );
+    expect(
+      (
+        getFiltersArray(view.result.current.filters).find(
+          (f) => f.config.guid === 'f-age',
+        ) as MembersFilter
+      ).members,
+    ).toEqual(['19-24']);
+  });
+
+  it('writes nothing for a locked filter, or one already in the reported state', () => {
+    const locked = filterFactory.members(DM.Commerce.Gender, ['Female'], {
+      guid: 'f-gender',
+      locked: true,
+    });
+    const setFilters = vi.fn();
+    const view = renderHook(() => useCommonFilters({ filters: [locked, age], setFilters }), {
+      wrapper: withWidgetRegistry(createTestWidgetRegistry()),
+    });
+
+    act(() => {
+      const props = view.result.current.connectToWidgetProps(widget);
+      if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+      props.onChange?.({ type: 'filterDisabled/changed', payload: { disabled: true, index: 0 } });
+      props.onChange?.({ type: 'filterDisabled/changed', payload: { disabled: false, index: 1 } });
+    });
+
+    expect(setFilters).not.toHaveBeenCalled();
+  });
+
+  it('still forwards the event to the widget’s own onChange', () => {
+    const originalOnChange = vi.fn();
+    const view = renderUseCommonFilters({ initialFilters: [gender] });
+    const event = {
+      type: 'filterDisabled/changed' as const,
+      payload: { disabled: true, index: 0 },
+    };
+
+    act(() => {
+      const props = view.result.current.connectToWidgetProps({
+        ...widget,
+        onChange: originalOnChange,
+      });
+      if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+      props.onChange?.(event);
+    });
+
+    expect(originalOnChange).toHaveBeenCalledWith(event);
+  });
+
+  /* A cleared Time Frame or Rank reports `null`; the dashboard keeps the filter, reset to
+     include-all, so the dimension keeps its filter — and its switch. */
+  it('keeps a cleared dimension’s filter, so its switch stays', async () => {
+    const thisYear = filterFactory.dateRelativeTo(DM.Commerce.Date.Years, 0, 1, undefined, {
+      guid: 'f-year',
+    });
+    const view = renderUseCommonFilters({ initialFilters: [thisYear] });
+    const yearWidget: WidgetProps = {
+      id: 'fw-year',
+      widgetType: 'filter',
+      attribute: DM.Commerce.Date.Years,
+      filterType: 'period',
+    };
+    const connected = () => {
+      const props = view.result.current.connectToWidgetProps(yearWidget, {
+        filterWidgetOptions: { filterId: 'f-year' },
+      });
+      if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+      return props;
+    };
+
+    act(() => {
+      connected().onChange?.({ type: 'filter/changed', payload: { filter: null, index: 0 } });
+    });
+
+    await waitFor(() => {
+      const kept = getFiltersArray(view.result.current.filters).find(
+        (f) => f.config.guid === 'f-year',
+      );
+      expect(kept && isIncludeAllMembersFilter(kept)).toBe(true);
+    });
+    expect(connected().dimensions?.[0].filter?.config.guid).toBe('f-year');
+  });
+});
+
+describe('useCommonFilters — a locked filter widget filter', () => {
+  const locked = filterFactory.members(DM.Commerce.Gender, ['Female'], {
+    guid: 'f-gender',
+    locked: true,
+  });
+  const age = filterFactory.members(DM.Commerce.AgeRange, ['19-24'], { guid: 'f-age' });
+  const widget: WidgetProps = {
+    id: 'fw',
+    widgetType: 'filter',
+    attribute: DM.Commerce.Gender,
+    dimensions: [{ attribute: DM.Commerce.Gender }, { attribute: DM.Commerce.AgeRange }],
+  };
+  const render = (originalOnChange = vi.fn()) => {
+    const setFilters = vi.fn();
+    const view = renderHook(() => useCommonFilters({ filters: [locked, age], setFilters }), {
+      wrapper: withWidgetRegistry(createTestWidgetRegistry()),
+    });
+    const props = view.result.current.connectToWidgetProps({
+      ...widget,
+      onChange: originalOnChange,
+    });
+    if (!isFilterWidgetProps(props)) throw new Error('expected a filter widget');
+    return { props, setFilters, originalOnChange };
+  };
+
+  it.each([
+    ['a selection', filterFactory.members(DM.Commerce.Gender, ['Male'])],
+    ['a clear', null],
+  ])('neither writes nor passes on %s of the locked dimension', (_name, filter) => {
+    const { props, setFilters, originalOnChange } = render();
+
+    act(() => {
+      props.onChange?.({ type: 'filter/changed', payload: { filter, index: 0 } });
+    });
+
+    expect(setFilters).not.toHaveBeenCalled();
+    expect(originalOnChange).not.toHaveBeenCalled();
+  });
+
+  it('neither writes nor passes on a new level of the locked dimension', () => {
+    const { props, setFilters, originalOnChange } = render();
+
+    act(() => {
+      props.onChange?.({
+        type: 'dateLevel/changed',
+        payload: { attribute: DM.Commerce.Date.Months, index: 0 },
+      });
+    });
+
+    expect(setFilters).not.toHaveBeenCalled();
+    expect(originalOnChange).not.toHaveBeenCalled();
+  });
+
+  it('still writes the other dimension of the widget, which is not locked', () => {
+    const { props, setFilters, originalOnChange } = render();
+    const event = {
+      type: 'filter/changed' as const,
+      payload: { filter: filterFactory.members(DM.Commerce.AgeRange, ['25-34']), index: 1 },
+    };
+
+    act(() => {
+      props.onChange?.(event);
+    });
+
+    expect(setFilters).toHaveBeenCalledOnce();
+    const written = setFilters.mock.calls[0][0] as Filter[];
+    expect(written.find((f) => f.config.guid === 'f-gender')).toBe(locked);
+    expect((written.find((f) => f.config.guid === 'f-age') as MembersFilter).members).toEqual([
+      '25-34',
+    ]);
+    expect(originalOnChange).toHaveBeenCalledWith(event);
   });
 });

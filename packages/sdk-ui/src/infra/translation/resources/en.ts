@@ -9,6 +9,14 @@ export const translation = {
     restApiNotReady: 'Rest API is not initialized',
     componentRenderError: 'Unable to render the component',
     sisenseContextNoAuthentication: 'Authentication method is not specified',
+    pivotQueryHttpNotSupported: 'This Sisense version cannot load pivot table data over HTTP',
+    sisenseClient: {
+      disposed: 'Sisense client is disposed',
+      incompatible:
+        'Sisense client was created by Compose SDK {{clientVersion}}, but the provider runs {{version}}',
+      urlMismatch:
+        'The url prop ({{- url}}) does not match the URL of the Sisense client ({{- clientUrl}})',
+    },
     chartNoSisenseContext:
       'Sisense context for Chart not found. To fix, wrap the component with a Sisense context provider, or provide an existing dataSet via props.',
     widgetByIdNoSisenseContext:
@@ -43,7 +51,7 @@ export const translation = {
     themeNotFound: 'Theme with oid {{themeOid}} not found in the connected Sisense environment',
     paletteNotFound: "Palette '{{paletteName}}' not found in the connected Sisense environment",
     chartTypeNotSupported: 'Chart type {{chartType}} is not supported',
-    chartInvalidProps: 'Invalid chart props for chart type: {{chartType}}',
+    tableNoColumns: "Table data options must have a 'columns' array",
     unsupportedWidgetType: 'Cannot extract props for unsupported widget type - {{widgetType}}',
     dashboardInvalidIdentifier:
       'Failed to retrieve dashboard {{dashboardOid}}. Please ensure the dashboard exists, and is accessible to the current user.',
@@ -256,12 +264,25 @@ export const translation = {
     placeholders: {
       setFilter: 'Set filter',
     },
+    /** The tooltip of the on/off switch on a filter's label line. */
+    switch: {
+      disable: 'Click to disable',
+      enable: 'Click to enable',
+    },
+    /** A locked filter's lock icon, read by assistive technology. */
+    lock: {
+      locked: 'Locked',
+      /** The filter widget menu item that locks every filter of the widget. */
+      lock: 'Lock filter',
+      /** The same item once every filter of the widget is locked. */
+      unlock: 'Unlock filter',
+    },
     dateRange: {
       /** Accessible names for the two end fields — no visible per-field label. */
       from: 'From',
       to: 'To',
       /**
-       * The cross-end order fault, attached to whichever end was just edited.
+       * The cross-end order fau§lt, attached to whichever end was just edited.
        * Parameterless, unlike the per-end format/nonexistent messages.
        */
       invertedFrom: 'Must be earlier than end date',
@@ -745,6 +766,11 @@ export const translation = {
       columnsAndRowsLimit:
         'The Pivot table is limited to {{recordsCount}} records and {{columnsCount}} columns',
     },
+    headerFilter: {
+      openFilter: 'Filter {{field}}',
+      openFilteredFilter: 'Filter {{field}}, filtered',
+      lockedNote: 'Locked by the dashboard owner',
+    },
   },
   dashboard: {
     toolbar: {
@@ -802,15 +828,12 @@ export const translation = {
         question: 'Do you still want to add it?',
         stem: 'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will:',
         single: {
-          unlock:
-            'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will unlock it.',
           makeRegular:
             'Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will convert it to regular filter.',
           includeAll:
             "Filter Widget with the same settings cannot be configured. Adding this filter to the dashboard will convert it to 'Include all' filter.",
         },
         changes: {
-          unlock: 'unlock it',
           makeRegular: 'convert it to regular filter',
           includeAll: "convert it to 'Include all' filter",
         },
@@ -862,6 +885,16 @@ export const translation = {
      * `%82`) or insert a space before it (e.g. French `82 %`) override this template.
      */
     percentFormat: '{{sign}}{{value}}%',
+    /**
+     * Captions for a headline under a highlight. `periodRange` names an unbroken run of
+     * highlighted buckets, `selectedCount` a broken one (several buckets), and `latestOfSelected` the
+     * bucket a `'last'` headline shows when several are highlighted.
+     */
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}} selected',
+      latestOfSelected: '{{period}} · latest of {{count}}',
+    },
   },
   loadingOverlay: {
     label: 'Loading content',
@@ -964,6 +997,141 @@ export const translation = {
     median: 'Median',
     variance: 'Variance',
   },
+  browser: {
+    searchPlaceholder: 'Search',
+    searchAriaLabel: 'Search',
+    clearSearch: 'Clear search',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: 'Nothing matches “{{query}}”',
+    noItems: 'No items to show',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'No items fit these filters',
+    clearFilters: 'Clear filters',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: 'Search {{filter}}',
+      searchPlaceholder: 'Search',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: 'No matches',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: 'Clear {{filter}}',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: 'Sort by',
+    },
+    nothingSelected: 'Nothing selected',
+    selectedCount_one: '{{count}} item selected',
+    selectedCount_few: '{{count}} items selected',
+    selectedCount_many: '{{count}} items selected',
+    selectedCount_other: '{{count}} items selected',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: 'Select item',
+    clearSelection: 'Clear selection',
+    confirmButton: 'Select',
+    cancelButton: 'Cancel',
+    list: {
+      nameColumn: 'Name',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'Select all on this page',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: 'sorted ascending',
+      sortedDescending: 'sorted descending',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: 'Resize the {{column}} column',
+    },
+    view: {
+      label: 'View',
+      grid: 'Grid view',
+      list: 'List view',
+    },
+    pager: {
+      label: 'Pages',
+      rowsPerPage: 'Rows per page:',
+      previous: 'Previous',
+      next: 'Next',
+      /** Name of a page number button. */
+      goToPage: 'Page {{page}}',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{from}}–{{to}} of {{count}} item',
+      range_few: '{{from}}–{{to}} of {{count}} items',
+      range_many: '{{from}}–{{to}} of {{count}} items',
+      range_other: '{{from}}–{{to}} of {{count}} items',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: 'No widgets to show',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'No widgets fit these filters',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'Data source',
+        dashboard: 'Dashboard',
+        widgetType: 'Widget type',
+        chartType: 'Chart type',
+        owner: 'Author',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: 'Recent',
+        lastModified: 'Last modified',
+        name: 'Name',
+        dashboard: 'Dashboard',
+        author: 'Author',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'Chart',
+        pivot: 'Pivot table',
+        text: 'Text',
+        filter: 'Filter',
+        narrative: 'Narrative',
+        custom: 'Custom',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'Area',
+        areamap: 'Area map',
+        arearange: 'Area range',
+        bar: 'Bar',
+        boxplot: 'Box plot',
+        calendarHeatmap: 'Calendar heatmap',
+        column: 'Column',
+        funnel: 'Funnel',
+        indicator: 'Indicator',
+        kpi: 'KPI',
+        line: 'Line',
+        pie: 'Pie',
+        polar: 'Polar',
+        sankey: 'Sankey',
+        scatter: 'Scatter',
+        scattermap: 'Scatter map',
+        streamgraph: 'Streamgraph',
+        sunburst: 'Sunburst',
+        table: 'Table',
+        treemap: 'Treemap',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{from}}–{{to}} of {{count}} widget',
+      pageRange_few: '{{from}}–{{to}} of {{count}} widgets',
+      pageRange_many: '{{from}}–{{to}} of {{count}} widgets',
+      pageRange_other: '{{from}}–{{to}} of {{count}} widgets',
+      selectedCount_one: '{{count}} widget selected',
+      selectedCount_few: '{{count}} widgets selected',
+      selectedCount_many: '{{count}} widgets selected',
+      selectedCount_other: '{{count}} widgets selected',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'Dimensions',
+        measures: 'Measures',
+        dashboard: 'Dashboard',
+        dataSource: 'Data Source',
+        author: 'Author',
+        lastModified: 'Modified',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '# of unique',
     count: '# of',
@@ -1009,8 +1177,10 @@ export const translation = {
         expression: 'expression',
         field: 'field',
         groupByField: 'group by field',
+        high: 'high',
         lambda: 'lambda',
         length: 'length',
+        low: 'low',
         mean: 'mean',
         newString: 'new string',
         numberOfDays: 'number of days',
@@ -1619,6 +1789,25 @@ export const translation = {
         name: 'IsNull',
         description:
           "Returns true if the expression doesn't contain data (Null). Can be used as a condition when writing conditional statements.",
+        calculatedDimension: {
+          description:
+            'Returns true when expression is empty (Null), and false when it has a value. Use only in the condition of a CASE WHEN or IF statement.',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          'Returns true when expression has a value, and false when it is empty (Null). Use only in the condition of a CASE WHEN or IF statement.',
+      },
+      BETWEEN: {
+        name: 'Between',
+        description:
+          'Returns true when expression is greater than or equal to low and less than or equal to high, otherwise false. Both ends of the range are included. Works with numeric and date fields. If low is greater than high, returns false. Use only in the condition of a CASE WHEN or IF statement.',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          'Returns the first expression that has a value (is not Null), checking from left to right. If all of them are empty (Null), returns Null. Works with numeric, text and date fields; all arguments must be the same type. Only the last argument can be a constant value.',
       },
       ORDERING: {
         name: 'Ordering',

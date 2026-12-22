@@ -15,9 +15,9 @@ describe('getRangeTooltipSettings', () => {
   const mockTranslate = vi.fn((key: string) => {
     // Use the actual English translation
     const keys = key.split('.');
-    let value: any = translation;
+    let value: unknown = translation;
     for (const k of keys) {
-      value = value?.[k];
+      value = value == null ? undefined : (value as Record<string, unknown>)[k];
     }
     return value || key;
   }) as unknown as TFunction;
@@ -406,7 +406,8 @@ describe('getRangeTooltipSettings', () => {
           high: 150,
           low: 50,
           custom: {
-            xDisplayValue: [null, '03.08.11'] as any,
+            // A null first element is invalid on purpose: the formatter must fall back to ctx.x
+            xDisplayValue: [null, '03.08.11'] as unknown as string[],
           },
         },
         x: '2023-fallback',

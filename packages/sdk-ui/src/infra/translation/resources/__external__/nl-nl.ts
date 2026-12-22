@@ -14,6 +14,15 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST API is niet geïnitialiseerd',
     componentRenderError: 'Kan component niet renderen',
     sisenseContextNoAuthentication: 'Authenticatiemethode is niet opgegeven',
+    pivotQueryHttpNotSupported:
+      'Deze versie van Sisense kan de gegevens van de pivottabel niet via HTTP laden',
+    sisenseClient: {
+      disposed: 'De Sisense-client is gesloten',
+      incompatible:
+        'De Sisense-client is gemaakt met Compose SDK {{clientVersion}}, maar de provider gebruikt {{version}}',
+      urlMismatch:
+        'De url-eigenschap ({{- url}}) komt niet overeen met de URL van de Sisense-client ({{- clientUrl}})',
+    },
     chartNoSisenseContext:
       'Sisense-context voor grafiek niet gevonden. Om dit op te lossen, wikkel de component in een Sisense-contextprovider of geef een bestaande dataset op via props.',
     widgetByIdNoSisenseContext:
@@ -49,7 +58,7 @@ const translation: TranslationDictionary = {
     themeNotFound: 'Thema met oid {{themeOid}} niet gevonden in de verbonden Sisense-omgeving',
     paletteNotFound: "Palet '{{paletteName}}' niet gevonden in de verbonden Sisense-omgeving",
     chartTypeNotSupported: 'Grafiektype {{chartType}} wordt niet ondersteund',
-    chartInvalidProps: 'Ongeldige grafiekprops voor grafiektype: {{chartType}}',
+    tableNoColumns: "Tabelgegevensopties moeten een 'columns'-array bevatten",
     unsupportedWidgetType:
       'Kan props niet extraheren voor niet-ondersteund widgettype - {{widgetType}}',
     dashboardInvalidIdentifier:
@@ -262,6 +271,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: 'Filter instellen',
+    },
+    switch: {
+      disable: 'Klik om uit te schakelen',
+      enable: 'Klik om in te schakelen',
+    },
+    lock: {
+      locked: 'Vergrendeld',
+      lock: 'Filter vergrendelen',
+      unlock: 'Filter ontgrendelen',
     },
     dateRange: {
       from: 'Van',
@@ -705,6 +723,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         'De pivottabel is beperkt tot {{recordsCount}} records en {{columnsCount}} kolommen',
     },
+    headerFilter: {
+      openFilter: '{{field}} filteren',
+      openFilteredFilter: '{{field}} filteren, gefilterd',
+      lockedNote: 'Vergrendeld door de eigenaar van het dashboard',
+    },
   },
   dashboard: {
     toolbar: {
@@ -762,15 +785,12 @@ const translation: TranslationDictionary = {
         question: 'Wilt u het toch toevoegen?',
         stem: 'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt:',
         single: {
-          unlock:
-            'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het ontgrendeld.',
           makeRegular:
             'Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het omgezet naar een gewoon filter.',
           includeAll:
             "Een filterwidget met dezelfde instellingen kan niet worden geconfigureerd. Als u dit filter aan het dashboard toevoegt, wordt het omgezet naar een filter 'Alles opnemen'.",
         },
         changes: {
-          unlock: 'wordt het ontgrendeld',
           makeRegular: 'wordt het omgezet naar een gewoon filter',
           includeAll: "wordt het omgezet naar een filter 'Alles opnemen'",
         },
@@ -815,6 +835,11 @@ const translation: TranslationDictionary = {
       toGo: 'nog {{value}} te gaan',
     },
     percentFormat: '{{sign}}{{value}}%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}} geselecteerd',
+      latestOfSelected: '{{period}} · laatste van {{count}}',
+    },
   },
   loadingOverlay: {
     label: 'Inhoud laden',
@@ -912,6 +937,141 @@ const translation: TranslationDictionary = {
     median: 'Mediaan',
     variance: 'Variantie',
   },
+  browser: {
+    searchPlaceholder: 'Zoeken',
+    searchAriaLabel: 'Zoeken',
+    clearSearch: 'Zoekopdracht wissen',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: 'Niets gevonden voor ‘{{query}}’',
+    noItems: 'Geen items om weer te geven',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'Geen items voldoen aan deze filters',
+    clearFilters: 'Filters wissen',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: 'Zoeken in {{filter}}',
+      searchPlaceholder: 'Zoeken',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: 'Geen resultaten',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: '{{filter}} wissen',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: 'Sorteren op',
+    },
+    nothingSelected: 'Niets geselecteerd',
+    selectedCount_one: '{{count}} item geselecteerd',
+    selectedCount_few: '{{count}} items geselecteerd',
+    selectedCount_many: '{{count}} items geselecteerd',
+    selectedCount_other: '{{count}} items geselecteerd',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: 'Item selecteren',
+    clearSelection: 'Selectie wissen',
+    confirmButton: 'Selecteren',
+    cancelButton: 'Annuleren',
+    list: {
+      nameColumn: 'Naam',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'Alles op deze pagina selecteren',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: 'oplopend gesorteerd',
+      sortedDescending: 'aflopend gesorteerd',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: 'Breedte van kolom {{column}} wijzigen',
+    },
+    view: {
+      label: 'Weergave',
+      grid: 'Rasterweergave',
+      list: 'Lijstweergave',
+    },
+    pager: {
+      label: "Pagina's",
+      rowsPerPage: 'Rijen per pagina:',
+      previous: 'Vorige',
+      next: 'Volgende',
+      /** Name of a page number button. */
+      goToPage: 'Pagina {{page}}',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{from}}–{{to}} van {{count}} item',
+      range_few: '{{from}}–{{to}} van {{count}} items',
+      range_many: '{{from}}–{{to}} van {{count}} items',
+      range_other: '{{from}}–{{to}} van {{count}} items',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: 'Geen widgets om weer te geven',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'Geen widgets voldoen aan deze filters',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'Gegevensbron',
+        dashboard: 'Dashboard',
+        widgetType: 'Widgettype',
+        chartType: 'Grafiektype',
+        owner: 'Auteur',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: 'Recent',
+        lastModified: 'Laatst gewijzigd',
+        name: 'Naam',
+        dashboard: 'Dashboard',
+        author: 'Auteur',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'Grafiek',
+        pivot: 'Draaitabel',
+        text: 'Tekst',
+        filter: 'Filter',
+        narrative: 'Verhaal',
+        custom: 'Aangepast',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'Vlak',
+        areamap: 'Vlakkenkaart',
+        arearange: 'Vlakbereik',
+        bar: 'Staaf',
+        boxplot: 'Boxplot',
+        calendarHeatmap: 'Kalender-heatmap',
+        column: 'Kolom',
+        funnel: 'Trechter',
+        indicator: 'Indicator',
+        kpi: 'KPI',
+        line: 'Lijn',
+        pie: 'Cirkel',
+        polar: 'Polair',
+        sankey: 'Sankey',
+        scatter: 'Spreiding',
+        scattermap: 'Spreidingskaart',
+        streamgraph: 'Streamgraph',
+        sunburst: 'Sunburst',
+        table: 'Tabel',
+        treemap: 'Treemap',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{from}}–{{to}} van {{count}} widget',
+      pageRange_few: '{{from}}–{{to}} van {{count}} widgets',
+      pageRange_many: '{{from}}–{{to}} van {{count}} widgets',
+      pageRange_other: '{{from}}–{{to}} van {{count}} widgets',
+      selectedCount_one: '{{count}} widget geselecteerd',
+      selectedCount_few: '{{count}} widgets geselecteerd',
+      selectedCount_many: '{{count}} widgets geselecteerd',
+      selectedCount_other: '{{count}} widgets geselecteerd',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'Dimensies',
+        measures: 'Metingen',
+        dashboard: 'Dashboard',
+        dataSource: 'Gegevensbron',
+        author: 'Auteur',
+        lastModified: 'Gewijzigd',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '# unieke',
     count: '#',
@@ -946,8 +1106,10 @@ const translation: TranslationDictionary = {
         expression: 'expressie',
         field: 'veld',
         groupByField: 'groep per veld',
+        high: 'bovengrens',
         lambda: 'lambda',
         length: 'lengte',
+        low: 'ondergrens',
         mean: 'gemiddelde',
         newString: 'nieuwe tekenreeks',
         numberOfDays: 'aantal dagen',
@@ -1576,6 +1738,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           'Geeft waar als resultaat als de expressie geen gegevens bevat (Null). Kan worden gebruikt als voorwaarde wanneer u voorwaarde-stellingen schrijft.',
+        calculatedDimension: {
+          description:
+            'Retourneert waar als de expressie leeg is (Null) en onwaar als deze een waarde heeft. Alleen gebruiken in de voorwaarde van een CASE WHEN- of IF-instructie.',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          'Retourneert waar als de expressie een waarde heeft en onwaar als deze leeg is (Null). Alleen gebruiken in de voorwaarde van een CASE WHEN- of IF-instructie.',
+      },
+      BETWEEN: {
+        name: 'Tussen',
+        description:
+          'Retourneert waar als de expressie groter dan of gelijk aan de ondergrens en kleiner dan of gelijk aan de bovengrens is, anders onwaar. Beide grenzen tellen mee. Werkt met numerieke velden en datumvelden; retourneert onwaar als de ondergrens groter is dan de bovengrens. Alleen gebruiken in de voorwaarde van een CASE WHEN- of IF-instructie.',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          'Retourneert de eerste expressie die een waarde heeft (niet Null is), van links naar rechts gecontroleerd. Als ze allemaal leeg zijn (Null), wordt Null geretourneerd. Werkt met numerieke velden, tekstvelden en datumvelden; alle argumenten moeten hetzelfde type hebben. Alleen het laatste argument mag een constante waarde zijn.',
       },
       ORDERING: {
         name: 'Sorteren',

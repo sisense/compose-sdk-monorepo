@@ -21,9 +21,8 @@ export const kpi = defineBuiltInWidget({
   chartType: 'kpi',
   fusionType: 'kpi',
   abilities: withAbilityOverrides(CHART_ABILITIES, {
+    // No drag selection: a sparkline is too small for a range to be worth dragging.
     interactions: ['dataPointClick', 'dataPointContextMenu'],
-    // No selectable attributes: dashboard selections always filter it.
-    highlights: false,
     tableView: false,
   }),
   dataPanel: {
@@ -86,10 +85,9 @@ export const kpi = defineBuiltInWidget({
           },
         },
       },
-      // A KPI emits no selections, which matches its `highlights: false` ability: dashboard
-      // selections always filter it. A deliberate difference from Fusion, whose default is every
-      // dimension panel (`category`).
-      selection: [],
+      // A sparkline point selects its bucket of the category. The card as a whole selects nothing
+      // (see `isSelectablePoint` in `selection-utils.ts`).
+      selection: ['category'],
     },
   },
   dataOptionsMapping: kpiDataOptionsMapping,

@@ -31,6 +31,7 @@ export type Arg = ArgValue;
 /**
  * Type to represent the structure parsed from compose code.
  * @internal
+ * @sisenseInternal
  */
 export interface FunctionCall {
   function: string;
@@ -311,6 +312,7 @@ function parseArgumentValue(value: string): Arg {
   }
 
   // Handle numbers
+  // eslint-disable-next-line security/detect-unsafe-regex -- anchored, with no quantified group nested in another quantifier, so matching is linear.
   const numMatch = value.match(/^-?\d+(\.\d+)?$/);
   if (numMatch) {
     return parseFloat(value);

@@ -11,6 +11,7 @@
  * @template K The keys to pick from each type in the union.
  *
  * @example
+ * ```ts
  * type A = { type: 'a'; value: string; extra: boolean };
  * type B = { type: 'b'; value: number; extra: boolean };
  * type U = A | B;
@@ -22,7 +23,8 @@
  * // With distributive pick:
  * type Fixed = DistributivePick<U, 'type' | 'value'>;
  * // Result: { type: 'a'; value: string } | { type: 'b'; value: number } - still a union
+ * ```
  */
-export type DistributivePick<T, K extends keyof any> = T extends any
+export type DistributivePick<T, K extends PropertyKey> = T extends unknown
   ? Pick<T, Extract<keyof T, K>>
   : never;

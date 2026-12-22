@@ -11,18 +11,18 @@ import { ElementWriter, escapeSpecialChars, NEWLINE, rnt, writeIndented } from '
  *
  * @typeParam T - Type of the measure being written.
  */
-export abstract class MeasureWriter<T> extends ElementWriter<T> {
+export abstract class MeasureWriter<T extends { readonly name: string }> extends ElementWriter<T> {
   readonly isNested: boolean;
 
   constructor(measure: T, isNested: boolean) {
-    super(measure, normalizeName((measure as any).name));
+    super(measure, normalizeName(measure.name));
 
     this.isNested = isNested;
   }
 
   abstract writeDef(stream: NodeJS.WritableStream, ident: number): void;
 
-  write(stream: NodeJS.WritableStream, ident: number): any {
+  write(stream: NodeJS.WritableStream, ident: number): void {
     if (!this.isNested) {
       stream.write(`export const ${this.name} = `);
     }

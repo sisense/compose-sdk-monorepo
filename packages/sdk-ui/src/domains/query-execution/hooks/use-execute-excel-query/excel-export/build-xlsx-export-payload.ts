@@ -1,9 +1,15 @@
+import type { HttpClient } from '@sisense/sdk-rest-client';
+
+import type { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
+
+import type { executeExcelQuery } from '../../../core/execute-excel-query.js';
+
 /**
  * Widget chrome sent with the XLSX JAQL export API (chart, pivot, custom widgets).
  *
  * - `widgetId` ← `ChartWidgetProps.id` when set (opaque string; Fusion `oid` when rendered via `Widget` / `toWidgetProps`).
  * - `widgetType` (request body) ← Compose `chartType` (e.g. `bar`, `line`).
- * - `language` ← resolved in {@link useExecuteExcelQueryInternal} from app settings.
+ * - `language` ← resolved in {@link executeExcelQuery} from app settings (`en-US` fallback).
  */
 export type XlsxExportWidgetContext = {
   widgetId: string;

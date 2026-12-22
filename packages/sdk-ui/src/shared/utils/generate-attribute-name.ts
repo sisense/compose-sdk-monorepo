@@ -11,6 +11,14 @@ const datetimeTraslationKeysByGranularity: Partial<Record<string, string>> = {
   [DateLevels.AggMinutesRoundTo15]: 'attribute.datetimeName.minutes',
 };
 
+/**
+ * Generates the display name of an attribute, naming a date attribute after its granularity.
+ *
+ * @param t - Translation function.
+ * @param columnName - Column name of the attribute.
+ * @param granularity - Date granularity of the attribute, if any.
+ * @returns The translated date attribute name, or the column name.
+ */
 export function generateAttributeName(
   t: TFunction,
   columnName: string,

@@ -1,8 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatDateValue } from '@/domains/query-execution/core/date-formats/index.js';
 import type { ChartRendererProps } from '@/domains/visualizations/components/chart/types';
 import { applyEventHandlersToChart } from '@/domains/visualizations/core/chart-options-processor/apply-event-handlers.js';
 import type {
@@ -23,6 +22,7 @@ import { HighchartsRenderer } from '@/domains/visualizations/core/highcharts-ren
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 import AlertBox from '@/shared/components/alert-box/alert-box.js';
+import { createDateFormatter } from '@/shared/formatters/create-date-formatter.js';
 import type { ChartType } from '@/types';
 
 import type { SisenseChartProps, SisenseChartType } from './types.js';
@@ -59,9 +59,8 @@ export const SisenseChart = (props: SisenseChartProps) => {
 
   const alerts: string[] = [];
 
-  const dateFormatter = useCallback(
-    (date: Date, format: string) =>
-      formatDateValue(date, format, app?.settings.locale, app?.settings.dateConfig),
+  const dateFormatter = useMemo(
+    () => createDateFormatter(app?.settings.locale, app?.settings.dateConfig),
     [app?.settings.locale, app?.settings.dateConfig],
   );
 

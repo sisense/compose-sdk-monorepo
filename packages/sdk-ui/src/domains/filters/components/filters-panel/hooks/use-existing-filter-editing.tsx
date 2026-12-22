@@ -10,27 +10,32 @@ import { getFilterAttributeValueType } from '@/domains/filters/shared/filter-att
 import type { UseExistingFilterEditingConfig } from '../types';
 
 type UseExistingFilterEditingParams = {
+  /** Called with the edited filter when the user applies the change. */
   onFilterChanged: (filter: Filter) => void;
+  /** Data source used when the filter does not name one. */
   defaultDataSource?: DataSource;
+  /** Data sources available to the editor. */
   dataSources?: DataSource[];
+  /** Editing config; the editor renders only when `enabled` is true. */
   config?: UseExistingFilterEditingConfig;
 };
 
 type UseExistingFilterEditingReturn = {
   ExistingFilterEditor: () => JSX.Element | null;
-  startEditingFilter: (anchorEl: HTMLElement, filter: Filter, levelIndex?: number) => void;
+  startEditingFilter: (anchorEl: HTMLElement | null, filter: Filter, levelIndex?: number) => void;
 };
 
 /**
  * Hook that keeps editing process of existing filters.
  * Returns a function to start editing a filter and a component that renders the filter editing popover.
+ *
+ * @param params - {@link UseExistingFilterEditingParams}.
+ * @returns The `ExistingFilterEditor` component and the `startEditingFilter` function.
  */
-export const useExistingFilterEditing = ({
-  config,
-  defaultDataSource,
-  dataSources,
-  onFilterChanged,
-}: UseExistingFilterEditingParams): UseExistingFilterEditingReturn => {
+export const useExistingFilterEditing = (
+  params: UseExistingFilterEditingParams,
+): UseExistingFilterEditingReturn => {
+  const { config, defaultDataSource, dataSources, onFilterChanged } = params;
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [filterToEdit, setFilterToEdit] = useState<Filter | null>(null);
   const [levelIndexToEdit, setLevelIndexToEdit] = useState<number | null>(null);
@@ -107,25 +112,39 @@ export const useExistingFilterEditing = ({
   };
 };
 
+/**
+ * Checks whether the filter editor can edit a filter: a cascading filter, or a filter whose
+ * attribute has a value type the editor supports.
+ *
+ * @param filter - Filter to check.
+ * @returns True if the filter can be edited.
+ */
 export function isFilterSupportEditing(filter: Filter): boolean {
   return isCascadingFilter(filter) || getFilterAttributeValueType(filter.attribute) !== null;
 }
 
 /**
  * Get parent filters for the given filter.
+ *
  * @param filter - The filter to get parent filters for.
  * @param levelIndex - The index of the filter in the cascading filter.
+ * @returns The levels above `levelIndex` of a cascading filter, plus the background filter of a
+ *   members filter; empty when there is no filter, or no level of a cascading filter is chosen.
  */
 function getParentFilters(filter: Filter | null, levelIndex: number | null): Filter[] {
   const parentFilters: Filter[] = [];
 
-  if (!filter || (isCascadingFilter(filter) && levelIndex === null)) {
+  if (!filter) {
     return parentFilters;
   }
+  let curFilter: Filter = filter;
   if (isCascadingFilter(filter)) {
-    parentFilters.push(...filter.filters.slice(0, levelIndex!));
+    if (levelIndex === null) {
+      return parentFilters;
+    }
+    parentFilters.push(...filter.filters.slice(0, levelIndex));
+    curFilter = filter.filters[levelIndex];
   }
-  const curFilter = isCascadingFilter(filter) ? filter.filters[levelIndex!] : filter;
   if (isMembersFilter(curFilter) && curFilter.config.backgroundFilter) {
     parentFilters.push(curFilter.config.backgroundFilter);
   }
@@ -135,6 +154,9 @@ function getParentFilters(filter: Filter | null, levelIndex: number | null): Fil
 
 /**
  * Check if the filter should be edited with members only mode.
+ *
+ * @param filter - Filter to check.
+ * @returns True for a cascading filter or a members filter with a background filter.
  */
 function checkForMembersOnlyModeCase(filter: Filter): boolean {
   return isCascadingFilter(filter) || (isMembersFilter(filter) && !!filter.config.backgroundFilter);

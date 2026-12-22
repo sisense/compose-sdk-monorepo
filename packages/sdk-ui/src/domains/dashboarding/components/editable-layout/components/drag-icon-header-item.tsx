@@ -19,22 +19,23 @@ const DragIconBox = styled.div`
   padding-right: 4px;
 `;
 
+/** Options of {@link createDragIconItem}. */
+type DragIconItemOptions = {
+  /** Color of the icon. */
+  color?: string;
+  /** Wraps the icon in the layout's drag activator. */
+  withActivator: (element: ReactNode) => ReactNode;
+};
+
 /**
  * Builds the built-in drag-icon header item — the widget's primary drag affordance in edit mode.
  *
  * @param options - How to draw the icon and how to make it a drag activator.
- * @param options.color - Color of the icon.
- * @param options.withActivator - Wraps the icon in the layout's drag activator.
  * @returns The header item, marked as a built-in so it may claim its reserved id.
  */
-export const createDragIconItem = ({
-  color,
-  withActivator,
-}: {
-  color?: string;
-  withActivator: (element: ReactNode) => ReactNode;
-}): HeaderItem =>
-  asBuiltInHeaderItem({
+export const createDragIconItem = (options: DragIconItemOptions): HeaderItem => {
+  const { color, withActivator } = options;
+  return asBuiltInHeaderItem({
     id: WidgetHeaderTargets.DragIcon,
     component: () =>
       withActivator(
@@ -43,3 +44,4 @@ export const createDragIconItem = ({
         </DragIconBox>,
       ),
   });
+};

@@ -169,37 +169,46 @@ type FilterEntriesInput = Omit<FiltersFunctionCallInput, 'data'> & { data: reado
 /**
  * Translate an array of JSON objects to filters.
  *
- * @example
- * [{
- * "function": "filterFactory.logic.or",
- * "args": [
- * {
- * "function": "filterFactory.startsWith",
- *      "args": ["DM.Country.Country", "A"]
- *    },
- *    {
- *      "function": "filterFactory.measureGreaterThan",
- *      "args": [
- *        {
- *          "function": "measureFactory.sum",
- *          "args": ["DM.Commerce.Revenue", "Total Revenue"]
- *        },
- *        1000
- *      ]
- *    }
- *  ]
- * }]
- *
- * is translated to the following Filter[] or FilterRelations object:
- * filterFactory.logic.or([
- * filterFactory.startsWith("DM.Country.Country", "A"),
- * filterFactory.measureGreaterThan(
- * measureFactory.sum("DM.Commerce.Revenue", "Total Revenue"),
- * 1000
- * )
- * ])
  * @param input - The filter entries with the data source and its schema index.
- * @returns A Filter[] or FilterRelations object.
+ * @returns A result with a `Filter[]` or `FilterRelations` object, or the errors of every entry
+ *   that failed.
+ * @example
+ * ```json
+ * [
+ *   {
+ *     "function": "filterFactory.logic.or",
+ *     "args": [
+ *       {
+ *         "function": "filterFactory.startsWith",
+ *         "args": ["DM.Country.Country", "A"]
+ *       },
+ *       {
+ *         "function": "filterFactory.measureGreaterThan",
+ *         "args": [
+ *           {
+ *             "function": "measureFactory.sum",
+ *             "args": ["DM.Commerce.Revenue", "Total Revenue"]
+ *           },
+ *           1000
+ *         ]
+ *       }
+ *     ]
+ *   }
+ * ]
+ * ```
+ *
+ * is translated to the following FilterRelations object (the dimensional names resolve to
+ * attributes):
+ *
+ * ```ts
+ * filterFactory.logic.or(
+ *   filterFactory.startsWith(DM.Country.Country, 'A'),
+ *   filterFactory.measureGreaterThan(
+ *     measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue'),
+ *     1000,
+ *   ),
+ * );
+ * ```
  */
 export const translateFiltersFromJSONFunctionCall = (
   input: FilterEntriesInput,
@@ -253,11 +262,12 @@ export const translateFiltersFromJSONFunctionCall = (
   }
 
   const postProcessResult = postProcessFilters(filters, origins);
-  if (postProcessResult.errors.length > 0) {
+  // `data` is null exactly when there are errors.
+  if (postProcessResult.errors.length > 0 || postProcessResult.data === null) {
     return { success: false, errors: postProcessResult.errors };
   }
 
-  return { success: true, data: postProcessResult.data! };
+  return { success: true, data: postProcessResult.data };
 };
 
 /**
@@ -265,7 +275,7 @@ export const translateFiltersFromJSONFunctionCall = (
  * Direction: JSON → CSDK.
  *
  * @param input - FiltersInput object.
- * @returns NlqTranslationResult<Filter[] | FilterRelations>.
+ * @returns `NlqTranslationResult<Filter[] | FilterRelations>`.
  */
 export const translateFiltersFromJSONWithSchemaIndex = (
   input: FiltersInput,
@@ -339,6 +349,13 @@ export const translateFiltersFromJSON = (
   });
 };
 
+/**
+ * Translate an array of highlight function calls to filters, collecting an error per entry that
+ * fails instead of throwing.
+ *
+ * @param input - The highlight function calls with the data source and its schema index.
+ * @returns A result with the highlight filters, or the errors of every entry that failed.
+ */
 export const translateHighlightsFromJSONFunctionCall = (
   input: HighlightsFunctionCallInput,
 ): NlqTranslationResult<Filter[]> => {
@@ -377,7 +394,7 @@ export const translateHighlightsFromJSONFunctionCall = (
  * Direction: JSON → CSDK.
  *
  * @param input - HighlightsInput object.
- * @returns NlqTranslationResult<Filter[]>.
+ * @returns `NlqTranslationResult<Filter[]>`.
  */
 export const translateHighlightsFromJSON = (
   input: HighlightsInput,

@@ -23,7 +23,7 @@ interface MyWidgetDataPoint extends CustomWidgetDataPoint {
 }
 
 const onDataPointClick = (point: MyWidgetDataPoint) => {
-  console.log('Clicked category:', point.entries.category[0].value);
+  console.log('Clicked category:', point.entries.category[0]?.value);
 };
 ```
 

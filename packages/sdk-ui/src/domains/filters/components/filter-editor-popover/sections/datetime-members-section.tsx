@@ -2,14 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
-import type {
-  Attribute,
-  CompleteMembersFilterConfig,
-  DimensionalLevelAttribute,
-  Filter,
-  FilterConfig,
-} from '@sisense/sdk-data';
-import { DateLevels, filterFactory, Sort } from '@sisense/sdk-data';
+import type { DimensionalLevelAttribute, Filter } from '@sisense/sdk-data';
+import { DateLevels, Sort } from '@sisense/sdk-data';
 
 import { getDefaultDateMask } from '@/domains/query-execution/core/date-formats/apply-date-format';
 import { usePrevious } from '@/shared/hooks/use-previous';
@@ -27,6 +21,7 @@ import { getDaysCalendarProps } from './common/days-calendar-props';
 import { granularities } from './common/granularities';
 import type { DatetimeLimits } from './types';
 import {
+  createIncludeMembersFilter,
   getConfigWithUpdatedDeactivated,
   getDeactivatedMembers,
   getMembersWithDeactivated,
@@ -39,12 +34,6 @@ const GranularitySelect = styled(SingleSelect<string>)`
   width: 168px;
   margin-right: 8px;
 `;
-
-function createMembersFilter(attribute: Attribute, members: string[], config?: FilterConfig) {
-  return members.length || (config as CompleteMembersFilterConfig)?.deactivatedMembers?.length
-    ? filterFactory.members(attribute, members, { ...config, excludeMembers: false })
-    : null;
-}
 
 type MembersFilterData = {
   selectedMembers: string[];
@@ -69,7 +58,7 @@ type DatetimeMembersSectionProps = {
 export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
   const { filter, selected, multiSelectEnabled, limits, onChange } = props;
   const { t } = useTranslation();
-  const { parentFilters } = useFilterEditorContext();
+  const { parentFilters, emptyMembersIncludeAll } = useFilterEditorContext();
   const isIncludeFilter = isIncludeMembersFilter(filter);
 
   const [attribute, setAttribute] = useState<DimensionalLevelAttribute>(
@@ -111,25 +100,30 @@ export const DatetimeMembersSection = (props: DatetimeMembersSectionProps) => {
       );
       const config = getConfigWithUpdatedDeactivated(filter, permittedMembers);
       const members = getMembersWithoutDeactivated(filter, permittedMembers);
-      const newFilter = createMembersFilter(attribute, members, {
-        ...config,
-        enableMultiSelection: multiSelectEnabled,
-      });
+      const newFilter = createIncludeMembersFilter(
+        attribute,
+        members,
+        { ...config, enableMultiSelection: multiSelectEnabled },
+        emptyMembersIncludeAll,
+      );
       onChange(newFilter);
     },
-    [filter, onChange],
+    [filter, onChange, emptyMembersIncludeAll],
   );
+
+  // Turning multiselect off keeps one member, the first in sort order, of the section being edited.
+  const [lastMultiSelectEnabled, setLastMultiSelectEnabled] = useState(multiSelectEnabled);
+  if (lastMultiSelectEnabled !== multiSelectEnabled) {
+    setLastMultiSelectEnabled(multiSelectEnabled);
+    if (selected && !multiSelectEnabled) {
+      setSelectedMembers(withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled));
+    }
+  }
 
   useEffect(() => {
     if (isMultiSelectChanged && selected) {
-      let newSelectedMembers = selectedMembers;
-      if (!multiSelectEnabled) {
-        newSelectedMembers = withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled);
-        setSelectedMembers(newSelectedMembers);
-      }
-
       prepareAndChangeFilter({
-        selectedMembers: newSelectedMembers,
+        selectedMembers,
         multiSelectEnabled,
         attribute,
       });

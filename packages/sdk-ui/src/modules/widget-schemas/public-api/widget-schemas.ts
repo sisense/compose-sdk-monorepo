@@ -6,9 +6,11 @@
  */
 
 export { getDataOptionsJsonSchema } from '../data-options-schema';
+export type { DataOptionsItemKind } from '../item-schemas';
+export { getDataOptionsItemJsonSchema } from '../item-schemas';
 export { loadStyleOptionsJsonSchema } from '../style-schema-loader';
 
-// Every SDK type the two functions reach is exported here too, except the public ones
+// Every SDK type the entry's functions reach is exported here too, except the public ones
 // (`DataPanelInput`, `ChartType`, `WidgetType`): they are released from `@sisense/sdk-ui` only, as
 // one declaration cannot be both public and in-company. The one type that is neither is
 // `JSONSchema7Definition`, the type of the values inside a schema's `properties`, `definitions`

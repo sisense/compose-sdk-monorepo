@@ -19,17 +19,24 @@ import type { DataSourceObject } from '@/shared/utils/data-sources-utils';
 import { toDataSourceObject } from '@/shared/utils/data-sources-utils';
 import { ElementStates } from '@/types';
 
+/** Props of {@link DataSourceSelector}. */
 export type DataSourceSelectorProps = {
+  /** The data sources to choose from. */
   dataSources: DataSource[];
+  /** The currently selected data source, shown on the selector button. */
   selectedDataSource: DataSource;
+  /** Callback invoked with the data source the user picks from the list. */
   onChange: (dataSource: DataSource) => void;
 };
 
-export function DataSourceSelector({
-  dataSources,
-  selectedDataSource,
-  onChange,
-}: DataSourceSelectorProps) {
+/**
+ * A button showing the selected data source that opens a popover list to pick another one.
+ *
+ * @param props - The data sources, the selected data source and the change callback.
+ * @returns The selector button and its data sources popover.
+ */
+export function DataSourceSelector(props: DataSourceSelectorProps) {
+  const { dataSources, selectedDataSource, onChange } = props;
   const { themeSettings } = useThemeContext();
   const getDataSourceLabel = useDataSourceLabelResolver();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);

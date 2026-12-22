@@ -1,3 +1,4 @@
+import type { DeepPartial } from 'ts-essentials';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { BuildContext } from '../../../../types.js';
@@ -36,10 +37,18 @@ vi.mock('../series-options/calendar-data-generator.js', () => ({
   ]),
 }));
 
+/** Overrides accepted by the mock build-context factory of this file. */
+type MockContextOverrides = {
+  designOptions?: DeepPartial<BuildContext<'calendar-heatmap'>['designOptions']>;
+  extraConfig?: DeepPartial<BuildContext<'calendar-heatmap'>['extraConfig']>;
+};
+
 describe('Calendar Heatmap Series Options', () => {
   const mockDateFormatter = vi.fn((date: Date) => date.toISOString().split('T')[0]);
 
-  const createMockContext = (overrides: any = {}): BuildContext<'calendar-heatmap'> => {
+  const createMockContext = (
+    overrides: MockContextOverrides = {},
+  ): BuildContext<'calendar-heatmap'> => {
     const baseDesignOptions = {
       cellLabels: {
         enabled: true,
@@ -103,7 +112,7 @@ describe('Calendar Heatmap Series Options', () => {
         ...overrides.extraConfig,
       },
       ...overrides,
-    };
+    } as BuildContext<'calendar-heatmap'>;
   };
 
   describe('getSplitSeriesOptions', () => {

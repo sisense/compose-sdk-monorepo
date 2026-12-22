@@ -11,7 +11,9 @@ import type { ButtonProps, ButtonWithTooltipProps } from '../../common/buttons';
 import { SecondaryButtonWithTooltip } from '../../common/buttons';
 import { SecondaryButton } from '../../common/index.js';
 
+/** Identifier of a quick date selection button. */
 export type ButtonId = 'earliest' | 'today' | 'latest';
+
 type QuickDateSelectionButtonsProps = {
   onDateSelected: (selectedDate: dayjs.Dayjs) => void;
   enabledButtons: ButtonId[];
@@ -54,6 +56,13 @@ const ThemedButtonsContainer = styled.div<ThemePropMixin>`
   font-family: ${({ theme }) => theme.typography.fontFamily};
 `;
 
+/**
+ * Earliest, today and latest buttons that select the corresponding date. Buttons that are not
+ * enabled stay hidden, and the today button is disabled when today is outside the limits.
+ *
+ * @param props - Selection callback, enabled buttons and date limits.
+ * @returns The rendered buttons.
+ */
 export const QuickDateSelectionButtons = (props: QuickDateSelectionButtonsProps) => {
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();

@@ -53,13 +53,16 @@ type FeedbackWrapperProps = {
   renderContent: (buttonRow: JSX.Element) => ReactNode;
 };
 
-export default function FeedbackWrapper({
-  sourceId,
-  data,
-  type,
-  buttonVisibility = 'onHover',
-  renderContent,
-}: FeedbackWrapperProps) {
+/**
+ * Wraps chat content with thumbs-up and thumbs-down buttons that send feedback on it to the AI
+ * API. The content decides where the button row goes through `renderContent`.
+ *
+ * @param props - The feedback source, payload and type, when the buttons show, and the content
+ *   renderer that receives the button row.
+ * @returns The content with its feedback button row.
+ */
+export default function FeedbackWrapper(props: FeedbackWrapperProps) {
+  const { sourceId, data, type, buttonVisibility = 'onHover', renderContent } = props;
   const api = useChatApi();
   const sendFeedback = debounce(
     useCallback(

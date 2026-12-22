@@ -88,9 +88,9 @@ describe('useGetFilterMembers', () => {
   });
 
   it('should maintain loading state until query completes', async () => {
-    let resolveQuery: (value: QueryResultData) => void;
+    const deferred: { resolve?: (value: QueryResultData) => void } = {};
     const mockPromise = new Promise<QueryResultData>((resolve) => {
-      resolveQuery = resolve;
+      deferred.resolve = resolve;
     });
     executeQueryMock.mockReturnValue(mockPromise);
 
@@ -109,7 +109,8 @@ describe('useGetFilterMembers', () => {
       columns: [{ name: 'AgeRange', type: 'string' }],
       rows: [[{ data: '0-18' }], [{ data: '19-24' }], [{ data: '25-34' }]],
     };
-    resolveQuery!(mockData);
+    if (!deferred.resolve) throw new Error('query resolver is missing');
+    deferred.resolve(mockData);
 
     // Wait for state to update
     await waitFor(() => {

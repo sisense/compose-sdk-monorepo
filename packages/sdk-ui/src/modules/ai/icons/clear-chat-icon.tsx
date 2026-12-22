@@ -1,6 +1,13 @@
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-export default function ClearChatIcon({ theme }: Themable) {
+/**
+ * Broom icon for the clear-chat-history button, drawn in the theme AI chat icon color.
+ *
+ * @param props - Theme settings used to color the icon.
+ * @returns The icon as an SVG element.
+ */
+export default function ClearChatIcon(props: Themable) {
+  const { theme } = props;
   const iconColor = theme.aiChat.icons.color;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 25 25" fill="none">

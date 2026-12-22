@@ -143,3 +143,54 @@ describe('usePivotDataService', () => {
     expect(oldDataService.destroy).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('usePivotDataService recreation', () => {
+  const setup = () => {
+    let dataServiceCounter = 0;
+    const pivotClient = {
+      prepareDataService: vi.fn(() => createDataServiceMock(`dataService_${dataServiceCounter++}`)),
+    } as unknown as PivotClient;
+    const pivotBuilder = { updateDataService: vi.fn() } as unknown as PivotBuilder;
+    const view = renderHook(
+      ({ shouldBeRecreated }: { shouldBeRecreated: boolean }) =>
+        usePivotDataService({ pivotClient, pivotBuilder, shouldBeRecreated }),
+      { initialProps: { shouldBeRecreated: true } },
+    );
+    return { pivotClient, pivotBuilder, ...view };
+  };
+
+  it('hands the pivot builder the data service it returns when mounted with a recreation', () => {
+    const { result, pivotBuilder } = setup();
+
+    expect(pivotBuilder.updateDataService).toHaveBeenCalledTimes(1);
+    expect(pivotBuilder.updateDataService).toHaveBeenLastCalledWith(result.current);
+    expect(result.current.destroy).not.toHaveBeenCalled();
+  });
+
+  it('recreates once per rise of the flag, not on each render it stays raised', () => {
+    const { result, rerender, pivotBuilder } = setup();
+    const mounted = result.current;
+
+    rerender({ shouldBeRecreated: true });
+    expect(result.current).toBe(mounted);
+    expect(pivotBuilder.updateDataService).toHaveBeenCalledTimes(1);
+
+    rerender({ shouldBeRecreated: false });
+    rerender({ shouldBeRecreated: true });
+
+    expect(result.current).not.toBe(mounted);
+    expect(pivotBuilder.updateDataService).toHaveBeenCalledTimes(2);
+    expect(pivotBuilder.updateDataService).toHaveBeenLastCalledWith(result.current);
+    expect(mounted.destroy).toHaveBeenCalledTimes(1);
+    expect(result.current.destroy).not.toHaveBeenCalled();
+  });
+
+  it('destroys the current data service on unmount', () => {
+    const { result, unmount } = setup();
+    const current = result.current;
+
+    unmount();
+
+    expect(current.destroy).toHaveBeenCalledTimes(1);
+  });
+});

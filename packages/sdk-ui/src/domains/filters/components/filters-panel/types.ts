@@ -156,7 +156,7 @@ export interface FiltersPanelConfig {
     /**
      * Configuration for turning a filter on and off from its tile.
      *
-     * @internal
+     * @sisenseInternal
      */
     toggleFilter?: {
       /**

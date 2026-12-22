@@ -109,7 +109,14 @@ type DatetimeRelativeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for a relative datetime range. */
+/**
+ * Filter editor section for a relative datetime range: the last, this or next N periods.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, and `onChange`, called
+ *   with the new relative date filter.
+ * @returns The selectable section with the type select, count input, granularity select and
+ *   include-current checkbox.
+ */
 export const DatetimeRelativeSection = (props: DatetimeRelativeSectionProps) => {
   const { themeSettings } = useThemeContext();
   const { filter, selected, onChange } = props;

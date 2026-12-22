@@ -114,14 +114,15 @@ describe('SharedFormulaManage', () => {
 
   it('has a footer only to hold Delete', () => {
     const props = { ...code, formula, dataSource: undefined, usage: unused, usageLoading: false };
-    const { container, rerender } = render(<SharedFormulaManage {...props} />);
+    const { rerender } = render(<SharedFormulaManage {...props} />);
+    const view = screen.getByTestId('csdk-formula-editor-manage-view');
 
     // The view alone: nothing under it to hold.
-    expect(container.childElementCount).toBe(1);
+    expect(view.childElementCount).toBe(1);
 
     rerender(<SharedFormulaManage {...props} onDelete={vi.fn()} />);
 
-    expect(container.childElementCount).toBe(2);
+    expect(view.childElementCount).toBe(2);
   });
 
   it('reads Duplicating… on Duplicate while the copy is made, and takes no second press', () => {

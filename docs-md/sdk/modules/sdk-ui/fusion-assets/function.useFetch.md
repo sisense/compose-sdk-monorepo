@@ -30,7 +30,7 @@ Query state that contains the status of the query execution, the result data, or
 ## Example
 
 ```ts
- const { data, isLoading, error } = useFetch<unknown, Error>('api/v1/elasticubes/getElasticubes', {
-   method: 'POST',
- });
+const { data, isLoading, error } = useFetch<unknown, Error>('api/v1/elasticubes/getElasticubes', {
+  method: 'POST',
+});
 ```

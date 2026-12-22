@@ -14,10 +14,14 @@ workspace dependencies per `package.json`:
 
 ```text
 Layer 3 (top):  UI packages (sdk-ui, sdk-pivot-ui, …) — may depend on any lower layer
-Layer 2:        sdk-query-client — depends on sdk-data, sdk-rest-client, sdk-common
+Layer 2:        sdk-query-client — depends on sdk-pivot-query-client, sdk-data, sdk-rest-client, sdk-common
+                sdk-pivot-query-client — depends on sdk-data, sdk-rest-client, sdk-common
 Layer 1:        sdk-data, sdk-rest-client — depend on sdk-common only
 Layer 0 (base): sdk-common — no workspace dependencies
 ```
+
+Within Layer 2 the one allowed edge is `sdk-query-client` → `sdk-pivot-query-client`;
+`sdk-pivot-query-client` must never import `sdk-query-client`.
 
 Framework wrappers sit on top of a Preact adapter, not on sdk-ui directly:
 

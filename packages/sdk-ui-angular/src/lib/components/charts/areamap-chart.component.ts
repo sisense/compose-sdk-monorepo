@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
+  AreamapChart as AreamapChartPreact,
   type AreamapChartProps as AreamapChartPropsPreact,
-  type ChartType,
 } from '@sisense/sdk-ui-preact';
 
+import { injectTypedChartMount, rootId, styles, template } from '../../component-wrapper-helpers';
 import type {
   AreamapChartEventProps,
   WithoutPreactChartEventProps,
@@ -54,20 +56,16 @@ export interface AreamapChartProps
 @Component({
   standalone: false,
   selector: 'csdk-areamap-chart',
-  template: `
-    <csdk-chart
-      [chartType]="chartType"
-      [dataSet]="dataSet"
-      [dataOptions]="dataOptions"
-      [filters]="filters"
-      [highlights]="highlights"
-      [styleOptions]="styleOptions"
-      [dataReady]="dataReady"
-      (dataPointClick)="dataPointClick.emit($any($event))"
-    />
-  `,
+  template,
+  styles,
 })
-export class AreamapChartComponent {
+export class AreamapChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+  /**
+   * @internal
+   */
+  @ViewChild(rootId)
+  preactRef!: ElementRef<HTMLDivElement>;
+
   /**
    * {@inheritDoc @sisense/sdk-ui!AreamapChartProps.dataSet}
    *
@@ -124,6 +122,26 @@ export class AreamapChartComponent {
   @Output()
   dataPointClick = new EventEmitter<AreamapDataPointEvent>();
 
-  /** @internal */
-  public chartType: ChartType = 'areamap';
+  private readonly chartMount = injectTypedChartMount(this, AreamapChartPreact);
+
+  /**
+   * @internal
+   */
+  ngAfterViewInit() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnChanges() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnDestroy() {
+    this.chartMount.destroy();
+  }
 }

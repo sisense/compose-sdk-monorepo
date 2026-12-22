@@ -1,6 +1,13 @@
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-export default function ThumbsDownIcon({ theme }: Themable) {
+/**
+ * Thumbs-down icon for negative feedback, drawn in the theme AI chat icon color.
+ *
+ * @param props - Theme settings used to color the icon.
+ * @returns The icon as an SVG element.
+ */
+export default function ThumbsDownIcon(props: Themable) {
+  const { theme } = props;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path

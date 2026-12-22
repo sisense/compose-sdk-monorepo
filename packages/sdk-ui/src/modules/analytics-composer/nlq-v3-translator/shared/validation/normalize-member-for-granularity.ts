@@ -19,6 +19,10 @@ const ISO_DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})/;
 
 /**
  * Parses the calendar date from a member string in local time to avoid UTC timezone shifts.
+ *
+ * @param member - A member string starting with `YYYY-MM-DD`.
+ * @returns A local-time `Date` at midnight of that calendar day.
+ * @throws Error if the member does not start with `YYYY-MM-DD`.
  */
 function parseMemberAsLocalDate(member: string): Date {
   const match = ISO_DATE_ONLY.exec(member);
@@ -34,6 +38,13 @@ function parseMemberAsLocalDate(member: string): Date {
 /**
  * Normalizes a datetime filter member to the start of its calendar period,
  * matching Sisense backend member encoding.
+ *
+ * @param member - The member value: an ISO date or datetime, a four-digit year (for `Years`),
+ *   or the null member.
+ * @param granularity - The date level of the filtered attribute.
+ * @returns The period start formatted as `yyyy-MM-ddTHH:mm:ss`; the null member and members of
+ *   unsupported granularities are returned unchanged.
+ * @throws Error if the member is not a valid ISO date string.
  */
 export function normalizeMemberForGranularity(member: string, granularity: string): string {
   if (member === NULL_MEMBER) {

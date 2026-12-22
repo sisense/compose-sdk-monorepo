@@ -50,6 +50,7 @@ import type { NarrativeWidgetProps } from './types.js';
  * @returns Dashboard narrative widget component.
  * @group Dashboards
  * @alpha
+ * @sisenseInternal
  */
 export const NarrativeWidget: FunctionComponent<NarrativeWidgetProps> = asSisenseComponent({
   componentName: 'NarrativeWidget',

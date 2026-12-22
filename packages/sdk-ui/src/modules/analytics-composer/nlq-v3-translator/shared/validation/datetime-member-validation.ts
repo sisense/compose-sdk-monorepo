@@ -16,6 +16,16 @@ function argPath(pathPrefix: string, segment: string): string {
   return joinPathStrings(prefix, segment);
 }
 
+/**
+ * Validates the members of a members filter on a date level attribute. An empty list is valid
+ * (include all).
+ *
+ * @param members - The filter members.
+ * @param granularity - The date level of the filtered attribute.
+ * @param pathPrefix - Prefix of the error paths.
+ * @throws Error if `members` is not an array, the level is `WeekOfYear`, or a member is not a
+ *   valid value for the level.
+ */
 export function validateDatetimeMemberStrings(
   members: unknown[],
   granularity: string,
@@ -102,6 +112,13 @@ function validateSingleDatetimeMember(member: string, granularity: string, path:
   }
 }
 
+/**
+ * Checks that a list of (normalized) members has no duplicates.
+ *
+ * @param members - The members to check.
+ * @param pathPrefix - Prefix of the error message.
+ * @throws Error naming the first duplicate member.
+ */
 export function validateNoDuplicateMembers(members: string[], pathPrefix: string): void {
   const seen = new Set<string>();
   for (const member of members) {

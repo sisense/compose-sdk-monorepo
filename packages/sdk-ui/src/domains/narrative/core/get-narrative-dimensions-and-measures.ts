@@ -1,8 +1,9 @@
 import type { Attribute, Measure } from '@sisense/sdk-data';
 
 import { getTranslatedDataOptions } from '@/domains/visualizations/components/chart/helpers/use-translated-data-options.js';
-import { getChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/chart-builder-factory.js';
+import { CHART_DATA_OPTIONS } from '@/domains/visualizations/components/chart/restructured-charts/chart-data-options-map.js';
 import { isRestructuredChartType } from '@/domains/visualizations/components/chart/restructured-charts/utils.js';
+import type { getTableAttributesAndMeasures } from '@/domains/visualizations/components/table/hooks/use-table-data.js';
 import {
   adaptDimensionsForQuery,
   adaptMeasuresForQuery,
@@ -145,11 +146,11 @@ export function getNarrativeDimensionsAndMeasures(
   chartType: ChartType,
   adaptMeasureOptions?: AdaptMeasuresForQueryOptions,
 ): { dimensions: Attribute[]; measures: Measure[] } {
-  // The chart builders validate the data-options shape strictly (e.g. cartesian needs `breakBy`);
-  // options that do not fit a builder take the legacy translation, as they did before.
+  // The chart data-options translators validate the shape strictly (e.g. cartesian needs
+  // `breakBy`); options that do not fit one take the legacy translation, as they did before.
   const fitsChartBuilder =
     isRestructuredChartType(chartType) &&
-    getChartBuilder(chartType).dataOptions.isCorrectDataOptions(chartDataOptions);
+    CHART_DATA_OPTIONS[chartType].isCorrectDataOptions(chartDataOptions);
   const { dataOptions, attributes, measures } = fitsChartBuilder
     ? getTranslatedDataOptions(chartDataOptions, chartType)
     : legacyGetTranslatedDataOptions(chartDataOptions, chartType);

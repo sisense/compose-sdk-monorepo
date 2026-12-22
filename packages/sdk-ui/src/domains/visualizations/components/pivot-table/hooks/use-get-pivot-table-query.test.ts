@@ -8,6 +8,7 @@ import {
 import { type JaqlQueryPayload, type QueryExecutionConfig } from '@sisense/sdk-query-client';
 import { renderHook, waitFor } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { executePivotQueryMock } from '@/domains/query-execution/core/__mocks__/execute-query';
 import { translatePivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/translate-data-options';
@@ -38,13 +39,15 @@ describe('usePivotTableQuery', () => {
   it('should run the hook', async () => {
     const jaqlMock = { someProp: 'some pivot query prop value' } as unknown as JaqlQueryPayload;
 
-    executePivotQueryMock.mockImplementation(async (...args: any) => {
-      const onBeforeQuery: QueryExecutionConfig['onBeforeQuery'] = args[2]?.onBeforeQuery;
-      if (onBeforeQuery) {
-        onBeforeQuery(jaqlMock);
-      }
-      return EMPTY_PIVOT_QUERY_RESULT_DATA;
-    });
+    executePivotQueryMock.mockImplementation(
+      (_query: unknown, _app: unknown, config?: QueryExecutionConfig) => {
+        const onBeforeQuery = config?.onBeforeQuery;
+        if (onBeforeQuery) {
+          onBeforeQuery(jaqlMock);
+        }
+        return Promise.resolve(EMPTY_PIVOT_QUERY_RESULT_DATA);
+      },
+    );
 
     const { result } = renderHook(() => usePivotTableQuery(usePivotTableQueryPropsMock));
 
@@ -78,11 +81,12 @@ describe('usePivotTableQuery', () => {
       '[Commerce.Date (Calendar)]',
       DateLevels.WeekOfYear,
     );
+    const firstMockRow = defined(mockPivotTableProps.dataOptions.rows?.[0], 'first mock row');
 
     it('turns off data bars and the range colour request for a date measure', () => {
       const { values } = getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.max(dateDimension.Days, 'Max Date'),
@@ -93,7 +97,7 @@ describe('usePivotTableQuery', () => {
         }),
       );
 
-      expect(values![0]).toMatchObject({ dataBars: false, shouldRequestMinMax: false });
+      expect(values?.[0]).toMatchObject({ dataBars: false, shouldRequestMinMax: false });
     });
 
     it('keeps the data bars and the range colour request on a granularity sent as a number', () => {
@@ -101,7 +105,7 @@ describe('usePivotTableQuery', () => {
       // reach the same verdict, or bars that work today are lost
       const { values } = getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.max(weekOfYearAttribute, 'Max Week'),
@@ -112,7 +116,7 @@ describe('usePivotTableQuery', () => {
         }),
       );
 
-      expect(values![0]).toMatchObject({ dataBars: true, shouldRequestMinMax: true });
+      expect(values?.[0]).toMatchObject({ dataBars: true, shouldRequestMinMax: true });
     });
 
     it('does not warn about a totals calculation that is actually honoured', () => {
@@ -120,7 +124,7 @@ describe('usePivotTableQuery', () => {
 
       getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.max(weekOfYearAttribute, 'Max Week Totalled'),
@@ -139,7 +143,7 @@ describe('usePivotTableQuery', () => {
 
       const { values } = getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.max(dateDimension.AggHours, 'Max Agg Hours'),
@@ -151,7 +155,7 @@ describe('usePivotTableQuery', () => {
         }),
       );
 
-      expect(values![0]).toMatchObject({ dataBars: false, shouldRequestMinMax: false });
+      expect(values?.[0]).toMatchObject({ dataBars: false, shouldRequestMinMax: false });
       expect(warn).toHaveBeenCalledTimes(1);
       warn.mockRestore();
     });
@@ -160,7 +164,7 @@ describe('usePivotTableQuery', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       // a distinct measure name, because the notice is deduplicated once per module load
       const dataOptions = {
-        rows: [mockPivotTableProps.dataOptions.rows![0]],
+        rows: [firstMockRow],
         values: [
           {
             column: measureFactory.max(dateDimension.Days, 'Max Date Warned Once'),
@@ -186,7 +190,7 @@ describe('usePivotTableQuery', () => {
 
       getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.min(dateDimension.Days, sharedName),
@@ -211,7 +215,7 @@ describe('usePivotTableQuery', () => {
 
       getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.max(dateDimension.Days, 'Max Date'),
@@ -230,7 +234,7 @@ describe('usePivotTableQuery', () => {
 
       getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue'),
@@ -247,7 +251,7 @@ describe('usePivotTableQuery', () => {
     it('leaves data bars and the range colour request on for a numeric measure', () => {
       const { values } = getPivotQueryOptions(
         translatePivotTableDataOptions({
-          rows: [mockPivotTableProps.dataOptions.rows![0]],
+          rows: [firstMockRow],
           values: [
             {
               column: measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue'),
@@ -258,7 +262,7 @@ describe('usePivotTableQuery', () => {
         }),
       );
 
-      expect(values![0]).toMatchObject({ dataBars: true, shouldRequestMinMax: true });
+      expect(values?.[0]).toMatchObject({ dataBars: true, shouldRequestMinMax: true });
     });
   });
 });

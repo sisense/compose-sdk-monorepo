@@ -480,32 +480,10 @@ export function getSortType(jaqlSort: `${JaqlSortDirection}` | undefined): SortD
 }
 
 /**
- * Creates an attribute or level attribute from the provided parameters.
- *
- * A datetime `dataType` gives a level attribute at `granularity` (years when unset), formatted
- * with `format` or the granularity's default format. Any other type gives a numeric attribute
- * when `dataType` is empty or numeric, and a text attribute otherwise. The attribute is named
- * after the column part of `expression` and titled `title`, or the column name when unset.
- * `sort` is a JAQL direction: `asc` sorts ascending and any other non-empty value descending.
- * `panel` is kept only when it is `columns`.
- *
- * @param params - The attribute definition, usually read from a JAQL object; each field is
- *   described on its type.
- * @returns Attribute or level attribute.
- * @internal
+ * Fields {@link createAttributeHelper} builds an attribute from, usually read from a JAQL
+ * object.
  */
-export const createAttributeHelper = ({
-  expression,
-  dataType,
-  granularity,
-  format,
-  sort,
-  title,
-  panel,
-  dataSource,
-  indexed,
-  merged,
-}: {
+type CreateAttributeHelperParams = {
   /** Dimension expression. */
   expression: string;
   /** Data type. */
@@ -526,7 +504,38 @@ export const createAttributeHelper = ({
   indexed?: boolean;
   /** Merged. */
   merged?: boolean;
-}): Attribute | LevelAttribute => {
+};
+
+/**
+ * Creates an attribute or level attribute from the provided parameters.
+ *
+ * A datetime `dataType` gives a level attribute at `granularity` (years when unset), formatted
+ * with `format` or the granularity's default format. Any other type gives a numeric attribute
+ * when `dataType` is empty or numeric, and a text attribute otherwise. The attribute is named
+ * after the column part of `expression` and titled `title`, or the column name when unset.
+ * `sort` is a JAQL direction: `asc` sorts ascending and any other non-empty value descending.
+ * `panel` is kept only when it is `columns`.
+ *
+ * @param params - The attribute definition, usually read from a JAQL object; each field is
+ *   described on {@link CreateAttributeHelperParams}.
+ * @returns Attribute or level attribute.
+ * @internal
+ */
+export const createAttributeHelper = (
+  params: CreateAttributeHelperParams,
+): Attribute | LevelAttribute => {
+  const {
+    expression,
+    dataType,
+    granularity,
+    format,
+    sort,
+    title,
+    panel,
+    dataSource,
+    indexed,
+    merged,
+  } = params;
   const column = parseExpression(expression).column;
   const sortEnum = convertSort(sort);
   const identityName = column;
@@ -575,31 +584,9 @@ export const createAttributeHelper = ({
 };
 
 /**
- * Creates a measure from the provided parameters.
- *
- * The aggregated attribute is built by {@link createAttributeHelper} from the same fields, so
- * `format` also becomes its datetime format. `agg` is a JAQL aggregation such as `sum` or
- * `countduplicates`; an unknown one, and `stdevp`, `varp` and `mode`, fall back to sum. The
- * measure is named `title`, or the aggregation and the column name when unset, for example
- * `sum Revenue`.
- *
- * @param params - The measure definition, usually read from a JAQL object; each field is
- *   described on its type.
- * @returns Measure.
- * @internal
+ * Fields {@link createMeasureHelper} builds a measure from, usually read from a JAQL object.
  */
-export const createMeasureHelper = ({
-  expression,
-  dataType,
-  agg,
-  granularity,
-  format,
-  sort,
-  title,
-  dataSource,
-  indexed,
-  merged,
-}: {
+type CreateMeasureHelperParams = {
   /** Dimension expression. */
   expression: string;
   /** Data type. */
@@ -620,7 +607,35 @@ export const createMeasureHelper = ({
   indexed?: boolean;
   /** Merged. */
   merged?: boolean;
-}): BaseMeasure => {
+};
+
+/**
+ * Creates a measure from the provided parameters.
+ *
+ * The aggregated attribute is built by {@link createAttributeHelper} from the same fields, so
+ * `format` also becomes its datetime format. `agg` is a JAQL aggregation such as `sum` or
+ * `countduplicates`; an unknown one, and `stdevp`, `varp` and `mode`, fall back to sum. The
+ * measure is named `title`, or the aggregation and the column name when unset, for example
+ * `sum Revenue`.
+ *
+ * @param params - The measure definition, usually read from a JAQL object; each field is
+ *   described on {@link CreateMeasureHelperParams}.
+ * @returns Measure.
+ * @internal
+ */
+export const createMeasureHelper = (params: CreateMeasureHelperParams): BaseMeasure => {
+  const {
+    expression,
+    dataType,
+    agg,
+    granularity,
+    format,
+    sort,
+    title,
+    dataSource,
+    indexed,
+    merged,
+  } = params;
   const attribute = createAttributeHelper({
     expression,
     dataType,

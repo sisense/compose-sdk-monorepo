@@ -3,10 +3,12 @@
  * and share the same Preact instance. The `preact/compat` module uses "export =" (single default), so
  * we cannot use "export * from 'preact/compat'"; we re-export the default and named APIs explicitly.
  * Mirrors all runtime exports from preact/compat/src/index.d.ts (React namespace).
+ * The binding is not named `React` so that react/no-deprecated does not mistake these re-exports
+ * for React's deprecated top-level API.
  */
-import React from 'preact/compat';
+import PreactCompat from 'preact/compat';
 
-export default React;
+export default PreactCompat;
 
 const {
   // Hooks
@@ -59,7 +61,7 @@ const {
   unstable_batchedUpdates, // eslint-disable-line @typescript-eslint/naming-convention
   // Children
   Children,
-} = React;
+} = PreactCompat;
 
 export {
   useCallback,

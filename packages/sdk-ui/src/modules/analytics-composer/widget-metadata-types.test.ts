@@ -8,6 +8,11 @@ import type { WidgetType } from '@/domains/widgets/components/widget/types';
 import type { BuiltInWidgetKey, WidgetAbilities } from '@/domains/widgets/widget-identity/types';
 import type { WidgetKey } from '@/domains/widgets/widget-identity/widget-key';
 import type {
+  DataOptionsKey,
+  DataOptionsKeyCardinality,
+  DataOptionsKeyKind,
+} from '@/domains/widgets/widget-metadata/data-options-keys';
+import type {
   DataPanelConfig,
   DataPanelInput,
   JsonSchema,
@@ -172,6 +177,26 @@ describe('types reached by getWidgetMetadata', () => {
       MetadataFromExports<BuiltInWidgetKey>
     >();
     expectTypeOf<DataPanelConfig>().toEqualTypeOf<DataPanelConfigFromExports>();
+  });
+
+  it('export dataOptionsKeysOf and the types it reaches from every metadata entry', () => {
+    // A host builds per-key schemas from the projection, so it names the key type and its members.
+    expectTypeOf<SisenseInternal.DataOptionsKey>().toEqualTypeOf<DataOptionsKey>();
+    expectTypeOf<Composer.DataOptionsKey>().toEqualTypeOf<DataOptionsKey>();
+    expectTypeOf<ComposerNode.DataOptionsKey>().toEqualTypeOf<DataOptionsKey>();
+    expectTypeOf<SisenseInternal.DataOptionsKeyKind>().toEqualTypeOf<DataOptionsKeyKind>();
+    expectTypeOf<Composer.DataOptionsKeyKind>().toEqualTypeOf<DataOptionsKeyKind>();
+    expectTypeOf<ComposerNode.DataOptionsKeyKind>().toEqualTypeOf<DataOptionsKeyKind>();
+    expectTypeOf<SisenseInternal.DataOptionsKeyCardinality>().toEqualTypeOf<DataOptionsKeyCardinality>();
+    expectTypeOf<Composer.DataOptionsKeyCardinality>().toEqualTypeOf<DataOptionsKeyCardinality>();
+    expectTypeOf<ComposerNode.DataOptionsKeyCardinality>().toEqualTypeOf<DataOptionsKeyCardinality>();
+    expectTypeOf<DataOptionsKey['kind']>().toEqualTypeOf<DataOptionsKeyKind>();
+    expectTypeOf<DataOptionsKey['cardinality']>().toEqualTypeOf<DataOptionsKeyCardinality>();
+
+    type Projection = (widget: Reached['WidgetMetadata']) => readonly DataOptionsKey[];
+    expectTypeOf<typeof SisenseInternal.dataOptionsKeysOf>().toEqualTypeOf<Projection>();
+    expectTypeOf<typeof Composer.dataOptionsKeysOf>().toEqualTypeOf<Projection>();
+    expectTypeOf<typeof ComposerNode.dataOptionsKeysOf>().toEqualTypeOf<Projection>();
   });
 
   it('export the axis value type of isDimensionAxisType wherever the guard is exported', () => {

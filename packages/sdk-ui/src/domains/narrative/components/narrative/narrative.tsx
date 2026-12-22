@@ -447,23 +447,20 @@ function AiContextHint(props: AiContextHintProps) {
   );
 }
 
-/**
- * Renders the primary action: the sparkle mark plus a label.
- * @param props - Component props.
- * @param props.label - Button text.
- * @param props.onClick - Called when the button is clicked.
- * @param props.disabled - Whether the button is inert.
- * @returns The action button.
- */
-function GenerateButton({
-  label,
-  onClick,
-  disabled,
-}: {
+type GenerateButtonProps = {
   label: string;
   onClick?: () => void;
   disabled?: boolean;
-}) {
+};
+
+/**
+ * Renders the primary action: the sparkle mark plus a label.
+ * @param props - Component props: the button `label`, the `onClick` callback and whether the
+ *   button is `disabled` (inert).
+ * @returns The action button.
+ */
+function GenerateButton(props: GenerateButtonProps) {
+  const { label, onClick, disabled } = props;
   const { themeSettings } = useThemeContext();
 
   return (
@@ -480,21 +477,20 @@ function GenerateButton({
   );
 }
 
+type QuotaWarningProps = {
+  usagePercentage: number;
+  presentation: 'inline' | 'tooltip';
+};
+
 /**
  * Warns that the AI allowance is nearly spent: spelled out (`inline`) beneath the idle action, a mark
  * with a tooltip (`tooltip`) beside the footer action.
- * @param props - Component props.
- * @param props.usagePercentage - Share of the allowance already used, in percent.
- * @param props.presentation - Whether the message is spelled out or shown on hover.
+ * @param props - Component props: `usagePercentage`, the share of the allowance already used, in
+ *   percent, and `presentation`, whether the message is spelled out or shown on hover.
  * @returns The warning.
  */
-function QuotaWarning({
-  usagePercentage,
-  presentation,
-}: {
-  usagePercentage: number;
-  presentation: 'inline' | 'tooltip';
-}) {
+function QuotaWarning(props: QuotaWarningProps) {
+  const { usagePercentage, presentation } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
 

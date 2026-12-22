@@ -30,6 +30,12 @@ export class CodeExample {
 ```
 <img src="../../../img/line-chart-example-1.png" width="700px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

@@ -47,6 +47,19 @@ vi.mock('lodash-es/flow', () => ({
   default: vi.fn(),
 }));
 
+const mockedGetCartesianXAxis = vi.mocked(getCartesianXAxis);
+const mockedGetBasicYAxisSettings = vi.mocked(getBasicYAxisSettings);
+const mockedGetAreaChartSpacingForTotalLabels = vi.mocked(getAreaChartSpacingForTotalLabels);
+const mockedWithXAxisLabelPositioning = vi.mocked(withXAxisLabelPositioning);
+const mockedWithYAxisLabelPositioning = vi.mocked(withYAxisLabelPositioning);
+const mockedWithStacking = vi.mocked(withStacking);
+/** `flow`, seen as the one-argument pipeline the code under test builds with it. */
+const mockedFlow = vi.mocked(
+  flow as (
+    ...fns: Array<(input: AxisSettings[]) => AxisSettings[]>
+  ) => (input: AxisSettings[]) => AxisSettings[],
+);
+
 describe('axes', () => {
   describe('getAxes', () => {
     const createMockBuildContext = (
@@ -60,7 +73,7 @@ describe('axes', () => {
         series: [],
         xAxisCount: 1,
         xValues: [],
-      } as any,
+      },
       dataOptions: {
         x: [{ column: { name: 'Category', type: 'string' }, sortType: 'sortNone' }],
         y: [
@@ -184,31 +197,32 @@ describe('axes', () => {
       vi.clearAllMocks();
 
       // Setup default mock behaviors
-      (getCartesianXAxis as any).mockReturnValue([
+      // Invalid on purpose: `category` is not an axis type `AxisSettings` declares.
+      mockedGetCartesianXAxis.mockReturnValue([
         {
           type: 'category',
           categories: ['A', 'B', 'C'],
           title: { text: 'X Axis' },
           labels: { enabled: true },
         },
-      ]);
+      ] as unknown as AxisSettings[]);
 
-      (getBasicYAxisSettings as any).mockReturnValue(createMockAxisSettings());
+      mockedGetBasicYAxisSettings.mockReturnValue(createMockAxisSettings());
 
-      (getAreaChartSpacingForTotalLabels as any).mockReturnValue({
+      mockedGetAreaChartSpacingForTotalLabels.mockReturnValue({
         rightSpacing: 0,
         topSpacing: 20,
       });
 
       // Mock the higher-order functions to return identity functions
-      (withXAxisLabelPositioning as any).mockImplementation(() => (axes: AxisSettings[]) => axes);
-      (withYAxisLabelPositioning as any).mockImplementation(() => (axes: AxisSettings[]) => axes);
-      (withStacking as any).mockImplementation(() => (axes: AxisSettings[]) => axes);
+      mockedWithXAxisLabelPositioning.mockImplementation(() => (axes: AxisSettings[]) => axes);
+      mockedWithYAxisLabelPositioning.mockImplementation(() => (axes: AxisSettings[]) => axes);
+      mockedWithStacking.mockImplementation(() => (axes: AxisSettings[]) => axes);
 
       // Mock flow to apply functions in sequence
-      (flow as any).mockImplementation(
-        (...fns: Array<(input: any) => any>) =>
-          (input: any) =>
+      mockedFlow.mockImplementation(
+        (...fns) =>
+          (input) =>
             fns.reduce((acc, fn) => fn(acc), input),
       );
     });
@@ -249,7 +263,7 @@ describe('axes', () => {
 
       test('should call withXAxisLabelPositioning with correct spacing values', () => {
         const mockSpacing = { rightSpacing: 10, topSpacing: 25 };
-        (getAreaChartSpacingForTotalLabels as any).mockReturnValue(mockSpacing);
+        mockedGetAreaChartSpacingForTotalLabels.mockReturnValue(mockSpacing);
 
         const ctx = createMockBuildContext();
         getAxes(ctx);
@@ -262,7 +276,7 @@ describe('axes', () => {
 
       test('should handle zero spacing values', () => {
         const mockSpacing = { rightSpacing: 0, topSpacing: 0 };
-        (getAreaChartSpacingForTotalLabels as any).mockReturnValue(mockSpacing);
+        mockedGetAreaChartSpacingForTotalLabels.mockReturnValue(mockSpacing);
 
         const ctx = createMockBuildContext();
         getAxes(ctx);
@@ -279,7 +293,7 @@ describe('axes', () => {
         const ctx = createMockBuildContext('stack100', true, 0);
 
         // Mock the spacing calculation to return specific values
-        (getAreaChartSpacingForTotalLabels as any).mockReturnValue({
+        mockedGetAreaChartSpacingForTotalLabels.mockReturnValue({
           rightSpacing: 0,
           topSpacing: 30,
         });
@@ -304,14 +318,14 @@ describe('axes', () => {
           vi.clearAllMocks();
 
           const ctx = createMockBuildContext('stack100', true, 0);
-          (getAreaChartSpacingForTotalLabels as any).mockReturnValue({
+          mockedGetAreaChartSpacingForTotalLabels.mockReturnValue({
             rightSpacing: 0,
             topSpacing,
           });
 
           getAxes(ctx);
 
-          const callArgs = (withYAxisLabelPositioning as any).mock.calls[0][0];
+          const callArgs = mockedWithYAxisLabelPositioning.mock.calls[0][0];
           expect(callArgs.rightShift).toBe(0);
           // Use Object.is to handle -0 vs 0 distinction, but normalize -0 to 0
           const actualTopShift = callArgs.topShift === 0 ? 0 : callArgs.topShift;
@@ -391,7 +405,7 @@ describe('axes', () => {
         const ctx = createMockBuildContext('stack100', true, 45);
 
         // Mock spacing to return specific topSpacing
-        (getAreaChartSpacingForTotalLabels as any).mockReturnValue({
+        mockedGetAreaChartSpacingForTotalLabels.mockReturnValue({
           rightSpacing: 0,
           topSpacing: 20,
         });
@@ -428,7 +442,7 @@ describe('axes', () => {
         expect(flow).toHaveBeenCalled();
 
         // The flow should be called with withStacking and withYAxisLabelPositioning functions
-        const flowCall = (flow as any).mock.calls[0];
+        const flowCall = mockedFlow.mock.calls[0];
         expect(flowCall).toHaveLength(2);
       });
 
@@ -487,16 +501,19 @@ describe('axes', () => {
 
       test('should handle null values in design options', () => {
         const ctx = createMockBuildContext();
-        ctx.designOptions.totalLabels = null as any;
+        // Invalid on purpose: `totalLabels` is optional, not nullable.
+        ctx.designOptions.totalLabels =
+          null as unknown as StackableChartDesignOptions['totalLabels'];
 
         expect(() => getAxes(ctx)).not.toThrow();
       });
 
       test('should handle missing spacing calculation gracefully', () => {
-        (getAreaChartSpacingForTotalLabels as any).mockReturnValue({
+        // Invalid on purpose: the spacing calculation returns no numbers.
+        mockedGetAreaChartSpacingForTotalLabels.mockReturnValue({
           rightSpacing: undefined,
           topSpacing: undefined,
-        });
+        } as unknown as ReturnType<typeof getAreaChartSpacingForTotalLabels>);
 
         const ctx = createMockBuildContext();
 
@@ -509,11 +526,14 @@ describe('axes', () => {
         const ctx = createMockBuildContext('stack100', true, 45);
 
         // Mock all dependencies to return distinct values to verify they're all called
-        const mockXAxis = [{ type: 'category', title: { text: 'Mock X' } }];
-        const mockYAxis = [{ type: 'linear', title: { text: 'Mock Y' } }];
+        // Invalid on purpose: `category` is not an axis type `AxisSettings` declares.
+        const mockXAxis = [
+          { type: 'category', title: { text: 'Mock X' } },
+        ] as unknown as AxisSettings[];
+        const mockYAxis: AxisSettings[] = [{ type: 'linear', title: { text: 'Mock Y' } }];
 
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const result = getAxes(ctx);
 

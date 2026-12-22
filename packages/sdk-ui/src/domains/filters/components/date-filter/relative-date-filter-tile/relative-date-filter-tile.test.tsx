@@ -6,7 +6,7 @@ import {
   filterFactory,
   MetadataTypes,
 } from '@sisense/sdk-data';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import dayjs from 'dayjs';
 
 import { cloneFilterAndSetCollapsed } from '@/domains/filters/shared/filter-tile-collapsed';
@@ -124,6 +124,34 @@ describe('RelativeDateFilterTile tests', () => {
     expect(calendarDay).not.toBeInTheDocument();
   });
 
+  it('should open the anchor date calendar under the "From" row', async () => {
+    const { user } = setup(
+      <MockedSisenseContextProvider>
+        <RelativeDateFilterTile
+          title="Test Title"
+          filter={filterFactory.dateRelativeFrom(mockAttributeYears, 0, 1)}
+          onUpdate={vi.fn()}
+        />
+      </MockedSisenseContextProvider>,
+    );
+    const fromRow = screen.getByText('From').parentElement;
+    if (!fromRow) {
+      throw new Error('The "From" label must sit inside the row the calendar opens under');
+    }
+    vi.spyOn(fromRow, 'getBoundingClientRect').mockReturnValue(
+      DOMRect.fromRect({ x: 200, y: 100, width: 100, height: 20 }),
+    );
+
+    await user.click(screen.getByText(dayjs().format(DEFAULT_FORMAT)));
+
+    // Bottom-center of the row: an unanchored popover would sit at the viewport margin instead.
+    await waitFor(() => {
+      const paper = document.querySelector<HTMLElement>('.MuiPopover-paper');
+      expect(paper?.style.top).toBe('120px');
+      expect(paper?.style.left).toBe('250px');
+    });
+  });
+
   it('keeps a datetime calculated dimension, which has no column, when the filter changes', async () => {
     const cd = new DimensionalCalculatedLevelAttribute(
       'Plus month',
@@ -166,7 +194,7 @@ describe('RelativeDateFilterTile tests', () => {
     expect(screen.getByDisplayValue('2')).toHaveStyle({ minWidth: '60px' });
   });
 
-  it('should not have delete button by default', async () => {
+  it('should not have delete button by default', () => {
     const props = {
       title: 'Test Title',
       filter: filterFactory.dateRelativeTo(mockAttributeDays, 0, 2) as RelativeDateFilter,

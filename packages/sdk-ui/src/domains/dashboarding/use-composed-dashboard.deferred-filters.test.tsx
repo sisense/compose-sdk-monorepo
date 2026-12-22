@@ -204,7 +204,9 @@ describe('useComposedDashboard — filter changes held back until applied', () =
         },
         { deferFilterChanges: true },
       );
-      expect(widgetById(result, 'w-filter')).not.toHaveProperty('excludedDateLevels');
+      expect(widgetById(result, 'w-filter')).not.toMatchObject({
+        dimensions: [{ excludedDateLevels: expect.anything() }],
+      });
 
       act(() =>
         result.current.deferredFilters.setFilters([
@@ -213,7 +215,9 @@ describe('useComposedDashboard — filter changes held back until applied', () =
       );
 
       expect(result.current.deferredFilters.hasPendingChanges).toBe(true);
-      expect(widgetById(result, 'w-filter')).toMatchObject({ excludedDateLevels: ['Months'] });
+      expect(widgetById(result, 'w-filter')).toMatchObject({
+        dimensions: [{ excludedDateLevels: ['Months'] }],
+      });
     });
 
     it('stops listing the filter a held-back change removes as one a FilterWidget claims', () => {
@@ -284,5 +288,61 @@ describe('useComposedDashboard — filter changes held back until applied', () =
 
     expect(result.current.deferredFilters.hasPendingChanges).toBe(true);
     expect(result.current.convertFilterToWidget.filterTilePropsMap).toBeUndefined();
+  });
+});
+
+describe('useComposedDashboard — the filter widget switch', () => {
+  const switchOff = {
+    type: 'filterDisabled/changed',
+    payload: { disabled: true, index: 0 },
+  } as const;
+  const disabledOf = (filters: unknown) =>
+    getFiltersArray(filters as Parameters<typeof getFiltersArray>[0]).map(
+      (filter) => filter.config.disabled,
+    );
+
+  it('shows the switch on filter widgets as the filters panel shows its own', () => {
+    const shown = renderComposedDashboard(filterWidgetDashboardProps());
+    expect(widgetById(shown.result, 'w-filter')).toMatchObject({ toggleVisible: true });
+
+    const hidden = renderComposedDashboard({
+      ...filterWidgetDashboardProps(),
+      config: { filtersPanel: { actions: { toggleFilter: { visible: false } } } },
+    });
+    expect(widgetById(hidden.result, 'w-filter')).toMatchObject({ toggleVisible: false });
+  });
+
+  it('turns the linked filter off at once while every change applies, its members kept', () => {
+    const onFiltersChange = vi.fn();
+    const { result, emitWidgetChange } = renderComposedDashboard(filterWidgetDashboardProps(), {
+      onFiltersChange,
+    });
+
+    emitWidgetChange('w-filter', switchOff);
+
+    expect(disabledOf(appliedFilters(result))).toEqual([true]);
+    expect(membersOf(appliedFilters(result))).toEqual([['Female']]);
+    expect(onFiltersChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds the switch back with the other filter changes until they are applied', () => {
+    const onFiltersChange = vi.fn();
+    const { result, emitWidgetChange } = renderComposedDashboard(
+      { ...filterWidgetDashboardProps(), config: holdBack },
+      { deferFilterChanges: true, onFiltersChange },
+    );
+
+    emitWidgetChange('w-filter', switchOff);
+
+    expect(result.current.deferredFilters.hasPendingChanges).toBe(true);
+    expect(disabledOf(appliedFilters(result))).toEqual([false]);
+    expect(disabledOf(result.current.deferredFilters.viewFilters)).toEqual([true]);
+    expect(onFiltersChange).not.toHaveBeenCalled();
+
+    act(() => result.current.deferredFilters.apply());
+
+    expect(disabledOf(appliedFilters(result))).toEqual([true]);
+    expect(membersOf(appliedFilters(result))).toEqual([['Female']]);
+    expect(onFiltersChange).toHaveBeenCalledTimes(1);
   });
 });

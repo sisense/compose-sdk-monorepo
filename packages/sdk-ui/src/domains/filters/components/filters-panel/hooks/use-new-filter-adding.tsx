@@ -9,10 +9,15 @@ import { FilterEditorPopover } from '../../filter-editor-popover/filter-editor-p
 import type { UseNewFilterCreationConfig } from '../types.js';
 
 type UseNewFilterCreationParams = {
+  /** Data source used when the new filter does not name one. */
   defaultDataSource?: DataSource;
+  /** Data sources to pick the filter attribute from; the first one is preselected. */
   dataSources: DataSource[];
+  /** Called with the new filter once the user applies it in the editor. */
   onFilterCreated: (filter: Filter) => void;
+  /** Creation config; the popovers render only when `enabled` is true. */
   config?: UseNewFilterCreationConfig;
+  /** Attributes that cannot be picked. */
   disabledAttributes?: AttributiveElement[];
 };
 
@@ -24,14 +29,14 @@ type UseNewFilterCreationReturn = {
 /**
  * Hook that keeps new filter creation process.
  * Returns a function to start creation a new filter and a component that renders the filter creation popovers.
+ *
+ * @param params - {@link UseNewFilterCreationParams}.
+ * @returns The `NewFilterCreator` component and the `startFilterCreation` function.
  */
-export const useNewFilterCreation = ({
-  dataSources,
-  onFilterCreated,
-  defaultDataSource,
-  config,
-  disabledAttributes,
-}: UseNewFilterCreationParams): UseNewFilterCreationReturn => {
+export const useNewFilterCreation = (
+  params: UseNewFilterCreationParams,
+): UseNewFilterCreationReturn => {
+  const { dataSources, onFilterCreated, defaultDataSource, config, disabledAttributes } = params;
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [emptyFilterToEdit, setEmptyFilterToEdit] = useState<Filter | null>(null);
   const [isAddFilterPopoverOpen, setIsAddFilterPopoverOpen] = useState<boolean>(false);

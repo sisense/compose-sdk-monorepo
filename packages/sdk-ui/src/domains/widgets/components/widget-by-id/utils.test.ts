@@ -2,6 +2,8 @@ import type { Filter, Jaql } from '@sisense/sdk-data';
 
 import { applyWidgetFiltersToRelations } from '@/shared/utils/filter-relations.js';
 
+import type { CommonWidgetProps } from '../common-widget/types.js';
+import type { WidgetProps, WidgetType } from '../widget/types.js';
 import { lineChartWidgetDTO } from './__mocks__/line-chart-widget-dto.js';
 import { textWidgetDTO } from './__mocks__/text-widget-dto.js';
 import type { PanelItem } from './types.js';
@@ -22,6 +24,22 @@ import {
   registerDataPointContextMenuHandler,
   registerDataPointsSelectedHandler,
 } from './utils.js';
+
+/** Partial widget props holding only what the register functions read and set. */
+type HandlerTestDouble = {
+  widgetType: WidgetType;
+  onDataPointClick?: () => void;
+  onDataPointContextMenu?: () => void;
+  onDataPointsSelected?: () => void;
+};
+
+/**
+ * Reads a handler test double as widget props. It lacks the props a real widget requires, so the
+ * types do not overlap; the register functions read only its widget type and handlers.
+ */
+function asWidgetProps(double: HandlerTestDouble): WidgetProps {
+  return double as unknown as WidgetProps;
+}
 
 const mockFilter1 = {
   config: {
@@ -263,7 +281,7 @@ describe('widget-by-id utils', () => {
     });
 
     it('should throw error for unsupported widget type', () => {
-      expect(() => getFusionWidgetType('unsupported' as any)).toThrow();
+      expect(() => getFusionWidgetType('unsupported' as unknown as WidgetType)).toThrow();
     });
 
     it('maps the official tabber plugin and passes other custom widget types through', () => {
@@ -330,103 +348,106 @@ describe('widget-by-id utils', () => {
 
   describe('isCustomWidgetProps', () => {
     it('should return true if widgetType is "custom"', () => {
-      expect(isCustomWidgetProps({ widgetType: 'custom' } as any)).toBe(true);
+      expect(isCustomWidgetProps({ widgetType: 'custom' } as CommonWidgetProps)).toBe(true);
     });
 
     it('should return false if widgetType is not "custom"', () => {
-      expect(isCustomWidgetProps({ widgetType: 'chart' } as any)).toBe(false);
+      expect(isCustomWidgetProps({ widgetType: 'chart' } as CommonWidgetProps)).toBe(false);
     });
   });
 
   describe('registerDataPointClickHandler', () => {
     it('should register handler for chart widget', () => {
-      const widgetProps = { widgetType: 'chart' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'chart' };
       const handler = vi.fn();
-      registerDataPointClickHandler(widgetProps, handler);
+      registerDataPointClickHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointClick).toBeDefined();
-      widgetProps.onDataPointClick();
+      widgetProps.onDataPointClick?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should register handler for pivot widget', () => {
-      const widgetProps = { widgetType: 'pivot' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'pivot' };
       const handler = vi.fn();
-      registerDataPointClickHandler(widgetProps, handler);
+      registerDataPointClickHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointClick).toBeDefined();
-      widgetProps.onDataPointClick();
+      widgetProps.onDataPointClick?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should register handler for custom widget', () => {
-      const widgetProps = { widgetType: 'custom' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'custom' };
       const handler = vi.fn();
-      registerDataPointClickHandler(widgetProps, handler);
+      registerDataPointClickHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointClick).toBeDefined();
-      widgetProps.onDataPointClick();
+      widgetProps.onDataPointClick?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should combine handlers if one already exists', () => {
       const existingHandler = vi.fn();
-      const widgetProps = { widgetType: 'chart', onDataPointClick: existingHandler } as any;
+      const widgetProps: HandlerTestDouble = {
+        widgetType: 'chart',
+        onDataPointClick: existingHandler,
+      };
       const newHandler = vi.fn();
-      registerDataPointClickHandler(widgetProps, newHandler);
-      widgetProps.onDataPointClick();
+      registerDataPointClickHandler(asWidgetProps(widgetProps), newHandler);
+      widgetProps.onDataPointClick?.();
       expect(existingHandler).toHaveBeenCalled();
       expect(newHandler).toHaveBeenCalled();
     });
 
     it('should not register handler for text widget', () => {
-      const widgetProps = { widgetType: 'text' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'text' };
       const handler = vi.fn();
-      registerDataPointClickHandler(widgetProps, handler);
+      registerDataPointClickHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointClick).toBeUndefined();
     });
   });
 
   describe('registerDataPointContextMenuHandler', () => {
     it('should register handler for chart widget', () => {
-      const widgetProps = { widgetType: 'chart' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'chart' };
       const handler = vi.fn();
-      registerDataPointContextMenuHandler(widgetProps, handler);
+      registerDataPointContextMenuHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointContextMenu).toBeDefined();
-      widgetProps.onDataPointContextMenu();
+      widgetProps.onDataPointContextMenu?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should register handler for pivot widget', () => {
-      const widgetProps = { widgetType: 'pivot' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'pivot' };
       const handler = vi.fn();
-      registerDataPointContextMenuHandler(widgetProps, handler);
+      registerDataPointContextMenuHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointContextMenu).toBeDefined();
-      widgetProps.onDataPointContextMenu();
+      widgetProps.onDataPointContextMenu?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should register handler for custom widget', () => {
-      const widgetProps = { widgetType: 'custom' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'custom' };
       const handler = vi.fn();
-      registerDataPointContextMenuHandler(widgetProps, handler);
+      registerDataPointContextMenuHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointContextMenu).toBeDefined();
-      widgetProps.onDataPointContextMenu();
+      widgetProps.onDataPointContextMenu?.();
       expect(handler).toHaveBeenCalled();
     });
   });
 
   describe('registerDataPointsSelectedHandler', () => {
     it('should register handler for chart widget', () => {
-      const widgetProps = { widgetType: 'chart' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'chart' };
       const handler = vi.fn();
-      registerDataPointsSelectedHandler(widgetProps, handler);
+      registerDataPointsSelectedHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointsSelected).toBeDefined();
-      widgetProps.onDataPointsSelected();
+      widgetProps.onDataPointsSelected?.();
       expect(handler).toHaveBeenCalled();
     });
 
     it('should not register handler for pivot widget', () => {
-      const widgetProps = { widgetType: 'pivot' } as any;
+      const widgetProps: HandlerTestDouble = { widgetType: 'pivot' };
       const handler = vi.fn();
-      registerDataPointsSelectedHandler(widgetProps, handler);
+      registerDataPointsSelectedHandler(asWidgetProps(widgetProps), handler);
       expect(widgetProps.onDataPointsSelected).toBeUndefined();
     });
   });

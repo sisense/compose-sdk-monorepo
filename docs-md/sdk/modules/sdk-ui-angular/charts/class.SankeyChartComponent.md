@@ -40,6 +40,12 @@ export class CodeExample {
 ```
 <img src="../../../img/sankey-chart-example-1.png" width="700px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

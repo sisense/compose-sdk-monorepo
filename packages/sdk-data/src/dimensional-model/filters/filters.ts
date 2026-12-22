@@ -9,6 +9,7 @@ import type {
   Attribute,
   BaseFilterConfig,
   BaseMeasure,
+  CalculatedMeasure,
   CompleteBaseFilterConfig,
   CompleteMembersFilterConfig,
   Filter,
@@ -20,12 +21,13 @@ import {
   DimensionalBaseMeasure,
   DimensionalCalculatedMeasure,
   getDateMeasureAttribute,
+  getMeasureAttribute,
   isDateMeasure,
   isDimensionalBaseMeasure,
   isDimensionalCalculatedMeasure,
 } from '../measures/measures.js';
 import type { AnyObject, JSONObject, JSONValue } from '../types.js';
-import { DateLevels, MetadataTypes } from '../types.js';
+import { CALCULATED_DIMENSION_JAQL_TYPE, DateLevels, MetadataTypes } from '../types.js';
 import {
   getDefaultBaseFilterConfig,
   getDefaultMembersFilterConfig,
@@ -169,6 +171,7 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
   /**
    * Gets JAQL representing this Filter instance.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   abstract filterJaql(): any;
 
   /**
@@ -207,6 +210,7 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
    * @returns The attribute JAQL with this filter's `filter` set (only the inner `jaql` object when
    * `nested` is `true`), or an empty filter JAQL when the filter is disabled.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     if (this.config.disabled) {
       return AbstractFilter.disabledJaql(nested);
@@ -257,6 +261,7 @@ abstract class AbstractFilter extends DimensionalElement implements Filter {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   static disabledJaql(nested?: boolean): any {
     return nested ? { filter: {} } : { jaql: { filter: {} } };
   }
@@ -314,8 +319,9 @@ export class LogicalAttributeFilter extends AbstractFilter {
    *
    * @returns The child filters' JAQL in an array under the operator key, e.g. `{ or: [...] }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
     result[this.operator] = this.filters.map((f) => f.filterJaql());
 
     return result;
@@ -399,6 +405,7 @@ export class MembersFilter extends AbstractFilter {
    * @returns `{ members }`, or `{ exclude: { members } }` when members are excluded, combined with
    * the background filter's JAQL under `and` when one is set.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
     const membersFilterJaql = {
       members: this.members.map((m) => m.toString()),
@@ -474,11 +481,13 @@ export class CascadingFilter extends AbstractFilter {
    *
    * @returns An empty object; the level filters' JAQL is produced by `jaql()` instead.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
     // return empty object as jaql is handled by jaql() method
     return {};
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     if (this.config.disabled) {
       return AbstractFilter.disabledJaql(nested);
@@ -550,14 +559,16 @@ export class ExcludeFilter extends AbstractFilter {
    * @returns `{ exclude: <filter JAQL> }`; with an input filter, the input's JAQL under `filter`,
    * carrying the exclusion in its own nested `filter`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
 
     const exclusion = this.filter.filterJaql();
 
     if (this.input) {
-      result.filter = this.input.filterJaql();
-      result.filter.filter = { exclude: exclusion };
+      const inputJaql = this.input.filterJaql();
+      result.filter = inputJaql;
+      inputJaql.filter = { exclude: exclusion };
     } else {
       result.exclude = exclusion;
     }
@@ -658,8 +669,9 @@ export class DoubleOperatorFilter<Type> extends AbstractFilter {
    *
    * @returns Each set operator mapped to its value, e.g. `{ from: 1, to: 10 }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
 
     if (this.operatorA && this.valueA !== undefined) {
       result[this.operatorA] = this.valueA;
@@ -688,9 +700,27 @@ function applyMeasureJaqlKeys(item: AnyObject, measure: Measure): void {
     return;
   }
 
-  Object.entries(measure.jaql().jaql).forEach(([key, value]) => {
+  const measureJaql = measure.jaql().jaql;
+  Object.entries(measureJaql).forEach(([key, value]) => {
     item.jaql[key] = value;
   });
+
+  // A formula answers with a number unless it is a date measure, whose jaql already says so. The
+  // item otherwise keeps the type of the attribute the filter was built on, and the server rejects
+  // `equals` on a formula typed as that attribute's date.
+  if (isDimensionalCalculatedMeasure(measure) && measureJaql.datatype === undefined) {
+    item.jaql.datatype = measure.datatype ?? 'numeric';
+  }
+
+  // A formula built only on a calculated dimension lends the filter that dimension's `type`, and
+  // the measure's jaql has no `type` to replace it, so the item would read back as a filter on the
+  // calculated dimension.
+  if (
+    isDimensionalCalculatedMeasure(measure) &&
+    item.jaql.type === CALCULATED_DIMENSION_JAQL_TYPE
+  ) {
+    item.jaql.type = 'measure';
+  }
 }
 
 /**
@@ -803,11 +833,12 @@ export class MeasureFilter extends DoubleOperatorFilter<number | string | Date> 
       return AbstractFilter.disabledJaql(nested);
     }
 
-    const result = super.jaql(nested);
+    // the measure keys go onto the wrapped item, so unwrap only after writing them
+    const result = super.jaql(false);
 
     applyMeasureJaqlKeys(result, this.measure);
 
-    return result;
+    return nested === true ? result.jaql : result;
   }
 }
 
@@ -872,8 +903,9 @@ export class RankingFilter extends AbstractFilter {
    * @returns The count under the operator key and the ranking measure's JAQL under `by`, e.g.
    * `{ top: 10, by: {...} }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
 
     result[this.operator] = this.count;
     result.by = this.measure.jaql(true);
@@ -895,16 +927,16 @@ export class MeasureRankingFilter extends AbstractFilter {
 
   operator: string;
 
-  measure: BaseMeasure;
+  measure: BaseMeasure | CalculatedMeasure;
 
   constructor(
-    measure: BaseMeasure,
+    measure: BaseMeasure | CalculatedMeasure,
     operator: string,
     count: number,
     config?: BaseFilterConfig,
     composeCode?: string,
   ) {
-    super(measure.attribute, FilterTypes.measureRanking, config, composeCode);
+    super(getMeasureAttribute(measure), FilterTypes.measureRanking, config, composeCode);
 
     this.count = count;
     this.operator = operator;
@@ -939,8 +971,9 @@ export class MeasureRankingFilter extends AbstractFilter {
    *
    * @returns The count under the operator key, e.g. `{ top: 10 }`; the measure is added by `jaql()`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
 
     result[this.operator] = this.count;
 
@@ -952,14 +985,15 @@ export class MeasureRankingFilter extends AbstractFilter {
       return AbstractFilter.disabledJaql(nested);
     }
 
-    const result = super.jaql(nested);
+    // the measure keys go onto the wrapped item, so unwrap only after writing them
+    const result = super.jaql(false);
 
     applyMeasureJaqlKeys(result, this.measure);
 
     // Add type: 'measure' for measure-based filters
     result.jaql.type = 'measure';
 
-    return result;
+    return nested === true ? result.jaql : result;
   }
 }
 
@@ -1071,6 +1105,7 @@ export class EmptyFilter extends AbstractFilter {
    * @returns `{ members: [null] }` for a numeric attribute, else `{ equals: '', isEmpty: true }`;
    * negated, `{ exclude: { members: [null] } }` or `{ doesntEqual: '', isEmpty: true }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
     // A numeric column cannot parse '' as a number, so match its NULL member instead.
     if (this.attribute.type === MetadataTypes.NumericAttribute) {
@@ -1198,6 +1233,7 @@ export class DateRangeFilter extends DoubleOperatorFilter<Date | string> {
    * @returns The bound operators mapped to their values, plus `isAdvanced` and `custom` when a
    * bound is exclusive.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
     const base = super.filterJaql();
     if (
@@ -1307,19 +1343,21 @@ export class RelativeDateFilter extends AbstractFilter {
    * @returns The `offset`, `count` and optional ISO `anchor` under the operator key, e.g.
    * `{ last: { offset: 0, count: 3 } }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
-    const result = {} as any;
+    const result: Record<string, unknown> = {};
 
-    result[this.operator] = {
+    const range: Record<string, unknown> = {
       offset: this.offset,
       count: this.count,
     };
+    result[this.operator] = range;
 
     if (this.anchor) {
       if (typeof this.anchor === 'string') {
-        result[this.operator].anchor = this.anchor;
+        range.anchor = this.anchor;
       } else if (typeof this.anchor === 'object') {
-        result[this.operator].anchor = this.anchor.toISOString();
+        range.anchor = this.anchor.toISOString();
       }
     }
 
@@ -1617,13 +1655,14 @@ export class CustomFilter extends AbstractFilter {
    */
   readonly __serializable: string = 'CustomFilter';
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   readonly jaqlExpression: any;
 
-  constructor(att: Attribute, jaql: any, config?: BaseFilterConfig, composeCode?: string) {
+  constructor(att: Attribute, jaql: unknown, config?: BaseFilterConfig, composeCode?: string) {
     super(att, FilterTypes.advanced, config, composeCode);
     // filterType is not part of the filter JAQL. Drop it from a copy, so the caller's object
     // keeps it
-    this.jaqlExpression = omit(jaql, 'filterType');
+    this.jaqlExpression = omit(jaql as object, 'filterType');
   }
 
   /**
@@ -1640,6 +1679,7 @@ export class CustomFilter extends AbstractFilter {
    *
    * @returns The JAQL expression the filter was created with, without its `filterType`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any {
     return this.jaqlExpression;
   }
@@ -1665,7 +1705,7 @@ export class CustomFilter extends AbstractFilter {
  * @internal
  */
 export function isCustomFilter(filter: Filter & AnyObject): filter is CustomFilter {
-  return filter && filter.__serializable === 'CustomFilter';
+  return Boolean(filter) && filter.__serializable === 'CustomFilter';
 }
 
 /**
@@ -1852,6 +1892,82 @@ function withRebuiltBackgroundFilter(config: AnyObject | undefined): AnyObject |
   return { ...config, backgroundFilter };
 }
 
+/** The fields of a serialized filter that {@link createFilter} reads, per filter type. */
+type FilterJson =
+  | {
+      filterType: typeof FilterTypes.logicalAttribute;
+      filters: unknown[];
+      operator: string;
+    }
+  | { filterType: typeof FilterTypes.members; attribute: unknown; members?: string[] }
+  | { filterType: typeof FilterTypes.exclude; filter: unknown; input?: FilterJson }
+  | {
+      filterType: typeof FilterTypes.measure;
+      attribute: unknown;
+      measure: unknown;
+      operatorA?: string;
+      valueA?: number | string | Date;
+      operatorB?: string;
+      valueB?: number | string | Date;
+    }
+  | {
+      filterType: typeof FilterTypes.ranking;
+      attribute: unknown;
+      measure: unknown;
+      operator: string;
+      count: number;
+    }
+  | {
+      filterType: typeof FilterTypes.measureRanking;
+      measure: unknown;
+      operator: string;
+      count: number;
+    }
+  | {
+      filterType: typeof FilterTypes.numeric;
+      attribute: unknown;
+      operatorA?: string;
+      valueA?: number;
+      operatorB?: string;
+      valueB?: number;
+    }
+  | { filterType: typeof FilterTypes.text; attribute: unknown; operatorA: string; valueA: string }
+  | { filterType: typeof FilterTypes.empty; attribute: unknown; not?: boolean }
+  | {
+      filterType: typeof FilterTypes.relativeDate;
+      attribute: unknown;
+      offset: number;
+      count: number;
+      operator?: typeof DateOperators.Last | typeof DateOperators.Next;
+      anchor?: Date | string;
+    }
+  | {
+      filterType: typeof FilterTypes.dateMeasureMembers;
+      measure: unknown;
+      attribute: unknown;
+      members?: (string | Date)[];
+      config?: AnyObject;
+    }
+  | {
+      filterType: typeof FilterTypes.dateMeasureRelative;
+      measure: unknown;
+      attribute: unknown;
+      offset: number;
+      count: number;
+      operator?: typeof DateOperators.Last | typeof DateOperators.Next;
+      anchor?: Date | string;
+      config?: BaseFilterConfig;
+    }
+  | {
+      filterType: typeof FilterTypes.dateRange;
+      attribute: unknown;
+      valueA?: Date | string;
+      valueB?: Date | string;
+      operatorA?: string;
+      operatorB?: string;
+    }
+  | { filterType: typeof FilterTypes.cascading | typeof FilterTypes.advanced };
+
 /**
  * Recreates a filter from the JSON its `serialize()` method produced, recursing into nested
  * filters.
@@ -1863,106 +1979,107 @@ function withRebuiltBackgroundFilter(config: AnyObject | undefined): AnyObject |
  * recreated, such as `cascading` or `advanced`.
  * @internal
  */
-export function createFilter(json: any): Filter {
-  switch (json.filterType) {
+export function createFilter(json: unknown): Filter {
+  const j = json as FilterJson;
+  switch (j.filterType) {
     case FilterTypes.logicalAttribute:
       return new LogicalAttributeFilter(
-        json.filters.map((f: any) => createFilter(f)),
-        json.operator,
+        j.filters.map((f) => createFilter(f)),
+        j.operator,
       );
 
     case FilterTypes.members:
-      return new MembersFilter(create(json.attribute) as Attribute, json.members);
+      return new MembersFilter(create(j.attribute) as Attribute, j.members);
 
     case FilterTypes.exclude:
-      return new ExcludeFilter(createFilter(json.filter), json.input && createFilter(json.input));
+      return new ExcludeFilter(createFilter(j.filter), j.input && createFilter(j.input));
 
     case FilterTypes.measure:
       return new MeasureFilter(
-        create(json.attribute) as Attribute,
-        create(json.measure) as Measure,
-        json.operatorA,
-        json.valueA,
-        json.operatorB,
-        json.valueB,
+        create(j.attribute) as Attribute,
+        create(j.measure) as Measure,
+        j.operatorA,
+        j.valueA,
+        j.operatorB,
+        j.valueB,
       );
 
     case FilterTypes.ranking:
       return new RankingFilter(
-        create(json.attribute) as Attribute,
-        create(json.measure) as Measure,
-        json.operator,
-        json.count,
+        create(j.attribute) as Attribute,
+        create(j.measure) as Measure,
+        j.operator,
+        j.count,
       );
 
     case FilterTypes.measureRanking:
       return new MeasureRankingFilter(
-        create(json.measure) as BaseMeasure,
-        json.operator,
-        json.count,
+        create(j.measure) as BaseMeasure | CalculatedMeasure,
+        j.operator,
+        j.count,
       );
 
     case FilterTypes.numeric:
       return new NumericFilter(
-        create(json.attribute) as Attribute,
-        json.operatorA,
-        json.valueA,
-        json.operatorB,
-        json.valueB,
+        create(j.attribute) as Attribute,
+        j.operatorA,
+        j.valueA,
+        j.operatorB,
+        j.valueB,
       );
 
     case FilterTypes.text:
-      return new TextFilter(create(json.attribute) as Attribute, json.operatorA, json.valueA);
+      return new TextFilter(create(j.attribute) as Attribute, j.operatorA, j.valueA);
 
     case FilterTypes.empty:
-      return new EmptyFilter(create(json.attribute) as Attribute, json.not);
+      return new EmptyFilter(create(j.attribute) as Attribute, j.not);
 
     case FilterTypes.relativeDate:
       return new RelativeDateFilter(
-        create(json.attribute) as LevelAttribute,
-        json.offset,
-        json.count,
-        json.operator,
-        json.anchor,
+        create(j.attribute) as LevelAttribute,
+        j.offset,
+        j.count,
+        j.operator,
+        j.anchor,
       );
 
     case FilterTypes.dateMeasureMembers:
       return new DateMeasureMembersFilter(
-        create(json.measure) as Measure,
-        create(json.attribute) as LevelAttribute,
-        json.members,
-        withRebuiltBackgroundFilter(json.config),
+        create(j.measure) as Measure,
+        create(j.attribute) as LevelAttribute,
+        j.members,
+        withRebuiltBackgroundFilter(j.config),
         undefined,
         true,
       );
 
     case FilterTypes.dateMeasureRelative:
       return new DateMeasureRelativeFilter(
-        create(json.measure) as Measure,
-        create(json.attribute) as LevelAttribute,
-        json.offset,
-        json.count,
-        json.operator,
-        json.anchor,
-        json.config,
+        create(j.measure) as Measure,
+        create(j.attribute) as LevelAttribute,
+        j.offset,
+        j.count,
+        j.operator,
+        j.anchor,
+        j.config,
         undefined,
         true,
       );
 
     case FilterTypes.dateRange:
       return new DateRangeFilter(
-        create(json.attribute) as LevelAttribute,
-        json.valueA,
-        json.valueB,
+        create(j.attribute) as LevelAttribute,
+        j.valueA,
+        j.valueB,
         undefined,
         undefined,
-        json.operatorA,
-        json.operatorB,
+        j.operatorA,
+        j.operatorB,
       );
   }
 
   throw new TranslatableError('errors.filter.unsupportedType', {
-    filterType: json.filterType,
+    filterType: j.filterType,
   });
 }
 

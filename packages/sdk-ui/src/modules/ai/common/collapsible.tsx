@@ -55,19 +55,23 @@ const DEFAULT_COLLAPSED_LINES = 5;
  *
  * Uses `max-height` + `overflow: hidden` when collapsed (not `line-clamp`), because
  * `white-space: pre-wrap` is incompatible with `-webkit-line-clamp` in browsers.
+ *
+ * @param props - The text, height limits, loading and error states, and display options.
+ * @returns The collapsible text element.
  */
-export default function Collapsible({
-  text,
-  maxCollapsedHeightPx,
-  maxExpandedHeightPx,
-  reserveCollapsedHeight = false,
-  noCollapse = false,
-  isLoading = false,
-  isError = false,
-  onCollapsedChange,
-  textClassName,
-  showDisclaimer = false,
-}: CollapsibleProps) {
+export default function Collapsible(props: CollapsibleProps) {
+  const {
+    text,
+    maxCollapsedHeightPx,
+    maxExpandedHeightPx,
+    reserveCollapsedHeight = false,
+    noCollapse = false,
+    isLoading = false,
+    isError = false,
+    onCollapsedChange,
+    textClassName,
+    showDisclaimer = false,
+  } = props;
   const [collapsed, setCollapsed] = useState(true);
   const [showExpandControl, setShowExpandControl] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

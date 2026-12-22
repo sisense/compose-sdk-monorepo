@@ -206,7 +206,7 @@ describe('text selected in a hover card', () => {
     const card = await screen.findByRole('dialog');
     await user.unhover(row);
     await user.hover(card);
-    document.getSelection()?.selectAllChildren(screen.getByTestId('function-card-signature'));
+    document.getSelection()?.selectAllChildren(screen.getByTestId('csdk-function-card-signature'));
 
     // As the editor's other cards do.
     await user.unhover(card);

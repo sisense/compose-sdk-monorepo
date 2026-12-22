@@ -20,7 +20,7 @@ import {
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
 /**
- * Collection of filter options for the {@link CriteriaFilterMenu},
+ * Collection of filter options for the `CriteriaFilterMenu`,
  * to be provided to subcomponents as the `filterType` prop.
  */
 export const FilterOption = {
@@ -49,6 +49,10 @@ export const FilterOption = {
   LIKE: `${FilterTypes.text}${TextOperators.Like}`,
 } as const;
 
+/**
+ * Criteria filter option. Typed as a key of {@link FilterOption}, although the components pass
+ * around, and {@link CRITERIA_FILTER_MAP} is keyed by, the option values.
+ */
 export type FilterOptionType = keyof typeof FilterOption;
 
 /**
@@ -58,6 +62,7 @@ export type FilterOptionType = keyof typeof FilterOption;
  * Ranked indicates whether the filter is ranked (e.g. Top 10).
  */
 export type FilterInfo = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- filter factories with different signatures share this field
   fn: (...args: any[]) => Filter;
   inputCount: number;
   symbols: string[];
@@ -227,9 +232,19 @@ export const CRITERIA_FILTER_MAP: { [key: string]: FilterInfo } = {
   },
 };
 
+class UnsupportedFilterError extends TranslatableError {
+  constructor(filter: Filter) {
+    super('errors.unsupportedFilter', { filter: JSON.stringify(filter) });
+  }
+}
+
 /**
  * Given an input filter, use the filterType and operators to determine
  * the corresponding {@link FilterOption} and {@link FilterInfo}.
+ *
+ * @param filter - Exclude (of a numeric filter), ranking, numeric or text filter.
+ * @returns The {@link FilterOption} value that matches the filter type and operators.
+ * @throws An `UnsupportedFilterError` for any other filter type, or when no option matches.
  */
 export const filterToOption = (filter: Filter): FilterOptionType => {
   let operatorA: string | undefined = '';
@@ -261,7 +276,16 @@ export const filterToOption = (filter: Filter): FilterOptionType => {
   return FilterOption[key] as FilterOptionType;
 };
 
+/** Value of a criteria filter input: a number, a text, or the measure to rank by. */
 export type CriteriaFilterValueType = string | number | Measure;
+
+/**
+ * Reads the input values of a criteria filter: its `valueA` and `valueB`, the inner numeric
+ * filter's values for an exclude filter, or the count and measure of a ranking filter.
+ *
+ * @param filter - Exclude, ranking, numeric or text filter.
+ * @returns The defined values in input order; an empty array for any other filter type.
+ */
 export const filterToDefaultValues = (filter: Filter): CriteriaFilterValueType[] => {
   const values: CriteriaFilterValueType[] = [];
   let valA: CriteriaFilterValueType | undefined = undefined;
@@ -290,6 +314,12 @@ export const filterToDefaultValues = (filter: Filter): CriteriaFilterValueType[]
   return values;
 };
 
+/**
+ * Converts criteria filter values to displayable values, replacing each measure with its name.
+ *
+ * @param values - Criteria filter values.
+ * @returns The values, with every measure replaced by its name.
+ */
 export const valuesToDisplayValues = (values: CriteriaFilterValueType[]): (string | number)[] => {
   return values.map((value) => {
     if (MetadataTypes.isMeasure(value)) return (value as Measure).name;
@@ -297,16 +327,38 @@ export const valuesToDisplayValues = (values: CriteriaFilterValueType[]): (strin
   });
 };
 
+/**
+ * Gets the translated label of a ranking filter option: top or bottom.
+ *
+ * @param filterType - Filter option; any option other than {@link FilterOption}.TOP counts as
+ *   bottom.
+ * @param t - Translation function.
+ * @returns The translated "top" or "bottom" label.
+ */
 export const getRankingTypeLabel = (filterType: FilterOptionType, t: TFunction): string => {
   return filterType === (FilterOption.TOP as FilterOptionType)
     ? t('filterEditor.conditions.top')
     : t('filterEditor.conditions.bottom');
 };
 
+/**
+ * Translates a criteria filter message with its value placeholder left empty, to be used as a
+ * field label.
+ *
+ * @param message - Translation key of the message.
+ * @param t - Translation function.
+ * @returns The translated message without a value.
+ */
 export const translatedMsgNoVal = (message: string, t: TFunction) => {
   return t(message, { val: '---' }).replace('---', '');
 };
 
+/**
+ * Maps a filter type to the type of the HTML input that edits its values.
+ *
+ * @param filterType - Filter type, as in {@link FilterInfo}.type.
+ * @returns `'number'` for exclude, ranking and numeric filters; `'text'` otherwise.
+ */
 export const filterTypeToInputType = (filterType: string): string => {
   switch (filterType) {
     case FilterTypes.exclude:
@@ -318,9 +370,3 @@ export const filterTypeToInputType = (filterType: string): string => {
       return 'text';
   }
 };
-
-class UnsupportedFilterError extends TranslatableError {
-  constructor(filter: Filter) {
-    super('errors.unsupportedFilter', { filter: JSON.stringify(filter) });
-  }
-}

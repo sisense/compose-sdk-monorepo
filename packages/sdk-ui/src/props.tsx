@@ -1,4 +1,4 @@
-import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { ComponentType, PropsWithChildren, ReactElement, ReactNode } from 'react';
 
 import type {
   Attribute,
@@ -35,6 +35,10 @@ import {
   type CustomDataCellFormatter,
   type CustomHeaderCellFormatter,
 } from './domains/visualizations/components/pivot-table/formatters/types';
+import type {
+  PivotScriptCellEventHandler,
+  PivotScripts,
+} from './domains/visualizations/components/pivot-table/pivot-scripts';
 import type { PivotTable } from './domains/visualizations/components/pivot-table/pivot-table';
 import type { PolarChart } from './domains/visualizations/components/polar-chart';
 import type { SankeyChart } from './domains/visualizations/components/sankey-chart';
@@ -67,6 +71,7 @@ import type { FiltersMergeStrategy } from './domains/widgets/components/widget-b
 import type { WidgetById } from './domains/widgets/components/widget-by-id/widget-by-id';
 import type { WidgetConfig } from './domains/widgets/components/widget/widget-config';
 import { type AppConfig } from './infra/app/types';
+import type { SisenseClient } from './infra/client/types';
 import type { Module } from './infra/modules';
 import type { Plugin } from './infra/plugins/types';
 import type { ContextMenu } from './shared/components/menu/context-menu/context-menu';
@@ -160,6 +165,23 @@ export interface SisenseContextProviderProps {
   url: string;
 
   /**
+   * Connection to share with other providers of the page, created with `createSisenseClient`.
+   *
+   * The provider renders through the client instead of connecting on its own. The client holds
+   * the authentication, so the authentication props and `disableFusionPalette` are ignored, and
+   * {@link SisenseContextProviderProps.url | url} must be the URL of the client: the provider
+   * shows an error when they differ. The client must come from the same version of Compose SDK
+   * as the provider.
+   *
+   * Pass the same client for the whole life of the provider: switching between a client and no
+   * client remounts the children.
+   *
+   * @category Sisense App
+   * @sisenseInternal
+   */
+  client?: SisenseClient;
+
+  /**
    * [Single Sign-On](https://docs.sisense.com/main/SisenseLinux/using-single-sign-on-to-access-sisense.htm) toggle.
    *
    * Set to `true` to use SSO authentication. When `true`, this overrides any other authentication methods. Defaults to `false`.
@@ -195,6 +217,43 @@ export interface SisenseContextProviderProps {
    * @category Sisense Authentication
    */
   useFusionAuth?: boolean;
+
+  /**
+   * How pivot tables load their data from the Sisense instance:
+   *
+   * - `'websocket'`: over a WebSocket, as before.
+   * - `'http'`: over HTTP, with the same authentication and headers as the other requests, for an
+   *   application that cannot open a WebSocket to the instance. The Sisense instance must serve the
+   *   pivot query endpoint (`api/v1/pivot2/query`).
+   *
+   * Over HTTP, a pivot table whose data cannot be loaded fails with the error of the request, which
+   * the {@link SisenseContextProviderProps.onError | onError} callback receives. Its `httpStatus`
+   * field holds the HTTP status and `serverMessage` the reason the server gave, if any. A 404 means
+   * the Sisense instance has no such endpoint.
+   *
+   * Ignored when `client` is passed: the client's own option applies.
+   *
+   * If not specified, the default value is `'websocket'`.
+   *
+   * @example
+   * ```tsx
+   * <SisenseContextProvider
+   *   url="<instance url>"
+   *   token="<api token>"
+   *   pivotQueryTransport="http"
+   *   onError={(error) =>
+   *     'httpStatus' in error && error.httpStatus === 404 ? (
+   *       <p>Pivot tables need a newer Sisense version.</p>
+   *     ) : undefined
+   *   }
+   * >
+   *   <PivotTable {...pivotTableProps} />
+   * </SisenseContextProvider>
+   * ```
+   * @category Sisense App
+   * @alpha
+   */
+  pivotQueryTransport?: 'websocket' | 'http';
 
   /**
    * Application specific configurations such as locale and date formats.
@@ -369,6 +428,7 @@ export interface ExecuteQueryProps {
   onDataChanged?: (data: QueryResultData) => void;
 
   /** {@inheritDoc ExecuteQueryParams.onBeforeQuery} */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   onBeforeQuery?: (jaql: any) => any | Promise<any>;
 }
 
@@ -398,10 +458,14 @@ export type ThemeProviderProps = PropsWithChildren<{
    * SisenseContextProvider, since it internally renders a ThemeProvider).
    *
    * @internal
+   * @sisenseInternal
    */
   skipTracking?: boolean;
 
-  /** @alpha */
+  /**
+   * @alpha
+   * @sisenseInternal
+   */
   config?: ThemeConfig;
 }>;
 
@@ -425,14 +489,25 @@ export type BeforeRenderHandler = (
 ) => HighchartsOptions;
 
 /**
+ * Reads `value?.[key]` from a value of unknown type, the way optional chaining does: `undefined`
+ * for `null` or `undefined`, otherwise the property, looked up on primitives too.
+ *
+ * @param value - The value to read the property from.
+ * @param key - The property name.
+ * @returns The property value, or `undefined` when `value` is `null` or `undefined`.
+ */
+const readOptionalProperty = (value: unknown, key: string): unknown =>
+  value === null || value === undefined ? undefined : (value as Record<string, unknown>)[key];
+
+/**
  * Type guard for checking if the render options are of type HighchartsOptions.
  *
  * @param renderOptions - The render options to check.
  * @returns Whether the render options are of type HighchartsOptions.
  * @alpha
  */
-export const isHighchartsOptions = (renderOptions: any): renderOptions is HighchartsOptions => {
-  return renderOptions?.chart?.type !== undefined;
+export const isHighchartsOptions = (renderOptions: unknown): renderOptions is HighchartsOptions => {
+  return readOptionalProperty(readOptionalProperty(renderOptions, 'chart'), 'type') !== undefined;
 };
 
 /**
@@ -443,9 +518,12 @@ export const isHighchartsOptions = (renderOptions: any): renderOptions is Highch
  * @alpha
  */
 export const isIndicatorRenderOptions = (
-  renderOptions: any,
+  renderOptions: unknown,
 ): renderOptions is IndicatorRenderOptions => {
-  return renderOptions?.value !== undefined && renderOptions?.secondary !== undefined;
+  return (
+    readOptionalProperty(renderOptions, 'value') !== undefined &&
+    readOptionalProperty(renderOptions, 'secondary') !== undefined
+  );
 };
 
 /**
@@ -668,7 +746,7 @@ interface BaseChartEventProps {
    * host waiting on such a chart needs its own timeout.
    *
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onReady?: () => void;
 }
@@ -1505,6 +1583,104 @@ export interface PivotTableProps {
    * @internal
    */
   onHeaderCellFormat?: CustomHeaderCellFormatter;
+
+  /**
+   * Sanitizes the HTML of pivot cells in place of the built-in sanitizing, so the host app owns
+   * the policy, including whether HTML is sanitized at all. It is called with the HTML of each
+   * cell that renders HTML and returns the HTML to render.
+   *
+   * Without it, cell HTML is sanitized with DOMPurify when the app's HTML content settings ask for
+   * it. Pass the same function on every render: a new one sanitizes every HTML cell on screen
+   * again.
+   *
+   * @internal
+   */
+  htmlSanitizer?: (html: string) => string;
+
+  /**
+   * The widget's own filters: the ones that header filtering edits, as opposed to `filters`, the
+   * merged filters that the query applies. A Rows or Columns field with one of them is drawn as
+   * filtered, and its header filter opens the filter editor on it.
+   *
+   * @sisenseInternal
+   */
+  widgetFilters?: Filter[];
+
+  /**
+   * Whether the user can filter the pivot from its Rows and Columns headers. Header filtering also
+   * needs `onFiltersChange`.
+   *
+   * @sisenseInternal
+   */
+  allowHeaderFilters?: boolean;
+
+  /**
+   * Called when the user applies a header filter, with the widget's full new filter list:
+   * `widgetFilters` with the field's filter replaced, or removed when "Include all" is applied, and
+   * the others unchanged. There is one filter per field: a header filter replaces any filter on
+   * its field and keeps that filter's `guid`.
+   *
+   * The pivot does not apply the list itself: the host saves it and passes it back as
+   * `widgetFilters`, and merged with the dashboard filters as `filters`.
+   *
+   * @param filters - The widget's new filters.
+   * @sisenseInternal
+   */
+  onFiltersChange?: (filters: Filter[]) => void;
+
+  /**
+   * Filters the user cannot override from the headers, such as a dashboard's locked filters: the
+   * header filter of a field one of them filters still shows the field's state, but its editor
+   * opens read-only, with Apply disabled.
+   *
+   * @sisenseInternal
+   */
+  lockedFilters?: Filter[];
+
+  /**
+   * Calls the provided callback each time the pivot table shows the result of a query: once the
+   * first page of the table is drawn, or once the no-results overlay is shown for an empty result.
+   * A reload (for example after a filter change) calls it again.
+   *
+   * A failed query is not drawn, so it reaches the error boundary's `onError` and no `onReady`
+   * follows it. A host waits for whichever of the two comes first.
+   *
+   * @category Callbacks
+   * @sisenseInternal
+   */
+  onReady?: () => void;
+
+  /**
+   * Cell transforms and global styles that the host app collects from its widget scripts. They are
+   * applied after the cell formatters. Pass the same object while nothing changes: a change loads
+   * the data again.
+   *
+   * @sisenseInternal
+   */
+  pivotScripts?: PivotScripts;
+
+  /**
+   * Callback function that is called when any pivot cell is clicked or right-clicked, totals and
+   * headers included, before `onDataPointClick` and `onDataPointContextMenu`.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellClick?: PivotScriptCellEventHandler;
+
+  /**
+   * Callback function that is called when the pointer stays on a pivot cell for a moment.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellEnter?: PivotScriptCellEventHandler;
+
+  /**
+   * Callback function that is called when the pointer leaves a pivot cell that
+   * `onPivotCellEnter` was called for.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellLeave?: PivotScriptCellEventHandler;
 }
 
 /**
@@ -1667,6 +1843,7 @@ export interface ExecuteQueryByWidgetIdProps {
   onDataChanged?: (data: QueryResultData, queryParams: ExecuteQueryParams) => void;
 
   /** {@inheritDoc ExecuteQueryParams.onBeforeQuery} */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   onBeforeQuery?: (jaql: any) => any | Promise<any>;
 }
 
@@ -1901,7 +2078,9 @@ export type DrilldownWidgetConfig = {
    *
    * @category Widget
    */
-  contextMenuComponent?: (contextMenuProps: ContextMenuProps) => JSX.Element;
+  // Same type as `JSX.Element` in every supported @types/react version.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  contextMenuComponent?: (contextMenuProps: ContextMenuProps) => ReactElement<any, any>;
 };
 
 /**

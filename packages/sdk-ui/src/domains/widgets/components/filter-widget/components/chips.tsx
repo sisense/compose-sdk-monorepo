@@ -115,6 +115,12 @@ export type ChipsProps = Pick<FieldOwnProps, 'size' | 'radius' | 'controlStyle' 
    * inside it rather than by the container around it.
    */
   align?: FilterWidgetControlAlignHorizontal;
+  /**
+   * Draws the chips as a disabled field is drawn — the selection still readable, its ring in the
+   * secondary ink — and makes them inert: no chip takes focus, a click or a key does nothing, and
+   * the `+N` menu does not open.
+   */
+  disabled?: boolean;
 };
 
 /** The start of a flex axis — where chips sit unless aligned otherwise. */
@@ -148,6 +154,7 @@ export function Chips(props: ChipsProps) {
     radius = 's',
     controlStyle,
     className,
+    disabled = false,
   } = props;
   const { t } = useTranslation();
   const palette = useFieldPalette(controlStyle);
@@ -448,6 +455,7 @@ export function Chips(props: ChipsProps) {
       style={paletteVars}
       role="group"
       aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
       data-testid={`${testIdPrefix}-chips`}
       data-layout={layout.mode}
       data-align={align}
@@ -474,6 +482,8 @@ export function Chips(props: ChipsProps) {
               $radius={radius}
               $selected={isSelected}
               $fill={stacked}
+              $disabled={disabled}
+              disabled={disabled}
               aria-pressed={isSelected}
               aria-label={item.ariaLabel}
               data-testid={`${testIdPrefix}-chip-${id}`}
@@ -506,6 +516,8 @@ export function Chips(props: ChipsProps) {
               $selected={selectedIsHidden}
               $fill={false}
               $secondary
+              $disabled={disabled}
+              disabled={disabled}
               aria-haspopup="listbox"
               aria-expanded={menuOpen}
               aria-controls={menuOpen ? menuId : undefined}
@@ -715,6 +727,8 @@ type ChipStyleProps = {
   $fill: boolean;
   /** The `+N` chip reads a step back. */
   $secondary?: boolean;
+  /** Drawn as a disabled field: the muted surface and the secondary ink, the ring kept. */
+  $disabled?: boolean;
 };
 
 const Chip = styled.button<ChipStyleProps>`
@@ -734,24 +748,27 @@ const Chip = styled.button<ChipStyleProps>`
   font-weight: ${typography.label.weight};
   line-height: ${typography.label.lineHeight};
   white-space: nowrap;
-  cursor: pointer;
-  background: ${fwVar('bg', fwFallback.bg)};
+  cursor: ${({ $disabled }) => ($disabled ? 'not-allowed' : 'pointer')};
+  background: ${({ $disabled }) =>
+    $disabled ? fwVar('surfaceMuted', fwFallback.surfaceMuted) : fwVar('bg', fwFallback.bg)};
   border: ${spacing.borderWidth} solid
-    ${({ $selected }) =>
+    ${({ $selected, $disabled }) =>
       $selected
-        ? fwVar('textPrimary', fwFallback.textPrimary)
+        ? $disabled
+          ? fwVar('textSecondary', fwFallback.textSecondary)
+          : fwVar('textPrimary', fwFallback.textPrimary)
         : fwVar('border', fwFallback.border)};
   border-radius: ${({ $radius }) => FIELD_RADIUS[$radius]};
 
   /* Doubled so a host \`button\` rule cannot paint its own ink on this native button. */
   && {
-    color: ${({ $secondary }) =>
-      $secondary
+    color: ${({ $secondary, $disabled }) =>
+      $secondary || $disabled
         ? fwVar('textSecondary', fwFallback.textSecondary)
         : fwVar('textPrimary', fwFallback.textPrimary)};
   }
 
-  &:hover:not([aria-pressed='true']) {
+  &:hover:not([aria-pressed='true']):not(:disabled) {
     background: ${fwVar('surfaceMuted', fwFallback.surfaceMuted)};
   }
 `;

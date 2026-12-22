@@ -1,6 +1,6 @@
 import type { ClientApplication } from '@sisense/sdk-ui-preact/internal';
 import { createClientApplication } from '@sisense/sdk-ui-preact/internal';
-import { firstValueFrom, take, toArray } from 'rxjs';
+import { firstValueFrom, type ObservedValueOf, take, toArray } from 'rxjs';
 import type { Mock } from 'vitest';
 
 import type { SisenseContextConfig } from './sisense-context.service';
@@ -226,7 +226,7 @@ describe('SisenseContextService', () => {
 
       sisenseContextService = new SisenseContextService();
 
-      const states: any[] = [];
+      const states: ObservedValueOf<ReturnType<SisenseContextService['getApp$']>>[] = [];
       sisenseContextService.getApp$().subscribe((state) => states.push(state));
 
       // Initial state should be error

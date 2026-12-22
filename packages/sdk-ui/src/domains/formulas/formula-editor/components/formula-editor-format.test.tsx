@@ -57,7 +57,7 @@ const setup = (props: Partial<React.ComponentProps<typeof FormulaEditor>> = {}) 
 };
 
 const view = () => {
-  const editor = EditorView.findFromDOM(screen.getByTestId('formula-code-editor'));
+  const editor = EditorView.findFromDOM(screen.getByTestId('csdk-formula-editor-input'));
   if (!editor) throw new Error('expected the formula editor');
   return editor;
 };

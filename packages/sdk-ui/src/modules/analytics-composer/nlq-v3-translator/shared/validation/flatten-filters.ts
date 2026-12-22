@@ -12,6 +12,9 @@ function isFilterRelationsNode(node: FilterRelationsNode): node is FilterRelatio
 
 /**
  * Collects all leaf {@link Filter} instances from a filter list or relations tree.
+ *
+ * @param filters - A filter list, a filter relations tree, or nothing.
+ * @returns The leaf filters in left-to-right order; an empty array when `filters` is empty.
  */
 export function flattenFilters(filters: Filter[] | FilterRelations | null | undefined): Filter[] {
   if (!filters) {

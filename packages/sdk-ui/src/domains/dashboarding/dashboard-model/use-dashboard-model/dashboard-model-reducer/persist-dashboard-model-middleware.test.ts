@@ -1,6 +1,8 @@
+import type { Filter } from '@sisense/sdk-data';
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 import type { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types.js';
@@ -44,6 +46,10 @@ import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from
 
 /** A registry with no plugin or legacy widgets: built-in widget types only. */
 const builtInsOnly = new WidgetDefinitionRegistry(BUILT_IN_WIDGET_DEFINITIONS);
+
+/** The sample e-commerce dashboard's widgets, failing the test when they are missing. */
+const ecommerceWidgets = (): WidgetDto[] =>
+  defined(sampleEcommerceDashboard.widgets, 'sample ecommerce widgets');
 
 describe('persistDashboardModelMiddleware', () => {
   const testThemeSettings = getDefaultThemeSettings();
@@ -104,7 +110,7 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('should include partialDtoOptions in the WidgetDto sent to the server on ADD_WIDGET', async () => {
     const serverWidget = {
-      ...sampleEcommerceDashboard.widgets![0],
+      ...ecommerceWidgets()[0],
       oid: 'server-assigned-oid',
     };
     const restApi = {
@@ -112,7 +118,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(serverWidget),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
+    const newWidget = widgetModelTranslator.fromWidgetDto(ecommerceWidgets()[0]);
 
     await persistDashboardModelMiddleware({
       dashboardOid,
@@ -202,7 +208,7 @@ describe('persistDashboardModelMiddleware', () => {
   });
 
   it('projects the dashboard-level tabber config onto the WidgetDto sent to the server on ADD_WIDGET', async () => {
-    const baseWidget = sampleEcommerceDashboard.widgets![0];
+    const baseWidget = ecommerceWidgets()[0];
     const tabberDto = {
       ...baseWidget,
       oid: 'tabber-1',
@@ -275,9 +281,14 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('persists pivot (Map) JTD on ADD_WIDGET, end-to-end through toWidgetDto-rebuilt panels', async () => {
     // Real pivot widget (rows: Brand, values: Cost, columns: Gender) with instanceids.
-    const pivotWidget = samplePivotDashboard.widgets![0];
-    const rowsInstanceId = pivotWidget.metadata.panels.find((p) => p.name === 'rows')!.items[0]
-      .instanceid!;
+    const pivotWidget = defined(samplePivotDashboard.widgets, 'sample pivot widgets')[0];
+    const rowsInstanceId = defined(
+      defined(
+        pivotWidget.metadata.panels.find((p) => p.name === 'rows'),
+        'rows panel',
+      ).items[0].instanceid,
+      'rows instanceid',
+    );
 
     // Attach a per-dimension (pivot) JTD target referencing the rows dimension.
     const pivotWidgetWithJtd = {
@@ -331,7 +342,10 @@ describe('persistDashboardModelMiddleware', () => {
     const sentWidgetDto = restApi.addWidgetToDashboard.mock.calls[0][1];
     // The duplicate previously dropped drillToDashboardConfig entirely; now it is restored.
     expect(sentWidgetDto.drillToDashboardConfig?.version).toBe('1');
-    const dashboardIds = sentWidgetDto.drillToDashboardConfig!.dashboardIds;
+    const dashboardIds = defined(
+      sentWidgetDto.drillToDashboardConfig,
+      'drillToDashboardConfig',
+    ).dashboardIds;
     expect(dashboardIds).toHaveLength(1);
     expect(dashboardIds[0].caption).toBe('Drill target');
     const pivotDimensions = dashboardIds[0].pivotDimensions as string[];
@@ -489,7 +503,7 @@ describe('persistDashboardModelMiddleware', () => {
 
   it('should add widget and return transformed payload for ADD_WIDGET', async () => {
     const serverWidget = {
-      ...sampleEcommerceDashboard.widgets![0],
+      ...ecommerceWidgets()[0],
       oid: 'server-assigned-oid',
     };
     const restApi = {
@@ -497,7 +511,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(serverWidget),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
+    const newWidget = widgetModelTranslator.fromWidgetDto(ecommerceWidgets()[0]);
 
     const result = await persistDashboardModelMiddleware({
       dashboardOid,
@@ -622,7 +636,7 @@ describe('persistDashboardModelMiddleware', () => {
       addWidgetToDashboard: vi.fn().mockResolvedValue(null),
       deleteWidgetFromDashboard: vi.fn(),
     };
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
+    const newWidget = widgetModelTranslator.fromWidgetDto(ecommerceWidgets()[0]);
 
     await expect(
       persistDashboardModelMiddleware({
@@ -641,7 +655,7 @@ describe('persistDashboardModelMiddleware', () => {
     const tempOid = 'temp-duplicate-123';
     const serverOid = 'server-assigned-oid';
     const serverWidgetDto = {
-      ...sampleEcommerceDashboard.widgets![0],
+      ...ecommerceWidgets()[0],
       oid: serverOid,
     };
     const restApi = {
@@ -1270,7 +1284,7 @@ describe('persistDashboardModelMiddleware', () => {
 
     it('roundtrip: patch emitted by middleware restores scrollerLocation via fromWidgetDto → toWidgetProps', async () => {
       // Widget at index 7 (chart/line) has navigator enabled in its style
-      const baseWidgetDto = sampleEcommerceDashboard.widgets![7];
+      const baseWidgetDto = ecommerceWidgets()[7];
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1310,9 +1324,10 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('maps table column widths update to style.tableState.colResize PATCH', async () => {
-      const baseWidgetDto = sampleEcommerceDashboard.widgets!.find(
-        (widget) => widget.oid === '67111cb76ab71f0032d8599d',
-      )!;
+      const baseWidgetDto = defined(
+        ecommerceWidgets().find((widget) => widget.oid === '67111cb76ab71f0032d8599d'),
+        'table widget',
+      );
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1363,9 +1378,10 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('updates colResize.tableSize to the sum of column widths so Fusion renders absolute px', async () => {
-      const baseWidgetDto = sampleEcommerceDashboard.widgets!.find(
-        (widget) => widget.oid === '67111cb76ab71f0032d8599d',
-      )!;
+      const baseWidgetDto = defined(
+        ecommerceWidgets().find((widget) => widget.oid === '67111cb76ab71f0032d8599d'),
+        'table widget',
+      );
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1429,9 +1445,10 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('roundtrip: table column widths PATCH restores dataOptions column widths via fromWidgetDto', async () => {
-      const baseWidgetDto = sampleEcommerceDashboard.widgets!.find(
-        (widget) => widget.oid === '67111cb76ab71f0032d8599d',
-      )!;
+      const baseWidgetDto = defined(
+        ecommerceWidgets().find((widget) => widget.oid === '67111cb76ab71f0032d8599d'),
+        'table widget',
+      );
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1483,9 +1500,10 @@ describe('persistDashboardModelMiddleware', () => {
       // column was removed): the stale DTO style still has 3 `colResize.columns`
       // entries, but the current update — and the widget's 2 enabled column panels —
       // only carry 2 widths.
-      const baseWidgetDto = sampleEcommerceDashboard.widgets!.find(
-        (widget) => widget.oid === '67111cb76ab71f0032d8599d',
-      )!;
+      const baseWidgetDto = defined(
+        ecommerceWidgets().find((widget) => widget.oid === '67111cb76ab71f0032d8599d'),
+        'table widget',
+      );
       const restApi = {
         patchDashboard: vi.fn(),
         addWidgetToDashboard: vi.fn(),
@@ -1663,7 +1681,7 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('roundtrip: customOptions PATCH restores via fromWidgetDto → toWidgetProps', async () => {
-      const baseDto = sampleEcommerceDashboard.widgets![0];
+      const baseDto = ecommerceWidgets()[0];
       const customWidgetDto = {
         ...baseDto,
         oid: 'cw-1',
@@ -1822,7 +1840,7 @@ describe('persistDashboardModelMiddleware', () => {
     });
 
     it('roundtrip: styleOptions PATCH restores via fromWidgetDto → toWidgetProps', async () => {
-      const baseDto = sampleEcommerceDashboard.widgets![0];
+      const baseDto = ecommerceWidgets()[0];
       const customWidgetDto = {
         ...baseDto,
         oid: 'cw-1',
@@ -1951,6 +1969,277 @@ describe('persistDashboardModelMiddleware', () => {
       });
 
       expect(await sentDataSourceOf(newWidget)).toMatchObject({ id: dashboardDataSource.id });
+    });
+  });
+
+  describe("a widget's own filters", () => {
+    const pivotDto = (): WidgetDto =>
+      cloneDeep(defined(samplePivotDashboard.widgets, 'sample pivot widgets')[0]);
+    const restApiMock = () => ({
+      patchDashboard: vi.fn(),
+      addWidgetToDashboard: vi.fn(),
+      deleteWidgetFromDashboard: vi.fn(),
+      patchWidgetInDashboard: vi.fn(),
+      updateWidgetInDashboardLegacy: vi.fn().mockResolvedValue(undefined),
+    });
+    const brandFilter = filterFactory.members(DM.Brand.Brand, ['Apple'], { guid: 'brand' });
+
+    it('saves them as the filters panel, the saved panels kept, with the legacy widget API', async () => {
+      const dto = pivotDto();
+      const restApi = restApiMock();
+      const update = { filters: [brandFilter] };
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: dto.oid, update },
+        },
+        restApi: restApi as never,
+        sharedMode: true,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: {
+          oid: dashboardOid,
+          widgets: [widgetModelTranslator.fromWidgetDto(dto)],
+          widgetsOptions: translateWidgetsOptions([dto]),
+        } as never,
+      });
+
+      expect(restApi.patchWidgetInDashboard).not.toHaveBeenCalled();
+      expect(restApi.updateWidgetInDashboardLegacy).toHaveBeenCalledTimes(1);
+      const [sentOid, sentWidgetOid, body, sentSharedMode] =
+        restApi.updateWidgetInDashboardLegacy.mock.calls[0];
+      expect([sentOid, sentWidgetOid, sentSharedMode]).toEqual([dashboardOid, dto.oid, true]);
+      expect(Object.keys(body)).toEqual(['metadata']);
+      const { panels } = (body as WidgetDto).metadata;
+      expect(panels.find((panel) => panel.name === 'filters')?.items).toEqual([brandFilter.jaql()]);
+      const instanceIdsOf = (widget: WidgetDto, name: string) =>
+        widget.metadata.panels
+          .find((panel) => panel.name === name)
+          ?.items.map((item) => item.instanceid);
+      expect(instanceIdsOf(body as WidgetDto, 'rows')).toEqual(instanceIdsOf(dto, 'rows'));
+      expect((result.payload as { widgetDto?: WidgetDto }).widgetDto?.metadata).toEqual(
+        (body as WidgetDto).metadata,
+      );
+    });
+
+    it("keeps the saved widget's other metadata keys: the server replaces the whole metadata", async () => {
+      const dto = pivotDto();
+      const rowItem = defined(
+        dto.metadata.panels.find((panel) => panel.name === 'rows'),
+        'rows',
+      ).items[0];
+      dto.metadata.drillHistory = [cloneDeep(rowItem)];
+      dto.metadata.usedFormulasMapping = { 'formula-1': ['rows'] };
+      const restApi = restApiMock();
+
+      await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: dto.oid, update: { filters: [brandFilter] } },
+        },
+        restApi: restApi as never,
+        sharedMode: true,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: {
+          oid: dashboardOid,
+          widgets: [widgetModelTranslator.fromWidgetDto(dto)],
+          widgetsOptions: translateWidgetsOptions([dto]),
+        } as never,
+      });
+
+      const [, , body] = restApi.updateWidgetInDashboardLegacy.mock.calls[0];
+      const { metadata } = body as WidgetDto;
+      expect(metadata.drillHistory).toEqual(dto.metadata.drillHistory);
+      expect(metadata.usedFormulasMapping).toEqual(dto.metadata.usedFormulasMapping);
+      expect(metadata.panels.find((panel) => panel.name === 'filters')?.items).toEqual([
+        brandFilter.jaql(),
+      ]);
+    });
+
+    describe('saved filters the model does not hold', () => {
+      const savedItem = (
+        column: string,
+        filter: Record<string, unknown>,
+        extra: Partial<PanelItem> = {},
+      ): PanelItem => ({
+        jaql: {
+          table: 'Commerce',
+          column,
+          dim: `[Commerce.${column}]`,
+          datatype: 'text',
+          title: column,
+          filter,
+        },
+        instanceid: `saved-${column}`,
+        ...extra,
+      });
+      const genderDisabled = savedItem('Gender', { members: ['Male'] }, { disabled: true });
+      const condition = savedItem('Condition', { members: ['New'] });
+      const conditionWithBackground = savedItem('Condition', {
+        members: ['New'],
+        filter: { members: ['New', 'Used'] },
+      });
+
+      const writtenFiltersOf = async (
+        savedFilters: PanelItem[],
+        filtersOf: (loaded: Filter[]) => Filter[],
+      ) => {
+        const dto = pivotDto();
+        const filtersPanel = defined(
+          dto.metadata.panels.find((panel) => panel.name === 'filters'),
+          'filters panel',
+        );
+        filtersPanel.items = savedFilters;
+        const widget = widgetModelTranslator.fromWidgetDto(dto);
+        const restApi = restApiMock();
+        await persistDashboardModelMiddleware({
+          dashboardOid,
+          action: {
+            type: UseDashboardModelActionType.UPDATE_WIDGET,
+            payload: { widgetOid: dto.oid, update: { filters: filtersOf(widget.filters ?? []) } },
+          },
+          restApi: restApi as never,
+          sharedMode: true,
+          appSettings: testAppSettings,
+          themeSettings: testThemeSettings,
+          widgetRegistry: builtInsOnly,
+          model: {
+            oid: dashboardOid,
+            widgets: [widget],
+            widgetsOptions: translateWidgetsOptions([dto]),
+          } as never,
+        });
+        const [, , body] = restApi.updateWidgetInDashboardLegacy.mock.calls[0];
+        return (body as WidgetDto).metadata.panels.find((panel) => panel.name === 'filters')?.items;
+      };
+
+      it('keeps a disabled filter, and an unchanged one as saved, when a filter is added', async () => {
+        const items = await writtenFiltersOf([genderDisabled, condition], (loaded) => [
+          ...loaded,
+          brandFilter,
+        ]);
+
+        expect(items).toEqual([genderDisabled, condition, brandFilter.jaql()]);
+      });
+
+      // as the Fusion widget editor adds a filter on a field with a disabled one
+      it('replaces a disabled filter in its place, enabled, when a filter is added on its field', async () => {
+        const gender = filterFactory.members(DM.Commerce.Gender, ['Female']);
+        const items = await writtenFiltersOf([genderDisabled, condition], (loaded) => [
+          ...loaded,
+          gender,
+        ]);
+
+        expect(items).toEqual([
+          {
+            ...genderDisabled,
+            jaql: { ...genderDisabled.jaql, filter: { members: ['Female'] } },
+            disabled: false,
+          },
+          condition,
+        ]);
+      });
+
+      it('keeps the nested form of a filter with a background filter it holds unchanged', async () => {
+        const items = await writtenFiltersOf([conditionWithBackground], (loaded) => {
+          // loading reads the filter and its background filter as two filters
+          expect(loaded).toHaveLength(2);
+          return [...loaded, brandFilter];
+        });
+
+        expect(items).toEqual([conditionWithBackground, brandFilter.jaql()]);
+      });
+
+      // as the Fusion member editor edits a filter with a background filter
+      it('keeps the background filter, nested, when the filter members are edited', async () => {
+        const items = await writtenFiltersOf(
+          [conditionWithBackground, genderDisabled],
+          (loaded) => [
+            filterFactory.members(DM.Commerce.Condition, ['Used'], { guid: loaded[0].config.guid }),
+            loaded[1],
+          ],
+        );
+
+        expect(items).toEqual([
+          {
+            ...conditionWithBackground,
+            jaql: {
+              ...conditionWithBackground.jaql,
+              filter: { members: ['Used'], filter: { members: ['New', 'Used'] } },
+            },
+          },
+          genderDisabled,
+        ]);
+      });
+
+      it('keeps the background filter, nested, when every member is included', async () => {
+        const items = await writtenFiltersOf([conditionWithBackground], (loaded) => [
+          filterFactory.members(DM.Commerce.Condition, [], { guid: loaded[0].config.guid }),
+          loaded[1],
+        ]);
+
+        expect(items).toEqual([
+          {
+            ...conditionWithBackground,
+            jaql: {
+              ...conditionWithBackground.jaql,
+              filter: {
+                explicit: false,
+                multiSelection: true,
+                all: true,
+                filter: { members: ['New', 'Used'] },
+              },
+            },
+          },
+        ]);
+      });
+
+      it('edits a saved filter the model changed in its place, keeping its keys', async () => {
+        const newCondition = filterFactory.members(DM.Commerce.Condition, ['Used']);
+        const items = await writtenFiltersOf([condition, genderDisabled], () => [newCondition]);
+
+        expect(items).toEqual([
+          { ...condition, jaql: { ...condition.jaql, filter: { members: ['Used'] } } },
+          genderDisabled,
+        ]);
+      });
+    });
+
+    it('logs a failed write without failing the update', async () => {
+      const dto = pivotDto();
+      const failure = new Error('forbidden');
+      const restApi = {
+        ...restApiMock(),
+        updateWidgetInDashboardLegacy: vi.fn().mockRejectedValue(failure),
+      };
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      const result = await persistDashboardModelMiddleware({
+        dashboardOid,
+        action: {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: dto.oid, update: { filters: [] } },
+        },
+        restApi: restApi as never,
+        sharedMode: false,
+        appSettings: testAppSettings,
+        themeSettings: testThemeSettings,
+        widgetRegistry: builtInsOnly,
+        model: { oid: dashboardOid, widgets: [widgetModelTranslator.fromWidgetDto(dto)] } as never,
+      });
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        'Failed to update widget filters in dashboard:',
+        failure.message,
+      );
+      expect(result.type).toBe(UseDashboardModelActionType.UPDATE_WIDGET);
+      errorSpy.mockRestore();
     });
   });
 

@@ -20,11 +20,15 @@ export type CustomPluginContextProviderProps =
  * Specifically designed to serve as a bridge for passing plugin context between an
  * external framework wrapper and child React components.
  *
+ * @param props - Component props.
+ * @returns The children with the plugins of the context registered; throws `error` if one is
+ *   provided.
  * @internal
  */
 export const CustomPluginContextProvider: React.FC<
   PropsWithChildren<CustomPluginContextProviderProps>
-> = ({ context, error, children }) => {
+> = (props) => {
+  const { context, error, children } = props;
   if (error) {
     throw error;
   }

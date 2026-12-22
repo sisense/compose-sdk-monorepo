@@ -109,13 +109,13 @@ describe('useChartWidgetExcelDownload', () => {
     },
   );
 
-  it('does not add Excel menu when chart has no dimensions or measures', async () => {
+  it('does not add Excel menu when chart has no dimensions or measures', () => {
     const { result } = renderHook(() => useChartWidgetExcelDownload(baseParams));
 
     expect(findExcelRepeatRowsOnClick(result.current.headerConfig)).toBeUndefined();
     expect(mockExecute).not.toHaveBeenCalled();
 
-    await act(async () => {
+    act(() => {
       latestOnDownloadExcel.fn?.(false);
     });
     expect(mockExecute).not.toHaveBeenCalled();
@@ -140,7 +140,7 @@ describe('useChartWidgetExcelDownload', () => {
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
-  it('does not call loader when latest onDownloadExcel runs after downloadExcel is turned off', async () => {
+  it('does not call loader when latest onDownloadExcel runs after downloadExcel is turned off', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -160,14 +160,14 @@ describe('useChartWidgetExcelDownload', () => {
       config: { actions: { downloadExcel: { enabled: false } } },
     });
 
-    await act(async () => {
+    act(() => {
       latestOnDownloadExcel.fn?.(false);
     });
 
     expect(mockExecute).not.toHaveBeenCalled();
   });
 
-  it('does not call loader when latest onDownloadExcel runs after chart loses dimensions', async () => {
+  it('does not call loader when latest onDownloadExcel runs after chart loses dimensions', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -191,7 +191,7 @@ describe('useChartWidgetExcelDownload', () => {
     rerender({ ...baseParams, dataOptions: { __rerender: 1 } as never });
 
     mockExecute.mockClear();
-    await act(async () => {
+    act(() => {
       latestOnDownloadExcel.fn?.(false);
     });
 
@@ -211,7 +211,7 @@ describe('useChartWidgetExcelDownload', () => {
     expect(findExcelRepeatRowsOnClick(result.current.headerConfig)).toBeDefined();
   });
 
-  it('adds Excel menu and calls loader execute with mergeRows false for repeat rows', async () => {
+  it('adds Excel menu and calls loader execute with mergeRows false for repeat rows', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -224,7 +224,7 @@ describe('useChartWidgetExcelDownload', () => {
     const onClick = findExcelRepeatRowsOnClick(result.current.headerConfig);
     expect(onClick).toBeDefined();
 
-    await act(async () => {
+    act(() => {
       onClick?.();
     });
 
@@ -238,7 +238,7 @@ describe('useChartWidgetExcelDownload', () => {
     );
   });
 
-  it('calls loader execute with mergeRows true for merge rows', async () => {
+  it('calls loader execute with mergeRows true for merge rows', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -251,14 +251,14 @@ describe('useChartWidgetExcelDownload', () => {
     const onClick = findExcelMergeRowsOnClick(result.current.headerConfig);
     expect(onClick).toBeDefined();
 
-    await act(async () => {
+    act(() => {
       onClick?.();
     });
 
     expect(mockExecute).toHaveBeenCalledWith(expect.objectContaining({ mergeRows: true }));
   });
 
-  it('passes filters to loader execute on download', async () => {
+  it('passes filters to loader execute on download', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -270,7 +270,7 @@ describe('useChartWidgetExcelDownload', () => {
 
     const { result } = renderHook(() => useChartWidgetExcelDownload({ ...baseParams, filters }));
 
-    await act(async () => {
+    act(() => {
       findExcelRepeatRowsOnClick(result.current.headerConfig)?.();
     });
 
@@ -282,7 +282,7 @@ describe('useChartWidgetExcelDownload', () => {
     );
   });
 
-  it('passes updated filters to loader execute after rerender', async () => {
+  it('passes updated filters to loader execute after rerender', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -300,7 +300,7 @@ describe('useChartWidgetExcelDownload', () => {
 
     rerender({ ...baseParams, filters: updatedFilters });
 
-    await act(async () => {
+    act(() => {
       latestOnDownloadExcel.fn?.(false);
     });
 

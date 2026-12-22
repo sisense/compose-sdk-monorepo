@@ -8,7 +8,12 @@ import type { Themable } from '@/infra/contexts/theme-provider/types';
 import { BreadcrumbsArrowsIcon } from '@/shared/icons/breadcrumbs-arrows-arrow-icon';
 import { CloseIcon } from '@/shared/icons/close-icon';
 
-/** A header for the popover with a title and a flow path. */
+/**
+ * A header for the popover with a title and a flow path.
+ *
+ * @param props - The title, the flow path steps and the optional close callback.
+ * @returns The header with the title, the flow path and a close button.
+ */
 export const PopoverHeader = (props: PopoverHeaderProps) => {
   const { themeSettings } = useThemeContext();
   return (

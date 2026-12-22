@@ -63,6 +63,70 @@ describe('dashboardReducer', () => {
       expect(result?.widgets[1]).toEqual({ ...widget2, title: 'Updated Title' });
     });
 
+    it("replaces the target widget's own filters", () => {
+      const widget = {
+        ...createWidgetModel('w1'),
+        filters: [filterFactory.members(DM.Commerce.Gender, ['Male'])],
+      };
+      const filters = [filterFactory.members(DM.Commerce.Condition, ['New'])];
+
+      const result = dashboardReducer(
+        { ...baseModel, widgets: [widget] },
+        {
+          type: UseDashboardModelActionType.UPDATE_WIDGET,
+          payload: { widgetOid: 'w1', update: { filters } },
+        },
+      );
+
+      expect(result?.widgets[0]).toEqual({ ...widget, filters });
+    });
+
+    it('takes the snapshot of a widget written whole from the DTO as written', () => {
+      const widget = createWidgetModel('w1');
+      const savedItem = { jaql: { dim: '[Commerce.Gender]', filter: {} }, disabled: true };
+      const writtenItem = { jaql: { dim: '[Commerce.Condition]', filter: { members: ['New'] } } };
+      const model = {
+        ...baseModel,
+        widgets: [widget],
+        widgetsOptions: {
+          w1: { partialDtoOptions: { type: 'pivot2', panels: [], filters: [savedItem] } },
+        },
+      };
+      const widgetDto = {
+        type: 'pivot2',
+        metadata: { panels: [{ name: 'filters', items: [writtenItem] }] },
+      } as never;
+
+      const result = dashboardReducer(model as never, {
+        type: UseDashboardModelActionType.UPDATE_WIDGET,
+        payload: { widgetOid: 'w1', update: { filters: [] }, widgetDto },
+      });
+
+      expect(result?.widgetsOptions?.w1?.partialDtoOptions?.filters).toEqual([writtenItem]);
+    });
+
+    it('drops the saved filters from a snapshot written without any', () => {
+      const savedItem = { jaql: { dim: '[Commerce.Gender]', filter: {} }, disabled: true };
+      const model = {
+        ...baseModel,
+        widgets: [createWidgetModel('w1')],
+        widgetsOptions: {
+          w1: { partialDtoOptions: { type: 'pivot2', panels: [], filters: [savedItem] } },
+        },
+      };
+      const widgetDto = {
+        type: 'pivot2',
+        metadata: { panels: [{ name: 'filters', items: [] }] },
+      } as never;
+
+      const result = dashboardReducer(model as never, {
+        type: UseDashboardModelActionType.UPDATE_WIDGET,
+        payload: { widgetOid: 'w1', update: { filters: [] }, widgetDto },
+      });
+
+      expect(result?.widgetsOptions?.w1?.partialDtoOptions).not.toHaveProperty('filters');
+    });
+
     it('does not mutate any widget when the title target does not match', () => {
       const widget1 = createWidgetModel('w1');
       const model = { ...baseModel, widgets: [widget1] };

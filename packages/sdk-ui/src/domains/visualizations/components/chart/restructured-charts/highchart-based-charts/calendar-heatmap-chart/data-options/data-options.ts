@@ -19,6 +19,7 @@ import {
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute.js';
 import type { ChartDataOptions } from '@/types';
 
+import type { ChartBuilder } from '../../../types.js';
 import { isAttributeColumn } from '../../cartesians/helpers/data-options.js';
 
 /**
@@ -131,3 +132,15 @@ export function isCalendarHeatmapChartDataOptionsInternal(
     typeof dataOptions.value === 'object'
   );
 }
+
+/**
+ * The data-options part of the calendar-heatmap chart's builder, named so that
+ * `CHART_DATA_OPTIONS` can collect it without reaching the chart's renderer.
+ */
+export const calendarHeatmapDataOptions: ChartBuilder<'calendar-heatmap'>['dataOptions'] = {
+  translateDataOptionsToInternal: translateCalendarHeatmapChartDataOptions,
+  getAttributes: getCalendarHeatmapAttributes,
+  getMeasures: getCalendarHeatmapMeasures,
+  isCorrectDataOptions: isCalendarHeatmapChartDataOptions,
+  isCorrectDataOptionsInternal: isCalendarHeatmapChartDataOptionsInternal,
+};

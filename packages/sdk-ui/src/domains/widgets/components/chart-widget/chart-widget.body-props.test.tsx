@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
 // Characterization of the props `ChartWidget` passes to its body. Written against the host
 // before the body-prop mapping was extracted, so it pins today's behaviour, and kept agnostic of
-// where the host takes the body from: one spy stands in both for the `Chart` module the host used
-// to import and for the body of the chart types' definitions, so the same assertions hold before
-// and after the host started rendering its definition's body.
+// where the host takes the body from: one spy stands in both for the shared chart body the chart
+// types' definitions build and for the body the registry hands the host, so the same assertions
+// hold before and after the host started rendering its definition's body.
 import type { ReactElement, ReactNode } from 'react';
 
 import { act, render } from '@testing-library/react';
@@ -31,7 +31,9 @@ const { chartMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
-vi.mock('@/domains/visualizations/components/chart', () => ({ Chart: chartMock }));
+vi.mock('@/domains/visualizations/components/chart/chart-body', () => ({
+  asChartBody: () => chartMock,
+}));
 // The download hooks translate the data options eagerly, which throws when the chart type is
 // missing; the hooks-order test needs the host to reach its own early return.
 vi.mock('./use-chart-widget-csv-download.js', () => ({

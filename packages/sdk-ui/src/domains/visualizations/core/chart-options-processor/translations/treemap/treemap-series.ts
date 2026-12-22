@@ -5,6 +5,11 @@ import type { CategoricalChartData } from '../../../chart-data/types';
 import type { SeriesPointStructure } from '../translations-to-highcharts';
 import { getColorSetting } from '../translations-to-highcharts';
 
+/** A treemap data item; every item built here carries its custom values. */
+type TreemapDataItem = SeriesPointStructure & {
+  custom: NonNullable<SeriesPointStructure['custom']>;
+};
+
 /**
  * Builds the Highcharts points of a treemap series: one parent point per member of every category
  * level except the last, then one leaf point per data row, linked by `id` / `parent` ids made of
@@ -49,18 +54,22 @@ export function prepareTreemapDataItems(
   );
 }
 
-function createTreemapParents(chartData: CategoricalChartData): SeriesPointStructure[] {
-  const map: { [key: string]: SeriesPointStructure } = {};
+function createTreemapParents(chartData: CategoricalChartData): TreemapDataItem[] {
+  const map: { [key: string]: TreemapDataItem } = {};
   chartData.xValues.forEach((value) => {
-    value.rawValues!.slice(0, -1).forEach((_, index: number) => {
-      const id = value.rawValues!.slice(0, index + 1).join('_');
+    const { rawValues } = value;
+    if (!rawValues) {
+      throw new Error('Treemap category value has no raw values');
+    }
+    rawValues.slice(0, -1).forEach((_, index: number) => {
+      const id = rawValues.slice(0, index + 1).join('_');
       map[id] = {
         id,
         name: value.xValues[index],
-        parent: value.rawValues!.slice(0, index).join('_'),
+        parent: rawValues.slice(0, index).join('_'),
         custom: {
           xValues: value.xValues.slice(0, index + 1),
-          rawValues: value.rawValues?.slice(0, index + 1),
+          rawValues: rawValues.slice(0, index + 1),
           level: index + 1,
           levelsCount: chartData.xAxisCount,
         },
@@ -72,7 +81,7 @@ function createTreemapParents(chartData: CategoricalChartData): SeriesPointStruc
 }
 
 function handleTreemapSeriesColor(
-  series: SeriesPointStructure[],
+  series: TreemapDataItem[],
   dataOptions: CategoricalChartDataOptionsInternal,
   themeSettings?: CompleteThemeSettingsInternal,
 ) {
@@ -80,7 +89,7 @@ function handleTreemapSeriesColor(
   const coloringSeriesIndexMap = new Map();
 
   return series.map((item) => {
-    if (item.custom!.level === coloringLevel) {
+    if (item.custom.level === coloringLevel) {
       if (!coloringSeriesIndexMap.has(item.name)) {
         coloringSeriesIndexMap.set(item.name, coloringSeriesIndexMap.size);
       }

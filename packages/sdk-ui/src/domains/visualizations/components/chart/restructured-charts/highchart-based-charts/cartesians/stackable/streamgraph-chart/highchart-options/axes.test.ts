@@ -19,6 +19,21 @@ vi.mock('../../../helpers/highchart-options/y-axis', () => ({
   getBasicYAxisSettings: vi.fn(),
 }));
 
+const mockedGetCartesianXAxis = vi.mocked(getCartesianXAxis);
+const mockedGetBasicYAxisSettings = vi.mocked(getBasicYAxisSettings);
+
+/** Axis settings carrying a property `AxisSettings` does not declare. */
+type AxisSettingsWithCustomProperty = AxisSettings & { customProperty?: string };
+
+/**
+ * Axis settings as the mocked helpers are made to return them here, looser than `AxisSettings`:
+ * any Highcharts axis type (such as `category` or `datetime`), `null` labels and extra properties.
+ */
+type LooseAxisSettings = Omit<AxisSettingsWithCustomProperty, 'type' | 'labels'> & {
+  type?: string;
+  labels?: AxisSettings['labels'] | null;
+};
+
 describe('axes', () => {
   describe('getAxes', () => {
     const createMockBuildContext = (
@@ -34,7 +49,7 @@ describe('axes', () => {
         series: [],
         xAxisCount: 1,
         xValues: [],
-      } as any,
+      },
       dataOptions: {
         x: [{ column: { name: 'Year', type: 'string' }, sortType: 'sortNone' }],
         y: [
@@ -133,8 +148,8 @@ describe('axes', () => {
       vi.clearAllMocks();
 
       // Setup default mock behaviors
-      (getCartesianXAxis as any).mockReturnValue(createMockXAxisSettings());
-      (getBasicYAxisSettings as any).mockReturnValue(createMockYAxisSettings());
+      mockedGetCartesianXAxis.mockReturnValue(createMockXAxisSettings());
+      mockedGetBasicYAxisSettings.mockReturnValue(createMockYAxisSettings());
     });
 
     describe('basic functionality', () => {
@@ -202,7 +217,7 @@ describe('axes', () => {
       });
 
       test('should preserve other X-axis properties from base axis', () => {
-        const mockXAxis = [
+        const mockXAxis: LooseAxisSettings[] = [
           {
             type: 'category',
             categories: ['A', 'B', 'C'],
@@ -212,7 +227,7 @@ describe('axes', () => {
             customProperty: 'preserved',
           },
         ];
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis as AxisSettings[]);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -221,7 +236,9 @@ describe('axes', () => {
         expect(result.xAxis[0].categories).toEqual(['A', 'B', 'C']);
         expect(result.xAxis[0].title?.text).toBe('Custom Title');
         expect(result.xAxis[0].labels?.style?.fontSize).toBe('14px');
-        expect((result.xAxis[0] as any).customProperty).toBe('preserved');
+        expect((result.xAxis[0] as AxisSettingsWithCustomProperty).customProperty).toBe(
+          'preserved',
+        );
       });
     });
 
@@ -311,7 +328,7 @@ describe('axes', () => {
       });
 
       test('should preserve other Y-axis properties from base axis', () => {
-        const mockYAxis = [
+        const mockYAxis: AxisSettingsWithCustomProperty[] = [
           {
             type: 'linear',
             title: { text: 'Custom Y Title', enabled: true },
@@ -322,7 +339,7 @@ describe('axes', () => {
             customProperty: 'preserved',
           },
         ];
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -330,7 +347,9 @@ describe('axes', () => {
         expect(result.yAxis[0].type).toBe('linear');
         expect(result.yAxis[0].title?.text).toBe('Custom Y Title');
         expect(result.yAxis[0].labels?.style?.fontSize).toBe('16px');
-        expect((result.yAxis[0] as any).customProperty).toBe('preserved');
+        expect((result.yAxis[0] as AxisSettingsWithCustomProperty).customProperty).toBe(
+          'preserved',
+        );
         // But min/max should be overridden
         expect(result.yAxis[0].min).toBeUndefined();
         expect(result.yAxis[0].max).toBeUndefined();
@@ -339,11 +358,11 @@ describe('axes', () => {
 
     describe('multiple axes handling', () => {
       test('should handle multiple X-axis configurations', () => {
-        const mockXAxis = [
-          { type: 'category' as any, title: { text: 'X1' }, labels: { enabled: true } },
-          { type: 'category' as any, title: { text: 'X2' }, labels: { enabled: true } },
+        const mockXAxis: LooseAxisSettings[] = [
+          { type: 'category', title: { text: 'X1' }, labels: { enabled: true } },
+          { type: 'category', title: { text: 'X2' }, labels: { enabled: true } },
         ];
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis as AxisSettings[]);
 
         const ctx = createMockBuildContext(true, true, true);
         const result = getAxes(ctx);
@@ -354,11 +373,11 @@ describe('axes', () => {
       });
 
       test('should handle multiple Y-axis configurations', () => {
-        const mockYAxis = [
+        const mockYAxis: AxisSettings[] = [
           { type: 'linear', title: { text: 'Y1' }, labels: { enabled: true } },
           { type: 'linear', title: { text: 'Y2' }, labels: { enabled: true } },
         ];
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext(true, false, true, true, false, true);
         const result = getAxes(ctx);
@@ -397,7 +416,7 @@ describe('axes', () => {
       });
 
       test('should always drop Y-axis min/max limits', () => {
-        const mockYAxis = [
+        const mockYAxis: AxisSettings[] = [
           {
             type: 'linear',
             min: -50,
@@ -406,7 +425,7 @@ describe('axes', () => {
             labels: { enabled: true },
           },
         ];
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -416,7 +435,7 @@ describe('axes', () => {
       });
 
       test('should always disable startOnTick and endOnTick', () => {
-        const mockYAxis = [
+        const mockYAxis: AxisSettings[] = [
           {
             type: 'linear',
             startOnTick: true,
@@ -425,7 +444,7 @@ describe('axes', () => {
             labels: { enabled: true },
           },
         ];
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -448,8 +467,8 @@ describe('axes', () => {
       test('should not mutate the base axis settings', () => {
         const mockXAxis = createMockXAxisSettings();
         const mockYAxis = createMockYAxisSettings();
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext();
         getAxes(ctx);
@@ -463,8 +482,8 @@ describe('axes', () => {
       test('should return new objects, not same references', () => {
         const mockXAxis = createMockXAxisSettings();
         const mockYAxis = createMockYAxisSettings();
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
-        (getBasicYAxisSettings as any).mockReturnValue(mockYAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(mockYAxis);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -478,8 +497,8 @@ describe('axes', () => {
 
     describe('edge cases', () => {
       test('should handle empty axis arrays', () => {
-        (getCartesianXAxis as any).mockReturnValue([]);
-        (getBasicYAxisSettings as any).mockReturnValue([]);
+        mockedGetCartesianXAxis.mockReturnValue([]);
+        mockedGetBasicYAxisSettings.mockReturnValue([]);
 
         const ctx = createMockBuildContext();
         const result = getAxes(ctx);
@@ -489,14 +508,14 @@ describe('axes', () => {
       });
 
       test('should handle axis settings without labels property', () => {
-        const mockXAxis = [
+        const mockXAxis: LooseAxisSettings[] = [
           {
-            type: 'category' as any,
+            type: 'category',
             title: { text: 'X' },
             // No labels property
           },
         ];
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis as AxisSettings[]);
 
         const ctx = createMockBuildContext(true, false, true);
         const result = getAxes(ctx);
@@ -505,14 +524,14 @@ describe('axes', () => {
       });
 
       test('should handle axis settings with null labels', () => {
-        const mockXAxis = [
+        const mockXAxis: LooseAxisSettings[] = [
           {
-            type: 'category' as any,
+            type: 'category',
             title: { text: 'X' },
             labels: null,
           },
         ];
-        (getCartesianXAxis as any).mockReturnValue(mockXAxis);
+        mockedGetCartesianXAxis.mockReturnValue(mockXAxis as AxisSettings[]);
 
         const ctx = createMockBuildContext(true, false, true);
         const result = getAxes(ctx);
@@ -523,15 +542,15 @@ describe('axes', () => {
 
     describe('integration with helper functions', () => {
       test('should properly integrate with getCartesianXAxis', () => {
-        const customXAxis = [
+        const customXAxis: LooseAxisSettings[] = [
           {
-            type: 'datetime' as any,
+            type: 'datetime',
             title: { text: 'Time' },
             labels: { enabled: true, rotation: 45 },
             gridLineWidth: 2,
           },
         ];
-        (getCartesianXAxis as any).mockReturnValue(customXAxis);
+        mockedGetCartesianXAxis.mockReturnValue(customXAxis as AxisSettings[]);
 
         const ctx = createMockBuildContext(true, true, true);
         const result = getAxes(ctx);
@@ -543,7 +562,7 @@ describe('axes', () => {
       });
 
       test('should properly integrate with getBasicYAxisSettings', () => {
-        const customYAxis = [
+        const customYAxis: AxisSettings[] = [
           {
             type: 'logarithmic',
             title: { text: 'Log Scale' },
@@ -553,7 +572,7 @@ describe('axes', () => {
             max: 1000,
           },
         ];
-        (getBasicYAxisSettings as any).mockReturnValue(customYAxis);
+        mockedGetBasicYAxisSettings.mockReturnValue(customYAxis);
 
         const ctx = createMockBuildContext(true, false, true, true, true, true);
         const result = getAxes(ctx);

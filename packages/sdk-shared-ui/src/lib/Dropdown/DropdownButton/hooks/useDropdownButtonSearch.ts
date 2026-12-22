@@ -21,10 +21,25 @@ export const useDropdownButtonSearch = (
   searchInputProps?: DropdownInputProps,
   ref?: RefObject<HTMLDivElement | null>,
 ) => {
+  const selectedCaption = selectedItem?.caption;
   const [inputProps, setInputProps] = useState({
     ...searchInputProps,
-    value: selectedItem?.caption,
+    value: selectedCaption,
   });
+
+  // Reset the input to the selected caption whenever the dropdown opens, or while it is open, when
+  // the search input props or the selected caption change.
+  const [resetKey, setResetKey] = useState({ isOpen, searchInputProps, selectedCaption });
+  if (
+    resetKey.isOpen !== isOpen ||
+    resetKey.searchInputProps !== searchInputProps ||
+    resetKey.selectedCaption !== selectedCaption
+  ) {
+    setResetKey({ isOpen, searchInputProps, selectedCaption });
+    if (isOpen) {
+      setInputProps({ ...searchInputProps, value: selectedCaption });
+    }
+  }
 
   const handleOnSearchInputClick = (event: SyntheticEvent): void => {
     event.stopPropagation();
@@ -42,12 +57,11 @@ export const useDropdownButtonSearch = (
 
   useEffect(() => {
     if (isOpen) {
-      setInputProps({ ...searchInputProps, value: selectedItem?.caption });
       selectInputValue();
     } else {
       searchInputProps?.onChange('');
     }
-  }, [isOpen, searchInputProps, selectedItem?.caption, selectInputValue]);
+  }, [isOpen, searchInputProps, selectedCaption, selectInputValue]);
 
   useEffect(() => {
     if (isOpen && inputProps.value !== searchInputProps?.value) {

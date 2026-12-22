@@ -19,6 +19,8 @@ const STATUS_COLORS: Record<Exclude<NarrativeInsightStatus, 'neutral'>, string> 
 
 const GAP_ICON_TO_TEXT_PX = 8;
 
+type InsightCardProps = { insight: NarrativeInsight };
+
 const Row = styled.div`
   display: flex;
   flex: 1 1 0;
@@ -44,11 +46,11 @@ const Text = styled.div<{ $accent: string }>`
  * Renders one narrative insight: a status mark and a sentence whose figures are emphasised.
  * @remarks
  * Markdown is limited to emphasis — the sentence originates from a language model, so markup must stay inert.
- * @param props - Component props.
- * @param props.insight - The insight to render.
+ * @param props - Component props: the `insight` to render.
  * @returns The insight card.
  */
-export function InsightCard({ insight }: { insight: NarrativeInsight }) {
+export function InsightCard(props: InsightCardProps) {
+  const { insight } = props;
   const { themeSettings } = useThemeContext();
   const accent =
     insight.status === 'neutral'

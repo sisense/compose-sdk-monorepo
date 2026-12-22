@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
@@ -43,18 +43,21 @@ type CalendarRangeSelectProps = {
   onChange?: (value: CalendarRangeValue) => void;
 };
 
-export function CalendarRangeSelect({
-  value,
-  limits,
-  placeholder,
-  fieldWidth,
-  fromLabel,
-  toLabel,
-  onChange,
-}: CalendarRangeSelectProps) {
+/**
+ * Pair of labelled "from" and "to" date fields that share one calendar popper.
+ *
+ * Dates in `value` and `limits` are UTC midnight of the day they name; picked days are reported
+ * the same way.
+ *
+ * @param props - The range value, date limits, field labels, placeholder and field width, and
+ *   `onChange`, called with the whole range whenever either end changes.
+ * @returns The two fields and their calendar popper.
+ */
+export function CalendarRangeSelect(props: CalendarRangeSelectProps) {
+  const { value, limits, placeholder, fieldWidth, fromLabel, toLabel, onChange } = props;
   const [open, setOpen] = useState(false);
   const [activeMode, setActiveMode] = useState<RangeSelectorMode>('fromSelector');
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
   const openFor = useCallback((mode: RangeSelectorMode) => {
     setActiveMode(mode);
@@ -99,7 +102,7 @@ export function CalendarRangeSelect({
 
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <RangeContainer ref={containerRef}>
+      <RangeContainer ref={setContainer}>
         <FromLabel>{fromLabel}</FromLabel>
         <SelectRoot width={fieldWidth}>
           <CalendarSelectField
@@ -122,7 +125,7 @@ export function CalendarRangeSelect({
         </SelectRoot>
         <Popper
           open={open}
-          anchorEl={containerRef.current}
+          anchorEl={container}
           onClose={() => setOpen(false)}
           preventClickPropagation={true}
         >

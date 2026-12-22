@@ -1,6 +1,15 @@
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
-export default function RightArrowIcon({ color = DEFAULT_TEXT_COLOR }: { color?: string }) {
+type RightArrowIconProps = { color?: string };
+
+/**
+ * Right-pointing chevron icon (24x24), used to mark a nested menu item.
+ *
+ * @param props - The fill `color`; defaults to the default text color.
+ * @returns The SVG element.
+ */
+export default function RightArrowIcon(props: RightArrowIconProps) {
+  const { color = DEFAULT_TEXT_COLOR } = props;
   return (
     <svg width="24px" height="24px" viewBox="0 0 24 24">
       <path

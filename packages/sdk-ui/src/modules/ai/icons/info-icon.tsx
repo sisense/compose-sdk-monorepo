@@ -1,4 +1,15 @@
-export default function InfoIcon({ fill = 'rgba(38, 46, 61, 0.67)' }: { fill?: string }) {
+type InfoIconProps = {
+  fill?: string;
+};
+
+/**
+ * Circled "i" information icon.
+ *
+ * @param props - The icon color; defaults to semi-transparent dark gray.
+ * @returns The icon as an SVG element.
+ */
+export default function InfoIcon(props: InfoIconProps) {
+  const { fill = 'rgba(38, 46, 61, 0.67)' } = props;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path

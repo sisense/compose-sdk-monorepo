@@ -7,10 +7,17 @@ import type { DataColorCondition, DataColorOptions, IndicatorChartDataOptions } 
 import { chartData, chartDataOptions, chartDesignOptions } from './__mocks__/indicator-mocks.js';
 import { createLegacyChartDataOptions } from './indicator-legacy-chart-data-options.js';
 
+/** Returns the first value column of the mock data options, failing the test when it is missing. */
+function firstValueColumn(): MeasureColumn {
+  const column = chartDataOptions.value?.[0];
+  if (!column) throw new Error('value column is missing in the mock data options');
+  return column as MeasureColumn;
+}
+
 /** Builds data options whose value column carries the given color options. */
 const withValueColor = (color: DataColorOptions): IndicatorChartDataOptions => ({
   ...chartDataOptions,
-  value: [{ column: chartDataOptions.value![0] as MeasureColumn, color }],
+  value: [{ column: firstValueColumn(), color }],
 });
 
 /** Builds data options whose value column is colored by the given conditions. */
@@ -33,7 +40,7 @@ describe('indicator-legacy-chart-data-options', () => {
         ...chartDataOptions,
         value: [
           {
-            column: chartDataOptions.value![0] as MeasureColumn,
+            column: firstValueColumn(),
             color: '#FF0000',
           },
         ],

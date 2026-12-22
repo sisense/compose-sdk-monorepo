@@ -4,6 +4,7 @@ import type Highcharts from '@sisense/sisense-charts';
 import { createEvent, fireEvent, render } from '@testing-library/react';
 import get from 'lodash-es/get';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { KpiChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
 import { translation } from '@/infra/translation/resources/en';
@@ -1357,7 +1358,7 @@ describe('KpiChartRenderer', () => {
       );
       expect(getByRole('figure')).toHaveAttribute('data-kpi-tier', 'xs');
       expect(queryByText('Mock Sparkline')).toBeNull();
-      expect(parentFlexDirection(getByText('-10.00%').parentElement!)).toBe('row');
+      expect(parentFlexDirection(requireParent(getByText('-10.00%')))).toBe('row');
     });
 
     it('shows the sparkline but still collapses the comparison to one line at the sm tier', () => {
@@ -1371,7 +1372,7 @@ describe('KpiChartRenderer', () => {
       );
       expect(getByRole('figure')).toHaveAttribute('data-kpi-tier', 'sm');
       expect(getByText('Mock Sparkline')).toBeTruthy();
-      expect(parentFlexDirection(getByText('-10.00%').parentElement!)).toBe('row');
+      expect(parentFlexDirection(requireParent(getByText('-10.00%')))).toBe('row');
     });
 
     it('shows the sparkline and a two-line comparison at the lg tier', () => {
@@ -1385,7 +1386,7 @@ describe('KpiChartRenderer', () => {
       );
       expect(getByRole('figure')).toHaveAttribute('data-kpi-tier', 'lg');
       expect(getByText('Mock Sparkline')).toBeTruthy();
-      expect(parentFlexDirection(getByText('-10.00%').parentElement!)).toBe('column');
+      expect(parentFlexDirection(requireParent(getByText('-10.00%')))).toBe('column');
     });
   });
 
@@ -1625,6 +1626,34 @@ describe('KpiChartRenderer', () => {
       expect(onReady.mock.calls.length).toBeGreaterThan(callsAfterFirstPaint);
     });
 
+    it('signals paint to the handler of the latest render once it is replaced', () => {
+      const firstOnReady = vi.fn();
+      const nextOnReady = vi.fn();
+      const designOptions = translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate);
+      const { rerender } = render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={designOptions}
+          onReady={firstOnReady}
+        />,
+      );
+      const firstCalls = firstOnReady.mock.calls.length;
+      expect(firstCalls).toBeGreaterThan(0);
+
+      rerender(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={designOptions}
+          onReady={nextOnReady}
+        />,
+      );
+
+      expect(nextOnReady).toHaveBeenCalledTimes(1);
+      expect(firstOnReady).toHaveBeenCalledTimes(firstCalls);
+    });
+
     it('renders without an onReady handler', () => {
       const { getByText } = render(
         <KpiChartRenderer
@@ -1668,12 +1697,52 @@ describe('KpiChartRenderer', () => {
       );
       expect(getByRole('figure')).toHaveAttribute(
         'aria-label',
-        'Total Revenue, 90, -10.00% kpi.comparison.vsPriorMonth (100)',
+        'Total Revenue, 90, 1970-01, -10.00% kpi.comparison.vsPriorMonth (100)',
       );
       expect(getByText('▼')).toHaveAttribute('aria-hidden', 'true');
       expect(getByText('Mock Sparkline').closest('[data-kpi-area="sparkline"]')).toHaveAttribute(
         'aria-hidden',
         'true',
+      );
+    });
+
+    it('voices the period even while the caption is switched off', () => {
+      const { getByRole } = render(
+        <KpiChartRenderer
+          chartData={chartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions(
+            { title: { showCategoryTitle: false } },
+            dataOptionsWithDate,
+          )}
+        />,
+      );
+      expect(getByRole('figure').getAttribute('aria-label')).toContain(', 1970-01, ');
+    });
+
+    it("captions and voices the run of buckets a highlighted 'total' headline sums", () => {
+      const totalChartData: KpiChartData = {
+        type: 'kpi',
+        hasRows: true,
+        value: 190,
+        valueTitle: 'Total Revenue',
+        sparklinePoints: [
+          { x: Date.UTC(2024, 0, 1), y: 100, blur: false, categoryValue: '2024-01-01T00:00:00' },
+          { x: Date.UTC(2024, 1, 1), y: 90, blur: false, categoryValue: '2024-02-01T00:00:00' },
+          { x: Date.UTC(2024, 2, 1), y: 80, blur: true, categoryValue: '2024-03-01T00:00:00' },
+        ],
+      };
+      const { getByRole, getByText } = render(
+        <KpiChartRenderer
+          chartData={totalChartData}
+          dataOptions={dataOptionsWithDate}
+          designOptions={translateKpiStyleOptionsToDesignOptions({}, dataOptionsWithDate)}
+        />,
+      );
+      expect(getByText('2024-01 – 2024-02')).toBeTruthy();
+      expect(getByRole('figure')).toHaveAttribute(
+        'aria-label',
+        'Total Revenue, 190, 2024-01 – 2024-02',
       );
     });
 
@@ -1743,7 +1812,7 @@ describe('KpiChartRenderer', () => {
             // epoch -- the form every other chart's `entries.category` uses.
             category: {
               dataOption: dataOptionsWithDate.category,
-              attribute: dataOptionsWithDate.category!.column,
+              attribute: defined(dataOptionsWithDate.category, 'date category').column,
               value: '1970-01-01T00:00:01',
               displayValue: '1970-01',
             },

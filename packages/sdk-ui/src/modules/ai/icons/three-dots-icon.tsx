@@ -1,4 +1,15 @@
-export default function ThreeDotsIcon({ fill = 'rgba(38, 46, 61, 0.67)' }: { fill?: string }) {
+type ThreeDotsIconProps = {
+  fill?: string;
+};
+
+/**
+ * Vertical three-dots icon for opening a menu.
+ *
+ * @param props - The icon color; defaults to semi-transparent dark gray.
+ * @returns The icon as an SVG element.
+ */
+export default function ThreeDotsIcon(props: ThreeDotsIconProps) {
+  const { fill = 'rgba(38, 46, 61, 0.67)' } = props;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path

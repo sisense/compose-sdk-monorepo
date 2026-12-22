@@ -4,6 +4,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   defaultDateConditionDraft,
   forgetAllIncompleteDateDrafts,
@@ -204,7 +206,7 @@ describe('ConditionFilterDate', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent === 'filterEditor.datetimePositions.before');
     expect(before).toBeDefined();
-    await user.click(before!);
+    await user.click(defined(before, 'before option'));
 
     const anchor = screen.getByTestId('filter-widget-condition-anchor');
     await user.type(anchor, '02/31/2026');
@@ -224,14 +226,14 @@ describe('ConditionFilterDate', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent === 'filterEditor.datetimePositions.before');
     expect(before).toBeDefined();
-    await user.click(before!);
+    await user.click(defined(before, 'before option'));
 
     await user.click(screen.getByTestId('filter-widget-condition-anchor'));
     const fifteenth = screen
       .getAllByTestId('filter-widget-calendar-day')
       .find((node) => node.textContent === '15');
     expect(fifteenth).toBeDefined();
-    await user.click(fifteenth!);
+    await user.click(defined(fifteenth, 'day 15 option'));
     await user.click(screen.getByTestId('filter-widget-panel-apply'));
 
     expect(onFilterUpdate).toHaveBeenCalledTimes(1);
@@ -255,7 +257,7 @@ describe('ConditionFilterDate', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent === 'filterEditor.datetimePositions.before');
     expect(before).toBeDefined();
-    await user.click(before!);
+    await user.click(defined(before, 'before option'));
     await user.click(screen.getByTestId('filter-widget-panel-apply'));
 
     expect(onFilterUpdate).toHaveBeenCalledWith(null);
@@ -294,7 +296,7 @@ describe('ConditionFilterDate', () => {
     const before = screen
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent === 'filterEditor.datetimePositions.before');
-    await user.click(before!);
+    await user.click(defined(before, 'before option'));
     await user.click(screen.getByTestId('filter-widget-panel-apply'));
     unmount();
 

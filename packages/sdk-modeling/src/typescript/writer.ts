@@ -42,7 +42,7 @@ type WriteConfig = {
   datamodule?: string;
 };
 
-function fillStreamWithTsCode(stream: NodeJS.WritableStream, json: any, config: WriteConfig) {
+function fillStreamWithTsCode(stream: NodeJS.WritableStream, json: unknown, config: WriteConfig) {
   // generating a dimensional data model from the input json
   const dm = DimensionalDataModel.fromConfig(json);
 
@@ -71,11 +71,12 @@ function fillStreamWithTsCode(stream: NodeJS.WritableStream, json: any, config: 
  * @returns A promise that resolves once the file has been fully written. It rejects when
  *   `config.filename` is empty or the model contains an unsupported metadata type.
  */
-export async function writeTypescript(json: any, config: WriteConfig) {
+export async function writeTypescript(json: unknown, config: WriteConfig) {
   if (!config.filename) {
     throw new Error('filename must be specified');
   }
   const filePath = path.join(config.dir || '', `${config.filename}.ts`);
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is the generator's output file chosen by the CLI user
   const fileStream = createWriteStream(filePath, { encoding: 'utf-8' });
   const tsCodeStream = createInMemoryDuplexStream();
   fillStreamWithTsCode(tsCodeStream, json, config);
@@ -102,14 +103,16 @@ export async function writeTypescript(json: any, config: WriteConfig) {
  * @returns A promise that resolves once both files have been fully written. It rejects when
  *   `config.filename` is empty or the model contains an unsupported metadata type.
  */
-export async function writeJavascript(json: any, config: WriteConfig) {
+export async function writeJavascript(json: unknown, config: WriteConfig) {
   if (!config.filename) {
     throw new Error('filename must be specified');
   }
   const tsCodeStream = createInMemoryDuplexStream();
   const jsFilePath = path.join(config.dir || '', `${config.filename}.js`);
   const dtsFilePath = path.join(config.dir || '', `${config.filename}.d.ts`);
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is the generator's output file chosen by the CLI user
   const jsFileStream = createWriteStream(jsFilePath, { encoding: 'utf-8' });
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- path is the generator's output file chosen by the CLI user
   const dtsFileStream = createWriteStream(dtsFilePath, { encoding: 'utf-8' });
   fillStreamWithTsCode(tsCodeStream, json, config);
   tsCodeStream.end();

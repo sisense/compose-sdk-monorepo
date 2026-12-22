@@ -31,8 +31,12 @@ type DroppableZoneProps = {
 
 /**
  * Renders a droppable zone component that allows drop operations.
+ *
+ * @param props - {@link DroppableZoneProps}.
+ * @returns A zone registered as a dnd-kit droppable, highlighted while a draggable is over it.
  */
-export const DroppableZone = ({ id, data }: DroppableZoneProps) => {
+export const DroppableZone = (props: DroppableZoneProps) => {
+  const { id, data } = props;
   const { isOver, setNodeRef } = useDroppable({
     id: `DroppableZone/${id}`,
     data,

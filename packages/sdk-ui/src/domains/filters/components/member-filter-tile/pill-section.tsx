@@ -77,6 +77,7 @@ const IncludeAllPill = ({ disabled }: { disabled: boolean }) => {
   return <Pill name={t('includeAll')} disabled={disabled} excludeMembers={false} active />;
 };
 
+/** Props of {@link PillSection}. */
 export interface PillSectionProps {
   selectedMembers: SelectedMember[];
   /** Omit to render the pills read-only (no toggling). */
@@ -85,12 +86,15 @@ export interface PillSectionProps {
   disabled: boolean;
 }
 
-export const PillSection: FunctionComponent<PillSectionProps> = ({
-  selectedMembers,
-  onToggleSelectedMember,
-  excludeMembers,
-  disabled,
-}) => {
+/**
+ * Selected members as pills sorted by title, or a single "include all" pill when no member is
+ * selected. Inactive members get grey pills, and excluded members red ones.
+ *
+ * @param props - Selected members, toggle callback, and the exclusion and disabled flags.
+ * @returns The rendered pills.
+ */
+export const PillSection: FunctionComponent<PillSectionProps> = (props) => {
+  const { selectedMembers, onToggleSelectedMember, excludeMembers, disabled } = props;
   const sortedSelectedMembers = useMemo(() => {
     return [...selectedMembers].sort((a, b) => a.title.localeCompare(b.title));
   }, [selectedMembers]);

@@ -53,7 +53,7 @@ export interface NarrativeWidgetProps {
    * standalone use pass them explicitly. Widgets that run no query are skipped. Not sent when
    * `dashboardId` is set.
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   widgets?: readonly WidgetProps[];
 
@@ -62,7 +62,7 @@ export interface NarrativeWidgetProps {
    * dashboard by id — the service reads its widgets, number formats and AI context — instead of
    * from `widgets`.
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   dashboardId?: string;
 
@@ -70,7 +70,7 @@ export interface NarrativeWidgetProps {
    * Whether the dashboard of `dashboardId` is open in shared mode (co-authoring), so that the
    * narrative is requested for its shared copy. Has no effect without `dashboardId`.
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   sharedMode?: boolean;
 
@@ -79,7 +79,7 @@ export interface NarrativeWidgetProps {
    * dashboard not shared with them), so that the narrative is requested with admin rights. Has no
    * effect without `dashboardId`.
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   adminAccess?: boolean;
 
@@ -88,7 +88,7 @@ export interface NarrativeWidgetProps {
    * Use in contexts where the host (Fusion dashboard, widget editor) provides its own chrome.
    * The copy action lives in the container header, so the host owns it in this mode.
    * @category Widget
-   * @internal
+   * @sisenseInternal
    */
   containerless?: boolean;
 
@@ -96,7 +96,7 @@ export interface NarrativeWidgetProps {
    * Generates the narrative once on mount, without waiting for the generate action — for
    * rendering that has no user to click, such as a server-side export.
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   generateOnMount?: boolean;
 
@@ -105,7 +105,7 @@ export interface NarrativeWidgetProps {
    * with `generateOnMount`.
    * @default 'export'
    * @category Data
-   * @internal
+   * @sisenseInternal
    */
   generateOnMountTriggerType?: DashboardNarrativeTriggerType;
 
@@ -114,7 +114,7 @@ export interface NarrativeWidgetProps {
    * the host header's three-dot menu, where the AI context option lives. Drawn at the distance from
    * the right edge of Fusion's widget header, and only while the widget is at least 650 px wide.
    * @category Widget
-   * @internal
+   * @sisenseInternal
    */
   aiContextHint?: boolean;
 
@@ -123,7 +123,7 @@ export interface NarrativeWidgetProps {
    * for a widget, `undefined` when it is not on the page, and what clicking a figure does. Without
    * it the figures render as plain bold text. Injected automatically when placed inside a Dashboard.
    * @category Widget
-   * @internal
+   * @sisenseInternal
    */
   widgetLinks?: NarrativeWidgetLinks;
 
@@ -132,7 +132,7 @@ export interface NarrativeWidgetProps {
    * error). Fusion's render pipeline waits on it before PDF/image export — without the callback
    * the export of a dashboard holding this widget would hang.
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onReady?: () => void;
 
@@ -141,7 +141,7 @@ export interface NarrativeWidgetProps {
    * the design's paddings included, the widget header excluded — whenever it changes. Not called
    * while loading. A host that sizes the widget to its content (Fusion's automatic height) reads it.
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onContentHeightChange?: (height: number) => void;
 
@@ -150,7 +150,7 @@ export interface NarrativeWidgetProps {
    * provides its own chrome (`containerless`) reads the copy text and status from it to drive
    * the header copy action and export behaviour.
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onStateChange?: (state: NarrativeState) => void;
 
@@ -158,7 +158,7 @@ export interface NarrativeWidgetProps {
    * Fires each time a generation started from the widget — generate, regenerate or retry — ends
    * with a narrative. Not fired for the cached narrative shown on mount or for `generateOnMount`.
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onGenerated?: () => void;
 

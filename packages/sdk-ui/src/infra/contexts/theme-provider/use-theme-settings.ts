@@ -45,13 +45,13 @@ export function useThemeSettings(userTheme?: ThemeOid | ThemeSettings): {
     }
   }, [httpClient, userTheme]);
 
-  // If the user theme is not a theme OID anymore, reset the loaded theme settings
-  useEffect(() => {
-    if (!userTheme || !isThemeOid(userTheme)) {
-      setLoadedThemeSettings(null);
-      setThemeError(null);
-    }
-  }, [userTheme]);
+  // If the user theme is not a theme OID anymore, reset the loaded theme settings. Keyed on the
+  // state, not on the identity of `userTheme`, so a theme object re-created on every render settles.
+  const isUserThemeOid = !!userTheme && isThemeOid(userTheme);
+  if (!isUserThemeOid && (loadedThemeSettings !== null || themeError !== null)) {
+    setLoadedThemeSettings(null);
+    setThemeError(null);
+  }
 
   // Theme settings for the current level can be:
   // - loaded theme settings if user theme is a theme OID and loaded

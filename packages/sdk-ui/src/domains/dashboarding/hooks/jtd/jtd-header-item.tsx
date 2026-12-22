@@ -9,6 +9,8 @@ import { JtdJumpableIcon } from '@/shared/icons/jtd-jumpable-icon';
 
 /**
  * Renders the "jump to dashboard" icon with its tooltip, shown at the head of a jumpable widget's header.
+ *
+ * @returns The icon wrapped in its tooltip.
  */
 const JtdJumpableIconWithTooltip = () => {
   const { t } = useTranslation();

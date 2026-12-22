@@ -1,6 +1,7 @@
 import cloneDeep from 'lodash-es/cloneDeep';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import { advancedLineChartWidgetDto } from '@/domains/dashboarding/dashboard-model/__mocks__/advanced-line-chart-widget.js';
 import type { AppSettings } from '@/infra/app/settings/settings';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
@@ -1302,12 +1303,12 @@ describe('to-widget-dto-style', () => {
         rotation: polarWidgetStyle.seriesLabels.rotation,
       });
       expect(restored.categories).toMatchObject({
-        enabled: polarWidgetStyle.categories!.enabled,
-        gridLines: polarWidgetStyle.categories!.gridLines,
+        enabled: defined(polarWidgetStyle.categories, 'categories').enabled,
+        gridLines: defined(polarWidgetStyle.categories, 'categories').gridLines,
       });
       expect(restored.axis).toMatchObject({
-        enabled: polarWidgetStyle.axis!.enabled,
-        gridLines: polarWidgetStyle.axis!.gridLines,
+        enabled: defined(polarWidgetStyle.axis, 'axis').enabled,
+        gridLines: defined(polarWidgetStyle.axis, 'axis').gridLines,
       });
       expect(restored.dataLimits).toEqual(polarWidgetStyle.dataLimits);
     });
@@ -1998,6 +1999,40 @@ describe('to-widget-dto-style', () => {
       expect(result.pageSize).toBe(50);
       expect(result.automaticHeight).toBe(true);
       expect(result.rowHeight).toBe(30);
+    });
+
+    it('writes the whole-widget style to pivotStyle.widget', () => {
+      const result = toPivotTableWidgetStyle({
+        fontFamily: 'Open Sans',
+        fontSize: 18,
+        textColor: '#111111',
+        tableBackgroundColor: '#fafafa',
+        alternatingRowsFillColor: '#eeeeee',
+        alternatingColumnsFillColor: '#dddddd',
+      });
+      expect(result.pivotStyle).toEqual({
+        widget: {
+          fontFamily: 'Open Sans',
+          fontSize: 18,
+          textColor: '#111111',
+          backgroundColor: '#fafafa',
+          alternatingRowsColor: '#eeeeee',
+          alternatingColumnsColor: '#dddddd',
+        },
+      });
+    });
+
+    it('writes only the whole-widget fields that are set', () => {
+      const result = toPivotTableWidgetStyle({ textColor: '#111111' });
+      expect(result.pivotStyle).toEqual({ widget: { textColor: '#111111' } });
+    });
+
+    it('does not write the widget container background to pivotStyle', () => {
+      expect('pivotStyle' in toPivotTableWidgetStyle({ backgroundColor: '#ffffff' })).toBe(false);
+    });
+
+    it('omits pivotStyle when no whole-widget field is set', () => {
+      expect('pivotStyle' in toPivotTableWidgetStyle({ rowHeight: 30 })).toBe(false);
     });
 
     it('omits pageSize, automaticHeight, and rowHeight when the SDK fields are undefined', () => {

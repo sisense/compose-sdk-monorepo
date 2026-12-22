@@ -22,7 +22,7 @@ import { defaultSisenseContext, pluginsContextKey, sisenseContextKey } from './s
  * @public
  */
 export interface SisenseContextProviderProps
-  extends Omit<SisenseContextProviderPropsPreact, 'modules'> {}
+  extends Omit<SisenseContextProviderPropsPreact, 'modules' | 'client'> {}
 
 /**
  * Sisense Context Provider Component allowing you to connect to
@@ -152,6 +152,22 @@ export const SisenseContextProvider = defineComponent({
       SisenseContextProviderProps['ssoRedirectAttemptsTtlMs']
     >,
     /**
+     * How pivot tables load their data from the Sisense instance: `'websocket'` (the default) or
+     * `'http'`, with the same authentication and headers as the other requests, for an application
+     * that cannot open a WebSocket to the instance. The Sisense instance must serve the pivot query
+     * endpoint (`api/v1/pivot2/query`).
+     *
+     * @example
+     * ```vue
+     * <SisenseContextProvider :url="sisenseUrl" :token="token" pivot-query-transport="http">
+     *   <PivotTable v-bind="pivotTableProps" />
+     * </SisenseContextProvider>
+     * ```
+     * @category Sisense App
+     * @alpha
+     */
+    pivotQueryTransport: String as PropType<SisenseContextProviderProps['pivotQueryTransport']>,
+    /**
      * @internal
      */
     showRuntimeErrors: {
@@ -175,6 +191,7 @@ export const SisenseContextProvider = defineComponent({
         props.enableSilentPreAuth,
         props.ssoMaxAuthRedirectAttempts,
         props.ssoRedirectAttemptsTtlMs,
+        props.pivotQueryTransport,
       ],
       (_, __, onCleanup) => {
         let ignore = false;

@@ -15,9 +15,22 @@ import cloneDeep from 'lodash-es/cloneDeep.js';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
 /**
+ * Deep-clones a filter, keeping the original filter as the clone's prototype.
+ *
+ * @param filter - Filter to clone.
+ * @returns The cloned filter.
+ */
+export const cloneFilter = <TFilter extends Filter>(filter: TFilter): TFilter => {
+  const newFilter = cloneDeep(filter);
+  Object.setPrototypeOf(newFilter, filter);
+  return newFilter;
+};
+
+/**
  * Clones a filter with a toggled 'disabled' state.
  *
  * @param filter - Filter to clone.
+ * @returns The cloned filter, with `config.disabled` inverted.
  */
 export const cloneFilterAndToggleDisabled = <TFilter extends Filter>(filter: TFilter): TFilter => {
   const newFilter = cloneFilter(filter);
@@ -25,12 +38,15 @@ export const cloneFilterAndToggleDisabled = <TFilter extends Filter>(filter: TFi
   return newFilter;
 };
 
-export const cloneFilter = <TFilter extends Filter>(filter: TFilter): TFilter => {
-  const newFilter = cloneDeep(filter);
-  Object.setPrototypeOf(newFilter, filter);
-  return newFilter;
-};
-
+/**
+ * Creates a members filter with no members selected, which includes all members.
+ *
+ * @param attribute - Attribute to filter.
+ * @param guid - Guid of the filter.
+ * @param backgroundFilter - Background filter to keep, if any.
+ * @param collapsed - Filter tile collapse state to keep, if set.
+ * @returns The include-all members filter.
+ */
 function createIncludeAllFilter(
   attribute: Attribute,
   guid: string,
@@ -45,6 +61,14 @@ function createIncludeAllFilter(
   return filterFactory.members(attribute, [], config);
 }
 
+/**
+ * Clears the selected members of a members filter, keeping its guid, background filter and tile
+ * collapse state.
+ *
+ * @param filter - Members filter to clear.
+ * @returns An include-all members filter on the same attribute.
+ * @throws TranslatableError if the filter is not a members filter.
+ */
 export function clearMembersFilter(filter: Filter) {
   if (!isMembersFilter(filter)) {
     throw new TranslatableError('errors.notAMembersFilter');
@@ -56,6 +80,12 @@ export function clearMembersFilter(filter: Filter) {
   return createIncludeAllFilter(attribute, guid, backgroundFilter, collapsed);
 }
 
+/**
+ * Checks whether a filter is a members filter with no members selected.
+ *
+ * @param filter - Filter to check.
+ * @returns `true` if the filter includes all members.
+ */
 export function isIncludeAllFilter(filter: Filter) {
   return 'members' in filter && (filter as MembersFilter).members.length === 0;
 }

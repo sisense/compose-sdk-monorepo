@@ -1,3 +1,4 @@
+import { defined } from '@/__test-helpers__/defined';
 import { sampleEcommerceDashboard } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-ecommerce-dashboard';
 import { widgetModelTranslator } from '@/index';
 
@@ -11,7 +12,7 @@ import * as executeQueryComposer from './execute-query-composer';
 describe('executeQueryComposer', () => {
   describe('toExecuteQueryParams', () => {
     it('should translate widget model to query params', () => {
-      const widgets = sampleEcommerceDashboard.widgets!;
+      const widgets = defined(sampleEcommerceDashboard.widgets, 'sampleEcommerceDashboard.widgets');
       widgets.forEach((widget) => {
         const widgetModel = widgetModelTranslator.fromWidgetDto(widget);
         const queryParams = widgetModelTranslator.toExecuteQueryParams(widgetModel);

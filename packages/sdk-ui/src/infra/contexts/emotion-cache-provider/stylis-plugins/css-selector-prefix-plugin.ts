@@ -4,8 +4,8 @@ import { KEYFRAMES } from 'stylis';
 /**
  * Creates a Stylis plugin that prepends a CSS selector prefix to every rule.
  *
- * Given configured prefix, for example "#sdk-root", a compiled rule like ".css-abc { color: red }"
- * becomes "#sdk-root .css-abc { color: red }", increasing its specificity so
+ * Given configured prefix, for example `#sdk-root`, a compiled rule like `.css-abc { color: red }`
+ * becomes `#sdk-root .css-abc { color: red }`, increasing its specificity so
  * that library styles win over same-specificity rules from the host application.
  *
  * Operating at the Stylis (CSS compilation) layer means all CSS is covered —

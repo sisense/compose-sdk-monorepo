@@ -1,14 +1,28 @@
+import * as React from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
 import type { ChartData } from '@/domains/visualizations/core/chart-data/types';
 import type { ChartType } from '@/types';
 
-import { getChartBuilder } from '../restructured-charts/chart-builder-factory.js';
-import { isRestructuredChartType } from '../restructured-charts/utils.js';
+import type { ChartBuilder } from '../restructured-charts/types.js';
+
+/**
+ * Runs before every layout effect of the commit, children's included: `useInsertionEffect`
+ * where React has it (18+), else `useLayoutEffect` (React 17, which sdk-ui still supports). Read
+ * off the namespace so React 17 builds, which have no such export, get `undefined` instead of a
+ * failed import.
+ */
+const useBeforeLayoutEffect = React.useInsertionEffect ?? React.useLayoutEffect;
 
 type UseChartOnReadyInput = {
-  /** The chart type; only types with a chart builder take part. */
+  /** The chart type, handed to the builder's readiness predicate. */
   chartType: ChartType;
+  /**
+   * Builder of the chart type, as the chart body of that type closes over it, or `undefined` for a
+   * chart type that has none. Its `renderer.isReady` is the readiness predicate. Required, so a
+   * caller that forgets the builder does not compile.
+   */
+  chartBuilder: ChartBuilder | undefined;
   /** Whether a query / data sync is in progress. */
   isLoading: boolean;
   /** Whether data options have no attributes or measures. */
@@ -37,20 +51,18 @@ type UseChartOnReadyResult = {
  * for the empty / no-results case, where RegularChart shows a terminal overlay and the
  * renderer never mounts.
  *
- * @param input - The chart type, loading and data state, and the consumer `onReady` callback.
- * @returns The paint signal handler to pass to the renderer.
+ * @param input - The chart's readiness signals, including the builder of its chart type, whose
+ * `renderer.isReady` decides readiness; a chart type without a builder does not participate.
+ * @returns The paint handler to forward to the renderer, or `undefined`.
  */
 export function useChartOnReady(input: UseChartOnReadyInput): UseChartOnReadyResult {
-  const { chartType, isLoading, hasNoDimensions, chartData, onReady } = input;
-  const readinessCheck = isRestructuredChartType(chartType)
-    ? getChartBuilder(chartType).renderer.isReady
-    : undefined;
+  const { chartType, chartBuilder, isLoading, hasNoDimensions, chartData, onReady } = input;
+  const readinessCheck = chartBuilder?.renderer.isReady;
 
   const rendererPaintedRef = useRef(false);
   const wasReadyRef = useRef(false);
   // Latest consumer callback, so re-creating it between renders never refires.
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
 
   const fireIfReady = useCallback(() => {
     if (!readinessCheck) {
@@ -77,7 +89,14 @@ export function useChartOnReady(input: UseChartOnReadyInput): UseChartOnReadyRes
   // would rebuild them and force an extra `chart.update()`. Keep it stable and read the
   // current evaluator through a ref.
   const fireIfReadyRef = useRef(fireIfReady);
-  fireIfReadyRef.current = fireIfReady;
+
+  // Both refs move to the render being committed before any layout effect runs: Highcharts
+  // draws, and so reports paint, in a layout effect of a child component, which React runs
+  // before any effect of this one.
+  useBeforeLayoutEffect(() => {
+    onReadyRef.current = onReady;
+    fireIfReadyRef.current = fireIfReady;
+  });
 
   const onRendererReady = useCallback(() => {
     rendererPaintedRef.current = true;

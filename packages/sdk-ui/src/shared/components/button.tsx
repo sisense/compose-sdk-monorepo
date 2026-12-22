@@ -15,7 +15,13 @@ type ButtonProps = {
   title?: string;
 };
 
-/** Themed button component. */
+/**
+ * Themed button component.
+ *
+ * @param props - Button content, `type` (`'primary'` by default), `disabled` state, click handler
+ *   and `title` tooltip.
+ * @returns The button element.
+ */
 export const Button = (props: ButtonProps) => {
   const { themeSettings } = useThemeContext();
   const buttons = themeSettings.general.buttons;

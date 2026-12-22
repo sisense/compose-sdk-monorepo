@@ -32,7 +32,7 @@ describe('chartDataService', () => {
     let isErrorThrew = false;
     try {
       chartDataService(chartType as ChartType, chartDataOptionsMock, dataTableMock);
-    } catch (e) {
+    } catch {
       isErrorThrew = true;
     }
 

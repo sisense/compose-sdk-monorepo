@@ -7,6 +7,27 @@ import { FIELD_CHIP_STYLE, SYNTAX_STYLE } from '../engine/codemirror/jaql-langua
 import { tokens as T } from '../tokens';
 import { SharedFormulaStep } from './shared-formula-step';
 
+// The Sisense context as each test sets it; by default no provider.
+const context = vi.hoisted((): { current: { isInitialized?: boolean; app?: unknown } } => ({
+  current: { isInitialized: false },
+}));
+vi.mock('@/infra/contexts/sisense-context/sisense-context', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useSisenseContext: () => context.current,
+}));
+
+const appWithAiContext = (aiContextEnabled: boolean) => ({
+  isInitialized: true,
+  app: {
+    settings: {
+      ai: {
+        featureFlags: { naturalResponseEnabled: false, queryDefinition: false, aiContextEnabled },
+      },
+      serverFeatures: { aiAssistant: { key: 'aiAssistant', active: true, aiContextEnabled } },
+    },
+  },
+});
+
 const setup = (props: Partial<React.ComponentProps<typeof SharedFormulaStep>> = {}) => {
   const onSubmit = vi.fn();
   const onBack = vi.fn();
@@ -177,6 +198,38 @@ describe('SharedFormulaStep', () => {
     expect(onBack).toHaveBeenCalledTimes(2);
   });
 
+  it('names the way back in the footer by its action, not by its label', () => {
+    const formula = { name: 'Profit', expression: 'SUM([Revenue])', oid: 'abc' };
+    const { unmount } = render(
+      <SharedFormulaStep
+        formula={formula}
+        expression={formula.expression}
+        onSubmit={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute(
+      'data-testid',
+      'csdk-formula-editor-cancel-button',
+    );
+    unmount();
+
+    render(
+      <SharedFormulaStep
+        formula={formula}
+        expression={formula.expression}
+        backLabel="Zurück"
+        backAction="back"
+        onSubmit={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Zurück' })).toHaveAttribute(
+      'data-testid',
+      'csdk-formula-editor-back-button',
+    );
+  });
+
   it('shows the formula in the colours the editor uses', () => {
     setup();
 
@@ -269,5 +322,31 @@ describe('SharedFormulaStep', () => {
     setup({ error: 'Name already exists' });
 
     expect(screen.getByRole('alert')).toHaveTextContent('Name already exists');
+  });
+
+  describe('AI context flag', () => {
+    it('shows the name and description fields when the AI context flag is off', () => {
+      context.current = appWithAiContext(false);
+      setup();
+
+      expect(screen.getByRole('textbox', { name: 'Name' })).toBeInTheDocument();
+      expect(screen.getByLabelText(/description/i)).toBeInTheDocument();
+      expect(screen.getByText('300 characters left')).toBeInTheDocument();
+    });
+
+    it('shows the AI context field when the AI context flag is on', () => {
+      context.current = appWithAiContext(true);
+      setup();
+
+      expect(screen.getByLabelText(/ai context/i)).toBeInTheDocument();
+    });
+
+    it('hides the AI context field when the AI context flag is off', () => {
+      context.current = appWithAiContext(false);
+      setup();
+
+      expect(screen.queryByLabelText(/ai context/i)).not.toBeInTheDocument();
+      expect(document.getElementById('csdk-sf-ai-context')).toBeNull();
+    });
   });
 });

@@ -436,7 +436,7 @@ export const styleOptionsSchema: JsonSchema = {
         },
         "showCategoryTitle": {
           "type": "boolean",
-          "description": "Boolean flag that defines whether the current category bucket caption (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that isn't) is shown within the title section. Applicable when  {@link  KpiChartDataOptions.category }  is set."
+          "description": "Boolean flag that defines whether the current category bucket caption (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that isn't) is shown within the title section. While a highlight is active it names the highlighted buckets instead (see `KpiValueMode`). Applicable when  {@link  KpiChartDataOptions.category }  is set."
         },
         "align": {
           "$ref": "#/definitions/KpiTitleAlign",

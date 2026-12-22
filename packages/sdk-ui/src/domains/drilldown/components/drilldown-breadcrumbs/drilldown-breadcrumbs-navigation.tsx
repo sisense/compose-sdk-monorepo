@@ -10,10 +10,17 @@ interface DrilldownBreadcrumbsNavigationProps {
   children: JSX.Element;
 }
 
-export const DrilldownBreadcrumbsNavigation: React.FC<DrilldownBreadcrumbsNavigationProps> = ({
-  currentDimension,
-  children,
-}) => {
+/**
+ * Wraps the drilldown breadcrumbs with previous/next buttons that scroll the breadcrumbs list
+ * horizontally; each button is shown only while the list overflows in its direction.
+ *
+ * @param props - The current drilldown dimension and the breadcrumbs to wrap.
+ * @returns The breadcrumbs with their scroll buttons.
+ */
+export const DrilldownBreadcrumbsNavigation: React.FC<DrilldownBreadcrumbsNavigationProps> = (
+  props,
+) => {
+  const { currentDimension, children } = props;
   const { t } = useTranslation();
   const breadcrumbsRef = useRef<HTMLDivElement>(null);
   const [breadcrumbsWidth, setBreadcrumbsWidth] = useState(0);
@@ -23,7 +30,7 @@ export const DrilldownBreadcrumbsNavigation: React.FC<DrilldownBreadcrumbsNaviga
   const getBreadcrumbsListElement = () => breadcrumbsRef.current?.querySelector('ol');
 
   useEffect(() => {
-    const breadcrumbsListElement = getBreadcrumbsListElement();
+    const breadcrumbsListElement = breadcrumbsRef.current?.querySelector('ol');
     if (breadcrumbsListElement) {
       const drilldownBreadcrumbsClientWidth = breadcrumbsListElement.clientWidth;
       const drilldownBreadcrumbsScrollWidth = breadcrumbsListElement.scrollWidth;

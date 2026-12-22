@@ -298,11 +298,11 @@ describe('dataOptionsTranslators', () => {
     });
 
     it('should return false for non-categorical data options', () => {
-      const dataOptions: ChartDataOptions = {
+      const dataOptions = {
         x: [DM.Commerce.Condition],
         y: [measureFactory.sum(DM.Commerce.Revenue)],
         breakBy: [],
-      } as any; // Cartesian data options
+      } as ChartDataOptions; // Cartesian data options
 
       const result = dataOptionsTranslators.isCorrectDataOptions(dataOptions);
 
@@ -347,10 +347,10 @@ describe('dataOptionsTranslators', () => {
     });
 
     it('should return false for non-categorical internal data options', () => {
-      const dataOptions: ChartDataOptionsInternal = {
+      const dataOptions = {
         value: [{ name: 'value', type: 'measure', enabled: true }],
         secondary: [],
-      } as any; // Indicator data options
+      } as ChartDataOptionsInternal; // Indicator data options
 
       const result = dataOptionsTranslators.isCorrectDataOptionsInternal(dataOptions);
 

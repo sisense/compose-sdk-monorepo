@@ -20,7 +20,7 @@
  * resolved here, once, and drives both the typed entry and the month grid — so the pattern
  * a reader types always matches the month names beside it.
  */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -121,14 +121,14 @@ export function DatePickerFilter(props: DatePickerFilterProps) {
 
      When the panel opens because the reader started TYPING into a closed field, the first
      keystroke has already seeded the draft with that digit; re-seeding from `dates` here
-     would wipe it. The ref, set in the field's `onChange`, tells that open apart from a
-     plain click so only the latter re-seeds. */
-  const openedByTyping = useRef(false);
+     would wipe it. The flag, set in the field's `onChange` alongside the open, tells that
+     open apart from a plain click so only the latter re-seeds. */
+  const [openedByTyping, setOpenedByTyping] = useState(false);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
     if (isOpen) {
-      if (openedByTyping.current) {
+      if (openedByTyping) {
         setProblem(null);
       } else {
         /* A refused entry is what the field shows, so a click-open keeps it to be
@@ -137,7 +137,7 @@ export function DatePickerFilter(props: DatePickerFilterProps) {
         setDraft(rejected !== null ? [rejected] : dates);
         setProblem(rejected !== null ? validateDateInput(mask, rejected).problem : null);
       }
-      openedByTyping.current = false;
+      setOpenedByTyping(false);
       setRejected(null);
     }
   }
@@ -328,11 +328,11 @@ export function DatePickerFilter(props: DatePickerFilterProps) {
       }
       value={text}
       onChange={(next) => {
-        /* Typing edits the draft; open the panel so what is typed is what shows. The ref
+        /* Typing edits the draft; open the panel so what is typed is what shows. The flag
            marks this open as typing-driven so the re-seed keeps the digit. An empty change
            is the clear glyph, which must not open the calendar. */
         if (next && !isOpen) {
-          openedByTyping.current = true;
+          setOpenedByTyping(true);
           setOpen(true);
         }
         setDraft(next ? [next] : []);

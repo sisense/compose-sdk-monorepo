@@ -153,7 +153,7 @@ export const getDataLabelsSettings = (
     return settings;
   }
 
-  const rotationType = getRotationType(settings.rotation!);
+  const rotationType = getRotationType(settings.rotation ?? 0);
 
   if (xAxisOrientation === 'vertical') {
     // Bar chart's value label has different settings from other charts,

@@ -7,7 +7,9 @@ import type { HttpClient } from '@sisense/sdk-rest-client';
 import type { TrackingEventDetails } from '@sisense/sdk-tracking';
 import type { Locale } from 'date-fns';
 
+import type { StyledColumn } from '@/domains/visualizations/core/chart-data-options/types';
 import type { NotificationsConfig } from '@/infra/notifications/types';
+import type { BeforeRenderHandler, SisenseContextProviderProps } from '@/props';
 import type { DateConfig, LoadingIndicatorConfig, TranslationConfig } from '@/types';
 
 import type { AppSettings } from './settings/settings';
@@ -114,7 +116,8 @@ export type AppConfig = {
    * API Telemetry headers to attach to every request made by the SDK.
    * Attached only when the API Telemetry feature flag is enabled.
    *
-   * Support only headers with the prefix 'x-sisense-'.
+   * Support only headers with the prefix 'x-sisense-', matched ignoring case; a key here
+   * replaces an SDK default header of the same name in any case.
    * @example
    * ```tsx
    * appConfig={{
@@ -258,6 +261,15 @@ export interface ClientApplication {
   readonly pivotQueryClient: PivotQueryClient;
 
   /**
+   * How the pivot query client loads pivot data. With `'http'` it loads through `httpClient`, so
+   * an application derived with another HTTP client needs a pivot query client that sends through
+   * that one.
+   * Absent means `'websocket'`.
+   * @internal
+   */
+  readonly pivotQueryTransport?: SisenseContextProviderProps['pivotQueryTransport'];
+
+  /**
    * Gets the underlying Query Client.
    */
   readonly queryClient: QueryClient;
@@ -287,6 +299,13 @@ export interface ClientApplication {
    * @internal
    */
   readonly notifications: NotificationsCenter;
+
+  /**
+   * Whether the Sisense instance has API Telemetry enabled, so that requests may carry
+   * `x-sisense-` telemetry headers. Absent means unknown, treated as disabled.
+   * @internal
+   */
+  readonly apiTelemetryEnabled?: boolean;
 }
 
 /**

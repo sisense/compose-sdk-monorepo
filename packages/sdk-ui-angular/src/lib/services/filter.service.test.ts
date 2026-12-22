@@ -2,13 +2,14 @@
 import { DimensionalAttribute, filterFactory } from '@sisense/sdk-data';
 import { HookAdapter } from '@sisense/sdk-ui-preact/internal';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import type { GetFilterMembersParams } from './filter.service';
 import { FilterService } from './filter.service';
 import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact', async (importOriginal) => {
@@ -34,6 +35,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
 });
 
 const MockHookAdapter = vi.mocked(HookAdapter);
+
+/**
+ * Types a stub of the `HookAdapter` instance the service constructs. The stub covers only the
+ * public methods; the class's private state cannot be built from a literal, hence the double cast.
+ */
+const asHookAdapter = (double: { subscribe: Mock; run: Mock; destroy: Mock }) =>
+  double as unknown as InstanceType<typeof HookAdapter>;
 
 // Mock attribute for testing
 const mockAttribute = new DimensionalAttribute('Country', '[Country.Country]', 'text-attribute');
@@ -93,7 +101,7 @@ describe('FilterService', () => {
 
       // Mock HookAdapter behavior
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             // Simulate immediate callback with result
             setTimeout(() => callback(mockResult), 0);
@@ -101,7 +109,7 @@ describe('FilterService', () => {
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetFilterMembersParams = {
@@ -129,7 +137,7 @@ describe('FilterService', () => {
 
       // Mock HookAdapter behavior for error case
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             // Simulate immediate callback with error
             setTimeout(() => callback(mockResult), 0);
@@ -137,7 +145,7 @@ describe('FilterService', () => {
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetFilterMembersParams = {
@@ -165,9 +173,9 @@ describe('FilterService', () => {
         loadMore: vi.fn(),
       };
 
-      let capturedParams: any;
+      let capturedParams: unknown;
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
@@ -176,7 +184,7 @@ describe('FilterService', () => {
             capturedParams = params;
           }),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetFilterMembersParams = {

@@ -11,6 +11,10 @@ import { isEqualMembersFilters } from './utils.js';
 
 /**
  * Flattens cascading filters into a single array of filters.
+ *
+ * @param filters - Filters, possibly including cascading filters.
+ * @returns The flat list of level and plain filters, plus a map from each cascading filter guid
+ *   to its level filters.
  */
 export function flattenCascadingFilters(filters: Filter[]): {
   flatFilters: PureFilter[];
@@ -41,16 +45,23 @@ export function flattenCascadingFilters(filters: Filter[]): {
 type CascadingGroup = { groupId: string; filters: Filter[]; previousFilters: Filter[] };
 
 /**
+ * Options for reassembling level filters into cascading filters.
+ */
+type CascadingReassemblyConfig = { shouldResetFiltersDeeperThanModified?: boolean };
+
+/**
  * Reassembles flattened filters back into cascading filters based on original cascading filters.
  *
  * @param updatedFilters - Updated pure filters to reassemble.
  * @param originalFilters - Original filters with maybe cascading filters.
+ * @param config - Optional reassembly options; `shouldResetFiltersDeeperThanModified` clears the
+ *   members of every level filter deeper than the deepest modified one.
  * @returns Reassembled filters.
  */
 export function reassembleCascadingFilters(
   updatedFilters: PureFilter[],
   originalFilters: (PureFilter | CascadingFilter)[],
-  config?: { shouldResetFiltersDeeperThanModified?: boolean },
+  config?: CascadingReassemblyConfig,
 ): (PureFilter | CascadingFilter)[] {
   const originalCascadingFilters = originalFilters.filter(isCascadingFilter);
   const regroupedFilters = combineFiltersIntoCascadingGroups(
@@ -81,6 +92,12 @@ function isCascadingGroup(filterOrGroup: Filter | CascadingGroup): filterOrGroup
 
 /**
  * Combines updated filters into cascading groups based on original cascading filters.
+ *
+ * @param updatedFilters - Updated pure filters to group.
+ * @param originalCascadingFilters - Original cascading filters whose level filters define the
+ *   groups.
+ * @returns Filters that belong to no cascading filter as is, and one group per original cascading
+ *   filter, in order of first appearance.
  */
 function combineFiltersIntoCascadingGroups(
   updatedFilters: Filter[],
@@ -114,11 +131,18 @@ function combineFiltersIntoCascadingGroups(
 
 /**
  * Creates a new cascading filter from the cascading group.
+ *
+ * @param cascadingGroup - Group of level filters to turn into a cascading filter.
+ * @param originalCascadingFilter - Original cascading filter the group came from; supplies the guid
+ *   and the previous disabling status.
+ * @param config - Optional reassembly options; `shouldResetFiltersDeeperThanModified` clears the
+ *   members of every level filter deeper than the deepest modified one.
+ * @returns The new cascading filter.
  */
 function createNewCascadingFilter(
   cascadingGroup: CascadingGroup,
   originalCascadingFilter: CascadingFilter,
-  config?: { shouldResetFiltersDeeperThanModified?: boolean },
+  config?: CascadingReassemblyConfig,
 ) {
   const newLevelFilters = config?.shouldResetFiltersDeeperThanModified
     ? resetFiltersDeeperThanModified(cascadingGroup.filters, cascadingGroup.previousFilters)
@@ -138,6 +162,11 @@ function createNewCascadingFilter(
 /**
  * Calculates new cascading filter disabling status.
  * Checks if any of the level filters disabling status was changed.
+ *
+ * @param levelFilters - New level filters of the cascading filter.
+ * @param previousDisablingStatus - Disabling status of the original cascading filter.
+ * @returns The opposite of `previousDisablingStatus` when any level filter differs from it,
+ *   otherwise `previousDisablingStatus`.
  */
 function calculateDisablingStatus(
   levelFilters: PureFilter[],
@@ -193,7 +222,7 @@ export function withCascadingFiltersConversion(
  *
  * @param newLevelFilters - New level filters that possibly modified.
  * @param previousLevelFilters - Previous level filters from cascading to compare.
- * @returns - Filters with deeper filters reset.
+ * @returns Filters with deeper filters reset.
  */
 function resetFiltersDeeperThanModified(
   newLevelFilters: PureFilter[],
@@ -233,9 +262,10 @@ function resetFiltersDeeperThanModified(
  * Converts complex filters (with possibly cascading filters) ignoring rules
  * to pure filters ignoring rules.
  *
- * @param filtersIgnoringRules
- * @param cascadingToPureFiltersMap
- * @returns
+ * @param filtersIgnoringRules - Ignoring rules that may reference cascading filter guids.
+ * @param cascadingToPureFiltersMap - Map from each cascading filter guid to its level filters.
+ * @returns Ignoring rules where each cascading filter guid is replaced by the guids of its level
+ *   filters.
  */
 function convertFiltersIgnoringRules(
   filtersIgnoringRules: FiltersIgnoringRules,

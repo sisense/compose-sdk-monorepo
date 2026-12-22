@@ -41,14 +41,20 @@ const RoundButton = styled(Button)<Themable>`
 `;
 
 type FiltersPanelHeaderProps = {
+  /** Called when the "add filter" button is clicked. */
   onAddFilterButtonClick: () => void;
+  /** Whether to show the "add filter" button. */
   shouldShowAddFilterButton?: boolean;
 };
 
-export const FiltersPanelHeader = ({
-  onAddFilterButtonClick,
-  shouldShowAddFilterButton,
-}: FiltersPanelHeaderProps) => {
+/**
+ * Header of the filters panel: the "Filters" title and, optionally, the "add filter" button.
+ *
+ * @param props - {@link FiltersPanelHeaderProps}.
+ * @returns The panel header.
+ */
+export const FiltersPanelHeader = (props: FiltersPanelHeaderProps) => {
+  const { onAddFilterButtonClick, shouldShowAddFilterButton } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
 

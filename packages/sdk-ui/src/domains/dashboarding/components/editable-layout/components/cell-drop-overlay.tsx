@@ -65,15 +65,15 @@ type CellDropOverlayProps = {
 };
 
 /**
- * Renders a cell drop overlay component that displays a replace zone and side zones for drag and drop operations.
+ * Renders a cell drop overlay component that displays a replace zone and side zones for drag and
+ * drop operations.
+ *
+ * @param props - {@link CellDropOverlayProps}.
+ * @returns The overlay element with a swap drop zone and, unless disabled, left and right drop
+ *   zones.
  */
-export const CellDropOverlay = ({
-  id,
-  widgetId,
-  columnIndex,
-  rowIndex,
-  disableSideZones = false,
-}: CellDropOverlayProps) => {
+export const CellDropOverlay = (props: CellDropOverlayProps) => {
+  const { id, widgetId, columnIndex, rowIndex, disableSideZones = false } = props;
   return (
     <Wrapper>
       <ReplaceZone>

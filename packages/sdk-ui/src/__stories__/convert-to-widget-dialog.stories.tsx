@@ -17,7 +17,7 @@ export const SingleChange = template({
 
 export const SeveralChanges = template({
   open: true,
-  reasons: ['locked', 'primary', 'isWithin'],
+  reasons: ['primary', 'isWithin'],
   onConfirm: () => console.log('onConfirm'),
   onCancel: () => console.log('onCancel'),
 });

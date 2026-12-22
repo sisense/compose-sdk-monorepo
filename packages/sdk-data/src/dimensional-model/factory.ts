@@ -8,13 +8,24 @@ import { createMeasure } from './measures/measures.js';
 import { MetadataTypes } from './types.js';
 
 /**
+ * The fields `create` reads from its input to tell a dimension.
+ */
+type DimensionLikeJson = {
+  dim?: unknown;
+  id?: unknown;
+  type?: unknown;
+  attributes?: unknown;
+  dimtype?: unknown;
+};
+
+/**
  * Generate an array of dimension model instances out of the given JSON array.
  *
  * @param items - A JSON array to create elements from.
  * @returns An array of dimensional model instances.
  * @internal
  */
-export function createAll(items: Array<any>): Element[] {
+export function createAll(items: readonly unknown[]): Element[] {
   return items.map((e) => create(e) as DimensionalElement);
 }
 
@@ -26,10 +37,12 @@ export function createAll(items: Array<any>): Element[] {
  * @returns A dimensional model instance, or an array of instances when `item` is an array.
  * @internal
  */
-export function create(item: any): Element | Element[] {
+export function create(item: unknown): Element | Element[] {
   if (Array.isArray(item)) {
     return createAll(item);
   }
+
+  const dimensionLike = item as DimensionLikeJson;
 
   // todo: implement filter generation
   if (MetadataTypes.isFilter(item)) {
@@ -47,11 +60,11 @@ export function create(item: any): Element | Element[] {
   // dimension
   else if (
     MetadataTypes.isDimension(item) ||
-    item.dim ||
-    item.id ||
-    item.type === 'dimension' ||
-    item.attributes ||
-    item.dimtype
+    dimensionLike.dim ||
+    dimensionLike.id ||
+    dimensionLike.type === 'dimension' ||
+    dimensionLike.attributes ||
+    dimensionLike.dimtype
   ) {
     return createDimension(item);
   }

@@ -7,28 +7,38 @@ import { RestApi } from '@/infra/api/rest-api.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
 import type { RestApiHookState } from '@/shared/utils/utility-types';
 
+import type { useGetDataSourceDimensions } from './use-get-data-source-dimensions.js';
+
+/** Parameters of {@link useGetDataSourceFields}. */
+type GetDataSourceFieldsParams = {
+  /** The data source to get the fields for; the app's default data source when `undefined`. */
+  dataSource: DataSource | undefined;
+  /** Whether the query should be enabled. Defaults to `true`. */
+  enabled?: boolean;
+  /** The number of items to return. */
+  count?: number;
+  /** The offset for pagination. */
+  offset?: number;
+  /** The search value to filter by. */
+  searchValue?: string;
+  /** The cache time in milliseconds. */
+  cacheTime?: number;
+};
+
 /**
  * Gets the legacy Fusion data structure to describe a column (attribute) in a data source.
  * Prefer using {@link useGetDataSourceDimensions} instead if possible.
  *
- * @param dataSource - The data source to get the fields for.
- * @param params.enabled - Whether the query should be enabled.
- * @param params.count - The number of items to return.
- * @param params.offset - The offset for pagination.
- * @param params.searchValue - The search value to filter by.
- * @param params.cacheTime - The cache time in milliseconds.
+ * @param params - The data source to get the fields for, whether the query is enabled, the
+ *   pagination (`count` and `offset`), the search value to filter by, and the cache time in
+ *   milliseconds.
  * @returns The data source fields state.
  * @internal
  * @sisenseInternal
  */
-export const useGetDataSourceFields = (params: {
-  dataSource: DataSource | undefined;
-  enabled?: boolean;
-  count?: number;
-  offset?: number;
-  searchValue?: string;
-  cacheTime?: number;
-}): DataSourceFieldsState => {
+export const useGetDataSourceFields = (
+  params: GetDataSourceFieldsParams,
+): DataSourceFieldsState => {
   const { dataSource, enabled = true, count, offset, searchValue, cacheTime } = params;
   const { app, isInitialized } = useSisenseContext();
   const canLoad = isInitialized && !!app;
@@ -79,8 +89,12 @@ export const useGetDataSourceFields = (params: {
 
   switch (status) {
     case 'success':
+      // react-query fails a query whose function resolves to `undefined`, so success has data
+      if (data === undefined) {
+        throw new Error('Data source fields query succeeded without data');
+      }
       return {
-        dataSourceFields: data!,
+        dataSourceFields: data,
         isLoading: false,
         isError: false,
         isSuccess: true,

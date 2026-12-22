@@ -5,34 +5,6 @@ import type { Transformer } from '@/shared/utils/utility-types/transformer';
 import type { CategoricalChartType } from '../../../../../types';
 import type { CategoricalChartDataOptions } from '../types';
 
-/**
- * Keeps a categorical chart's data options within its chart type's limits on categories and values,
- * warning when it drops any. A pie chart with no category keeps all its values.
- *
- * @param chartType - The categorical chart type.
- * @param dataOptions - Categorical data options as the user passed them.
- * @returns The data options within the limits.
- */
-export function validateCategoricalChartDataOptions(
-  chartType: CategoricalChartType,
-  dataOptions: CategoricalChartDataOptions,
-): CategoricalChartDataOptions {
-  const maxLengths = maxCategoricalDataOptionsLengthsMap[chartType];
-
-  // For pie charts, only apply value limitation if there are categories
-  const shouldApplyValueLimitation = chartType !== 'pie' || dataOptions.category.length > 0;
-
-  const transformers: Transformer<CategoricalChartDataOptions>[] = [
-    withCategoryLimitation(maxLengths.category),
-    shouldApplyValueLimitation
-      ? withValueLimitation(maxLengths.value)
-      : (data: CategoricalChartDataOptions) => data,
-  ];
-
-  // Apply transformers in sequence
-  return flow(...transformers)(dataOptions);
-}
-
 type MaxCategoricalDataOptionsLengths = {
   category: number;
   value: number;
@@ -63,6 +35,34 @@ const maxCategoricalDataOptionsLengthsMap: MaxCategoricalDataOptionsLengthsMap =
     value: 1,
   },
 };
+
+/**
+ * Keeps a categorical chart's data options within its chart type's limits on categories and values,
+ * warning when it drops any. A pie chart with no category keeps all its values.
+ *
+ * @param chartType - The categorical chart type.
+ * @param dataOptions - Categorical data options as the user passed them.
+ * @returns The data options within the limits.
+ */
+export function validateCategoricalChartDataOptions(
+  chartType: CategoricalChartType,
+  dataOptions: CategoricalChartDataOptions,
+): CategoricalChartDataOptions {
+  const maxLengths = maxCategoricalDataOptionsLengthsMap[chartType];
+
+  // For pie charts, only apply value limitation if there are categories
+  const shouldApplyValueLimitation = chartType !== 'pie' || dataOptions.category.length > 0;
+
+  const transformers: Transformer<CategoricalChartDataOptions>[] = [
+    withCategoryLimitation(maxLengths.category),
+    shouldApplyValueLimitation
+      ? withValueLimitation(maxLengths.value)
+      : (data: CategoricalChartDataOptions) => data,
+  ];
+
+  // Apply transformers in sequence
+  return flow(...transformers)(dataOptions);
+}
 
 /**
  * Creates a transformer that limits the number of categories in chart data options.

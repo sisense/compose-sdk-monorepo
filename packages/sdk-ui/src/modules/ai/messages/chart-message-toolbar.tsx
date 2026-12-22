@@ -121,11 +121,15 @@ type ChartMessageToolbarProps = {
   onExpand: () => void;
 };
 
-export default function ChartMessageToolbar({
-  infoTooltipText,
-  onRefresh,
-  onExpand,
-}: ChartMessageToolbarProps) {
+/**
+ * Header toolbar of a chart message: an optional info tooltip, an expand button and a three-dots
+ * menu with a refresh item.
+ *
+ * @param props - The info tooltip text and the refresh and expand handlers.
+ * @returns The toolbar element.
+ */
+export default function ChartMessageToolbar(props: ChartMessageToolbarProps) {
+  const { infoTooltipText, onRefresh, onExpand } = props;
   const dropdownMenuItems = useMemo(
     (): ThreeDotsMenuProps['items'] => [
       {

@@ -39,6 +39,13 @@ async function getLegacyDesignSettings(themeOid: ThemeOid, httpClient: Pick<Http
   });
 }
 
+/**
+ * Loads a legacy (Sisense UI) palette by name.
+ *
+ * @param paletteName - The palette name.
+ * @param httpClient - Sisense REST API client.
+ * @returns The legacy palette; rejects with a translatable error when the palette is not found.
+ */
 export async function getLegacyPalette(paletteName: string, httpClient: Pick<HttpClient, 'get'>) {
   const legacyPalette = await httpClient.get<LegacyPalette | LegacyPaletteError>(
     `api/palettes/${paletteName}`,

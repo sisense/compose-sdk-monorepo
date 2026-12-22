@@ -55,7 +55,9 @@ describe('preparePivotRowsSortCriteriaList', () => {
       isSingleRowTree: false,
     } as unknown as SortingSettingsChangePayload;
 
-    dataOptionsInternal.rows = [dataOptionsInternal.rows![0]]; // Set single row
+    const firstRow = dataOptionsInternal.rows?.[0];
+    if (!firstRow) throw new Error('first row is missing');
+    dataOptionsInternal.rows = [firstRow]; // Set single row
 
     const result = preparePivotRowsSortCriteriaList(payloadSimple, dataOptionsInternal);
     expect(result).toEqual([

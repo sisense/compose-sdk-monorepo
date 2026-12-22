@@ -5,7 +5,9 @@ import { Popover } from '@/shared/components/popover.js';
 import type { ModalInstance, ModalOptions } from './modal-context.js';
 import { ModalContext, useModalContext } from './modal-context.js';
 
+/** Props of {@link ModalProvider}. */
 export interface ModalProviderProps {
+  /** The component tree to provide the modal API to. */
   children?: React.ReactNode;
 }
 
@@ -19,8 +21,12 @@ const anchorElementsToCleanup = new Set<HTMLElement>();
 /**
  * The root-level provider component for managing and displaying modals.
  * This component provides the modal API for controlling modal components.
+ *
+ * @param props - The children.
+ * @returns The open modals and the children, inside the modal context.
  */
-const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
+const ModalTreeRootProvider: React.FC<ModalProviderProps> = (props) => {
+  const { children } = props;
   const [modalStack, setModalStack] = useState<ModalInstance[]>([]);
   // Keep a ref for synchronous modal stack reads
   const modalStackRef = useRef<ModalInstance[]>([]);
@@ -39,7 +45,7 @@ const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
           ) {
             document.body.removeChild(anchorEl);
           }
-        } catch (e) {
+        } catch {
           // Silently ignore cleanup errors - element may already be removed
         }
       });
@@ -120,7 +126,7 @@ const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
                 document.body.removeChild(closedModal.anchorEl);
                 anchorElementsToCleanup.delete(closedModal.anchorEl);
               }
-            } catch (e) {
+            } catch {
               // Silently ignore cleanup errors - element may already be removed
             }
           }, 0);
@@ -146,7 +152,7 @@ const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
               document.body.removeChild(modalToClose.anchorEl);
               anchorElementsToCleanup.delete(modalToClose.anchorEl);
             }
-          } catch (e) {
+          } catch {
             // Silently ignore cleanup errors - element may already be removed
           }
         }, 0);
@@ -178,7 +184,7 @@ const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
                 document.body.removeChild(modal.anchorEl);
                 anchorElementsToCleanup.delete(modal.anchorEl);
               }
-            } catch (e) {
+            } catch {
               // Silently ignore cleanup errors - element may already be removed
             }
           }, 0);
@@ -308,8 +314,12 @@ const ModalTreeRootProvider: React.FC<ModalProviderProps> = ({ children }) => {
 /**
  * The node-level provider component for managing and displaying modals.
  * This component provides the proxy access to the root modal API.
+ *
+ * @param props - The children.
+ * @returns The children, inside a modal context that proxies to the parent modal API.
  */
-const ModalTreeNodeProvider: React.FC<ModalProviderProps> = ({ children }) => {
+const ModalTreeNodeProvider: React.FC<ModalProviderProps> = (props) => {
+  const { children } = props;
   const modalSettings = useModalContext();
 
   const openModal = useCallback(
@@ -354,8 +364,12 @@ const ModalTreeNodeProvider: React.FC<ModalProviderProps> = ({ children }) => {
 
 /**
  * The general modal provider component that decides whether to use the root or node-level modal provider.
+ *
+ * @param props - The children.
+ * @returns The children, inside a root or node-level modal provider.
  */
-export const ModalProvider = ({ children }: ModalProviderProps) => {
+export const ModalProvider = (props: ModalProviderProps) => {
+  const { children } = props;
   const modalSettings = useModalContext();
 
   if (!modalSettings) {

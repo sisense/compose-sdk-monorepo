@@ -4,6 +4,7 @@ import type {
   WidgetsPanelLayout,
 } from '@/domains/dashboarding/dashboard-model';
 import { UseDashboardModelActionType } from '@/domains/dashboarding/dashboard-model/use-dashboard-model/dashboard-model-reducer/types.js';
+import type { useDashboardModelInternal } from '@/domains/dashboarding/dashboard-model/use-dashboard-model/use-dashboard-model.js';
 import type { TabberConfig } from '@/domains/dashboarding/hooks/use-tabber';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetModel } from '@/domains/widgets/widget-model';

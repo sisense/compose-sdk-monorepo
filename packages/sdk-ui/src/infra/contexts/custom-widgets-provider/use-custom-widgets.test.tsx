@@ -14,14 +14,14 @@ import { toLegacyWidgetDefinition } from '@/infra/plugins/widget-plugins/to-lega
 import type { CustomWidgetComponent } from './types';
 import { useCustomWidgets } from './use-custom-widgets';
 
-const createWrapper =
-  (widgetRegistry: WidgetDefinitionRegistry) =>
-  ({ children }: PropsWithChildren) =>
-    (
+const createWrapper = (widgetRegistry: WidgetDefinitionRegistry) =>
+  function Wrapper({ children }: PropsWithChildren) {
+    return (
       <WidgetDefinitionRegistryRootContext.Provider value={widgetRegistry}>
         {children}
       </WidgetDefinitionRegistryRootContext.Provider>
     );
+  };
 
 describe('useCustomWidgets', () => {
   it('registers and exposes custom widgets via the widget definition registry', () => {

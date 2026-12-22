@@ -262,13 +262,18 @@ export const getYAxisSettings = (
             rotation: 0,
           },
         }
-      : ({ visible: false } as AxisSettings);
+      : undefined;
 
     array.push(
-      merge(yAxisDefaults, {
-        ...axis2MinMaxOptions,
-        ...axis2OtherOptions,
-      } as AxisSettings),
+      axis2OtherOptions
+        ? merge(yAxisDefaults, {
+            ...axis2MinMaxOptions,
+            ...axis2OtherOptions,
+          })
+        : merge(yAxisDefaults, {
+            ...axis2MinMaxOptions,
+            visible: false,
+          }),
     );
   }
 

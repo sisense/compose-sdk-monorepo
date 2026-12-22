@@ -63,7 +63,7 @@ const isReadableByCondition = (filter: Filter | undefined): boolean =>
   isEditableDateConditionFilter(filter);
 
 type Outcome = Omit<FilterClassification, 'reasons'> & {
-  reason?: Exclude<ConversionReasonCode, 'locked' | 'primary'>;
+  reason?: Exclude<ConversionReasonCode, 'primary'>;
 };
 
 const LIST: Outcome = { widgetType: 'members', resetsToIncludeAll: false };
@@ -119,7 +119,6 @@ export function classifyFilter(item: FilterDto | CascadingFilterDto): FilterClas
 
   const { reason, ...widget } = classifyJaql(item.jaql);
   const reasons: ConversionReasonCode[] = [
-    ...(item.locked ? (['locked'] as const) : []),
     ...(item.jaql.isPrimary ? (['primary'] as const) : []),
     ...(reason ? [reason] : []),
   ];

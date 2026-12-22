@@ -37,6 +37,12 @@ const noResultOverlayImages = {
   kpi: indicatorChartNoResultsImage,
 };
 
+/**
+ * Returns the "no results" illustration for a chart or table type.
+ *
+ * @param type - Chart or table type.
+ * @returns The image URL for the type, or the bar chart image for a type without its own image.
+ */
 export function getNoResultOverlayImage(type: ChartType | TableType) {
   const defaultTypeFallback = 'bar';
   return (

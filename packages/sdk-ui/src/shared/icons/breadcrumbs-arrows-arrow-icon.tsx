@@ -1,8 +1,15 @@
-export const BreadcrumbsArrowsIcon = ({
-  direction = 'right',
-}: {
+type BreadcrumbsArrowsIconProps = {
   direction?: 'left' | 'right';
-}) => {
+};
+
+/**
+ * Breadcrumbs separator arrow icon (24x24).
+ *
+ * @param props - The `direction` the arrow points to; defaults to `'right'`.
+ * @returns The SVG element.
+ */
+export const BreadcrumbsArrowsIcon = (props: BreadcrumbsArrowsIconProps) => {
+  const { direction = 'right' } = props;
   const rotationDegree = RotationDegreeMap[direction];
   return (
     <svg

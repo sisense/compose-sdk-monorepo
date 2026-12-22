@@ -3,6 +3,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   FACTORY_FUNCTION_SCHEMAS,
   getFactoryFunctionSchemas,
@@ -93,56 +95,60 @@ describe('factory-function-schemas', () => {
     it('should have correct schema structure for dateRelative', () => {
       const schema = getFunctionSchema('filterFactory.dateRelative');
       expect(schema).toBeDefined();
-      expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({
+      const args = defined(schema, 'schema');
+      expect(args.length).toBe(5);
+      expect(args[0]).toEqual({
         type: 'LevelAttribute | CalculatedLevelAttribute',
         required: true,
       });
-      expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
-      expect(schema![2]).toEqual({ type: 'number', required: true }); // count
-      expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
-      expect(schema![4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
+      expect(args[1]).toEqual({ type: 'number', required: true }); // offset
+      expect(args[2]).toEqual({ type: 'number', required: true }); // count
+      expect(args[3]).toEqual({ type: 'Date | string', required: false }); // anchor
+      expect(args[4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
     });
 
     it('should have correct schema structure for dateRelativeFrom', () => {
       const schema = getFunctionSchema('filterFactory.dateRelativeFrom');
       expect(schema).toBeDefined();
-      expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({
+      const args = defined(schema, 'schema');
+      expect(args.length).toBe(5);
+      expect(args[0]).toEqual({
         type: 'LevelAttribute | CalculatedLevelAttribute',
         required: true,
       });
-      expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
-      expect(schema![2]).toEqual({ type: 'number', required: true }); // count
-      expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
-      expect(schema![4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
+      expect(args[1]).toEqual({ type: 'number', required: true }); // offset
+      expect(args[2]).toEqual({ type: 'number', required: true }); // count
+      expect(args[3]).toEqual({ type: 'Date | string', required: false }); // anchor
+      expect(args[4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
     });
 
     it('should have correct schema structure for dateRelativeTo', () => {
       const schema = getFunctionSchema('filterFactory.dateRelativeTo');
       expect(schema).toBeDefined();
-      expect(schema!.length).toBe(5);
-      expect(schema![0]).toEqual({
+      const args = defined(schema, 'schema');
+      expect(args.length).toBe(5);
+      expect(args[0]).toEqual({
         type: 'LevelAttribute | CalculatedLevelAttribute',
         required: true,
       });
-      expect(schema![1]).toEqual({ type: 'number', required: true }); // offset
-      expect(schema![2]).toEqual({ type: 'number', required: true }); // count
-      expect(schema![3]).toEqual({ type: 'Date | string', required: false }); // anchor
-      expect(schema![4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
+      expect(args[1]).toEqual({ type: 'number', required: true }); // offset
+      expect(args[2]).toEqual({ type: 'number', required: true }); // count
+      expect(args[3]).toEqual({ type: 'Date | string', required: false }); // anchor
+      expect(args[4]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
     });
 
     it('should have correct schema structure for dateRange', () => {
       const schema = getFunctionSchema('filterFactory.dateRange');
       expect(schema).toBeDefined();
-      expect(schema!.length).toBe(4);
-      expect(schema![0]).toEqual({
+      const args = defined(schema, 'schema');
+      expect(args.length).toBe(4);
+      expect(args[0]).toEqual({
         type: 'LevelAttribute | CalculatedLevelAttribute',
         required: true,
       });
-      expect(schema![1]).toEqual({ type: 'Date | string', required: false }); // from
-      expect(schema![2]).toEqual({ type: 'Date | string', required: false }); // to
-      expect(schema![3]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
+      expect(args[1]).toEqual({ type: 'Date | string', required: false }); // from
+      expect(args[2]).toEqual({ type: 'Date | string', required: false }); // to
+      expect(args[3]).toEqual({ type: 'BaseFilterConfig', required: false }); // config
     });
   });
 

@@ -90,7 +90,7 @@ describe('useChartWidgetCsvDownload', () => {
     },
   );
 
-  it('adds CSV menu and calls loader execute with query params when download is allowed', async () => {
+  it('adds CSV menu and calls loader execute with query params when download is allowed', () => {
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
       dataOptions: {},
       attributes: [{ name: 'dim' } as never],
@@ -103,7 +103,7 @@ describe('useChartWidgetCsvDownload', () => {
     const onClick = findCsvOnClick(result.current.headerConfig);
     expect(onClick).toBeDefined();
 
-    await act(async () => {
+    act(() => {
       onClick?.();
     });
 
@@ -142,7 +142,7 @@ describe('useChartWidgetCsvDownload', () => {
     expect(calculated.expression).toBe('AddMonths([A1],[B2])');
   });
 
-  it('gives a date measure its display format, so the CSV reads as a date', async () => {
+  it('gives a date measure its display format, so the CSV reads as a date', () => {
     const dateMeasure = measureFactory.max(DM.Commerce.Date.Days, 'Max Date');
     const numeric = measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue');
     vi.mocked(getTranslatedDataOptions).mockReturnValue({
@@ -153,7 +153,7 @@ describe('useChartWidgetCsvDownload', () => {
     });
 
     const { result } = renderHook(() => useChartWidgetCsvDownload(baseParams));
-    await act(async () => {
+    act(() => {
       findCsvOnClick(result.current.headerConfig)?.();
     });
 

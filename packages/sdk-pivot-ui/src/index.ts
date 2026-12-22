@@ -34,3 +34,8 @@ export {
 } from './utils/index.js';
 
 export { type PivotDataNode, type PivotTreeNode } from './data-handling';
+export {
+  type PivotHeaderFilterColors,
+  type PivotHeaderFilterOptions,
+  type PivotHeaderFilterState,
+} from './components/Pivot/HeaderFilterButton.js';

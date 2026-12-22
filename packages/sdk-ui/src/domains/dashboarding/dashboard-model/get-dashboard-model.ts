@@ -48,7 +48,7 @@ export interface GetDashboardModelOptions {
    * @deprecated No longer needed to retrieve `userAuth`. Use `includeWidgets` /
    * `includeFilters` on the default (V1) path instead. This option will be removed
    * once no consumer relies on it.
-   * @internal
+   * @sisenseInternal
    * @default false
    */
   useLegacyApiVersion?: boolean;
@@ -156,9 +156,8 @@ export async function getDashboardModel(
         // API endpoint `api/v1/dashboards/${dashboardOid}/widgets`.
         // As a workaround, widgets are fetched individually based on their references in the dashboard layout.
         const widgetIds = getWidgetIdsFromDashboard(dashboard);
-        const fetchedWidgets = await Promise.all(
-          widgetIds.map((id) => api.getWidget(id, dashboard!.oid)),
-        );
+        const { oid } = dashboard;
+        const fetchedWidgets = await Promise.all(widgetIds.map((id) => api.getWidget(id, oid)));
         widgets = fetchedWidgets.filter((widget): widget is WidgetDto => widget !== undefined);
       } else {
         // Fetch all widgets at once
@@ -172,15 +171,16 @@ export async function getDashboardModel(
     // when lowest supported Sisense API version will support it.
     // Currently, expand 'style' work only from l2024.2.0 and cause crash in older.
     if (dashboard.style?.paletteId && !dashboard.style.palette) {
+      const { paletteId } = dashboard.style;
       let palettesDto: PaletteDto[] = [];
       try {
         palettesDto = (await api.getPalettes()) ?? [];
-      } catch (e) {
+      } catch {
         console.warn(
           'Loading palettes failed, palettes will not be translated to dashboard model.',
         );
       }
-      const paletteDto = palettesDto.find(({ _id }) => _id === dashboard!.style?.paletteId);
+      const paletteDto = palettesDto.find(({ _id }) => _id === paletteId);
       if (paletteDto) {
         dashboard.style.palette = {
           name: paletteDto.name,

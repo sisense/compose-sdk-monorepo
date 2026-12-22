@@ -4,6 +4,7 @@
 export const translation = {
   errors: {
     measure: {
+      noAttribute: 'Cannot determine attribute from measure {{measureName}}',
       unsupportedType: 'Unsupported measure type for measure: {{measureName}}',
       dimensionalCalculatedMeasure: {
         noContext: "DimensionalCalculatedMeasure {{measureName}} must have 'context' property",
@@ -43,6 +44,8 @@ export const translation = {
       },
       unexpectedFilterRelationsModelNode: 'Unexpected filter relations model node: {{node}}',
     },
+    unknownFilterInFilterRelations:
+      'Filter relationship contains a filter {{filterGuid}} which could not be found in the provided filters',
     unsupportedDimensionalElement: 'Unsupported dimensional element type',
   },
 };

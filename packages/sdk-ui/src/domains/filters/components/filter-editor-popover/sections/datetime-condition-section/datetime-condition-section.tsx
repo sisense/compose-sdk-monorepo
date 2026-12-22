@@ -119,14 +119,16 @@ type DatetimeConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for datetime conditions. */
-export const DatetimeConditionSection = ({
-  filter,
-  selected,
-  multiSelectEnabled,
-  limits,
-  onChange,
-}: DatetimeConditionSectionProps) => {
+/**
+ * Filter editor section for datetime conditions.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, whether
+ *   multi-selection is enabled, the date `limits` of its calendars, and `onChange`, called with
+ *   the filter the section now describes, or `null` while it is incomplete.
+ * @returns The selectable section with the condition select and the selected condition's form.
+ */
+export const DatetimeConditionSection = (props: DatetimeConditionSectionProps) => {
+  const { filter, selected, multiSelectEnabled, limits, onChange } = props;
   const { t } = useTranslation();
   const { membersOnlyMode, rankingVisible } = useFilterEditorContext();
   const initialFilterData = getDatetimeConditionFilterData(filter);

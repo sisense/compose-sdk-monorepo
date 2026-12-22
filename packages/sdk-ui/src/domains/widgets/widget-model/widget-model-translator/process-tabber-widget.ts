@@ -31,7 +31,7 @@ export const processTabberWidget = (
   customWidgetType: 'tabber-buttons';
   dataOptions: GenericDataOptions;
   styleOptions: TabberButtonsWidgetStyleOptions;
-  customOptions: Record<string, any>;
+  customOptions: ReturnType<typeof extractTabberButtonsWidgetCustomOptions>;
 } => {
   const { panels, widgetDto, variantColors } = params;
 

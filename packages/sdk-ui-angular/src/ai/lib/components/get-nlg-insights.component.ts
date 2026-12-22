@@ -32,32 +32,32 @@ export interface GetNlgInsightsProps extends GetNlgInsightsPropsPreact {}
  * An example of using the `GetNlgInsightsComponent`:
  *
  * ```html
-<!--Component HTML template in example.component.html-->
-<csdk-get-nlg-insights
-  [dataSource]="nlgParams.dataSource"
-  [dimensions]="nlgParams.dimensions"
-  [measures]="nlgParams.measures"
-/>
+ * <!--Component HTML template in example.component.html-->
+ * <csdk-get-nlg-insights
+ *  [dataSource]="nlgParams.dataSource"
+ *  [dimensions]="nlgParams.dimensions"
+ *  [measures]="nlgParams.measures"
+ * />
  * ```
  *
  * ```ts
-// Component behavior in example.component.ts
-import { Component } from '@angular/core';
-import { measureFactory } from '@sisense/sdk-data';
-import * as DM from '../../assets/sample-healthcare-model';
-
-@Component({
-  selector: 'example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  nlgParams = {
-    dataSource: DM.DataSource.title,
-    dimensions: [DM.Divisions.Divison_name],
-    measures: [measureFactory.sum(DM.Admissions.Cost_of_admission)],
-  };
-}
+ * // Component behavior in example.component.ts
+ * import { Component } from '@angular/core';
+ * import { measureFactory } from '@sisense/sdk-data';
+ * import * as DM from '../../assets/sample-healthcare-model';
+ *
+ * @Component({
+ *  selector: 'example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  nlgParams = {
+ *    dataSource: DM.DataSource.title,
+ *    dimensions: [DM.Divisions.Divison_name],
+ *    measures: [measureFactory.sum(DM.Admissions.Cost_of_admission)],
+ *  };
+ * }
  * ```
  *
  * <img src="media://angular-get-nlg-insights-example.png" width="700px" />

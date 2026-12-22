@@ -35,6 +35,13 @@ const stringifyFilterList = (filters: Filter[], indent = 0): string => {
   return s;
 };
 
+/**
+ * Stringifies filters as `filterFactory` code.
+ *
+ * @param filters - The filters to stringify.
+ * @returns The code for a filter array, `'[]'` when there are no filters, or a placeholder
+ *   comment for filter relations, which are not supported yet.
+ */
 export const stringifyFilters = (filters: Filter[] | FilterRelations | undefined): string => {
   if (!filters) {
     return '[]';

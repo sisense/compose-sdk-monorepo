@@ -277,11 +277,13 @@ describe('indicatorData', () => {
 
     it('does not warn for a color rule on a numeric measure', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const firstValue = indicatorChartDataOptions.value?.[0];
+      if (!firstValue) throw new Error('first value is missing');
 
       indicatorData(
         {
           ...indicatorChartDataOptions,
-          value: [{ ...indicatorChartDataOptions.value![0], color: '#FF0000' }],
+          value: [{ ...firstValue, color: '#FF0000' }],
         },
         dataTable,
       );

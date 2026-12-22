@@ -27,18 +27,18 @@ const renderDialog = (props: Partial<ConvertToWidgetDialogProps> = {}) => {
 
 describe('ConvertToWidgetDialog — what it shows', () => {
   it('shows the title, the sentence of a single change and the question', () => {
-    renderDialog({ reasons: ['locked'] });
+    renderDialog({ reasons: ['primary'] });
 
     expect(screen.getByTestId('convert-to-widget-dialog-header')).toHaveTextContent(
       'Add to dashboard',
     );
     expect(screen.getByTestId('convert-to-widget-dialog-body')).toHaveTextContent(
-      `${SENTENCE_START} unlock it. Do you still want to add it?`,
+      `${SENTENCE_START} convert it to regular filter. Do you still want to add it?`,
     );
   });
 
   it('lists a line per change when several apply, then asks once', () => {
-    renderDialog({ reasons: ['locked', 'primary', 'isWithin'] });
+    renderDialog({ reasons: ['primary', 'isWithin'] });
 
     const body = screen.getByTestId('convert-to-widget-dialog-body');
     expect(within(body).getByText(`${SENTENCE_START}:`)).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe('ConvertToWidgetDialog — what it shows', () => {
       within(body)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['unlock it', 'convert it to regular filter', "convert it to 'Include all' filter"]);
+    ).toEqual(['convert it to regular filter', "convert it to 'Include all' filter"]);
     expect(within(body).getAllByText('Do you still want to add it?')).toHaveLength(1);
   });
 
@@ -178,7 +178,7 @@ describe('ConvertToWidgetDialog — accessibility', () => {
           <button onClick={() => setOpen(true)}>Open</button>
           <ConvertToWidgetDialog
             open={open}
-            reasons={['locked']}
+            reasons={['primary']}
             onConfirm={() => setOpen(false)}
             onCancel={() => setOpen(false)}
           />

@@ -59,7 +59,7 @@ describe('factory-function-processors', () => {
   describe('registry extensibility', () => {
     it('should be easy to add new processors', () => {
       const testContext: FunctionContext = {
-        dataSource: {} as any,
+        dataSource: {} as FunctionContext['dataSource'],
         schemaIndex: createSchemaIndex([]),
         pathPrefix: 'test',
       };

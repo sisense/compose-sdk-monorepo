@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import type { Data } from '@sisense/sdk-data';
+import type { PlotSeriesDataLabelsOptions } from '@sisense/sisense-charts';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -29,11 +30,15 @@ const mockDataOptions = {
   breakBy: [],
 };
 
+// `plotOptions.series.dataLabels` may also be an array; these charts set a single object
+const getDataLabels = (options: HighchartsOptions) =>
+  options.plotOptions?.series?.dataLabels as PlotSeriesDataLabelsOptions | undefined;
+
 describe('Series Labels Styling Tests', () => {
   describe('LineChart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -56,7 +61,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(-45);
+        expect(getDataLabels(options)?.rotation).toBe(-45);
         return options;
       });
 
@@ -80,7 +85,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply alignInside property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.inside).toBe(true);
+        expect(getDataLabels(options)?.inside).toBe(true);
         return options;
       });
 
@@ -104,7 +109,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply align property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.align).toBe('right');
+        expect(getDataLabels(options)?.align).toBe('right');
         return options;
       });
 
@@ -128,7 +133,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply verticalAlign property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.verticalAlign).toBe('top');
+        expect(getDataLabels(options)?.verticalAlign).toBe('top');
         return options;
       });
 
@@ -152,7 +157,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply color property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.style.color).toBe('#ff0000');
+        expect(getDataLabels(options)?.style?.color).toBe('#ff0000');
         return options;
       });
 
@@ -178,7 +183,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply backgroundColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.backgroundColor).toBe('#ffff00');
+        expect(getDataLabels(options)?.backgroundColor).toBe('#ffff00');
         return options;
       });
 
@@ -202,7 +207,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderColor).toBe('#0000ff');
+        expect(getDataLabels(options)?.borderColor).toBe('#0000ff');
         return options;
       });
 
@@ -226,7 +231,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderRadius property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderRadius).toBe(5);
+        expect(getDataLabels(options)?.borderRadius).toBe(5);
         return options;
       });
 
@@ -250,7 +255,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderWidth property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderWidth).toBe(2);
+        expect(getDataLabels(options)?.borderWidth).toBe(2);
         return options;
       });
 
@@ -274,7 +279,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply padding property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.padding).toBe(10);
+        expect(getDataLabels(options)?.padding).toBe(10);
         return options;
       });
 
@@ -298,7 +303,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply xOffset property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.x).toBe(15);
+        expect(getDataLabels(options)?.x).toBe(15);
         return options;
       });
 
@@ -322,7 +327,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply yOffset property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.y).toBe(-10);
+        expect(getDataLabels(options)?.y).toBe(-10);
         return options;
       });
 
@@ -346,13 +351,13 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply all seriesLabels properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.enabled).toBe(true);
         expect(dataLabels?.rotation).toBe(45);
         expect(dataLabels?.inside).toBe(true);
         expect(dataLabels?.align).toBe('center');
         expect(dataLabels?.verticalAlign).toBe('middle');
-        expect(dataLabels?.style.color).toBe('#333333');
+        expect(dataLabels?.style?.color).toBe('#333333');
         expect(dataLabels?.backgroundColor).toBe('#ffffff');
         expect(dataLabels?.borderColor).toBe('#cccccc');
         expect(dataLabels?.borderRadius).toBe(3);
@@ -401,7 +406,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -443,7 +448,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           radialGradient: {
             cx: 0.5,
@@ -484,7 +489,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -525,7 +530,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 0.3,
@@ -570,7 +575,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -620,7 +625,7 @@ describe('Series Labels Styling Tests', () => {
   describe('ColumnChart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -647,7 +652,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(-90);
+        expect(getDataLabels(options)?.rotation).toBe(-90);
         return options;
       });
 
@@ -675,7 +680,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply color property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.style.color).toBe('#ff0000');
+        expect(getDataLabels(options)?.style?.color).toBe('#ff0000');
         return options;
       });
 
@@ -710,7 +715,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -755,7 +760,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 1,
@@ -796,7 +801,7 @@ describe('Series Labels Styling Tests', () => {
   describe('BarChart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -823,7 +828,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(0);
+        expect(getDataLabels(options)?.rotation).toBe(0);
         return options;
       });
 
@@ -847,7 +852,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply backgroundColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.backgroundColor).toBe('#ffff00');
+        expect(getDataLabels(options)?.backgroundColor).toBe('#ffff00');
         return options;
       });
 
@@ -877,7 +882,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 1,
@@ -919,7 +924,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 1,
@@ -956,7 +961,7 @@ describe('Series Labels Styling Tests', () => {
   describe('AreaChart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -979,7 +984,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(30);
+        expect(getDataLabels(options)?.rotation).toBe(30);
         return options;
       });
 
@@ -1003,7 +1008,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderColor).toBe('#0000ff');
+        expect(getDataLabels(options)?.borderColor).toBe('#0000ff');
         return options;
       });
 
@@ -1034,7 +1039,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 1,
@@ -1078,7 +1083,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 0,
@@ -1116,7 +1121,7 @@ describe('Series Labels Styling Tests', () => {
   describe('AreaRange Chart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -1150,7 +1155,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(-30);
+        expect(getDataLabels(options)?.rotation).toBe(-30);
         return options;
       });
 
@@ -1185,7 +1190,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply padding property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.padding).toBe(8);
+        expect(getDataLabels(options)?.padding).toBe(8);
         return options;
       });
 
@@ -1225,7 +1230,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -1277,7 +1282,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 0.2,
@@ -1325,7 +1330,7 @@ describe('Series Labels Styling Tests', () => {
   describe('PolarChart', () => {
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -1348,7 +1353,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(60);
+        expect(getDataLabels(options)?.rotation).toBe(60);
         return options;
       });
 
@@ -1372,7 +1377,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply backgroundColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.backgroundColor).toBe('#ff00ff');
+        expect(getDataLabels(options)?.backgroundColor).toBe('#ff00ff');
         return options;
       });
 
@@ -1403,7 +1408,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.backgroundColor).toEqual({
           linearGradient: {
             x1: 0,
@@ -1448,7 +1453,7 @@ describe('Series Labels Styling Tests', () => {
       ]);
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.borderColor).toEqual({
           radialGradient: {
             cx: 0.5,
@@ -1494,7 +1499,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply enabled property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -1517,7 +1522,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply rotation property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.rotation).toBe(-30);
+        expect(getDataLabels(options)?.rotation).toBe(-30);
         return options;
       });
 
@@ -1541,7 +1546,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply alignInside property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.inside).toBe(true);
+        expect(getDataLabels(options)?.inside).toBe(true);
         return options;
       });
 
@@ -1565,7 +1570,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply align property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.align).toBe('left');
+        expect(getDataLabels(options)?.align).toBe('left');
         return options;
       });
 
@@ -1589,7 +1594,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply verticalAlign property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.verticalAlign).toBe('bottom');
+        expect(getDataLabels(options)?.verticalAlign).toBe('bottom');
         return options;
       });
 
@@ -1613,7 +1618,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply color property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.style.color).toBe('#00ff00');
+        expect(getDataLabels(options)?.style?.color).toBe('#00ff00');
         return options;
       });
 
@@ -1639,7 +1644,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply backgroundColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.backgroundColor).toBe('#ffaa00');
+        expect(getDataLabels(options)?.backgroundColor).toBe('#ffaa00');
         return options;
       });
 
@@ -1663,7 +1668,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderColor property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderColor).toBe('#aa00ff');
+        expect(getDataLabels(options)?.borderColor).toBe('#aa00ff');
         return options;
       });
 
@@ -1687,7 +1692,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderRadius property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderRadius).toBe(8);
+        expect(getDataLabels(options)?.borderRadius).toBe(8);
         return options;
       });
 
@@ -1711,7 +1716,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply borderWidth property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.borderWidth).toBe(3);
+        expect(getDataLabels(options)?.borderWidth).toBe(3);
         return options;
       });
 
@@ -1735,7 +1740,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply padding property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.padding).toBe(12);
+        expect(getDataLabels(options)?.padding).toBe(12);
         return options;
       });
 
@@ -1759,7 +1764,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply xOffset property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.x).toBe(20);
+        expect(getDataLabels(options)?.x).toBe(20);
         return options;
       });
 
@@ -1783,7 +1788,7 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply yOffset property to series labels', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.y).toBe(-15);
+        expect(getDataLabels(options)?.y).toBe(-15);
         return options;
       });
 
@@ -1807,13 +1812,13 @@ describe('Series Labels Styling Tests', () => {
 
     it('should apply all seriesLabels properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const dataLabels = options.plotOptions?.series?.dataLabels as any;
+        const dataLabels = getDataLabels(options);
         expect(dataLabels?.enabled).toBe(true);
         expect(dataLabels?.rotation).toBe(60);
         expect(dataLabels?.inside).toBe(false);
         expect(dataLabels?.align).toBe('right');
         expect(dataLabels?.verticalAlign).toBe('top');
-        expect(dataLabels?.style.color).toBe('#444444');
+        expect(dataLabels?.style?.color).toBe('#444444');
         expect(dataLabels?.backgroundColor).toBe('#f0f0f0');
         expect(dataLabels?.borderColor).toBe('#dddddd');
         expect(dataLabels?.borderRadius).toBe(6);
@@ -1864,7 +1869,7 @@ describe('Series Labels Styling Tests', () => {
       };
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         expect(options.plotOptions?.bubble).toBeDefined();
         return options;
       });
@@ -1895,7 +1900,7 @@ describe('Series Labels Styling Tests', () => {
       };
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 
@@ -1925,7 +1930,7 @@ describe('Series Labels Styling Tests', () => {
       };
 
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        expect((options.plotOptions?.series?.dataLabels as any)?.enabled).toBe(true);
+        expect(getDataLabels(options)?.enabled).toBe(true);
         return options;
       });
 

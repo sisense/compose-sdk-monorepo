@@ -10,7 +10,9 @@
  *   - widgets.json (filtered to entries with "embedded": true)
  */
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'fs/promises';
+import console from 'node:console';
 import { existsSync } from 'node:fs';
+import process from 'node:process';
 import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 

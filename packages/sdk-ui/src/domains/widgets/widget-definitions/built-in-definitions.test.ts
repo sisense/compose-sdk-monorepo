@@ -41,8 +41,13 @@ import type { WidgetDefinition } from './types';
 
 type VisualizationWidgetKey = Exclude<BuiltInWidgetKey, 'text' | 'filter' | 'narrative'>;
 
-/** The chrome-less body each built-in visualization type renders with. */
-const BODIES: { readonly [K in VisualizationWidgetKey]: FunctionComponent<never> } = {
+/**
+ * The typed public chart each chart type used to render as its body, before every chart type's
+ * definition took the shared chart body instead. Kept as what a definition's body must NOT be.
+ */
+type SharedBodyChartKey = Exclude<ChartType, 'table'>;
+
+const TYPED_PUBLIC_CHARTS: { readonly [K in SharedBodyChartKey]: FunctionComponent<never> } = {
   line: LineChart,
   area: AreaChart,
   bar: BarChart,
@@ -62,11 +67,24 @@ const BODIES: { readonly [K in VisualizationWidgetKey]: FunctionComponent<never>
   areamap: AreamapChart,
   'calendar-heatmap': CalendarHeatmapChart,
   arearange: AreaRangeChart,
+};
+
+/** The chrome-less body of the two visualization types that render no shared chart body. */
+const NON_CHART_BODIES: {
+  readonly [K in Exclude<VisualizationWidgetKey, SharedBodyChartKey>]: FunctionComponent<never>;
+} = {
   table: Table,
   pivot: PivotTable,
 };
 
-const isVisualizationKey = (key: string): key is VisualizationWidgetKey => key in BODIES;
+/** Every visualization key: the chart types, the table and the pivot. */
+const VISUALIZATION_KEYS: readonly string[] = [
+  ...Object.keys(TYPED_PUBLIC_CHARTS),
+  ...Object.keys(NON_CHART_BODIES),
+];
+
+const isVisualizationKey = (key: string): key is VisualizationWidgetKey =>
+  VISUALIZATION_KEYS.includes(key);
 
 describe('BUILT_IN_WIDGET_DEFINITIONS', () => {
   it('is frozen, and so is every definition', () => {
@@ -91,17 +109,38 @@ describe('BUILT_IN_WIDGET_DEFINITIONS', () => {
     });
   });
 
-  it.each(Object.keys(BODIES).filter(isVisualizationKey))(
+  // This whole-record toEqual is what pins "the record carries no builder" (no type forbids one).
+  it.each(VISUALIZATION_KEYS.filter(isVisualizationKey))(
     'defines %s as its manifest plus its chrome-less body, with no design panel',
     (key) => {
       const definition = BUILT_IN_WIDGET_DEFINITIONS.get(key);
 
       expect(definition).toEqual({
         ...BUILT_IN_WIDGETS[key],
-        visualization: { Component: BODIES[key] },
+        visualization: { Component: expect.any(Function) },
       });
-      expect(definition?.visualization.Component).toBe(BODIES[key]);
       expect(definition?.designPanel).toBeUndefined();
+    },
+  );
+
+  it.each(Object.keys(NON_CHART_BODIES) as (keyof typeof NON_CHART_BODIES)[])(
+    'renders %s with its own body',
+    (key) => {
+      expect(BUILT_IN_WIDGET_DEFINITIONS.get(key)?.visualization.Component).toBe(
+        NON_CHART_BODIES[key],
+      );
+    },
+  );
+
+  // Every chart type renders the shared chart body built from its manifest, so no definition
+  // reaches a chart through the typed public chart and its `Chart` dispatch.
+  it.each(Object.keys(TYPED_PUBLIC_CHARTS) as SharedBodyChartKey[])(
+    'renders %s with a body of its own, which is not the typed public chart',
+    (chartType) => {
+      const body = BUILT_IN_WIDGET_DEFINITIONS.get(chartType)?.visualization.Component;
+
+      expect(body).toBeTypeOf('function');
+      expect(body).not.toBe(TYPED_PUBLIC_CHARTS[chartType]);
     },
   );
 

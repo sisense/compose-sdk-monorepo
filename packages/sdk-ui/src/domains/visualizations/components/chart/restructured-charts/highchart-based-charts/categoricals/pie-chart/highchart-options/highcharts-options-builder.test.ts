@@ -7,10 +7,18 @@ import type { BuildContext } from '../../../types.js';
 import type { PieChartDesignOptions } from '../types.js';
 import { pieHighchartsOptionsBuilder } from './highcharts-options-builder.js';
 
+/** Returns the pie plot options the builder produces, failing the test when they are missing. */
+function getPieOptions(ctx: BuildContext<'pie'>) {
+  const pieOptions = pieHighchartsOptionsBuilder.getPlotOptions(ctx)?.pie;
+  if (!pieOptions) throw new Error('pie plot options are missing');
+  return pieOptions;
+}
+
 describe('Pie Highcharts Options Builder', () => {
   const createMockContext = (
     designOptions: Partial<PieChartDesignOptions> = {},
   ): BuildContext<'pie'> => ({
+    // Simplified on purpose: plain numbers as series points.
     chartData: {
       type: 'categorical',
       xAxisCount: 1,
@@ -22,11 +30,12 @@ describe('Pie Highcharts Options Builder', () => {
           type: 'pie',
         },
       ],
-    } as any,
+    } as unknown as BuildContext<'pie'>['chartData'],
+    // Simplified on purpose: a bare column where a styled column is expected.
     dataOptions: {
       y: [{ name: 'Values', aggregation: 'sum' }],
       breakBy: [],
-    } as any,
+    } as unknown as BuildContext<'pie'>['dataOptions'],
     designOptions: {
       pieType: 'classic',
       seriesLabels: {
@@ -70,8 +79,7 @@ describe('Pie Highcharts Options Builder', () => {
     it('should return basic plot options without semicircle', () => {
       const ctx = createMockContext();
 
-      const plotOptions = pieHighchartsOptionsBuilder.getPlotOptions(ctx);
-      const pieOptions = plotOptions!.pie!;
+      const pieOptions = getPieOptions(ctx);
 
       expect(pieOptions).toBeDefined();
       expect(pieOptions.startAngle).toBeUndefined();
@@ -81,8 +89,7 @@ describe('Pie Highcharts Options Builder', () => {
     it('should add startAngle, endAngle, and center positioning when semiCircle is true', () => {
       const ctx = createMockContext({ semiCircle: true });
 
-      const plotOptions = pieHighchartsOptionsBuilder.getPlotOptions(ctx);
-      const pieOptions = plotOptions!.pie!;
+      const pieOptions = getPieOptions(ctx);
 
       expect(pieOptions).toBeDefined();
       expect(pieOptions.startAngle).toBe(-90);
@@ -93,8 +100,7 @@ describe('Pie Highcharts Options Builder', () => {
     it('should not add startAngle, endAngle, or center when semiCircle is false', () => {
       const ctx = createMockContext({ semiCircle: false });
 
-      const plotOptions = pieHighchartsOptionsBuilder.getPlotOptions(ctx);
-      const pieOptions = plotOptions!.pie!;
+      const pieOptions = getPieOptions(ctx);
 
       expect(pieOptions).toBeDefined();
       expect(pieOptions.startAngle).toBeUndefined();
@@ -108,8 +114,7 @@ describe('Pie Highcharts Options Builder', () => {
         pieType: 'donut',
       });
 
-      const plotOptions = pieHighchartsOptionsBuilder.getPlotOptions(ctx);
-      const pieOptions = plotOptions!.pie!;
+      const pieOptions = getPieOptions(ctx);
 
       expect(pieOptions).toBeDefined();
       expect(pieOptions.startAngle).toBe(-90);

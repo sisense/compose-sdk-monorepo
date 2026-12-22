@@ -1,10 +1,11 @@
 import React from 'react';
 
-import type { Filter } from '@sisense/sdk-data';
+import type { Attribute, Filter } from '@sisense/sdk-data';
 import { filterFactory } from '@sisense/sdk-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { OpenModalFn } from '@/infra/contexts/modal-provider/modal-context';
 import type { DataPoint, PivotTableDataPoint } from '@/types';
 
 import * as jtdFilters from './jtd-filters.js';
@@ -42,7 +43,8 @@ vi.mock('@/dashboard/components/jtd-dashboard', () => ({
 }));
 
 describe('jtd-handlers', () => {
-  const mockOpenModal = vi.fn(() => vi.fn()) as any; // Return a function
+  // returns a function rather than the promised modal id, as the handlers ignore the result
+  const mockOpenModal = vi.fn(() => vi.fn()) as unknown as OpenModalFn;
   const mockOpenMenu = vi.fn();
 
   const mockAttribute1 = {
@@ -59,7 +61,7 @@ describe('jtd-handlers', () => {
         datatype: 'text',
       },
     }),
-  } as any;
+  } as unknown as Attribute;
 
   const mockAttribute2 = {
     name: 'Region',
@@ -75,7 +77,7 @@ describe('jtd-handlers', () => {
         datatype: 'text',
       },
     }),
-  } as any;
+  } as unknown as Attribute;
 
   const mockFilter1: Filter = filterFactory.members(mockAttribute1, ['Electronics']);
   const mockFilter2: Filter = filterFactory.members(mockAttribute2, ['North']);
@@ -110,7 +112,7 @@ describe('jtd-handlers', () => {
       category: [{ name: 'Category', type: 'text-attribute' }],
       value: [{ name: 'Revenue', aggregation: 'sum' }],
     },
-  } as any;
+  };
 
   const mockDataPoint: DataPoint = {
     value: 100,
@@ -899,7 +901,8 @@ describe('jtd-handlers', () => {
         isDataCell: true,
         isCaptionCell: false,
         isTotalCell: false,
-        entries: undefined as any,
+        // deliberately missing entries, which the type does not allow
+        entries: undefined as unknown as PivotTableDataPoint['entries'],
       };
 
       const data = {
@@ -1095,7 +1098,7 @@ describe('jtd-handlers', () => {
           filter: { members: ['ExtraFilter1'] },
         },
       }),
-    } as any;
+    } as unknown as Filter;
 
     const mockExtraFilter2 = {
       __serializable: 'MembersFilter',
@@ -1113,7 +1116,7 @@ describe('jtd-handlers', () => {
           filter: { members: ['ExtraFilter2'] },
         },
       }),
-    } as any;
+    } as unknown as Filter;
 
     const mockGeneratedFilter = {
       __serializable: 'MembersFilter',
@@ -1131,7 +1134,7 @@ describe('jtd-handlers', () => {
           filter: { members: ['Generated'] },
         },
       }),
-    } as any;
+    } as unknown as Filter;
 
     const mockDashboardFilter = {
       __serializable: 'MembersFilter',
@@ -1149,7 +1152,7 @@ describe('jtd-handlers', () => {
           filter: { members: ['Dashboard'] },
         },
       }),
-    } as any;
+    } as unknown as Filter;
 
     const mockFormulaFilter = {
       __serializable: 'MembersFilter',
@@ -1167,16 +1170,16 @@ describe('jtd-handlers', () => {
           filter: { members: ['Formula'] },
         },
       }),
-    } as any;
+    } as unknown as Filter;
 
     beforeEach(() => {
       // Setup mocks to return specific filters
-      (jtdFilters.getFiltersFromDataPoint as any).mockReturnValue([mockGeneratedFilter]);
-      (jtdFilters.getFormulaContextFilters as any).mockReturnValue([mockFormulaFilter]);
-      (jtdFilters.filterByAllowedDimensions as any).mockImplementation(
+      vi.mocked(jtdFilters.getFiltersFromDataPoint).mockReturnValue([mockGeneratedFilter]);
+      vi.mocked(jtdFilters.getFormulaContextFilters).mockReturnValue([mockFormulaFilter]);
+      vi.mocked(jtdFilters.filterByAllowedDimensions).mockImplementation(
         (filters: Filter[]) => filters,
       );
-      (jtdFilters.handleFormulaDuplicateFilters as any).mockImplementation(
+      vi.mocked(jtdFilters.handleFormulaDuplicateFilters).mockImplementation(
         (filters: Filter[]) => filters,
       );
     });
@@ -1285,9 +1288,9 @@ describe('jtd-handlers', () => {
 
       beforeEach(() => {
         // Mock for multiple points - return different filters for each point
-        (jtdFilters.getFiltersFromDataPoint as any)
+        vi.mocked(jtdFilters.getFiltersFromDataPoint)
           .mockReturnValueOnce([mockGeneratedFilter])
-          .mockReturnValue([{ ...mockGeneratedFilter, members: ['Generated2'] }]);
+          .mockReturnValue([{ ...mockGeneratedFilter, members: ['Generated2'] } as Filter]);
       });
 
       it('should merge extraFilters with highest priority for multiple points', () => {
@@ -1401,7 +1404,8 @@ describe('jtd-handlers', () => {
         };
 
         const eventData: JtdDataPointClickEvent = {
-          nativeEvent: new MouseEvent('click') as any,
+          // a plain mouse event stands in for the pointer event
+          nativeEvent: new MouseEvent('click') as PointerEvent,
           getJumpToDashboardMenuItem: mockGetJumpToDashboardMenuItem,
         };
 

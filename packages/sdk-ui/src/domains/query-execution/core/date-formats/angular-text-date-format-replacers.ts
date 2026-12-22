@@ -63,12 +63,16 @@ function transformAngularFormatToLocaleFormat(
   }
 }
 
-/*
+/**
  * Replaces 'shortDate', 'shortTime', 'short', 'mediumDate', 'mediumTime',
  * 'medium', 'longDate', or 'fullDate' in the provided date format with the
  * locale-specific equivalent format pattern.
  *
  * This provides backward compatibility with Angular's `date` filter function.
+ *
+ * @param oldFormat - The date format to expand.
+ * @param locale - The locale that supplies the equivalent format patterns.
+ * @returns The date format with the Angular text formats expanded, or `oldFormat` if it has none.
  */
 export function newDateFormatWithExpandedAngularTextFormats(
   oldFormat: DateFormat,

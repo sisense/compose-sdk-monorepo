@@ -90,6 +90,7 @@ export interface CustomWidgetProps extends CustomWidgetEventProps {
    *
    * @category Widget
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   customOptions?: Record<string, any>;
 
   /**

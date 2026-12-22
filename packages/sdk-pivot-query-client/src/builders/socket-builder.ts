@@ -10,7 +10,13 @@ import {
 
 import { SisenseSocket } from '../data-load/index.js';
 import TestSocket from '../data-load/sockets/TestSocket.js';
-import { SocketI, SocketQueryOptions } from '../data-load/types.js';
+import { TransportSocket } from '../data-load/sockets/TransportSocket.js';
+import {
+  PivotQueryClientOptions,
+  PivotQueryTransport,
+  SocketI,
+  SocketQueryOptions,
+} from '../data-load/types.js';
 
 /**
  * Builder to create a web socket client on demand to communicate with a Sisense web socket server.
@@ -32,10 +38,22 @@ export class SocketBuilder {
    */
   private readonly _mockSocket: boolean;
 
-  constructor(url: string, auth: Authenticator, mockSocket = false) {
+  /** Pivot data through this transport instead of a WebSocket. */
+  private readonly _transport?: PivotQueryTransport;
+
+  constructor(
+    url: string,
+    auth: Authenticator,
+    mockSocketOrOptions: boolean | PivotQueryClientOptions = false,
+  ) {
+    const options =
+      typeof mockSocketOrOptions === 'boolean'
+        ? { mockSocket: mockSocketOrOptions }
+        : mockSocketOrOptions;
     this._url = url;
     this._auth = auth;
-    this._mockSocket = mockSocket;
+    this._mockSocket = options.mockSocket ?? false;
+    this._transport = options.transport;
   }
 
   private getQueryOptionsSso(auth: SsoAuthenticator): SocketQueryOptions {
@@ -71,6 +89,12 @@ export class SocketBuilder {
   get socket(): SocketI {
     // initialize socket only when needed
     if (!this._socket) {
+      if (this._transport) {
+        // no WebSocket at all: the transport delivers the pivot events
+        this._socket = new TransportSocket(this._transport);
+        return this._socket;
+      }
+
       if (this._mockSocket) {
         // use a mock socket for testing
         this._socket = new TestSocket();

@@ -1,9 +1,6 @@
 /** @vitest-environment jsdom */
 import type { Type } from '@angular/core';
-import type {
-  CustomWidgetComponent as CustomWidgetComponentPreact,
-  CustomWidgetComponentProps,
-} from '@sisense/sdk-ui-preact';
+import type { CustomWidgetComponentProps } from '@sisense/sdk-ui-preact';
 import { createElement } from '@sisense/sdk-ui-preact/internal';
 import type { ExternalComponentAdapterElementProps } from '@sisense/sdk-ui-preact/internal';
 import type { Mock } from 'vitest';
@@ -30,15 +27,21 @@ const createElementMock = createElement as Mock;
 
 // Test component classes (partial implementation for testing)
 class TestCustomWidget {
-  dataOptions: any;
+  dataOptions: CustomWidgetComponentProps['dataOptions'];
 
-  filters?: any;
+  filters?: CustomWidgetComponentProps['filters'];
 }
 
 class AnotherCustomWidget {
-  dataOptions: any;
+  dataOptions: CustomWidgetComponentProps['dataOptions'];
 
-  filters?: any;
+  filters?: CustomWidgetComponentProps['filters'];
+}
+
+/** Returns `value`, failing the test when it is missing. */
+function defined<T>(value: T | null | undefined, what: string): T {
+  if (value == null) throw new Error(`${what} is missing`);
+  return value;
 }
 
 describe('CustomWidgetsService', () => {
@@ -149,7 +152,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(testProps);
+      defined(registeredComponent, 'registered widget')(testProps);
 
       // Verify createElement was called with correct arguments
       expect(createElementMock).toHaveBeenCalledTimes(1);
@@ -176,7 +179,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(testProps);
+      defined(registeredComponent, 'registered widget')(testProps);
 
       // Extract the adapter factory from createElement call
       const createElementCall = createElementMock.mock.calls[0];
@@ -203,7 +206,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(testProps);
+      defined(registeredComponent, 'registered widget')(testProps);
 
       const createElementCall = createElementMock.mock.calls[0];
       const adapterElementProps =
@@ -221,7 +224,7 @@ describe('CustomWidgetsService', () => {
       const registeredComponent = service.customWidgetsMap$.value.get(widgetType);
       expect(registeredComponent).toBeDefined();
 
-      registeredComponent!({ dataOptions: {}, filters: [] });
+      defined(registeredComponent, 'registered widget')({ dataOptions: {}, filters: [] });
 
       const createElementCall = createElementMock.mock.calls[0];
       const adapterElementProps =
@@ -244,7 +247,7 @@ describe('CustomWidgetsService', () => {
       const registeredComponent = service.customWidgetsMap$.value.get(widgetType);
       expect(registeredComponent).toBeDefined();
 
-      registeredComponent!({ dataOptions: {}, filters: [] });
+      defined(registeredComponent, 'registered widget')({ dataOptions: {}, filters: [] });
 
       const createElementCall = createElementMock.mock.calls[0];
       const adapterElementProps =
@@ -264,9 +267,9 @@ describe('CustomWidgetsService', () => {
       class CustomTypedWidget {
         customField!: string;
 
-        dataOptions: any;
+        dataOptions: CustomWidgetComponentProps['dataOptions'];
 
-        filters?: any;
+        filters?: CustomWidgetComponentProps['filters'];
       }
 
       const widgetType = 'typed-widget';
@@ -285,7 +288,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(props);
+      defined(registeredComponent, 'registered widget')(props);
 
       expect(createElementMock).toHaveBeenCalled();
     });
@@ -412,7 +415,7 @@ describe('CustomWidgetsService', () => {
     });
 
     it('should emit updates when new widgets are registered', () => {
-      const emissions: Map<string, CustomWidgetComponentPreact<any>>[] = [];
+      const emissions: CustomWidgetsService['customWidgetsMap$']['value'][] = [];
       service.customWidgetsMap$.subscribe((map) => emissions.push(map));
 
       const initialEmissions = emissions.length;
@@ -430,7 +433,7 @@ describe('CustomWidgetsService', () => {
 
       service.registerCustomWidget(widgetType, widgetComponent);
 
-      const emissions: Map<string, CustomWidgetComponentPreact<any>>[] = [];
+      const emissions: CustomWidgetsService['customWidgetsMap$']['value'][] = [];
       service.customWidgetsMap$.subscribe((map) => emissions.push(map));
 
       const initialEmissions = emissions.length;
@@ -469,7 +472,7 @@ describe('CustomWidgetsService', () => {
       ];
 
       widgets.forEach(({ type, component }) => {
-        service.registerCustomWidget(type, component as Type<CustomWidgetComponentProps>);
+        service.registerCustomWidget(type, component);
       });
 
       widgets.forEach(({ type }) => {
@@ -490,15 +493,12 @@ describe('CustomWidgetsService', () => {
 
         onCustomEvent?: () => void;
 
-        dataOptions: any;
+        dataOptions: CustomWidgetComponentProps['dataOptions'];
 
-        filters?: any;
+        filters?: CustomWidgetComponentProps['filters'];
       }
 
-      service.registerCustomWidget<ExtendedProps>(
-        'extended-widget',
-        ExtendedWidget as Type<ExtendedProps>,
-      );
+      service.registerCustomWidget<ExtendedProps>('extended-widget', ExtendedWidget);
 
       const registeredComponent = service.customWidgetsMap$.value.get('extended-widget');
       expect(registeredComponent).toBeDefined();
@@ -510,7 +510,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(props);
+      defined(registeredComponent, 'registered widget')(props);
 
       const createElementCall = createElementMock.mock.calls[0];
       const adapterElementProps =
@@ -567,7 +567,7 @@ describe('CustomWidgetsService', () => {
       const registeredComponent = service.customWidgetsMap$.value.get('minimal-widget');
       expect(registeredComponent).toBeDefined();
 
-      registeredComponent!({});
+      defined(registeredComponent, 'registered widget')({});
 
       expect(createElementMock).toHaveBeenCalled();
     });
@@ -603,7 +603,7 @@ describe('CustomWidgetsService', () => {
           };
         };
         array: string[];
-        callback: (data: any) => void;
+        callback: (data: unknown) => void;
       }
 
       class ComplexWidget {
@@ -611,17 +611,14 @@ describe('CustomWidgetsService', () => {
 
         array!: string[];
 
-        callback!: (data: any) => void;
+        callback!: (data: unknown) => void;
 
-        dataOptions: any;
+        dataOptions: CustomWidgetComponentProps['dataOptions'];
 
-        filters?: any;
+        filters?: CustomWidgetComponentProps['filters'];
       }
 
-      service.registerCustomWidget<ComplexProps>(
-        'complex-widget',
-        ComplexWidget as Type<ComplexProps>,
-      );
+      service.registerCustomWidget<ComplexProps>('complex-widget', ComplexWidget);
 
       const registeredComponent = service.customWidgetsMap$.value.get('complex-widget');
       const complexProps: ComplexProps = {
@@ -632,7 +629,7 @@ describe('CustomWidgetsService', () => {
         filters: [],
       };
 
-      registeredComponent!(complexProps);
+      defined(registeredComponent, 'registered widget')(complexProps);
 
       const createElementCall = createElementMock.mock.calls[0];
       const adapterElementProps =

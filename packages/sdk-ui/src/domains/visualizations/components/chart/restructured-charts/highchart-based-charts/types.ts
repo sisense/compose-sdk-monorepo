@@ -51,7 +51,7 @@ export type BuildContext<CT extends HighchartBasedChartTypes> = {
   extraConfig: {
     translate: TFunction;
     themeSettings: CompleteThemeSettingsInternal;
-    dateFormatter: (date: Date, format: string) => string;
+    dateFormatter: (date: Date, format: string, timeZone?: string) => string;
     accessibilityEnabled: boolean;
     defaultNumberFormattingEnabled: boolean;
   };

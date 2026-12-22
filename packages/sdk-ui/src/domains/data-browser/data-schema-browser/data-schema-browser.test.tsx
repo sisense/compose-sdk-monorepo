@@ -17,7 +17,7 @@ describe('DataSchemaBrowser component', () => {
 
     expect(container.firstChild).toBeTruthy();
     // [Search input, dimensions browser]
-    expect(container.firstChild!.childNodes.length).toBe(2);
+    expect(container.firstChild?.childNodes.length).toBe(2);
 
     // Check that some sample field titles are present in the document
     sampleEcommerceFields.slice(0, 3).forEach((field) => {

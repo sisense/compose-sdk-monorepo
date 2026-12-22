@@ -168,3 +168,26 @@ describe('when user types text starting with /', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('the input element', () => {
+  it('is focused on mount', () => {
+    setup(<ChatInput {...chatInputProps} />);
+
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
+  it('anchors the dropup and gives it its width', async () => {
+    const offsetWidth = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this instanceof HTMLTextAreaElement ? 321 : 0;
+      });
+    const { user } = setup(<ChatInput {...chatInputProps} />);
+
+    await user.type(screen.getByRole('textbox'), '/');
+
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.firstElementChild).toHaveStyle({ width: '321px' });
+    offsetWidth.mockRestore();
+  });
+});

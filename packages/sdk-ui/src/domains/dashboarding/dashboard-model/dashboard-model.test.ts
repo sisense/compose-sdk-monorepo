@@ -3,7 +3,7 @@ import { DataType } from '@sisense/sdk-data';
 import { dashboardModelTranslator } from '@/domains/dashboarding/dashboard-model';
 
 describe('DashboardModel', () => {
-  it('should create a new dashboard model with minimum of arguments', async () => {
+  it('should create a new dashboard model with minimum of arguments', () => {
     expect(
       dashboardModelTranslator.fromDashboardDto({
         oid: 'test',

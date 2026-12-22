@@ -1,6 +1,6 @@
 import isEqual from 'lodash-es/isEqual.js';
 
-import { JaqlPanel, JaqlRequest, MeasurePath, SortDetails } from '../../data-load/types.js';
+import { Jaql, JaqlPanel, JaqlRequest, MeasurePath, SortDetails } from '../../data-load/types.js';
 import { treeNode } from '../../tree-structure/utils/index.js';
 import {
   JaqlDataType,
@@ -12,6 +12,9 @@ import {
 import { PivotTreeNode } from '../types.js';
 import createPivotTreeNode from './createPivotTreeNode.js';
 import * as jaqlProcessor from './jaqlProcessor.js';
+
+/** The JAQL `type` of a calculated dimension. */
+const CALCULATED_DIMENSION_TYPE = 'calculated_dimension';
 
 export type DataTypes = {
   [key: string]: string;
@@ -681,8 +684,7 @@ function mapWidgetJaqlToComplexSortingSettings(
     possibleSortDetailsOfCurrentMeasure.field,
   ) as JaqlPanel; // TODO: fix `as`
 
-  // TODO: fix `as` type assertion
-  const datatype = metadataPanelOfCurrentMeasure.jaql.datatype as ListOfJaqlDataTypes;
+  const datatype = getSortingDatatype(metadataPanelOfCurrentMeasure.jaql);
 
   // currentSortDetailsOfCurrentMeasure is not possibleSortDetailsOfCurrentMeasure
   //   (measurePath can be different)
@@ -741,6 +743,21 @@ function mapWidgetJaqlToComplexSortingSettings(
   return listOfSettingsEntries;
 }
 
+/**
+ * The datatype the sorting settings use for a panel's column. A calculated dimension may carry no
+ * datatype of its own, and is then sorted as text.
+ *
+ * @param jaql - The panel's JAQL.
+ * @returns The datatype to sort the column by.
+ */
+function getSortingDatatype(jaql: Jaql): ListOfJaqlDataTypes {
+  if (jaql.type === CALCULATED_DIMENSION_TYPE) {
+    return (jaql.datatype || JaqlDataType.TEXT) as ListOfJaqlDataTypes;
+  }
+  // TODO: remove `as` type assertion
+  return jaql.datatype as ListOfJaqlDataTypes;
+}
+
 function mapWidgetJaqlToSimpleSortingSettings(
   metadataPanels: JaqlPanel[],
   possibleSortDetailsOfCurrentMeasure: SortDetails,
@@ -765,8 +782,7 @@ function mapWidgetJaqlToSimpleSortingSettings(
 
       return {
         title: metadataPanel.jaql.title,
-        // TODO: remove `as` type assertion
-        datatype: metadataPanel.jaql.datatype as ListOfJaqlDataTypes,
+        datatype: getSortingDatatype(metadataPanel.jaql),
         selected,
         direction,
       };

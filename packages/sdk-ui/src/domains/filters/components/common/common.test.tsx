@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 
 import { MockedSisenseContextProvider, setup } from '../../../../__test-helpers__';
 import type { DropdownProps } from './dropdown';
@@ -29,6 +29,19 @@ describe('common component tests', () => {
     expect(elts.length).toBe(2);
     const element2 = screen.getByText('test2');
     expect(element2).toBeInTheDocument();
+  });
+  it('should anchor the Dropdown menu to its button', async () => {
+    const { user } = setup(
+      <MockedSisenseContextProvider>
+        <Dropdown elements={[<div key={1}>test1</div>, <div key={2}>test2</div>]} selectedIdx={0} />
+      </MockedSisenseContextProvider>,
+    );
+    await user.click(screen.getByRole('button'));
+
+    // Popper.js positions, and marks with a placement, only a popper that has an anchor element.
+    await waitFor(() =>
+      expect(screen.getByRole('tooltip')).toHaveAttribute('data-popper-placement', 'bottom-start'),
+    );
   });
   it('should render RadioGroup options with correct selected option', () => {
     const props: RadioGroupProps = {

@@ -1,7 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { type TreemapChartProps as TreemapChartPropsPreact } from '@sisense/sdk-ui-preact';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  TreemapChart as TreemapChartPreact,
+  type TreemapChartProps as TreemapChartPropsPreact,
+} from '@sisense/sdk-ui-preact';
 
-import { type ChartType } from '../../sdk-ui-core-exports';
+import { injectTypedChartMount, rootId, styles, template } from '../../component-wrapper-helpers';
 import type {
   RegularChartEventProps,
   WithoutPreactChartEventProps,
@@ -48,23 +52,16 @@ export interface TreemapChartProps
 @Component({
   standalone: false,
   selector: 'csdk-treemap-chart',
-  template: `
-    <csdk-chart
-      [chartType]="chartType"
-      [dataSet]="dataSet"
-      [dataOptions]="dataOptions"
-      [filters]="filters"
-      [highlights]="highlights"
-      [styleOptions]="styleOptions"
-      [beforeRender]="beforeRender"
-      [dataReady]="dataReady"
-      (dataPointClick)="dataPointClick.emit($any($event))"
-      (dataPointContextMenu)="dataPointContextMenu.emit($any($event))"
-      (dataPointsSelect)="dataPointsSelect.emit($any($event))"
-    />
-  `,
+  template,
+  styles,
 })
-export class TreemapChartComponent {
+export class TreemapChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+  /**
+   * @internal
+   */
+  @ViewChild(rootId)
+  preactRef!: ElementRef<HTMLDivElement>;
+
   /**
    * {@inheritDoc @sisense/sdk-ui!TreemapChartProps.dataSet}
    *
@@ -145,6 +142,26 @@ export class TreemapChartComponent {
   @Output()
   dataPointsSelect = new EventEmitter<DataPointsEvent>();
 
-  /** @internal */
-  public chartType: ChartType = 'treemap';
+  private readonly chartMount = injectTypedChartMount(this, TreemapChartPreact);
+
+  /**
+   * @internal
+   */
+  ngAfterViewInit() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnChanges() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnDestroy() {
+    this.chartMount.destroy();
+  }
 }

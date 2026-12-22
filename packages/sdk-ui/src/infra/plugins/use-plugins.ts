@@ -5,6 +5,8 @@ import type { Plugin } from './types.js';
 
 /**
  * Hook that provides read-only access to registered plugins.
+ *
+ * @returns Functions that check whether a plugin with a given name is registered and get it.
  */
 export const usePlugins = () => {
   const context = useContext(PluginContext);

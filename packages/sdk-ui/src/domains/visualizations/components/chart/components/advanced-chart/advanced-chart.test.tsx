@@ -26,6 +26,26 @@ const contextProviderProps: SisenseContextProviderProps = {
   },
 };
 
+/**
+ * Reads the titles of a JAQL request's metadata items. Narrows rather than casts: a request whose
+ * `metadata` is not a list of JAQL items is a broken request, and the test should name it instead
+ * of throwing inside `.map`.
+ */
+const queriedTitlesOf = (body: unknown): string[] => {
+  const fieldOf = (value: unknown, key: string): unknown =>
+    typeof value === 'object' && value !== null && key in value
+      ? (value as Record<string, unknown>)[key]
+      : undefined;
+  const metadata = fieldOf(body, 'metadata');
+  if (!Array.isArray(metadata)) {
+    throw new Error(`the JAQL request has no metadata list (metadata is ${typeof metadata})`);
+  }
+  return metadata.map((item: unknown) => {
+    const title = fieldOf(fieldOf(item, 'jaql'), 'title');
+    return typeof title === 'string' ? title : '';
+  });
+};
+
 describe('Advanced Charts', () => {
   beforeEach(() => {
     server.resetHandlers();
@@ -221,24 +241,8 @@ describe('Advanced chart: a query failure that is not an analytics-function fail
     const requestedMeasures: string[][] = [];
     server.use(
       http.post('*/api/datasources/:dataSource/jaql', async ({ request }) => {
-        const body: unknown = await request.json();
-        // narrow rather than cast: a request whose `metadata` is not a list of JAQL items is a
-        // broken request, and the test should name it instead of throwing inside `.map`
-        const fieldOf = (value: unknown, key: string): unknown =>
-          typeof value === 'object' && value !== null && key in value
-            ? (value as Record<string, unknown>)[key]
-            : undefined;
-        const metadata = fieldOf(body, 'metadata');
-        if (!Array.isArray(metadata)) {
-          throw new Error(`the JAQL request has no metadata list: ${JSON.stringify(body)}`);
-        }
         const first = requestedMeasures.length === 0;
-        requestedMeasures.push(
-          metadata.map((item: unknown) => {
-            const title = fieldOf(fieldOf(item, 'jaql'), 'title');
-            return typeof title === 'string' ? title : '';
-          }),
-        );
+        requestedMeasures.push(queriedTitlesOf(await request.json()));
         return HttpResponse.json({
           error: true,
           details: first
@@ -398,6 +402,70 @@ describe('Advanced chart: a query failure that is not an analytics-function fail
     expect(requests).toBe(requestsAfterFailure + 1);
     // the failure of the previous data is not still listed against the render on screen
     expect(contextErrors.join('\n')).not.toContain('the first query failed');
+  }, 15000);
+
+  it('retries with the analytics measures again when the data changes after a retry succeeded', async () => {
+    // The first query fails validation of the trend measure and the retry without it draws; the
+    // failure stays listed. New data options then start over with the trend measure: the commit
+    // that receives them still renders the retry (whose chart queries the new options without the
+    // trend), and the next one re-keys the boundaries and queries with the trend again.
+    const queriedTitles: string[][] = [];
+    server.use(
+      http.post('*/api/datasources/:dataSource/jaql', async ({ request }) => {
+        const titles = queriedTitlesOf(await request.json());
+        queriedTitles.push(titles);
+        // one declared body type for both branches, as msw infers the response type from it
+        const body: Record<string, unknown> = titles.some((title) => title.includes('$trend'))
+          ? {
+              error: true,
+              details:
+                'BE#733473 More than 1 Function failed, aggregated failures: $trend_Cost is not supported',
+            }
+          : jaqlTrend;
+        return HttpResponse.json(body);
+      }),
+    );
+    const onError = vi.fn();
+    const chartOf = (category: typeof DM.Commerce.Date.Months) => (
+      <SisenseContextProvider {...contextProviderProps} showRuntimeErrors={false} onError={onError}>
+        {withErrorsContext(
+          <Chart
+            dataSet={DM.DataSource}
+            chartType={'line'}
+            dataOptions={{
+              category: [category],
+              value: [
+                {
+                  column: measureFactory.sum(DM.Commerce.Cost, 'Cost'),
+                  trend: { modelType: 'advancedSmoothing' },
+                },
+              ],
+              breakBy: [],
+            }}
+          />,
+        )}
+      </SisenseContextProvider>
+    );
+
+    const { rerender } = render(chartOf(DM.Commerce.Date.Months));
+    await waitFor(() => expect(queriedTitles).toHaveLength(2));
+    await waitFor(() => expect(contextErrors.join('\n')).toContain('$trend_Cost is not supported'));
+    expect(queriedTitles[0]).toContain('$measure1_$trend_Cost');
+    expect(queriedTitles[1]).not.toContain('$measure1_$trend_Cost');
+
+    rerender(chartOf(DM.Commerce.Date.Years));
+
+    await waitFor(() => expect(queriedTitles).toHaveLength(5));
+    // the retry still on screen queries the new options without the trend, then the re-keyed
+    // boundaries query them with it, and that failure is retried without it once more
+    expect(
+      queriedTitles.slice(2).map((titles) => titles.includes('$measure1_$trend_Cost')),
+    ).toEqual([false, true, false]);
+    expect(queriedTitles.slice(2).every((titles) => titles.includes('Years'))).toBe(true);
+    // the failure of the previous options was cleared before the new one was listed
+    await waitFor(() => expect(contextErrors).toHaveLength(1));
+    expect(queriedTitles).toHaveLength(5);
+    expect(onError).not.toHaveBeenCalled();
   }, 15000);
 
   it('keeps a failure of the fresh mount while dropping the one it inherited', async () => {

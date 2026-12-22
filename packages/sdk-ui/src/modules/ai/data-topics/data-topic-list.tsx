@@ -7,14 +7,19 @@ import type { Themable } from '@/infra/contexts/theme-provider/types';
 
 import DataTopicItem from './data-topic-item.js';
 
+/** A data topic the user can chat about. */
 export interface DataTopic {
+  /** Title of the topic; also the default label and the list key. */
   title: string;
   /** User-visible label; defaults to `title`. */
   label?: string;
+  /** Called when the topic is selected. */
   onClick?: () => void;
 }
 
+/** Props for {@link DataTopicList}. */
 export interface Props {
+  /** Data topics to list. */
   dataTopics: DataTopic[];
 }
 
@@ -43,6 +48,12 @@ const Subtitle = styled.div<Themable>`
   color: ${({ theme }) => theme.aiChat.primaryTextColor};
 `;
 
+/**
+ * Data topic selection screen: a title, the chatbot description and a card for each data topic.
+ *
+ * @param props - The data topics to list.
+ * @returns The data topic list element.
+ */
 export default function DataTopicList(props: Props) {
   const { dataTopics } = props;
 

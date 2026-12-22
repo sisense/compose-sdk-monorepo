@@ -78,13 +78,12 @@ type DraggableWidgetWrapperProps = {
 
 /**
  * Renders a draggable widget wrapper component that allows for drag and drop operations.
+ *
+ * @param props - {@link DraggableWidgetWrapperProps}.
+ * @returns The wrapper element, rendering `children` with the widget's drag activators.
  */
-export const DraggableWidgetWrapper = ({
-  id,
-  data,
-  children,
-  dragHandleOptions,
-}: DraggableWidgetWrapperProps) => {
+export const DraggableWidgetWrapper = (props: DraggableWidgetWrapperProps) => {
+  const { id, data, children, dragHandleOptions } = props;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform } = useDraggable({
     id: `DraggableWidgetWrapper/${id}`,
     data,

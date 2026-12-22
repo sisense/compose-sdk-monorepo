@@ -34,6 +34,10 @@ interface LegacyWidgetRegistry {
  * - Registers new or changed widgets (unregister first if component reference changed).
  * - Unregisters widgets that were removed from the map.
  * - Leaves a key whose component is unchanged untouched.
+ *
+ * @param registry - The registry to update.
+ * @param current - The custom widgets map to reconcile to.
+ * @param prev - The custom widgets map the registry was last reconciled to.
  */
 function reconcileLegacyWidgets(
   registry: LegacyWidgetRegistry,
@@ -64,6 +68,8 @@ function reconcileLegacyWidgets(
  * Bridges pre-initialized custom widget data from an external wrapper to child React components.
  * Syncs the widget registry with customWidgetsMap on updates and cleans up on unmount.
  *
+ * @param props - The external custom widgets context, an optional error to throw, and children.
+ * @returns The children, rendered unchanged.
  * @internal
  */
 export const CustomWidgetsProviderAdapter: React.FC<

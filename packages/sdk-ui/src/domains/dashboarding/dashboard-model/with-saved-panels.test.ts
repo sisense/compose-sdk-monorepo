@@ -13,7 +13,7 @@ import type {
   PanelItem,
 } from '@/domains/widgets/components/widget-by-id/types';
 
-import { panelItemIdentity, withSavedPanels } from './with-saved-panels.js';
+import { panelItemIdentity, panelsSnapshotOf, withSavedPanels } from './with-saved-panels.js';
 
 const item = (jaql: Record<string, unknown>, rest: Partial<PanelItem> = {}): PanelItem =>
   ({ jaql, ...rest } as PanelItem);
@@ -813,5 +813,34 @@ describe('withSavedPanels', () => {
       ]);
       expect(warn).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('panelsSnapshotOf', () => {
+  it('keeps the metadata keys but panels and ignore', () => {
+    const snapshot = panelsSnapshotOf({
+      type: 'pivot2',
+      metadata: {
+        panels: [{ name: 'filters', items: [] }],
+        ignore: { all: false, ids: [] },
+        drillHistory: [],
+        usedFormulasMapping: {},
+      },
+    });
+
+    expect(snapshot).toEqual({
+      panels: [],
+      type: 'pivot2',
+      metadata: { drillHistory: [], usedFormulasMapping: {} },
+    });
+  });
+
+  it('takes no metadata from a DTO with only panels and ignore', () => {
+    const snapshot = panelsSnapshotOf({
+      type: 'pivot2',
+      metadata: { panels: [], ignore: { all: false, ids: [] } },
+    });
+
+    expect(snapshot).not.toHaveProperty('metadata');
   });
 });

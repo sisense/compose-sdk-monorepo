@@ -121,7 +121,7 @@ export type SharedFormulaSuccessState = {
 };
 
 /**
- * Fetch a [shared formula](https://docs.sisense.com/main/SisenseLinux/shared-formulas.htm) from the a Fusion instance.
+ * Fetch a [shared formula](https://docs.sisense.com/main/SisenseLinux/shared-formulas.htm) from a Fusion instance.
  *
  * The formula can be identified either by `oid` or by name and data source pair.
  *
@@ -129,14 +129,14 @@ export type SharedFormulaSuccessState = {
  *
  * @example
  * An example of retrieving a shared formula by oid:
-    ```tsx
-    const { formula, isLoading, isError } = useGetSharedFormula({ oid: 'd61c337b-fabc-4e9e-b4cc-a30116857153' })
-    ```
+ * ```tsx
+ * const { formula, isLoading, isError } = useGetSharedFormula({ oid: 'd61c337b-fabc-4e9e-b4cc-a30116857153' })
+ * ```
  * @example
  * An example of retrieving a shared formula by name and data source:
-    ```tsx
-    const { formula, isLoading, isError } = useGetSharedFormula({ name: 'My Shared Formula', datasource: DM.DataSource })
-    ```
+ * ```tsx
+ * const { formula, isLoading, isError } = useGetSharedFormula({ name: 'My Shared Formula', dataSource: DM.DataSource })
+ * ```
  * @returns Formula load state that contains the status of the execution, the result formula, or the error if any.
  * @group Fusion Assets
  * @fusionEmbed
@@ -148,6 +148,8 @@ export const useGetSharedFormula = withTracking('useGetSharedFormula')(useGetSha
  * {@link useGetSharedFormula} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - {@link UseGetSharedFormulaParams}.
+ * @returns Formula load state that contains the status of the execution, the result formula, or the
+ *   error if any.
  * @internal
  */
 export function useGetSharedFormulaInternal(params: UseGetSharedFormulaParams) {

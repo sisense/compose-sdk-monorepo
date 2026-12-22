@@ -1,3 +1,5 @@
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   SAMPLE_ECOMMERCE_PIVOT_TABLE,
   SAMPLE_ECOMMERCE_PIVOT_TABLE_STYLED,
@@ -48,11 +50,13 @@ describe('translatePivotTableFromJSON', () => {
     expect(props.dataOptions).toBeDefined();
     const dataOptions = props.dataOptions as { rows?: unknown[]; values?: unknown[] };
     expect(dataOptions.rows).toHaveLength(1);
-    expect(dataOptions.rows![0]).toHaveProperty('column');
-    expect(dataOptions.rows![0]).toHaveProperty('sortType', 'sortDesc');
+    expect(defined(dataOptions.rows, 'dataOptions.rows')[0]).toHaveProperty('column');
+    expect(defined(dataOptions.rows, 'dataOptions.rows')[0]).toHaveProperty('sortType', 'sortDesc');
     expect(dataOptions.values).toHaveLength(1);
-    expect(dataOptions.values![0]).toHaveProperty('column');
-    expect(dataOptions.values![0]).toHaveProperty('numberFormatConfig');
+    expect(defined(dataOptions.values, 'dataOptions.values')[0]).toHaveProperty('column');
+    expect(defined(dataOptions.values, 'dataOptions.values')[0]).toHaveProperty(
+      'numberFormatConfig',
+    );
   });
 
   it('should return error when dataOptions is missing', () => {

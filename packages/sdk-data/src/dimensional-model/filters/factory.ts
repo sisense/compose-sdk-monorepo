@@ -15,7 +15,7 @@ import type {
   Measure,
   MembersFilterConfig,
 } from '../interfaces.js';
-import { MetadataTypes } from '../types.js';
+import { getMeasureAttribute } from '../measures/measures.js';
 import {
   CascadingFilter,
   CustomFilter,
@@ -321,6 +321,42 @@ export const like: (attribute: Attribute, value: string, config?: BaseFilterConf
   );
 
 /**
+ * Creates a custom numeric filter that filters for given attribute values.
+ *
+ * @example
+ * Filter for items where the cost is greater than 100 and less than 200
+ * from the Sample ECommerce data model.
+ * ```ts
+ * filterFactory.numeric(
+ *   DM.Commerce.Cost,
+ *   NumericOperators.From,
+ *   100,
+ *   NumericOperators.To,
+ *   200
+ * )
+ * ```
+ * @param attribute - Numeric attribute to filter.
+ * @param operatorA - First operator.
+ * @param valueA - First value.
+ * @param operatorB - Second operator.
+ * @param valueB - Second value.
+ * @param config - Optional configuration for the filter.
+ * @returns A custom numeric filter of the given attribute.
+ */
+export const numeric: (
+  attribute: Attribute,
+  operatorA?: string,
+  valueA?: number,
+  operatorB?: string,
+  valueB?: number,
+  config?: BaseFilterConfig,
+) => Filter = withComposeCodeForFilter(
+  (attribute, operatorA, valueA, operatorB, valueB, config) =>
+    new NumericFilter(attribute, operatorA, valueA, operatorB, valueB, config),
+  'numeric',
+);
+
+/**
  * Creates a filter to isolate attribute values that do not equal a specified string or number.
  *
  * When filtering against a string:
@@ -565,42 +601,6 @@ export const betweenNotEqual: (
 );
 
 /**
- * Creates a custom numeric filter that filters for given attribute values.
- *
- * @example
- * Filter for items where the cost is greater than 100 and less than 200
- * from the Sample ECommerce data model.
- * ```ts
- * filterFactory.numeric(
- *   DM.Commerce.Cost,
- *   NumericOperators.From,
- *   100,
- *   NumericOperators.To,
- *   200
- * )
- * ```
- * @param attribute - Numeric attribute to filter.
- * @param operatorA - First operator.
- * @param valueA - First value.
- * @param operatorB - Second operator.
- * @param valueB - Second value.
- * @param config - Optional configuration for the filter.
- * @returns A custom numeric filter of the given attribute.
- */
-export const numeric: (
-  attribute: Attribute,
-  operatorA?: string,
-  valueA?: number,
-  operatorB?: string,
-  valueB?: number,
-  config?: BaseFilterConfig,
-) => Filter = withComposeCodeForFilter(
-  (attribute, operatorA, valueA, operatorB, valueB, config) =>
-    new NumericFilter(attribute, operatorA, valueA, operatorB, valueB, config),
-  'numeric',
-);
-
-/**
  * Creates a filter to isolate attribute values that match any of the specified strings.
  *
  * Matching is case sensitive.
@@ -627,6 +627,45 @@ export const members: (
 );
 
 // DATE FILTERS
+
+/**
+ * Creates a filter that keeps rows between a start and an end at the given date level.
+ *
+ * @remarks
+ * Pass JavaScript `Date` values or ISO-format datetime strings for `from` and/or `to`. On
+ * **`Years`–`Days`** levels, the time part of each supplied value (from the first `T` onward) is
+ * stripped.
+ *
+ * @example
+ * Filter for items in the Sample ECommerce data model where the date is from the years 2009, 2010, or 2011.
+ * ```ts
+ * filterFactory.dateRange(DM.Commerce.Date.Years, '2009-06-15', '2011-03-20')
+ * // or
+ * filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01', '2011-12-31')
+ * ```
+ * With `Years`, both are equivalent: only the **years** in `from` and `to` drive the range; month and
+ * day inside those endpoints do not change which year buckets are included.
+ *
+ * One calendar day at day granularity: use the **same** `yyyy-MM-dd` for `from` and `to`.
+ * ```ts
+ * filterFactory.dateRange(DM.Commerce.Date.Days, '2012-05-05', '2012-05-05')
+ * ```
+ *
+ * @param level - Date {@link LevelAttribute} to filter on.
+ * @param from - Optional `Date` or ISO-format string.
+ * @param to - Optional `Date` or ISO-format string.
+ * @param config - Optional configuration for the filter.
+ * @returns A filter instance.
+ */
+export const dateRange: (
+  level: LevelAttribute,
+  from?: Date | string,
+  to?: Date | string,
+  config?: BaseFilterConfig,
+) => Filter = withComposeCodeForFilter(
+  (level, from, to, config) => new DateRangeFilter(level, from, to, config),
+  'dateRange',
+);
 
 /**
  * Creates a filter to isolate date values starting from and including the given date and level.
@@ -748,45 +787,6 @@ export const dateAfter: (
       DateOperators.To,
     ),
   'dateAfter',
-);
-
-/**
- * Creates a filter that keeps rows between a start and an end at the given date level.
- *
- * @remarks
- * Pass JavaScript `Date` values or ISO-format datetime strings for `from` and/or `to`. On
- * **`Years`–`Days`** levels, the time part of each supplied value (from the first `T` onward) is
- * stripped.
- *
- * @example
- * Filter for items in the Sample ECommerce data model where the date is from the years 2009, 2010, or 2011.
- * ```ts
- * filterFactory.dateRange(DM.Commerce.Date.Years, '2009-06-15', '2011-03-20')
- * // or
- * filterFactory.dateRange(DM.Commerce.Date.Years, '2009-01-01', '2011-12-31')
- * ```
- * With `Years`, both are equivalent: only the **years** in `from` and `to` drive the range; month and
- * day inside those endpoints do not change which year buckets are included.
- *
- * One calendar day at day granularity: use the **same** `yyyy-MM-dd` for `from` and `to`.
- * ```ts
- * filterFactory.dateRange(DM.Commerce.Date.Days, '2012-05-05', '2012-05-05')
- * ```
- *
- * @param level - Date {@link LevelAttribute} to filter on.
- * @param from - Optional `Date` or ISO-format string.
- * @param to - Optional `Date` or ISO-format string.
- * @param config - Optional configuration for the filter.
- * @returns A filter instance.
- */
-export const dateRange: (
-  level: LevelAttribute,
-  from?: Date | string,
-  to?: Date | string,
-  config?: BaseFilterConfig,
-) => Filter = withComposeCodeForFilter(
-  (level, from, to, config) => new DateRangeFilter(level, from, to, config),
-  'dateRange',
 );
 
 /**
@@ -962,72 +962,6 @@ export const today: (dimension: DateDimension, config?: BaseFilterConfig) => Fil
   );
 
 // MEASURE-RELATED FILTERS
-
-/** An attribute found in a measure tree, and whether it is only the last-resort bare one. */
-type AttributeMatch = { attribute: Attribute; isBareFallback: boolean };
-
-/**
- * Searches a measure tree for an attribute to filter on.
- * @param measure - Measure to search.
- * @returns The attribute and how it was found, or undefined when no operand carries one.
- */
-function findMeasureAttribute(
-  measure: BaseMeasure | CalculatedMeasure,
-): AttributeMatch | undefined {
-  if ('attribute' in measure) {
-    return { attribute: measure.attribute, isBareFallback: false };
-  }
-  // Fusion writes a date measure as a formula over a bare attribute, so there may be nothing to
-  // unwrap. Reported rather than returned, so a measure operand at any depth still wins.
-  let fallback: AttributeMatch | undefined;
-
-  for (const operand of Object.values(measure.context)) {
-    if (typeof operand !== 'object' || operand === null) {
-      continue;
-    }
-    if ('attribute' in operand) {
-      return { attribute: (operand as BaseMeasure).attribute, isBareFallback: false };
-    }
-    // by type, not by shape: a calculated ATTRIBUTE carries a context too, and descending into one
-    // would answer with an operand inside it instead of the attribute the caller actually named
-    if (
-      MetadataTypes.isCalculatedMeasure(operand) &&
-      typeof (operand as CalculatedMeasure).context === 'object'
-    ) {
-      const match = findMeasureAttribute(operand as CalculatedMeasure);
-
-      if (match && !match.isBareFallback) {
-        return match;
-      }
-      if (!fallback) {
-        fallback = match;
-      }
-      continue;
-    }
-    if (!fallback && MetadataTypes.isAttribute(operand)) {
-      fallback = { attribute: operand, isBareFallback: true };
-    }
-  }
-
-  return fallback;
-}
-
-/**
- * Gets the attribute from a measure, resolving through nested CalculatedMeasures.
- * @param measure - Measure to get the attribute from.
- * @returns The attribute of the first measure or filter operand in the tree, or, when there is
- * none, the first bare attribute in the tree.
- * @throws Error when no attribute can be found.
- */
-function getMeasureAttribute(measure: BaseMeasure | CalculatedMeasure): Attribute {
-  const match = findMeasureAttribute(measure);
-
-  if (!match) {
-    throw new Error('Cannot determine attribute from measure');
-  }
-
-  return match.attribute;
-}
 
 /**
  * Creates a filter on all measure values matching the provided criteria.
@@ -1632,13 +1566,13 @@ export const bottomRanking: (
  * ```
  * Result: 3 genders × 7 age ranges × 2 categories per combination = ~42 rows
  *
- * @param measure - Base measure to rank by.
+ * @param measure - Measure to rank by: a base measure or a calculated measure.
  * @param count - Number of items to return per group (applies to the last dimension).
  * @param config - Optional configuration for the filter.
  * @returns A filter instance.
  */
 export const measureTopRanking: (
-  measure: BaseMeasure,
+  measure: BaseMeasure | CalculatedMeasure,
   count: number,
   config?: BaseFilterConfig,
 ) => Filter = withComposeCodeForFilter(
@@ -1711,13 +1645,13 @@ export const measureTopRanking: (
  * ```
  * Result: 3 genders × 7 age ranges × 2 categories per combination = ~42 rows
  *
- * @param measure - Base measure to rank by.
+ * @param measure - Measure to rank by: a base measure or a calculated measure.
  * @param count - Number of items to return per group (applies to the last dimension).
  * @param config - Optional configuration for the filter.
  * @returns A filter instance.
  */
 export const measureBottomRanking: (
-  measure: BaseMeasure,
+  measure: BaseMeasure | CalculatedMeasure,
   count: number,
   config?: BaseFilterConfig,
 ) => Filter = withComposeCodeForFilter(
@@ -1871,8 +1805,11 @@ export namespace logic {
  * @returns A filter instance.
  * @internal
  */
-export const customFilter: (attribute: Attribute, jaql: any, config?: BaseFilterConfig) => Filter =
-  withComposeCodeForFilter(
-    (attribute, jaql, config) => new CustomFilter(attribute, jaql, config),
-    'customFilter',
-  );
+export const customFilter: (
+  attribute: Attribute,
+  jaql: unknown,
+  config?: BaseFilterConfig,
+) => Filter = withComposeCodeForFilter(
+  (attribute, jaql, config) => new CustomFilter(attribute, jaql, config),
+  'customFilter',
+);

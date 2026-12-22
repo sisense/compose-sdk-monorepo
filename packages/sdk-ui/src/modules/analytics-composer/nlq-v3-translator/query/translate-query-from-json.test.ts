@@ -8,6 +8,8 @@ import {
 } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   SAMPLE_ECOMMERCE_MEASURED_VALUE_REVENUE_BY_GENDER_QUERY,
   SAMPLE_ECOMMERCE_MULTI_LEVEL_DATE_FILTERS_QUERY,
@@ -82,7 +84,7 @@ describe('translateQueryFromJSON', () => {
 
     expect(result.success).toBe(true);
     expect(result).toHaveProperty('data');
-    const query = (result as { success: true; data: any }).data;
+    const query = getSuccessData(result);
     expect({
       ...query,
       ...(query.filters && { filters: withoutGuids(query.filters) }),
@@ -286,7 +288,7 @@ describe('translateQueryFromJSON', () => {
       expect(dimensions).toEqual([]);
       expect(queryFilters).toEqual([]);
 
-      const measure = measures![0];
+      const measure = defined(measures, 'measures')[0];
       expect(measure.name).toBe('Revenue (Female and Male)');
       expect(measure.composeCode).toContain('measureFactory.measuredValue');
       expect(measure.composeCode).toContain('filterFactory.members');
@@ -336,7 +338,7 @@ describe('translateQueryFromJSON', () => {
       const { measures, dimensions, filters: queryFilters } = query;
       expect(dimensions).toHaveLength(1);
       expect(measures).toHaveLength(1);
-      expect(measures![0]?.name).toBe('Total Revenue');
+      expect(defined(measures, 'measures')[0]?.name).toBe('Total Revenue');
       expect(queryFilters).toBeDefined();
       expect(isFilterRelations(queryFilters)).toBe(true);
       const filters = queryFilters as FilterRelations;
@@ -480,7 +482,7 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(false);
       expect(result).toHaveProperty('errors');
-      const errorResponse = result as { success: false; errors: any[] };
+      const errorResponse = result as NlqTranslationErrorResult;
       expect(errorResponse.errors).toHaveLength(1);
       expect(errorResponse.errors[0]).toMatchObject({
         path: 'filters[0]',
@@ -509,7 +511,7 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(false);
       expect(result).toHaveProperty('errors');
-      const errorResponse = result as { success: false; errors: any[] };
+      const errorResponse = result as NlqTranslationErrorResult;
       expect(errorResponse.errors).toHaveLength(1);
       expect(errorResponse.errors[0]).toMatchObject({
         path: 'measures[0]',
@@ -540,7 +542,7 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(false);
       expect(result).toHaveProperty('errors');
-      const errorResponse = result as { success: false; errors: any[] };
+      const errorResponse = result as NlqTranslationErrorResult;
       expect(errorResponse.errors).toHaveLength(1);
       expect(errorResponse.errors[0]).toMatchObject({
         path: 'dimensions[0]',
@@ -575,7 +577,7 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(false);
       expect(result).toHaveProperty('errors');
-      const errorResponse = result as { success: false; errors: any[] };
+      const errorResponse = result as NlqTranslationErrorResult;
       expect(errorResponse.errors).toHaveLength(1);
       expect(errorResponse.errors[0]).toMatchObject({
         path: 'filters[0]',
@@ -608,12 +610,13 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.dimensions).toHaveLength(2);
-      expect(query.dimensions[0].composeCode).toBe('DM.Category.Category');
-      expect(query.dimensions[0].getSort()).toBe(0); // Sort.None
-      expect(query.dimensions[1].composeCode).toBe('DM.Brand.Brand');
-      expect(query.dimensions[1].getSort()).toBe(1); // Sort.Ascending
+      const query = getSuccessData(result);
+      const dimensions = defined(query.dimensions, 'query.dimensions');
+      expect(dimensions).toHaveLength(2);
+      expect(dimensions[0].composeCode).toBe('DM.Category.Category');
+      expect(dimensions[0].getSort()).toBe(0); // Sort.None
+      expect(dimensions[1].composeCode).toBe('DM.Brand.Brand');
+      expect(dimensions[1].getSort()).toBe(1); // Sort.Ascending
     });
 
     it('should translate styled dimension columns without sortType', () => {
@@ -638,12 +641,13 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.dimensions).toHaveLength(2);
-      expect(query.dimensions[0].composeCode).toBe('DM.Category.Category');
-      expect(query.dimensions[0].getSort()).toBe(Sort.None);
-      expect(query.dimensions[1].composeCode).toBe('DM.Brand.Brand');
-      expect(query.dimensions[1].getSort()).toBe(Sort.None); // no sortType provided
+      const query = getSuccessData(result);
+      const dimensions = defined(query.dimensions, 'query.dimensions');
+      expect(dimensions).toHaveLength(2);
+      expect(dimensions[0].composeCode).toBe('DM.Category.Category');
+      expect(dimensions[0].getSort()).toBe(Sort.None);
+      expect(dimensions[1].composeCode).toBe('DM.Brand.Brand');
+      expect(dimensions[1].getSort()).toBe(Sort.None); // no sortType provided
     });
 
     it('should translate styled measure columns with sortType', () => {
@@ -675,16 +679,15 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[0].getSort()).toBe(Sort.None);
-      expect(query.measures[1].composeCode).toBe(
-        "measureFactory.sum(DM.Commerce.Cost, 'Total Cost')",
-      );
-      expect(query.measures[1].getSort()).toBe(Sort.Descending);
+      expect(measures[0].getSort()).toBe(Sort.None);
+      expect(measures[1].composeCode).toBe("measureFactory.sum(DM.Commerce.Cost, 'Total Cost')");
+      expect(measures[1].getSort()).toBe(Sort.Descending);
     });
 
     it('should translate styled measure columns without sortType', () => {
@@ -715,16 +718,15 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[0].getSort()).toBe(Sort.None);
-      expect(query.measures[1].composeCode).toBe(
-        "measureFactory.sum(DM.Commerce.Cost, 'Total Cost')",
-      );
-      expect(query.measures[1].getSort()).toBe(Sort.None); // no sortType provided
+      expect(measures[0].getSort()).toBe(Sort.None);
+      expect(measures[1].composeCode).toBe("measureFactory.sum(DM.Commerce.Cost, 'Total Cost')");
+      expect(measures[1].getSort()).toBe(Sort.None); // no sortType provided
     });
 
     it('should translate mixed styled and non-styled columns', () => {
@@ -756,22 +758,22 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.dimensions).toHaveLength(2);
-      expect(query.dimensions[0].composeCode).toBe('DM.Category.Category');
-      expect(query.dimensions[0].getSort()).toBe(Sort.None);
-      expect(query.dimensions[1].composeCode).toBe('DM.Brand.Brand');
-      expect(query.dimensions[1].getSort()).toBe(Sort.Ascending);
+      const query = getSuccessData(result);
+      const dimensions = defined(query.dimensions, 'query.dimensions');
+      const measures = defined(query.measures, 'query.measures');
+      expect(dimensions).toHaveLength(2);
+      expect(dimensions[0].composeCode).toBe('DM.Category.Category');
+      expect(dimensions[0].getSort()).toBe(Sort.None);
+      expect(dimensions[1].composeCode).toBe('DM.Brand.Brand');
+      expect(dimensions[1].getSort()).toBe(Sort.Ascending);
 
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[0].getSort()).toBe(Sort.None);
-      expect(query.measures[1].composeCode).toBe(
-        "measureFactory.sum(DM.Commerce.Cost, 'Total Cost')",
-      );
-      expect(query.measures[1].getSort()).toBe(Sort.Descending);
+      expect(measures[0].getSort()).toBe(Sort.None);
+      expect(measures[1].composeCode).toBe("measureFactory.sum(DM.Commerce.Cost, 'Total Cost')");
+      expect(measures[1].getSort()).toBe(Sort.Descending);
     });
   });
 
@@ -801,14 +803,15 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[0].name).toBe('Total Revenue');
-      expect(query.measures[1].composeCode).toContain('measureFactory.trend');
-      expect(query.measures[1].name).toBe('$trend_Total Revenue');
+      expect(measures[0].name).toBe('Total Revenue');
+      expect(measures[1].composeCode).toContain('measureFactory.trend');
+      expect(measures[1].name).toBe('$trend_Total Revenue');
     });
 
     it('should expand styled measure with forecast only to base + forecast measure', () => {
@@ -836,13 +839,12 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
-        "measureFactory.sum(DM.Commerce.Cost, 'Total Cost')",
-      );
-      expect(query.measures[1].composeCode).toContain('measureFactory.forecast');
-      expect(query.measures[1].name).toBe('$forecast_Total Cost');
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe("measureFactory.sum(DM.Commerce.Cost, 'Total Cost')");
+      expect(measures[1].composeCode).toContain('measureFactory.forecast');
+      expect(measures[1].name).toBe('$forecast_Total Cost');
     });
 
     it('should expand styled measure with both trend and forecast to three measures', () => {
@@ -871,15 +873,16 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(3);
-      expect(query.measures[0].composeCode).toBe(
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(3);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[1].composeCode).toContain('measureFactory.trend');
-      expect(query.measures[1].name).toBe('$trend_Total Revenue');
-      expect(query.measures[2].composeCode).toContain('measureFactory.forecast');
-      expect(query.measures[2].name).toBe('$forecast_Total Revenue');
+      expect(measures[1].composeCode).toContain('measureFactory.trend');
+      expect(measures[1].name).toBe('$trend_Total Revenue');
+      expect(measures[2].composeCode).toContain('measureFactory.forecast');
+      expect(measures[2].name).toBe('$forecast_Total Revenue');
     });
 
     it('should not expand when measure is already measureFactory.trend (single measure)', () => {
@@ -911,10 +914,11 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(1);
-      expect(query.measures[0].composeCode).toContain('measureFactory.trend');
-      expect(query.measures[0].name).toBe('Trend Revenue');
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(1);
+      expect(measures[0].composeCode).toContain('measureFactory.trend');
+      expect(measures[0].name).toBe('Trend Revenue');
     });
 
     it('should apply sortType to base and still add trend measure', () => {
@@ -943,14 +947,15 @@ describe('translateQueryFromJSON', () => {
 
       expect(result.success).toBe(true);
       expect(result).toHaveProperty('data');
-      const query = (result as { success: true; data: any }).data;
-      expect(query.measures).toHaveLength(2);
-      expect(query.measures[0].composeCode).toBe(
+      const query = getSuccessData(result);
+      const measures = defined(query.measures, 'query.measures');
+      expect(measures).toHaveLength(2);
+      expect(measures[0].composeCode).toBe(
         "measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue')",
       );
-      expect(query.measures[0].getSort()).toBe(Sort.Descending);
-      expect(query.measures[1].composeCode).toContain('measureFactory.trend');
-      expect(query.measures[1].name).toBe('$trend_Total Revenue');
+      expect(measures[0].getSort()).toBe(Sort.Descending);
+      expect(measures[1].composeCode).toContain('measureFactory.trend');
+      expect(measures[1].name).toBe('$trend_Total Revenue');
     });
   });
 
@@ -1131,8 +1136,8 @@ describe('translateQueryFromJSON', () => {
       const errorResponse = result as NlqTranslationErrorResult;
       const datetimeError = errorResponse.errors.find((error) => error.path === 'dimensions');
       expect(datetimeError).toBeDefined();
-      expect(datetimeError!.message).toContain('conflicts');
-      expect(datetimeError!.message).toContain('Commerce.Date');
+      expect(defined(datetimeError, 'datetimeError').message).toContain('conflicts');
+      expect(defined(datetimeError, 'datetimeError').message).toContain('Commerce.Date');
     });
 
     it('should allow highlight granularity mismatch with dimension breakdown', () => {

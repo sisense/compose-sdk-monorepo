@@ -154,6 +154,11 @@ type FilterWidgetDropdownProps = Pick<
    * and the spacing around it, so the control drops its own padding and width bounds.
    */
   inRow?: boolean;
+  /**
+   * The filter is switched off: the control is drawn as a disabled field, its value still
+   * readable, and is inert — it takes no focus, opens nothing and clears nothing.
+   */
+  disabled?: boolean;
 };
 
 /**
@@ -227,6 +232,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
     onValuesCountChange,
     rankBy,
     inRow = false,
+    disabled = false,
   } = props;
   const { t } = useTranslation();
   /* Days are read and written in the reader's own format, so the same mask the calendar
@@ -624,6 +630,9 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
         deactivatedMembers: filter.config.deactivatedMembers,
         backgroundFilter: filter.config.backgroundFilter,
         enableMultiSelection: isMultiselect,
+        // A rebuild nobody asked for keeps a switched-off filter off, and a locked one locked.
+        disabled: filter.config.disabled,
+        locked: filter.config.locked,
       }) as MembersFilter,
     );
   }, [
@@ -901,6 +910,8 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
         deactivatedMembers: filter.config.deactivatedMembers,
         backgroundFilter: filter.config.backgroundFilter,
         enableMultiSelection: isMultiselect,
+        disabled: filter.config.disabled,
+        locked: filter.config.locked,
       }) as MembersFilter,
     );
   }, [isMultiselect, prevIsMultiselect, activeMemberKeys, filter, updateFilter, isValueChips]);
@@ -931,6 +942,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
           deactivatedMembers: next.config.deactivatedMembers,
           backgroundFilter: next.config.backgroundFilter,
           enableMultiSelection: false,
+          locked: next.config.locked,
         }) as MembersFilter,
       );
     },
@@ -971,6 +983,8 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
         deactivatedMembers: deactivated,
         backgroundFilter: filter.config.backgroundFilter,
         enableMultiSelection: filter.config.enableMultiSelection,
+        disabled: filter.config.disabled,
+        locked: filter.config.locked,
       }) as MembersFilter,
     );
   }, [
@@ -1116,6 +1130,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
       deactivatedMembers: filter.config.deactivatedMembers,
       backgroundFilter: filter.config.backgroundFilter,
       enableMultiSelection: filter.config.enableMultiSelection,
+      locked: filter.config.locked,
       // Cast rationale: filterFactory.members returns the base Filter type but always
       // constructs a MembersFilter.
     }) as MembersFilter;
@@ -1204,6 +1219,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
         guid: filter.config.guid,
         backgroundFilter: filter.config.backgroundFilter,
         enableMultiSelection: filter.config.enableMultiSelection,
+        locked: filter.config.locked,
         // Cast rationale: filterFactory.members returns the base Filter type but always
         // constructs a MembersFilter.
       }) as MembersFilter;
@@ -1341,6 +1357,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
       radius={tokens.cornerRadius}
       controlStyle={controlStyleOptions}
       totalMembersCount={searchValue.length === 0 ? totalMembersCount : undefined}
+      disabled={disabled}
     />
   );
 
@@ -1559,6 +1576,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
             size={tokens.size}
             radius={tokens.cornerRadius}
             controlStyle={controlStyleOptions}
+            disabled={disabled}
           />
         )}
       </>,
@@ -1596,6 +1614,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
           size={tokens.size}
           radius={tokens.cornerRadius}
           controlStyle={controlStyleOptions}
+          disabled={disabled}
         />
       ),
     );
@@ -1649,6 +1668,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               size={tokens.size}
               radius={tokens.cornerRadius}
               controlStyle={controlStyleOptions}
+              disabled={disabled}
             />
           </div>
         ) : isRangeMode ? (
@@ -1668,6 +1688,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
                 size={tokens.size}
                 radius={tokens.cornerRadius}
                 controlStyle={controlStyleOptions}
+                disabled={disabled}
               />
             )}
           </div>
@@ -1692,6 +1713,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
                 size={tokens.size}
                 radius={tokens.cornerRadius}
                 controlStyle={controlStyleOptions}
+                disabled={disabled}
               />
             )}
           </div>
@@ -1707,6 +1729,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               size={tokens.size}
               radius={tokens.cornerRadius}
               controlStyle={controlStyleOptions}
+              disabled={disabled}
             />
           </div>
         ) : showsValueChips ? (
@@ -1721,14 +1744,15 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               size={tokens.size}
               radius={tokens.cornerRadius}
               controlStyle={controlStyleOptions}
+              disabled={disabled}
             />
           </div>
         ) : isTimeFrameMode ? (
           <div data-testid="filter-widget-time-frame">
             <TimeFrameFilter
               offered={timeFrameOffered}
-              // Every offered frame sits on a level another filter owns: nothing to pick.
-              disabled={timeFrameOffered.length === 0}
+              // Switched off, or every offered frame sits on a level another filter owns.
+              disabled={disabled || timeFrameOffered.length === 0}
               selectedKey={timeFrameSelectedKey}
               onPick={publishTimeFrameFilter}
               earliestData={dayStats?.min ? new Date(dayStats.min) : undefined}
@@ -1771,6 +1795,7 @@ export const FilterWidgetDropdown: FunctionComponent<FilterWidgetDropdownProps> 
               size={tokens.size}
               radius={tokens.cornerRadius}
               controlStyle={controlStyleOptions}
+              disabled={disabled}
             />
           </div>
         ) : (

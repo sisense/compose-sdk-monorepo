@@ -59,11 +59,15 @@ const propsOf = (dto: WidgetDto): FilterWidgetProps => {
 };
 
 describe('filter widget translation — several dimensions', () => {
-  it('reads a legacy one-dimension widget exactly as before: no dimensions, no title setting', () => {
+  it('reads a widget saved before several dimensions as a row of one, its title setting off', () => {
     const props = propsOf(makeDto([{ jaql: COUNTRY }], { filterType: 'condition' }));
 
-    expect(props.dimensions).toBeUndefined();
-    expect(props.showTitleInViewMode).toBeUndefined();
+    expect(props.dimensions).toEqual([
+      expect.objectContaining({ filterType: 'condition', isMultiselect: true }),
+    ]);
+    expect(props.dimensions?.[0].attribute.expression).toBe('[Country.Country]');
+    expect(props.showTitleInViewMode).toBe(false);
+    // The top-level props are still the first dimension's, for hosts that read only those.
     expect(props.filterType).toBe('condition');
     expect(props.attribute.expression).toBe('[Country.Country]');
   });
@@ -176,6 +180,23 @@ describe('filter widget translation — several dimensions', () => {
     ]);
   });
 
+  it('keeps an explicit empty dimension instead of the top-level attribute', () => {
+    const country = createAttribute({
+      name: 'Country',
+      expression: '[Country.Country]',
+      type: 'text-attribute',
+    });
+    const noDimension = createAttribute({ name: '', expression: '', type: 'text' });
+
+    const props = toWidgetProps(
+      fromFilterWidgetProps({ attribute: country, dimensions: [{ attribute: noDimension }] }),
+    );
+
+    expect(isFilterWidgetProps(props)).toBe(true);
+    expect((props as FilterWidgetProps).attribute.name).toBe('');
+    expect((props as FilterWidgetProps).attribute.expression).toBeFalsy();
+  });
+
   it('keeps a Rank dimension without a measure from reading the first one’s after a reload', () => {
     const country = createAttribute({
       name: 'Country',
@@ -230,22 +251,23 @@ describe('filter widget translation — several dimensions', () => {
       datasourceForDto,
     );
 
-    // Saved with the header it reads as — always shown — which is what marks it a row.
-    expect(dto.style).toMatchObject({ showTitle: true });
+    // Saved with the header it reads as — off — so a host that tells a legacy widget by an absent
+    // `showTitle` reads it as the row it is.
+    expect(dto.style).toMatchObject({ showTitle: false });
     const props = propsOf(dto);
     expect(props.dimensions).toHaveLength(1);
     expect(props.dimensions?.[0].filterType).toBe('chips');
-    expect(props.showTitleInViewMode).toBe(true);
+    expect(props.showTitleInViewMode).toBe(false);
   });
 
-  it('reads a one-dimension widget with item settings but no Show title as legacy, as Fusion does', () => {
+  it('reads a one-dimension widget with item settings but no Show title as a row of one', () => {
     const props = propsOf(makeDto([{ jaql: COUNTRY, filterWidget: { filterType: 'chips' } }]));
 
-    expect(props.dimensions).toBeUndefined();
+    expect(props.dimensions).toEqual([expect.objectContaining({ filterType: 'chips' })]);
     expect(props.filterType).toBe('chips');
   });
 
-  it('writes a legacy widget back without item settings', () => {
+  it('writes a widget saved before several dimensions back in that form, untouched', () => {
     const dto = toWidgetDto(fromWidgetDto(makeDto([{ jaql: COUNTRY }])), datasourceForDto);
     const panel = dto.metadata.panels.find((p) => p.name === 'dimension');
 

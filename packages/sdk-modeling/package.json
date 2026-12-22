@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.42.0",
+  "version": "2.43.0",
   "author": "Sisense",
   "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
@@ -30,7 +30,6 @@
     "build:prod": "tsc --project tsconfig.prod.json && tsc --project tsconfig.prod.cjs.json && cp package.cjs.json ./dist/cjs/package.json",
     "clean": "rm -rf dist coverage tsconfig.build.tsbuildinfo tsconfig.prod.tsbuildinfo",
     "lint": "run -T eslint .",
-    "lint:prune": "run -T eslint . --prune-suppressions",
     "lint:fix": "run lint --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

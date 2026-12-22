@@ -114,6 +114,7 @@ import { SharedFormulaManage } from './shared-formula-manage';
 import { DELETE_FAILED, DeleteDialog } from './shared-formula-popovers';
 import { NAME_MAX, SharedFormulaStep, type SharedFormulaStepDraft } from './shared-formula-step';
 import { SharedFormulaTooltip } from './shared-formula-tooltip';
+import { ViewRoot } from './step-styles';
 import { type FlowStep, type TitleCrumb, TitlePath } from './title-path';
 
 type ChipTarget = { name: string; element: HTMLElement; from: number };
@@ -468,7 +469,7 @@ function columnsByName(
     [
       ...hostColumns,
       ...Object.values(draft.aliasColumns),
-      ...contextColumns(draft.externalContext),
+      ...contextColumns(draft.externalContext, hostColumns),
     ].map((column) => [column.name, column] as const),
   );
 }
@@ -495,13 +496,17 @@ function measureDefaults(
  * The columns behind a loaded formula's tokens, read off its context entries.
  *
  * @param context - The formula's context, keyed by bare token name.
+ * @param hostColumns - The host's columns, which name each source column as the list shows it.
  * @returns One column per entry.
  */
-function contextColumns(context: Record<string, ContextEntry>): FormulaColumn[] {
+function contextColumns(
+  context: Record<string, ContextEntry>,
+  hostColumns: readonly FormulaColumn[],
+): FormulaColumn[] {
   return Object.entries(context).map(([name, element]) => {
     // A loaded formula arrives as `[Total Cost]` plus its context entry. Read the source column
     // and the aggregation back off that entry, so the token behaves like one inserted here.
-    const source = describeElement(element);
+    const source = describeElement(element, hostColumns);
     return {
       name,
       type: columnTypeFromElement(source.sourceElement ?? element),
@@ -648,6 +653,8 @@ interface TitleButtonProps {
   onClick?: () => void;
   /** For `styled(TitleButton)`. */
   className?: string;
+  /** The `data-testid` host e2e suites find the button by. */
+  testId?: string;
   /** The icon. */
   children: ReactNode;
 }
@@ -659,7 +666,7 @@ interface TitleButtonProps {
  * @returns The button.
  */
 function TitleButton(props: TitleButtonProps) {
-  const { label, onClick, className, children } = props;
+  const { label, onClick, className, testId, children } = props;
   return (
     <TitleIconButton
       type="button"
@@ -667,6 +674,7 @@ function TitleButton(props: TitleButtonProps) {
       title={label}
       aria-label={label}
       className={className}
+      data-testid={testId}
     >
       {children}
     </TitleIconButton>
@@ -767,7 +775,11 @@ function DialogTitleBar(props: DialogTitleBarProps) {
   return (
     <TitleBar>
       {back && (
-        <BackButton label={back.label} onClick={back.onClick}>
+        <BackButton
+          label={back.label}
+          onClick={back.onClick}
+          testId="csdk-formula-editor-header-back-button"
+        >
           <ChevronLeftIcon size={16} color={T.iconPrimary} />
         </BackButton>
       )}
@@ -997,14 +1009,16 @@ function FormulaLevel(props: FormulaLevelProps) {
     onChangeRef.current = onChange;
   });
 
-  const externalColumns = useMemo(() => contextColumns(externalContext), [externalContext]);
-
   /**
    * The host's columns with `merged` filled in from the element. Everything that reads a column
    * goes through this — the browser list AND the card on a token — so the same column cannot offer
    * one menu in the list and another in the formula.
    */
   const hostColumns = useMemo(() => columns.map(withMergedFlag), [columns]);
+  const externalColumns = useMemo(
+    () => contextColumns(externalContext, hostColumns),
+    [externalContext, hostColumns],
+  );
   const effectiveColumns = useMemo(
     () => [...hostColumns, ...Object.values(aliasColumns), ...externalColumns],
     [hostColumns, aliasColumns, externalColumns],
@@ -1046,7 +1060,7 @@ function FormulaLevel(props: FormulaLevelProps) {
     [managedFormula, columns],
   );
   const managedColumns = useMemo(
-    () => [...hostColumns, ...contextColumns(managedDraft?.externalContext ?? {})],
+    () => [...hostColumns, ...contextColumns(managedDraft?.externalContext ?? {}, hostColumns)],
     [hostColumns, managedDraft],
   );
   const managedFiltered = useMemo(
@@ -2540,19 +2554,108 @@ function FormulaLevel(props: FormulaLevelProps) {
 
       {/* Hidden rather than unmounted while something stands in for it, so Back finds the formula,
           its undo history and the rail exactly as they were. */}
-      <Body $hidden={!bodyShown}>
-        {leftColumn}
-        <CatalogSidePanel
-          data={catalogData}
-          dimmed={decide}
-          compact={size === 'small'}
-          shared={sharedFormulasOn}
-          tab={railTab}
-          onTabChange={setRailTab}
-          onWidth={rememberRailWidth}
-        />
-      </Body>
+      <ViewRoot
+        $hidden={!bodyShown}
+        data-testid={
+          editSession
+            ? 'csdk-formula-editor-edit-view'
+            : createEntry
+            ? 'csdk-formula-editor-create-view'
+            : 'csdk-formula-editor-editor-view'
+        }
+      >
+        <Body $hidden={!bodyShown}>
+          {leftColumn}
+          <CatalogSidePanel
+            data={catalogData}
+            dimmed={decide}
+            compact={size === 'small'}
+            shared={sharedFormulasOn}
+            tab={railTab}
+            onTabChange={setRailTab}
+            onWidth={rememberRailWidth}
+          />
+        </Body>
 
+        {bodyShown && editSession && sharedError && <SaveError message={sharedError} />}
+        <Footer $hidden={!bodyShown}>
+          {editSession && (
+            <>
+              <ReachNote text={reach} />
+              <SecondaryButton
+                type="button"
+                onClick={leaveFlow}
+                data-testid="csdk-formula-editor-cancel-button"
+              >
+                {t(CANCEL)}
+              </SecondaryButton>
+              <PrimaryButton
+                type="button"
+                disabled={!canSubmit || decide || sharedBusy}
+                onClick={editSession.wizard ? openDetails : saveEditedFormula}
+                data-testid={
+                  editSession.wizard
+                    ? 'csdk-formula-editor-next-button'
+                    : 'csdk-formula-editor-save-button'
+                }
+              >
+                {t(
+                  editSession.wizard
+                    ? NEXT
+                    : sharedBusy
+                    ? 'formulaEditor.common.saving'
+                    : 'formulaEditor.common.save',
+                )}
+              </PrimaryButton>
+            </>
+          )}
+          {!editSession && createEntry && (
+            <>
+              <Spacer />
+              <SecondaryButton
+                type="button"
+                onClick={onBack}
+                data-testid="csdk-formula-editor-back-button"
+              >
+                {t(BACK)}
+              </SecondaryButton>
+              <PrimaryButton
+                type="button"
+                disabled={!canSubmit || decide}
+                onClick={openSaveShared}
+                data-testid="csdk-formula-editor-next-button"
+              >
+                {t(NEXT)}
+              </PrimaryButton>
+            </>
+          )}
+          {!editSession && !createEntry && (
+            <>
+              <Spacer />
+              {onSaveSharedFormula && (
+                <LinkButton
+                  type="button"
+                  $enabled={canSubmit}
+                  disabled={!canSubmit || decide}
+                  onClick={openSaveShared}
+                  data-testid="csdk-formula-editor-save-shared-button"
+                >
+                  <SaveIcon size={16} color={T.iconPrimary} />
+                  {t(SAVE_STEP)}
+                </LinkButton>
+              )}
+              <PrimaryButton
+                type="button"
+                disabled={!canSubmit || decide}
+                onClick={handleSubmit}
+                data-testid="csdk-formula-editor-apply-button"
+              >
+                {t('formulaEditor.common.apply')}
+              </PrimaryButton>
+            </>
+          )}
+        </Footer>
+      </ViewRoot>
       {saveStep && (
         <SharedFormulaStep
           expression={expression}
@@ -2646,66 +2749,12 @@ function FormulaLevel(props: FormulaLevelProps) {
           error={sharedError}
           reach={reach}
           backLabel={t(editSession?.wizard ? BACK : CANCEL)}
+          backAction={editSession?.wizard ? 'back' : 'cancel'}
           compact={size === 'small'}
           onSubmit={editSession?.wizard ? saveEdit : saveDetails}
           onBack={editSession?.wizard ? closeDetails : leaveFlow}
         />
       )}
-
-      {bodyShown && editSession && sharedError && <SaveError message={sharedError} />}
-      <Footer $hidden={!bodyShown}>
-        {editSession && (
-          <>
-            <ReachNote text={reach} />
-            <SecondaryButton type="button" onClick={leaveFlow}>
-              {t(CANCEL)}
-            </SecondaryButton>
-            <PrimaryButton
-              type="button"
-              disabled={!canSubmit || decide || sharedBusy}
-              onClick={editSession.wizard ? openDetails : saveEditedFormula}
-            >
-              {t(
-                editSession.wizard
-                  ? NEXT
-                  : sharedBusy
-                  ? 'formulaEditor.common.saving'
-                  : 'formulaEditor.common.save',
-              )}
-            </PrimaryButton>
-          </>
-        )}
-        {!editSession && createEntry && (
-          <>
-            <Spacer />
-            <SecondaryButton type="button" onClick={onBack}>
-              {t(BACK)}
-            </SecondaryButton>
-            <PrimaryButton type="button" disabled={!canSubmit || decide} onClick={openSaveShared}>
-              {t(NEXT)}
-            </PrimaryButton>
-          </>
-        )}
-        {!editSession && !createEntry && (
-          <>
-            <Spacer />
-            {onSaveSharedFormula && (
-              <LinkButton
-                type="button"
-                $enabled={canSubmit}
-                disabled={!canSubmit || decide}
-                onClick={openSaveShared}
-              >
-                <SaveIcon size={16} color={T.iconPrimary} />
-                {t(SAVE_STEP)}
-              </LinkButton>
-            )}
-            <PrimaryButton type="button" disabled={!canSubmit || decide} onClick={handleSubmit}>
-              {t('formulaEditor.common.apply')}
-            </PrimaryButton>
-          </>
-        )}
-      </Footer>
     </>
   );
 
@@ -2860,6 +2909,7 @@ function FormulaEditorDialog(props: FormulaEditorProps & DialogSizing & DialogEn
             role="dialog"
             aria-modal="true"
             aria-label={title}
+            data-testid="csdk-formula-editor-root"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <FormulaLevel {...props} keysRef={overlayRef} onTitle={setTitle} />
@@ -2916,6 +2966,7 @@ function FormulaEditorLoadingDialog(
       role="dialog"
       aria-modal="true"
       aria-label={heading}
+      data-testid="csdk-formula-editor-loading-view"
     >
       <DialogTitleBar
         title={heading}
@@ -2934,17 +2985,31 @@ function FormulaEditorLoadingDialog(
         <Footer>
           <Spacer />
           {create ? (
-            <SecondaryButton type="button" onClick={onBack}>
+            <SecondaryButton
+              type="button"
+              onClick={onBack}
+              data-testid="csdk-formula-editor-back-button"
+            >
               {t(BACK)}
             </SecondaryButton>
           ) : (
             onCancel && (
-              <SecondaryButton type="button" onClick={onCancel}>
+              <SecondaryButton
+                type="button"
+                onClick={onCancel}
+                data-testid="csdk-formula-editor-cancel-button"
+              >
                 {t(CANCEL)}
               </SecondaryButton>
             )
           )}
-          <PrimaryButton type="button" disabled>
+          <PrimaryButton
+            type="button"
+            disabled
+            data-testid={
+              create ? 'csdk-formula-editor-next-button' : 'csdk-formula-editor-ok-button'
+            }
+          >
             {t(create ? NEXT : 'formulaEditor.common.ok')}
           </PrimaryButton>
         </Footer>

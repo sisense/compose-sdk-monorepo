@@ -17,13 +17,13 @@ import NlqMessageGroup from './nlq-message-group.js';
 
 vi.mock(
   'highcharts-react-official',
-  async (importOriginal): Promise<typeof import('highcharts-react-official')> => {
-    const { HighchartsReact } = await importOriginal<typeof import('highcharts-react-official')>();
+  async (): Promise<typeof import('highcharts-react-official')> => {
     const { forwardRef }: typeof import('react') = await import('react');
 
-    const mockHighchartsReact: typeof HighchartsReact = forwardRef((props, _ref) => (
-      <div data-testid="highcharts-react">{JSON.stringify(props.options)}</div>
-    ));
+    const mockHighchartsReact: typeof import('highcharts-react-official')['HighchartsReact'] =
+      forwardRef((props, _ref) => (
+        <div data-testid="highcharts-react">{JSON.stringify(props.options)}</div>
+      ));
 
     return {
       default: mockHighchartsReact,

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { InlineTextEditor } from './inline-text-editor.js';
@@ -272,5 +273,53 @@ describe('InlineTextEditor', () => {
     );
     const input = screen.getByRole('textbox');
     expect(input).toHaveValue('Initial Value');
+  });
+
+  it('resyncs the draft when the value changes while editing', async () => {
+    const user = userEvent.setup();
+    const props = { onCommit: vi.fn(), onEditingChange: vi.fn() };
+    const { rerender } = render(<InlineTextEditor value="Old" isEditing={true} {...props} />);
+    const input = screen.getByRole('textbox');
+    await user.clear(input);
+    await user.type(input, 'Typed');
+    expect(input).toHaveValue('Typed');
+
+    // Same value: the typed draft is kept.
+    rerender(<InlineTextEditor value="Old" isEditing={true} {...props} />);
+    expect(screen.getByRole('textbox')).toHaveValue('Typed');
+
+    // New value: the draft follows it.
+    rerender(<InlineTextEditor value="New" isEditing={true} {...props} />);
+    expect(screen.getByRole('textbox')).toHaveValue('New');
+  });
+
+  it('drops an abandoned draft when edit mode is entered again', async () => {
+    const user = userEvent.setup();
+    const props = { onCommit: vi.fn(), onEditingChange: vi.fn() };
+    const { rerender } = render(<InlineTextEditor value="Title" isEditing={true} {...props} />);
+    await user.clear(screen.getByRole('textbox'));
+    await user.type(screen.getByRole('textbox'), 'Abandoned');
+
+    rerender(<InlineTextEditor value="Title" isEditing={false} {...props} />);
+    rerender(<InlineTextEditor value="Changed meanwhile" isEditing={false} {...props} />);
+    rerender(<InlineTextEditor value="Changed meanwhile" isEditing={true} {...props} />);
+
+    expect(screen.getByRole('textbox')).toHaveValue('Changed meanwhile');
+  });
+
+  it('commits the resynced draft rather than the stale one', async () => {
+    const user = userEvent.setup();
+    const onCommit = vi.fn();
+    const props = { onCommit, onEditingChange: vi.fn() };
+    const { rerender } = render(<InlineTextEditor value="Old" isEditing={true} {...props} />);
+    await user.clear(screen.getByRole('textbox'));
+    await user.type(screen.getByRole('textbox'), 'Typed');
+    rerender(<InlineTextEditor value="New" isEditing={true} {...props} />);
+
+    await user.clear(screen.getByRole('textbox'));
+    await user.type(screen.getByRole('textbox'), 'New!');
+    await user.keyboard('{Enter}');
+
+    expect(onCommit).toHaveBeenCalledWith('New!');
   });
 });

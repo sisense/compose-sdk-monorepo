@@ -26,6 +26,25 @@ import type {
 type SoftWidgetPropsPreact = SoftUnion<WidgetPropsPreact>;
 
 /**
+ * A preact data point handler that accepts the point and native event of any of the given Angular
+ * events. The preact widget props type their handlers as a union of per-widget handlers, which
+ * cannot be called directly with the point of an Angular event union.
+ */
+type PreactDataPointHandler<Event extends { point: unknown; nativeEvent: MouseEvent }> = (
+  point: Event['point'],
+  nativeEvent: Event['nativeEvent'],
+) => void;
+
+/**
+ * A preact data points handler that accepts the points and native event of any of the given
+ * Angular events. See {@link PreactDataPointHandler}.
+ */
+type PreactDataPointsHandler<Event extends { points: unknown; nativeEvent: MouseEvent }> = (
+  points: Event['points'],
+  nativeEvent: Event['nativeEvent'],
+) => void;
+
+/**
  * Converts Angular widget props into preact widget props.
  *
  * Renames the `beforeRender`, `dataReady` and `beforeMenuOpen` callbacks to their `on*`
@@ -99,15 +118,21 @@ export function toWidgetProps(preactProps: WidgetPropsPreact): WidgetProps {
     beforeMenuOpen: onBeforeMenuOpen,
     dataPointClick: onDataPointClick
       ? ({ point, nativeEvent }: ChartDataPointClickEvent) =>
-          onDataPointClick(point as any, nativeEvent as any)
+          (onDataPointClick as PreactDataPointHandler<ChartDataPointClickEvent>)(point, nativeEvent)
       : undefined,
     dataPointContextMenu: onDataPointContextMenu
       ? ({ point, nativeEvent }: ChartDataPointContextMenuEvent) =>
-          onDataPointContextMenu(point as any, nativeEvent as any)
+          (onDataPointContextMenu as PreactDataPointHandler<ChartDataPointContextMenuEvent>)(
+            point,
+            nativeEvent,
+          )
       : undefined,
     dataPointsSelect: onDataPointsSelected
       ? ({ points, nativeEvent }: ChartDataPointsEvent) =>
-          onDataPointsSelected(points as any, nativeEvent)
+          (onDataPointsSelected as PreactDataPointsHandler<ChartDataPointsEvent>)(
+            points,
+            nativeEvent,
+          )
       : undefined,
   } as WidgetProps;
 }

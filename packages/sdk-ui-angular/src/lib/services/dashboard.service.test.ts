@@ -16,7 +16,7 @@ import type { SisenseContextService } from './sisense-context.service';
 import type { ThemeService } from './theme.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact/internal', () => ({

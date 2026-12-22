@@ -15,7 +15,7 @@ import type { LineType, StackType } from './translations/translations-to-highcha
  *
  * Subtype of LineChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `line/spline` - curved line from point to point.
  * - `line/basic` - straight line from point to point.
@@ -30,7 +30,7 @@ export type LineSubtype = 'line/spline' | 'line/basic' | 'line/step';
  *
  * Subtype of AreaChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `area/basic` - straight lines showing areas that overlap so that smaller areas appear on top of larger areas and cover them.
  * - `area/stacked` - straight lines showing areas that are stacked on top of each other and do not overlap.
@@ -54,7 +54,7 @@ export type AreaSubtype =
  *
  * Subtype of AreaRangeChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `arearange/spline` - curved line from point to point.
  * - `arearange/basic` - straight line from point to point.
@@ -68,7 +68,8 @@ export type AreaRangeSubtype = 'arearange/spline' | 'arearange/basic';
  *
  * Subtype of BarChart.
  *
- *  **Values**
+ * The possible values are:
+ *
  * - `bar/classic` - y axis values displayed vertically.
  * - `bar/stacked` - y axis values are stacked next to each other and do not overlap.
  * - `bar/stacked100` - y axis values are stacked next to each other but do not overlap and combined and stretched to represent 100%.
@@ -91,7 +92,7 @@ export type StackableSubtype =
  *
  * Subtype of PieChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `pie/classic` - a circle divided into a series of segments where each segment represents a particular category.
  * - `pie/donut` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a donut.
@@ -106,7 +107,7 @@ export type PieSubtype = 'pie/classic' | 'pie/donut' | 'pie/ring';
  *
  * Subtype of PolarChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `polar/column` - a chart where data points are displayed using the angle and distance from the center point.
  * - `polar/area` - a chart in which the data points are connected by a line with the area below the line filled.
@@ -120,7 +121,7 @@ export type PolarSubtype = 'polar/column' | 'polar/area' | 'polar/line';
  *
  * Subtype of IndicatorChart.
  *
- * **Values**
+ * The possible values are:
  *
  * - `indicator/numeric` - a numeric value representing a value.
  * - `indicator/gauge` - a gauge representing a value  between the min and the max.
@@ -131,7 +132,7 @@ export type IndicatorSubtype = 'indicator/numeric' | 'indicator/gauge';
  *
  * Subtype of {@link @sisense/sdk-ui!TreemapChart | `TreemapChart`}.
  *
- * **Values**
+ * The possible values are:
  *
  * - `treemap` - default treemap.
  */

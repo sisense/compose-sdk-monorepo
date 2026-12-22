@@ -1,5 +1,5 @@
 /* eslint-disable vitest/expect-expect */
-import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
+import type { FilterJaql, IncludeMembersFilterJaql, JaqlDataSourceForDto } from '@sisense/sdk-data';
 
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
@@ -80,10 +80,10 @@ describe('widgetComposer', () => {
       const filtersPanels = resWidgetDto.metadata.panels.filter(({ name }) => name === 'filters');
       expect(filtersPanels.length).toBe(1);
 
-      expect((filtersPanels[0].items[0].jaql as any).filter.members).toBeDefined();
-      expect((filtersPanels[0].items[0].jaql as any).filter.members).toEqual(
-        expect.arrayContaining(['Cambodia', 'United States']),
-      );
+      const membersFilter = (filtersPanels[0].items[0].jaql as FilterJaql)
+        .filter as IncludeMembersFilterJaql;
+      expect(membersFilter.members).toBeDefined();
+      expect(membersFilter.members).toEqual(expect.arrayContaining(['Cambodia', 'United States']));
       expect(resWidgetDto.type).toBe('chart/bar');
     });
   });

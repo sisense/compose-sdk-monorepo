@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useSisenseContext } from '../../../../../../../infra/contexts/sisense-context/sisense-context.js';
 import type { ScattermapLocationLevel } from '../../../../../core/chart-data-options/types.js';
@@ -49,60 +49,67 @@ export const useLocations = (
     ScattermapChartLocation[]
   >([]);
   const currentLocations = useRef(locations);
+  const hasCoordinates = !!locations && locations.some((location) => !!location.coordinates);
 
-  const getLocations = useCallback(async () => {
-    if (!app || !locations) return;
+  // New locations that already have coordinates are taken as they are, adjusting state while
+  // rendering; others are geocoded by the effect below.
+  const [seenLocations, setSeenLocations] = useState<ScattermapChartLocation[] | null>(null);
+  if (seenLocations !== locations) {
+    setSeenLocations(locations);
+    if (hasCoordinates) {
+      setLocationsWithCoordinates(locations);
+    }
+  }
+
+  useEffect(() => {
+    if (!locations) return;
+    currentLocations.current = locations;
+    if (hasCoordinates || !app) return;
 
     const encodedWordsMap = {};
     const geoLevel = getLocationGeoLevel(locationLevel);
-    const locationsResponse = await app.httpClient.post<Location[]>('api/v1/geo/locations', {
-      locations: locations.map((location) => ({
-        name: encodeNotSupportedLocationName(location.name, encodedWordsMap),
-      })),
-      ...(geoLevel && { geoLevel }),
-    });
+    app.httpClient
+      .post<Location[]>('api/v1/geo/locations', {
+        locations: locations.map((location) => ({
+          name: encodeNotSupportedLocationName(location.name, encodedWordsMap),
+        })),
+        ...(geoLevel && { geoLevel }),
+      })
+      .then((locationsResponse) => {
+        const shouldSkipOutdatedResponse = currentLocations.current !== locations;
+        if (!locationsResponse || shouldSkipOutdatedResponse) {
+          return;
+        }
 
-    const shouldSkipOutdatedResponse = currentLocations.current !== locations;
-    if (!locationsResponse || shouldSkipOutdatedResponse) {
-      return;
-    }
+        const responseMap = locationsResponse.reduce<Record<string, Location>>((acc, location) => {
+          const decodedLocation = {
+            ...location,
+            name: decodeNotSupportedLocationName(location.name, encodedWordsMap),
+          };
+          acc[decodedLocation.name] = decodedLocation;
+          return acc;
+        }, {});
 
-    const responseMap = locationsResponse.reduce<Record<string, Location>>((acc, location) => {
-      const decodedLocation = {
-        ...location,
-        name: decodeNotSupportedLocationName(location.name, encodedWordsMap),
-      };
-      acc[decodedLocation.name] = decodedLocation;
-      return acc;
-    }, {});
+        const notFoundCoordinates: string[] = [];
+        const result = locations.map((location) => {
+          if (!responseMap[location.name]) notFoundCoordinates.push(location.name);
+          return {
+            ...location,
+            ...(responseMap[location.name]
+              ? { coordinates: responseMap[location.name].latLng }
+              : null),
+          };
+        });
 
-    const notFoundCoordinates: string[] = [];
-    const result = locations.map((location) => {
-      if (!responseMap[location.name]) notFoundCoordinates.push(location.name);
-      return {
-        ...location,
-        ...(responseMap[location.name] ? { coordinates: responseMap[location.name].latLng } : null),
-      };
-    });
-
-    if (notFoundCoordinates.length) {
-      console.warn(`Locations "${notFoundCoordinates.join(', ')}" coordinates not found`);
-    }
-    setLocationsWithCoordinates(result);
-  }, [app, setLocationsWithCoordinates, locations, locationLevel]);
-
-  useEffect(() => {
-    if (locations) {
-      currentLocations.current = locations;
-      const isAlreadyHaveCoordinates = locations.some((location) => !!location.coordinates);
-
-      if (isAlreadyHaveCoordinates) {
-        setLocationsWithCoordinates(locations);
-      } else {
-        getLocations();
-      }
-    }
-  }, [locations, app, getLocations, setLocationsWithCoordinates]);
+        if (notFoundCoordinates.length) {
+          console.warn(`Locations "${notFoundCoordinates.join(', ')}" coordinates not found`);
+        }
+        setLocationsWithCoordinates(result);
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to geocode the scattermap locations', error);
+      });
+  }, [locations, app, locationLevel, hasCoordinates]);
 
   return locationsWithCoordinates;
 };

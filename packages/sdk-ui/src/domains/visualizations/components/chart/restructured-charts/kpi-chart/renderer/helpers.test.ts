@@ -1,5 +1,6 @@
 import { measureFactory } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { StyledMeasureColumn } from '@/domains/visualizations/core/chart-data-options/types.js';
 
@@ -23,6 +24,7 @@ import {
   isReportableSparklinePoint,
   metricFor,
   resolveConditionalIcon,
+  resolvePeriodCaption,
   summarizeComparisonForAria,
   toComparisonDisplay,
   toKpiComparisonInfo,
@@ -46,6 +48,9 @@ const t = makeT({
   'kpi.target.toGo': '{{value}} to go',
   'kpi.comparison.vsBaseline': 'vs {{label}}',
   'kpi.comparison.withBaseline': '{{label}} ({{baseline}})',
+  'kpi.caption.periodRange': '{{from}} – {{to}}',
+  'kpi.caption.selectedCount': '{{count}} selected',
+  'kpi.caption.latestOfSelected': '{{period}} · latest of {{count}}',
 });
 
 /** Turkish-shaped templates: percent sign before the number, per `resources/__external__/tr-tr.ts`. */
@@ -436,7 +441,7 @@ describe('toKpiRenderOptions / toKpiDataPoint', () => {
         // there's no separate measure -- and therefore no comparison entry.
         category: {
           dataOption: dataOptionsWithDate.category,
-          attribute: dataOptionsWithDate.category!.column,
+          attribute: defined(dataOptionsWithDate.category, 'date category').column,
           value: '2013-01-01T00:00:00',
           displayValue: '2013-01',
         },
@@ -1035,5 +1040,104 @@ describe('isReportableSparklinePoint', () => {
 describe('toKpiDataPoint origin', () => {
   it("marks the card's own data point as coming from the card", () => {
     expect(toKpiDataPoint({ valueTitle: 'Total Revenue' }, dataOptionsPlain).origin).toBe('card');
+  });
+});
+
+describe('resolvePeriodCaption', () => {
+  const months = [0, 1, 2, 3, 4].map((month) => Date.UTC(2024, month, 1));
+  /** Formats an epoch as `'Jan 2024'`, in UTC so the test does not depend on the machine's zone. */
+  const formatPeriod = (epochMs: number) =>
+    new Date(epochMs).toLocaleString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  /** Sparkline points over January..May 2024, highlighted where `blurs` is `false`. */
+  const pointsWith = (blurs?: readonly boolean[]) =>
+    months.map((x, index) => ({ x, blur: blurs?.[index] }));
+  const base = { isDateCategory: true, formatPeriod, t };
+
+  it("names a 'last' headline's bucket while nothing is highlighted", () => {
+    expect(
+      resolvePeriodCaption({ ...base, valuePeriodMs: months[4], sparklinePoints: pointsWith() }),
+    ).toBe('May 2024');
+  });
+
+  it("names a 'last' headline's bucket while it is the only one highlighted", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        valuePeriodMs: months[2],
+        sparklinePoints: pointsWith([true, true, false, true, true]),
+      }),
+    ).toBe('Mar 2024');
+  });
+
+  it("tells a 'last' headline is the latest of several highlighted buckets", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        valuePeriodMs: months[3],
+        sparklinePoints: pointsWith([false, true, false, false, true]),
+      }),
+    ).toBe('Apr 2024 · latest of 3');
+  });
+
+  it("leaves a 'total' headline uncaptioned while nothing is highlighted", () => {
+    expect(resolvePeriodCaption({ ...base, sparklinePoints: pointsWith() })).toBeUndefined();
+  });
+
+  it("names the one bucket a 'total' headline covers", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        sparklinePoints: pointsWith([true, false, true, true, true]),
+      }),
+    ).toBe('Feb 2024');
+  });
+
+  it("names an unbroken run of highlighted buckets under a 'total' headline as a range", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        sparklinePoints: pointsWith([true, false, false, false, true]),
+      }),
+    ).toBe('Feb 2024 – Apr 2024');
+  });
+
+  it("counts highlighted buckets with gaps between them under a 'total' headline", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        sparklinePoints: pointsWith([false, true, false, true, false]),
+      }),
+    ).toBe('3 selected');
+  });
+
+  it("leaves a 'total' headline uncaptioned while every bucket is blurred", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        sparklinePoints: pointsWith([true, true, true, true, true]),
+      }),
+    ).toBeUndefined();
+  });
+
+  it('names the buckets of a dateless category by their own text', () => {
+    const genders = ['FEMALE', 'MALE', 'UNSPECIFIED'].map((categoryDisplayValue, x) => ({
+      x,
+      categoryDisplayValue,
+      blur: x === 2,
+    }));
+    expect(resolvePeriodCaption({ ...base, isDateCategory: false, sparklinePoints: genders })).toBe(
+      'FEMALE – MALE',
+    );
+  });
+
+  it("names a dateless 'last' headline by its bucket's text", () => {
+    expect(
+      resolvePeriodCaption({
+        ...base,
+        isDateCategory: false,
+        categoryDisplayValue: 'MALE',
+        sparklinePoints: [],
+      }),
+    ).toBe('MALE');
   });
 });

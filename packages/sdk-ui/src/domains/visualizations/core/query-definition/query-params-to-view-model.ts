@@ -223,7 +223,8 @@ export function baseQueryParamsToViewModel(
     const pill = filterToModel(node, i);
     return pill ? [pill] : [];
   };
-  const filterRelationsToModel = (f: FilterRelations, i: number): QueryDefinitionViewModel => {
+  // A function declaration: it and `relationNodeToModel` call each other.
+  function filterRelationsToModel(f: FilterRelations, i: number): QueryDefinitionViewModel {
     const leftItems = relationNodeToModel(f.left, i);
     const rightItems = relationNodeToModel(f.right, i);
     const leftHasPill = leftItems.some(isPillItem);
@@ -244,7 +245,7 @@ export function baseQueryParamsToViewModel(
       ...rightItems,
       { type: 'connector', label: ')' },
     ];
-  };
+  }
   const filterItems: QueryDefinitionViewModel = [];
   filters.forEach((f, i) => {
     if ((f as FilterRelations).left) {

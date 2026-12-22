@@ -8,7 +8,7 @@ import {
   createMockDataOptions,
   createMockTreeNode,
 } from './__test-helpers__/pivot-cell-payload-mock';
-import type { ColumnDataNode, PivotTableCellPayload, RowDataNode, ValueDataNode } from './types';
+import type { PivotTableCellPayload } from './types';
 import { useApplyPivotTableCellEvents } from './use-apply-pivot-table-cell-events';
 
 // Mock the getDataPointMetadata function
@@ -128,7 +128,7 @@ describe('useApplyPivotTableCellEvents', () => {
       undefined,
       columnParent,
     );
-    const measureTreeNode = createMockTreeNode<ValueDataNode>(
+    const measureTreeNode = createMockTreeNode(
       'Sales',
       '$50,000',
       0,
@@ -137,12 +137,12 @@ describe('useApplyPivotTableCellEvents', () => {
       0,
     );
 
-    const dataNode = createMockTreeNode<ValueDataNode>('50000', '$50,000', 0, 'values', 'data', 0);
+    const dataNode = createMockTreeNode('50000', '$50,000', 0, 'values', 'data', 0);
 
     const payload: PivotTableCellPayload = {
       dataNode,
-      rowTreeNode: rowTreeNode as RowDataNode,
-      columnTreeNode: columnTreeNode as ColumnDataNode,
+      rowTreeNode,
+      columnTreeNode,
       measureTreeNode,
       isDataCell: true,
       event: new MouseEvent('click'),
@@ -161,5 +161,57 @@ describe('useApplyPivotTableCellEvents', () => {
     expect(dataPoint.entries.rows).toHaveLength(2);
     expect(dataPoint.entries.columns).toHaveLength(2);
     expect(dataPoint.entries.values).toHaveLength(1);
+  });
+
+  describe('cell script events', () => {
+    const cellMetadata = {
+      type: ['value'],
+      rowIndex: 2,
+      colIndex: 1,
+      cellData: { value: 50000, content: '$50,000' },
+    };
+
+    it.each(['click', 'contextmenu'] as const)(
+      'reports a %s with the metadata of the cell before the data point',
+      (eventType) => {
+        const calls: string[] = [];
+        const onPivotCellClick = vi.fn(() => calls.push('cell'));
+        const onDataPoint = () => calls.push('dataPoint');
+        const { result } = renderHook(() =>
+          useApplyPivotTableCellEvents({
+            dataOptions: createMockDataOptions(),
+            onDataPointClick: onDataPoint,
+            onDataPointContextMenu: onDataPoint,
+            onPivotCellClick,
+          }),
+        );
+        const payload = { ...createMockCellPayload(eventType), cellMetadata };
+
+        act(() => result.current.handlePivotTableCellClick(payload));
+
+        expect(onPivotCellClick).toHaveBeenCalledWith({
+          domEvent: payload.event,
+          metadata: cellMetadata,
+          cell: cellMetadata.cellData,
+        });
+        expect(calls).toEqual(['cell', 'dataPoint']);
+      },
+    );
+
+    it('reports a click on a cell without metadata', () => {
+      const onPivotCellClick = vi.fn();
+      const { result } = renderHook(() =>
+        useApplyPivotTableCellEvents({ dataOptions: createMockDataOptions(), onPivotCellClick }),
+      );
+      const payload = createMockCellPayload('click');
+
+      act(() => result.current.handlePivotTableCellClick(payload));
+
+      expect(onPivotCellClick).toHaveBeenCalledWith({
+        domEvent: payload.event,
+        metadata: undefined,
+        cell: undefined,
+      });
+    });
   });
 });

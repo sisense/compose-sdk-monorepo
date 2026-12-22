@@ -4,6 +4,12 @@ import styled from '@emotion/styled';
 
 type RadioProps = { label?: string } & InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Radio button followed by its label.
+ *
+ * @param props - Label, plus the native input attributes passed through to the radio input.
+ * @returns The rendered component.
+ */
 export const Radio: FunctionComponent<RadioProps> = (props) => {
   return (
     <label>
@@ -42,6 +48,7 @@ const StyledDiv = styled('div')({
   },
 });
 
+/** Props of {@link RadioGroup}. */
 export type RadioGroupProps = {
   items: string[];
   currentSelection?: string;
@@ -49,18 +56,27 @@ export type RadioGroupProps = {
   className?: string;
 } & InputHTMLAttributes<HTMLInputElement>;
 
-export const RadioGroup: FunctionComponent<RadioGroupProps> = ({
-  items,
-  currentSelection,
-  title,
-  className,
-  ...props
-}) => {
+/**
+ * Titled, scrollable group of radio buttons, one per item, with the current selection
+ * checked.
+ *
+ * @param props - Items, current selection, title and class name, plus the native input attributes
+ *   passed to every radio button.
+ * @returns The rendered component.
+ */
+export const RadioGroup: FunctionComponent<RadioGroupProps> = (props) => {
+  const { items, currentSelection, title, className, ...radioProps } = props;
   return (
     <StyledDiv className={className}>
       <div className="csdk-ml-1.5">{title}</div>
       {items.map((item, i) => (
-        <Radio key={i} value={item} label={item} checked={item === currentSelection} {...props} />
+        <Radio
+          key={i}
+          value={item}
+          label={item}
+          checked={item === currentSelection}
+          {...radioProps}
+        />
       ))}
     </StyledDiv>
   );

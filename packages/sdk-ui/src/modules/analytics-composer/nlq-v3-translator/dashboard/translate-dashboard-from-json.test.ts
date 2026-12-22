@@ -1,5 +1,6 @@
 import { type JaqlDataSourceForDto } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
 import type { DashboardProps } from '@/domains/dashboarding/types.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types.js';
 
@@ -452,7 +453,7 @@ describe('translateDashboardFromJSON', () => {
       const dashboardWithTaggedFilter: DashboardJSON = {
         ...multiSourceDashboardJSON,
         filters: [
-          ...multiSourceDashboardJSON.filters!,
+          ...defined(multiSourceDashboardJSON.filters, 'multiSourceDashboardJSON.filters'),
           {
             dataSource: 'Sample Retail',
             filter: {

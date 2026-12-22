@@ -1,5 +1,5 @@
 import { Jaql, JaqlPanel, JaqlRequest, TreeNode, treeNode } from '@sisense/sdk-pivot-query-client';
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 import { v4 as uuid } from 'uuid';
 
 /**

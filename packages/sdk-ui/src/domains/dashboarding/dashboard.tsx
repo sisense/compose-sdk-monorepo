@@ -45,7 +45,8 @@ enum DashboardMode {
  * **Note:** Dashboard and Widget extensions based on JS scripts and add-ons in Fusion – for example, Blox and Jump To Dashboard – are not supported.
  * @example
  *
- * Example of rendering a Fusion dashboard using the `useGetDashboardModel hook and the `Dashboard` component.
+ * Example of rendering a Fusion dashboard using the `useGetDashboardModel` hook and the `Dashboard`
+ * component.
  *
  * ```ts
  * import { Dashboard, useGetDashboardModel, dashboardModelTranslator } from '@sisense/sdk-ui';

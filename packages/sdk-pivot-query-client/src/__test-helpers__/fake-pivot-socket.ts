@@ -49,6 +49,11 @@ export class FakePivotSocket implements SocketI {
     this.handlers.get(`${type}-${queryGuid}`)?.forEach((handler) => handler(JSON.stringify(data)));
   }
 
+  /** Simulates a socket event such as `disconnect` or `register` */
+  emitSocketEvent(event: string): void {
+    this.handlers.get(event)?.forEach((handler) => handler(''));
+  }
+
   listenerCount(queryGuid: string): number {
     return [...this.handlers.entries()]
       .filter(([eventName]) => eventName.endsWith(`-${queryGuid}`))

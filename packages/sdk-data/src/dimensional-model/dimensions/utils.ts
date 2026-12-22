@@ -7,24 +7,6 @@ import type { DataSourceField } from '../types.js';
 import { createDateDimension, createDimension } from './dimensions.js';
 
 /**
- * Function to convert data source fields to dimensions.
- *
- * @param fields - The data source fields to convert.
- * @param dataSource - The data source title.
- * @returns - The dimensions created from the data source fields.
- * @internal
- */
-export function getDimensionsFromDataSourceFields(
-  fields: DataSourceField[],
-  dataSource: DataSource,
-): Dimension[] {
-  const attributeEntries = fields.map((field) => createAttributeEntry(field, dataSource));
-
-  const groupedConfigs = groupAttributesByDimension(attributeEntries);
-  return Object.values(groupedConfigs).map((config) => createDimension(config));
-}
-
-/**
  * Given a DataSourceField and the data source title, creates an attribute entry
  * that includes the dimension name, attribute name, and the attribute itself.
  *
@@ -154,3 +136,21 @@ const groupAttributesByDimension = (
       },
     };
   }, {});
+
+/**
+ * Function to convert data source fields to dimensions.
+ *
+ * @param fields - The data source fields to convert.
+ * @param dataSource - The data source title.
+ * @returns - The dimensions created from the data source fields.
+ * @internal
+ */
+export function getDimensionsFromDataSourceFields(
+  fields: DataSourceField[],
+  dataSource: DataSource,
+): Dimension[] {
+  const attributeEntries = fields.map((field) => createAttributeEntry(field, dataSource));
+
+  const groupedConfigs = groupAttributesByDimension(attributeEntries);
+  return Object.values(groupedConfigs).map((config) => createDimension(config));
+}

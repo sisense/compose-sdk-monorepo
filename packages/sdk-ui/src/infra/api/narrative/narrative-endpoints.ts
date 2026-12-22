@@ -7,6 +7,9 @@ import { NARRATIVE_BY_CSDK } from './narrative-constants.js';
  * Adds `by: NARRATIVE_BY_CSDK` to the request.
  * Somehow, the endpoint returns "400 - The jaql failed to run. Provide a valid jaql."
  * for JAQL with trend or forecast if the `by` is not set.
+ *
+ * @param request - Narrative request payload.
+ * @returns A copy of the request whose JAQL has `by` set to `NARRATIVE_BY_CSDK`.
  */
 function withNarrativeRequestBy(request: NarrativeRequest): NarrativeRequest {
   return {
@@ -59,7 +62,7 @@ async function fetchUnifiedNarrativeWithFallback(
   } catch (err) {
     if (!isUnifiedNarrativeEndpointMissing(err)) throw err;
 
-    return await httpClient.post<NarrativeResponse>(LEGACY_NARRATIVE_ENDPOINT, payload);
+    return httpClient.post<NarrativeResponse>(LEGACY_NARRATIVE_ENDPOINT, payload);
   }
 }
 

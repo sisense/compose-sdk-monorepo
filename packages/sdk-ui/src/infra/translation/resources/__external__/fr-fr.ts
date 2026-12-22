@@ -11,6 +11,15 @@ const translation: TranslationDictionary = {
     restApiNotReady: "L'API REST n'est pas initialisée",
     componentRenderError: 'Impossible de rendre le composant',
     sisenseContextNoAuthentication: "La méthode d'authentification n'est pas spécifiée",
+    pivotQueryHttpNotSupported:
+      'Cette version de Sisense ne peut pas charger les données du tableau croisé dynamique via HTTP',
+    sisenseClient: {
+      disposed: 'Le client Sisense est fermé',
+      incompatible:
+        'Le client Sisense a été créé avec Compose SDK {{clientVersion}}, mais le fournisseur utilise {{version}}',
+      urlMismatch:
+        "La propriété url ({{- url}}) ne correspond pas à l'URL du client Sisense ({{- clientUrl}})",
+    },
     chartNoSisenseContext:
       'Contexte Sisense pour le graphique introuvable. Pour corriger, enveloppez le composant avec un fournisseur de contexte Sisense ou fournissez un jeu de données existant via les props.',
     widgetByIdNoSisenseContext:
@@ -47,7 +56,7 @@ const translation: TranslationDictionary = {
     themeNotFound: "Thème avec oid {{themeOid}} introuvable dans l'environnement Sisense connecté",
     paletteNotFound: "Palette '{{paletteName}}' introuvable dans l'environnement Sisense connecté",
     chartTypeNotSupported: 'Type de graphique {{chartType}} non pris en charge',
-    chartInvalidProps: 'Props de graphique non valides pour le type de graphique : {{chartType}}',
+    tableNoColumns: "Les options de données du tableau doivent contenir un tableau 'columns'",
     unsupportedWidgetType:
       "Impossible d'extraire les props pour le type de widget non pris en charge - {{widgetType}}",
     dashboardInvalidIdentifier:
@@ -263,6 +272,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: 'Définir le filtre',
+    },
+    switch: {
+      disable: 'Cliquer pour désactiver',
+      enable: 'Cliquer pour activer',
+    },
+    lock: {
+      locked: 'Verrouillé',
+      lock: 'Verrouiller le filtre',
+      unlock: 'Déverrouiller le filtre',
     },
     dateRange: {
       from: 'De',
@@ -708,6 +726,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         'Le tableau croisé dynamique est limité à {{recordsCount}} enregistrements et {{columnsCount}} colonnes',
     },
+    headerFilter: {
+      openFilter: 'Filtrer {{field}}',
+      openFilteredFilter: 'Filtrer {{field}}, filtré',
+      lockedNote: 'Verrouillé par le propriétaire du tableau de bord',
+    },
   },
   dashboard: {
     toolbar: {
@@ -765,15 +788,12 @@ const translation: TranslationDictionary = {
         question: "Voulez-vous quand même l'ajouter ?",
         stem: "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord :",
         single: {
-          unlock:
-            "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le déverrouillera.",
           makeRegular:
             "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le convertira en filtre standard.",
           includeAll:
             "Un widget de filtre avec les mêmes paramètres ne peut pas être configuré. L'ajout de ce filtre au tableau de bord le convertira en filtre « Inclure tout ».",
         },
         changes: {
-          unlock: 'le déverrouillera',
           makeRegular: 'le convertira en filtre standard',
           includeAll: 'le convertira en filtre « Inclure tout »',
         },
@@ -818,6 +838,11 @@ const translation: TranslationDictionary = {
       toGo: 'Il reste {{value}}',
     },
     percentFormat: '{{sign}}{{value}}\u202F%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}} sélectionnés',
+      latestOfSelected: '{{period}} · dernier sur {{count}}',
+    },
   },
   loadingOverlay: {
     label: 'Chargement du contenu',
@@ -915,6 +940,141 @@ const translation: TranslationDictionary = {
     median: 'Médiane',
     variance: 'Variance',
   },
+  browser: {
+    searchPlaceholder: 'Rechercher',
+    searchAriaLabel: 'Rechercher',
+    clearSearch: 'Effacer la recherche',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: 'Aucun résultat pour « {{query}} »',
+    noItems: 'Aucun élément à afficher',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'Aucun élément ne correspond à ces filtres',
+    clearFilters: 'Effacer les filtres',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: 'Rechercher dans {{filter}}',
+      searchPlaceholder: 'Rechercher',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: 'Aucun résultat',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: 'Effacer {{filter}}',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: 'Trier par',
+    },
+    nothingSelected: 'Aucune sélection',
+    selectedCount_one: '{{count}} élément sélectionné',
+    selectedCount_few: '{{count}} éléments sélectionnés',
+    selectedCount_many: '{{count}} éléments sélectionnés',
+    selectedCount_other: '{{count}} éléments sélectionnés',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: 'Sélectionner l’élément',
+    clearSelection: 'Effacer la sélection',
+    confirmButton: 'Sélectionner',
+    cancelButton: 'Annuler',
+    list: {
+      nameColumn: 'Nom',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'Tout sélectionner sur cette page',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: 'tri croissant',
+      sortedDescending: 'tri décroissant',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: 'Redimensionner la colonne {{column}}',
+    },
+    view: {
+      label: 'Affichage',
+      grid: 'Affichage en grille',
+      list: 'Affichage en liste',
+    },
+    pager: {
+      label: 'Navigation des pages',
+      rowsPerPage: 'Lignes par page :',
+      previous: 'Précédent',
+      next: 'Suivant',
+      /** Name of a page number button. */
+      goToPage: 'Aller à la page {{page}}',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{from}}–{{to}} sur {{count}} élément',
+      range_few: '{{from}}–{{to}} sur {{count}} éléments',
+      range_many: '{{from}}–{{to}} sur {{count}} éléments',
+      range_other: '{{from}}–{{to}} sur {{count}} éléments',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: 'Aucun widget à afficher',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'Aucun widget ne correspond à ces filtres',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'Source de données',
+        dashboard: 'Tableau de bord',
+        widgetType: 'Type de widget',
+        chartType: 'Type de graphique',
+        owner: 'Auteur',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: 'Récents',
+        lastModified: 'Dernière modification',
+        name: 'Nom',
+        dashboard: 'Tableau de bord',
+        author: 'Auteur',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'Graphique',
+        pivot: 'Tableau croisé dynamique',
+        text: 'Texte',
+        filter: 'Filtre',
+        narrative: 'Narration',
+        custom: 'Personnalisé',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'Aires',
+        areamap: 'Carte de zones',
+        arearange: 'Plage d’aires',
+        bar: 'Barres',
+        boxplot: 'Boîte à moustaches',
+        calendarHeatmap: 'Carte thermique calendrier',
+        column: 'Colonnes',
+        funnel: 'Entonnoir',
+        indicator: 'Indicateur',
+        kpi: 'KPI',
+        line: 'Lignes',
+        pie: 'Secteurs',
+        polar: 'Polaire',
+        sankey: 'Sankey',
+        scatter: 'Nuage de points',
+        scattermap: 'Carte de points',
+        streamgraph: 'Flux',
+        sunburst: 'Rayons de soleil',
+        table: 'Tableau',
+        treemap: 'Carte proportionnelle',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{from}}–{{to}} sur {{count}} widget',
+      pageRange_few: '{{from}}–{{to}} sur {{count}} widgets',
+      pageRange_many: '{{from}}–{{to}} sur {{count}} widgets',
+      pageRange_other: '{{from}}–{{to}} sur {{count}} widgets',
+      selectedCount_one: '{{count}} widget sélectionné',
+      selectedCount_few: '{{count}} widgets sélectionnés',
+      selectedCount_many: '{{count}} widgets sélectionnés',
+      selectedCount_other: '{{count}} widgets sélectionnés',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'Dimensions',
+        measures: 'Mesures',
+        dashboard: 'Tableau de bord',
+        dataSource: 'Source de données',
+        author: 'Auteur',
+        lastModified: 'Modifié',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '# uniques',
     count: 'Nbre de',
@@ -949,8 +1109,10 @@ const translation: TranslationDictionary = {
         expression: 'expression',
         field: 'champ',
         groupByField: 'regrouper par champ',
+        high: 'borne supérieure',
         lambda: 'lambda',
         length: 'longueur',
+        low: 'borne inférieure',
         mean: 'moyenne',
         newString: 'nouvelle chaîne',
         numberOfDays: 'nombre de jours',
@@ -1564,6 +1726,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           "Renvoie vrai si l'expression ne contient pas de données (Null). Peut être utilisé comme condition lors de l'écriture des instructions conditionnelles.",
+        calculatedDimension: {
+          description:
+            "Renvoie vrai si l'expression est vide (Null) et faux si elle contient une valeur. À utiliser uniquement dans la condition d'une instruction CASE WHEN ou IF.",
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          "Renvoie vrai si l'expression contient une valeur et faux si elle est vide (Null). À utiliser uniquement dans la condition d'une instruction CASE WHEN ou IF.",
+      },
+      BETWEEN: {
+        name: 'Entre',
+        description:
+          "Renvoie vrai si l'expression est supérieure ou égale à la borne inférieure et inférieure ou égale à la borne supérieure, sinon faux. Les deux bornes sont incluses. Fonctionne avec les champs numériques et de date ; renvoie faux si la borne inférieure est supérieure à la borne supérieure. À utiliser uniquement dans la condition d'une instruction CASE WHEN ou IF.",
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          "Renvoie la première expression qui a une valeur (n'est pas Null), en vérifiant de gauche à droite. Si toutes sont vides (Null), renvoie Null. Fonctionne avec les champs numériques, texte et date ; tous les arguments doivent être du même type. Seul le dernier argument peut être une valeur constante.",
       },
       ORDERING: {
         name: 'Classement',

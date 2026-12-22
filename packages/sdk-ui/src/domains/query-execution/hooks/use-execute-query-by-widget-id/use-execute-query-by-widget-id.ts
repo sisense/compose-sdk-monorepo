@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer } from 'react';
 
 import type { Filter, QueryResultData } from '@sisense/sdk-data';
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
@@ -21,6 +21,7 @@ import {
   isPivotWidget,
   mergeFilters,
 } from '../../../widgets/components/widget-by-id/utils';
+import type { ExecuteQueryByWidgetId } from '../../components/execute-query-by-widget-id';
 import {
   executePivotQuery,
   executeQuery,
@@ -32,9 +33,11 @@ import type {
   ExecuteQueryParams,
   QueryByWidgetIdQueryParams,
   QueryByWidgetIdState,
+  QueryState,
 } from '../../types';
 import { convertToQueryDescription } from '../../utils';
 import { queryStateReducer } from '../shared/query-state-reducer';
+import type { useExecuteQuery } from '../use-execute-query/use-execute-query';
 
 /**
  * React hook that executes a data query extracted from an existing widget in the Sisense instance.
@@ -45,23 +48,23 @@ import { queryStateReducer } from '../shared/query-state-reducer';
  *
  * @example
  * The example below executes a query over the existing dashboard widget with the specified widget and dashboard OIDs.
- ```tsx
-  const { data, isLoading, isError } = useExecuteQueryByWidgetId({
-    widgetOid: '64473e07dac1920034bce77f',
-    dashboardOid: '6441e728dac1920034bce737'
-  });
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-  if (isError) {
-    return <div>Error</div>;
-  }
-  if (data) {
-    return <div>{`Total Rows: ${data.rows.length}`}</div>;
-  }
-  return null;
- ```
- * See also hook {@link useExecuteQuery}, which execute a query specified in code.
+ * ```tsx
+ * const { data, isLoading, isError } = useExecuteQueryByWidgetId({
+ *   widgetOid: '64473e07dac1920034bce77f',
+ *   dashboardOid: '6441e728dac1920034bce737'
+ * });
+ * if (isLoading) {
+ *   return <div>Loading...</div>;
+ * }
+ * if (isError) {
+ *   return <div>Error</div>;
+ * }
+ * if (data) {
+ *   return <div>{`Total Rows: ${data.rows.length}`}</div>;
+ * }
+ * return null;
+ * ```
+ * See also hook {@link useExecuteQuery}, which executes a query specified in code.
  * @returns Query state that contains the status of the query execution, the result data, the constructed query parameters, or the error if any occurred.
  * @group Fusion Assets
  * @fusionEmbed
@@ -75,21 +78,25 @@ export const useExecuteQueryByWidgetId = withTracking('useExecuteQueryByWidgetId
  * {@link useExecuteQueryByWidgetId} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters to identify the target widget.
+ * @returns Query state that contains the status of the query execution, the result data, the
+ *   constructed query parameters, or the error if any occurred.
  */
-export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetIdParams) {
+export function useExecuteQueryByWidgetIdInternal(
+  params: ExecuteQueryByWidgetIdParams,
+): QueryByWidgetIdState {
   const isParamsChanged = useParamsChanged(params);
   const shouldLoad = useShouldLoad(params, isParamsChanged);
   const { isInitialized, app } = useSisenseContext();
-  const query = useRef<QueryByWidgetIdState['query']>(undefined);
-  const pivotQuery = useRef<QueryByWidgetIdState['pivotQuery']>(undefined);
-  const rowCount = useRef<QueryByWidgetIdState['rowCount']>(undefined);
-  const [queryState, dispatch] = useReducer(queryStateReducer, {
-    isLoading: true,
-    isError: false,
-    isSuccess: false,
-    status: 'loading',
-    error: undefined,
-    data: undefined,
+  const [{ queryState, executed }, dispatch] = useReducer(widgetQueryStateReducer, {
+    queryState: {
+      isLoading: true,
+      isError: false,
+      isSuccess: false,
+      status: 'loading',
+      error: undefined,
+      data: undefined,
+    },
+    executed: { query: undefined, pivotQuery: undefined, rowCount: undefined },
   });
 
   useEffect(() => {
@@ -129,11 +136,8 @@ export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetId
         includeDashboardFilters,
         onBeforeQuery,
       })
-        .then(({ data, query: executedQuery, pivotQuery: executedPivotQuery, rowCount: count }) => {
-          query.current = executedQuery;
-          pivotQuery.current = executedPivotQuery;
-          rowCount.current = count;
-          dispatch({ type: 'success', data });
+        .then(({ data, query, pivotQuery, rowCount }) => {
+          dispatch({ type: 'success', data, executed: { query, pivotQuery, rowCount } });
         })
         .catch((error: Error) => {
           dispatch({ type: 'error', error });
@@ -143,10 +147,42 @@ export function useExecuteQueryByWidgetIdInternal(params: ExecuteQueryByWidgetId
 
   return {
     ...queryState,
-    query: query.current,
-    pivotQuery: pivotQuery.current,
-    rowCount: rowCount.current,
-  } as QueryByWidgetIdState;
+    ...executed,
+  };
+}
+
+/** The query and row count of the last successful execution. */
+type ExecutedWidgetQuery = QueryByWidgetIdQueryParams & { rowCount?: number };
+
+/** The query state plus what the last successful execution ran. */
+type WidgetQueryState = { queryState: QueryState; executed: ExecutedWidgetQuery };
+
+/** Actions of {@link widgetQueryStateReducer}: a success carries what was executed. */
+type WidgetQueryAction =
+  | { type: 'loading' }
+  | { type: 'error'; error: Error }
+  | { type: 'success'; data: QueryResultData; executed: ExecutedWidgetQuery };
+
+/**
+ * Reduces the query state of {@link useExecuteQueryByWidgetIdInternal}. The executed query and
+ * row count change only together with a success, and are kept while loading and on error.
+ *
+ * @param state - Current state.
+ * @param action - Action to apply.
+ * @returns The next state, or the current one when nothing changed.
+ */
+function widgetQueryStateReducer(
+  state: WidgetQueryState,
+  action: WidgetQueryAction,
+): WidgetQueryState {
+  if (action.type === 'success') {
+    return {
+      queryState: queryStateReducer(state.queryState, { type: 'success', data: action.data }),
+      executed: action.executed,
+    };
+  }
+  const queryState = queryStateReducer(state.queryState, action);
+  return queryState === state.queryState ? state : { ...state, queryState };
 }
 
 /** List of parameters that can be compared by deep comparison. */
@@ -165,6 +201,7 @@ const simplySerializableParamNames: (keyof ExecuteQueryByWidgetIdParams)[] = [
  * Checks if the query parameters have changed by deep comparison.
  *
  * @param params - New query parameters.
+ * @returns Whether the query parameters have changed since the previous render.
  */
 export function useParamsChanged(params: ExecuteQueryByWidgetIdParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) => {
@@ -174,22 +211,32 @@ export function useParamsChanged(params: ExecuteQueryByWidgetIdParams) {
   });
 }
 
-/** @internal */
-export async function executeQueryByWidgetId({
-  widgetOid,
-  dashboardOid,
-  filters,
-  highlights,
-  filtersMergeStrategy,
-  count,
-  offset,
-  includeRowCount,
-  includeDashboardFilters,
-  app,
-  onBeforeQuery,
-}: ExecuteQueryByWidgetIdParams & { app: ClientApplication }): Promise<
-  { data: QueryResultData; rowCount?: number } & QueryByWidgetIdQueryParams
-> {
+/**
+ * Fetches a widget (and its dashboard when dashboard filters are included), translates it into a
+ * query, merges the given filters and highlights into it, and executes the query.
+ *
+ * @param params - Parameters to identify the target widget, plus the client application to
+ *   query with.
+ * @returns The query result data, the row count when requested, and the executed query
+ *   parameters (`pivotQuery` for a pivot widget, `query` otherwise).
+ * @internal
+ */
+export async function executeQueryByWidgetId(
+  params: ExecuteQueryByWidgetIdParams & { app: ClientApplication },
+): Promise<{ data: QueryResultData; rowCount?: number } & QueryByWidgetIdQueryParams> {
+  const {
+    widgetOid,
+    dashboardOid,
+    filters,
+    highlights,
+    filtersMergeStrategy,
+    count,
+    offset,
+    includeRowCount,
+    includeDashboardFilters,
+    app,
+    onBeforeQuery,
+  } = params;
   const api = new RestApi(app.httpClient);
   const { widget: fetchedWidget, dashboard: fetchedDashboard } = await fetchWidgetDtoModel({
     widgetOid,

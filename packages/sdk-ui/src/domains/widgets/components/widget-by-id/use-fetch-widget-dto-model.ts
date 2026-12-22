@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { withWidgetSharedFormulas } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils.js';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
 import type { RestApi } from '../../../../infra/api/rest-api.js';
@@ -15,7 +16,8 @@ type FetchWidgetDtoModelOptions = {
 };
 
 /**
- * Fetches a Widget DTO model and, optionally, a Dashboard DTO model.
+ * Fetches a Widget DTO model and, optionally, a Dashboard DTO model. Shared formulas the widget
+ * references by `formulaRef` are resolved, as the dashboard loaders do.
  *
  * @param options - The options for fetching the DTO models: the OID of the widget (`widgetOid`)
  *   and of the dashboard it belongs to (`dashboardOid`), whether to also fetch that dashboard
@@ -25,7 +27,9 @@ type FetchWidgetDtoModelOptions = {
 export const fetchWidgetDtoModel = async (options: FetchWidgetDtoModelOptions) => {
   const { widgetOid, dashboardOid, includeDashboard, api } = options;
   const [widget, dashboard] = await Promise.all([
-    api.getWidget(widgetOid, dashboardOid),
+    api
+      .getWidget(widgetOid, dashboardOid)
+      .then((fetched) => (fetched ? withWidgetSharedFormulas(fetched, api) : fetched)),
     includeDashboard ? api.getDashboard(dashboardOid) : undefined,
   ]);
   return { widget, dashboard };
@@ -58,8 +62,13 @@ export const useFetchWidgetDtoModel = (options: UseFetchWidgetDtoModelOptions) =
     if (!apiIsReady || !api) {
       return;
     }
+    // A load that an option change replaced must not overwrite the current one
+    let isCurrent = true;
     fetchWidgetDtoModel({ widgetOid, dashboardOid, includeDashboard, api })
       .then(({ widget, dashboard }) => {
+        if (!isCurrent) {
+          return;
+        }
         if (!widget) {
           throw new TranslatableError('errors.widgetEmptyResponse', { widgetOid });
         }
@@ -69,9 +78,15 @@ export const useFetchWidgetDtoModel = (options: UseFetchWidgetDtoModelOptions) =
         });
       })
       .catch((asyncError: Error) => {
+        if (!isCurrent) {
+          return;
+        }
         // set error state to trigger rerender and throw synchronous error
         setError(asyncError);
       });
+    return () => {
+      isCurrent = false;
+    };
   }, [widgetOid, dashboardOid, api, apiIsReady, includeDashboard]);
 
   return {

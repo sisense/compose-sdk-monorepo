@@ -26,9 +26,10 @@ Paths are relative to `packages/sdk-ui/src/modules/widget-schemas` unless they s
 
 | What                             | Where                                                                                                                                                           |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Entry barrel                     | `index.ts` → `public-api/widget-schemas.ts#getDataOptionsJsonSchema`, `#loadStyleOptionsJsonSchema`                                                             |
+| Entry barrel                     | `index.ts` → `public-api/widget-schemas.ts#getDataOptionsJsonSchema`, `#loadStyleOptionsJsonSchema`, `#getDataOptionsItemJsonSchema`                            |
 | Style schema loader              | `loadStyleOptionsJsonSchema` — `style-schema-loader.ts#loadStyleOptionsJsonSchema`; `#STYLE_SCHEMA_LOADERS`; `#hasStyleSchema`                                  |
 | Data options schema              | `getDataOptionsJsonSchema` — `data-options-schema.ts#anyOf`; `#SETTING_SCHEMA_OVERRIDES`                                                                        |
+| Item schema accessor             | `getDataOptionsItemJsonSchema` — `item-schemas.ts#getDataOptionsItemJsonSchema`; `#DataOptionsItemKind`; `#ITEM_SCHEMAS`                                        |
 | Freezing                         | `deepFreeze` — `deep-freeze.ts#deepFreeze`                                                                                                                      |
 | Generator input maps (type-only) | `StyleOptionsOf` — `style-options-types.ts#StyleOptionsOf`; `WidgetSchemaItems` — `item-schema-types.ts#WidgetSchemaItems`                                      |
 | Data options types (type-only)   | `DataOptionsOf` `data-options-types.ts#DataOptionsOf`, `#AlsoAcceptedDataOptionsOf`, `#KeyWithDataOptions`, `#KEYS_WITH_DATA_OPTIONS` — `data-options-types.ts` |
@@ -39,7 +40,7 @@ Paths are relative to `packages/sdk-ui/src/modules/widget-schemas` unless they s
 The entry is `@sisenseInternal` and **not** re-exported from `@sisense/sdk-ui/sisense-internal`: it
 is the fourth entry serving that tier, beside
 `./sisense-internal`, `./analytics-composer` and `./analytics-composer/node` (see [architecture overview](../architecture/overview.md),
-invariant 9). Every SDK type the two functions reach is re-exported from
+invariant 9). Every SDK type the entry's functions reach is re-exported from
 `public-api/widget-schemas.ts#BuiltInWidgetKey`, except the public ones (`DataPanelInput`, `ChartType`,
 `WidgetType`), which stay released from `@sisense/sdk-ui` alone, and `JSONSchema7Definition`, which
 belongs to `@types/json-schema` — now a runtime dependency of `sdk-ui`. The entry re-exports
@@ -98,9 +99,32 @@ budget is 25 000 B against 23 986 B measured, and the helpers were measured at +
   no path here is built-in-only, since the keys come from `dataPanel.config.inputs` and both
   `KEY_EXCEPTIONS` and `SETTING_SCHEMA_OVERRIDES` are looked up by key with a fallback.
 
+### `getDataOptionsItemJsonSchema(kind): JsonSchema`
+
+- Serves one generated item schema whole (`item-schemas.generated.ts#dimensionItemSchema`,
+  `#measureItemSchema`) — the same constant `getDataOptionsJsonSchema` embeds in every slot of that
+  kind, so the two paths cannot drift (`packages/sdk-ui/src/modules/widget-schemas/item-schemas.test.ts`).
+  Standalone: it keeps its own `$schema` and `definitions`, which the composer strips
+  (`data-options-schema.ts#bodyOf`) when it embeds the same schema.
+- Takes the kind as an own key only (`item-schemas.ts#hasItemSchema`, the same `hasOwnProperty`
+  shape as `style-schema-loader.ts#hasStyleSchema`) and throws a `TypeError` naming anything else,
+  so a JavaScript host passing `__proto__` or `constructor` cannot reach `Object.prototype`
+  through the map and have it frozen on the way out.
+- It is one item of one kind, not a whole slot: a slot with `acceptsBoth` or `acceptsConstant`
+  composes an `anyOf` of this schema plus the other kind's, plus a number
+  (`data-options-schema.ts#itemSchemaOf`), so it accepts more than this schema does. Validate a
+  slot against the composed data options schema.
+- It describes the **chart JSON** item, not the `StyledColumn` / `StyledMeasureColumn` props:
+  `column` is the item's identity and every other property is how it is styled or treated.
+- Only the two item schemas are served. `kpiComparison` and `pivotGrandTotals`, the other two
+  constants the generator emits, stay internal: both are settings of one built-in type and a host
+  reads them from that type's composed schema (`#SETTING_SCHEMA_OVERRIDES`).
+- A narrower dialect — the styled properties alone, say — is the caller's to derive, the same rule
+  as the style schemas.
+
 ### Sharing and freezing
 
-Both functions return deeply frozen values (`deep-freeze.ts#deepFreeze`), and the sub-schemas they embed are
+All three functions return deeply frozen values (`deep-freeze.ts#deepFreeze`), and the sub-schemas they embed are
 shared between callers. **A caller that needs a different schema — a strict dialect, say — clones it
 before changing it**; mutating in place would change it for every later caller.
 
@@ -134,7 +158,8 @@ generated file cannot be committed. CI runs it in the existing `public-api-check
   in both directions; `translator-fixture.test.ts` puts a fixture of every type through the
   translator and validates the output against its composed schema;
   `style-options-types.test.ts` asserts that `StyleOptionsOf` covers exactly the built-in widget
-  keys and that each entry is the type the widget's own props accept.
+  keys and that each entry is the type the widget's own props accept; `item-schemas.test.ts`
+  checks the served item schemas against the composed ones.
 
 ## Invariants and traps
 

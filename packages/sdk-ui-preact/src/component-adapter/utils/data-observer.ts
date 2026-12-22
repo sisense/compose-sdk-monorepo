@@ -47,6 +47,6 @@ export class DataObserver<T> {
  * @param object - Value to check.
  * @returns `true` if the value is a `DataObserver` instance.
  */
-export function isDataObserver<T>(object: any): object is DataObserver<T> {
+export function isDataObserver<T>(object: unknown): object is DataObserver<T> {
   return object instanceof DataObserver;
 }

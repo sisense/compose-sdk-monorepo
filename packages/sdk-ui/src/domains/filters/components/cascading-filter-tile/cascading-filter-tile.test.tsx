@@ -195,4 +195,19 @@ describe('CascadingFilterTile', () => {
     const menuButtons = await screen.findAllByLabelText('Filter tile menu');
     expect(menuButtons.length).toBeGreaterThanOrEqual(1);
   });
+
+  it('renders a numeric level as a criteria tile, not as an unsupported filter', async () => {
+    const numericCascadingFilter = filterFactory.cascading([
+      filterFactory.members(DM.Commerce.Gender, ['Unspecified']),
+      filterFactory.greaterThan(DM.Commerce.Cost, 100),
+    ]);
+    render(
+      <SisenseContextProvider {...contextProviderProps}>
+        <CascadingFilterTile filter={numericCascadingFilter} onChange={() => {}} />
+      </SisenseContextProvider>,
+    );
+
+    expect(await screen.findByText(DM.Commerce.Cost.name)).toBeInTheDocument();
+    expect(screen.queryByText(/Unsupported Filter/)).not.toBeInTheDocument();
+  });
 });

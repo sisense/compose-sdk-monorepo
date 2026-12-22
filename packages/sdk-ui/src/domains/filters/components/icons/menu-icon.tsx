@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Vertical three-dot menu icon.
+ *
+ * @param props - SVG props passed through to the root `svg`.
+ * @returns The icon element.
+ */
 export const MenuIcon = (props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height'>) => (
   <svg
     width="24"

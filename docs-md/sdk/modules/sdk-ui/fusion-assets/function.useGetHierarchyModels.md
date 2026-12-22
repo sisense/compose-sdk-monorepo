@@ -24,19 +24,19 @@ Load state that contains the status of the execution, the result hierarchy model
 
 Retrieve the hierarchy models and render their counts.
 ```ts
- const { hierarchies, isLoading, isError } = useGetHierarchyModels({
-   dataSource: DM.DataSource,
-   dimension: DM.Commerce.AgeRange,
- });
+const { hierarchies, isLoading, isError } = useGetHierarchyModels({
+  dataSource: DM.DataSource,
+  dimension: DM.Commerce.AgeRange,
+});
 
- if (isLoading) {
-   return <div>Loading...</div>;
- }
- if (isError) {
-   return <div>Error</div>;
- }
- if (hierarchies) {
-   return <div>{`Total Hierarchies: ${hierarchies.length}`}</div>;
- }
- return null;
+if (isLoading) {
+  return <div>Loading...</div>;
+}
+if (isError) {
+  return <div>Error</div>;
+}
+if (hierarchies) {
+  return <div>{`Total Hierarchies: ${hierarchies.length}`}</div>;
+}
+return null;
 ```

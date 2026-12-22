@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setTimeout } from 'timers/promises';
 
@@ -152,4 +152,28 @@ it('renders the error container when chat is unavailable', async () => {
 
   // input should not be available
   expect(screen.queryByLabelText('chat input')).toBeNull();
+});
+
+it('shows the scroll-to-bottom button anchored to the footer once the history is scrolled up', async () => {
+  setup(
+    <AiTestWrapper>
+      <ChatBox contextTitle="Model 2" />
+    </AiTestWrapper>,
+  );
+  await waitFor(() => expect(screen.getByText('response text from history')).toBeInTheDocument());
+  expect(screen.queryByRole('tooltip')).toBeNull();
+
+  const footer = screen.getByLabelText('chat input').parentElement?.parentElement;
+  const body = footer?.previousElementSibling;
+  if (!(body instanceof HTMLElement)) throw new Error('No chat body');
+  Object.defineProperties(body, {
+    scrollHeight: { configurable: true, value: 1000 },
+    clientHeight: { configurable: true, value: 100 },
+    scrollTop: { configurable: true, value: 0, writable: true },
+  });
+  fireEvent.scroll(body);
+
+  const tooltip = await screen.findByRole('tooltip');
+  // Popper.js positions (and marks) the button only when it has an anchor element.
+  await waitFor(() => expect(tooltip).toHaveAttribute('data-popper-placement', 'top'));
 });

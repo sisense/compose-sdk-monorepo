@@ -6,7 +6,7 @@
  * {@link useConditionFilterPanel}. This file owns text draft mapping, validation,
  * and value fields.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -173,12 +173,12 @@ function ConditionTextEntry(props: ConditionTextEntryProps) {
   );
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  // The needle rebuilds the list wholesale — drop a highlight that no longer exists.
-  useEffect(() => {
-    setActiveId((current) =>
-      current && hintItems.some((item) => item.id === current) ? current : null,
-    );
-  }, [hintItems]);
+  /* The needle rebuilds the list wholesale — drop a highlight that no longer exists. A
+     highlight is only ever set from the current list, so it can go missing only when the list
+     changes; settled here during render, so the stale highlight is never painted. */
+  if (activeId !== null && !hintItems.some((item) => item.id === activeId)) {
+    setActiveId(null);
+  }
 
   const selectHint = useCallback(
     (id: string) => {
@@ -351,9 +351,14 @@ export function ConditionFilterText(props: ConditionFilterTextProps) {
 
   const [typingIn, setTypingIn] = useState<string | null>(null);
 
-  useEffect(() => {
+  /* Closing unmounts the field without a blur, so forget which field was being typed in as
+     the panel closes — or the hints would be back the moment it reopens. Render-phase, keyed
+     on the open state changing, rather than an effect. */
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (!isOpen) setTypingIn(null);
-  }, [isOpen]);
+  }
 
   const liveNeedle =
     typingIn === PRIMARY_ENTRY
@@ -473,7 +478,7 @@ export function ConditionFilterText(props: ConditionFilterTextProps) {
     }));
     setTriedApply(false);
     /* Add-condition doesn't close the panel, so the hint list (if any was open)
-       must be dropped explicitly rather than by the isOpen effect. */
+       must be dropped explicitly rather than by the close reset above. */
     setTypingIn(null);
   };
 

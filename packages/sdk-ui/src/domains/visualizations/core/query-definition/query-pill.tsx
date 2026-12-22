@@ -1,5 +1,5 @@
-import type { FunctionComponent, ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import type { CSSProperties, FunctionComponent, ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getQueryPillTooltipModel } from './compose-code-to-readable';
@@ -51,6 +51,49 @@ function tooltipTitleFromModel(
   );
 }
 
+/** Ellipsizes the label of a pill whose width is bounded by its container. */
+const WIDTH_TRUNCATED_LABEL_STYLE: CSSProperties = {
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+};
+
+/** Lets a pill shrink with its container instead of overflowing it. */
+const SHRINKABLE_STYLE: CSSProperties = { display: 'flex', minWidth: 0, maxWidth: '100%' };
+
+/**
+ * Tracks whether an element's content is clipped (wider than the element), so a width-truncated
+ * label can reveal its full text on hover and focus.
+ *
+ * @param element - The element to watch. Passed as state from a callback ref, so a replaced node is
+ *   observed instead of the detached one.
+ * @param enabled - When `false`, nothing is observed and the result is `false`.
+ * @param label - Displayed label. A change remeasures clipping. ResizeObserver still covers
+ * container-size changes that leave the label the same.
+ * @returns Whether the element is currently clipped.
+ */
+function useIsClipped(element: HTMLElement | null, enabled: boolean, label: string): boolean {
+  const [clipped, setClipped] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!enabled || !element) {
+      return undefined;
+    }
+    const update = () => setClipped(element.scrollWidth > element.clientWidth);
+    update();
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, enabled, label]);
+
+  // A disabled or missing label is never clipped, whatever was measured before.
+  return enabled && element !== null && clipped;
+}
+
 /**
  * Props for {@link QueryPill}.
  */
@@ -65,6 +108,12 @@ export interface QueryPillProps {
   maxLength?: number;
   /** `'compact'` fits the pill to a single line of body text. Defaults to `'default'`. */
   size?: 'default' | 'compact';
+  /**
+   * When `true`, the pill shrinks with its container and ellipsizes its label by width. A clipped
+   * pill shows its full label in the tooltip and can be focused with the keyboard.
+   * Defaults to `false`: the pill keeps its natural width.
+   */
+  truncateToWidth?: boolean;
 }
 
 /**
@@ -82,11 +131,14 @@ export const QueryPill: FunctionComponent<QueryPillProps> = (props) => {
     ...presentation
   } = props;
   const { t } = useTranslation();
-  const { bg, text } = item.color ?? PILL_COLORS[item.category];
+  const truncateToWidth = presentation.truncateToWidth ?? false;
+  const [labelElement, setLabelElement] = useState<HTMLSpanElement | null>(null);
   const displayLabel = useMemo(
     () => truncatePillLabel(item.label, maxLength),
     [item.label, maxLength],
   );
+  const clipped = useIsClipped(labelElement, truncateToWidth, displayLabel);
+  const { bg, text } = item.color ?? PILL_COLORS[item.category];
   const isTruncated = displayLabel !== item.label;
   const groupedTooltipLines = item.groupedTooltipLines;
   const relationsTooltip = item.relationsTooltip;
@@ -104,6 +156,15 @@ export const QueryPill: FunctionComponent<QueryPillProps> = (props) => {
   ) : tooltipModel === null ? null : (
     tooltipTitleFromModel(tooltipModel, t)
   );
+  const tooltipContent: ReactNode =
+    clipped && showTooltip ? (
+      <>
+        <div style={QUERY_TOOLTIP_LABEL_STYLE}>{item.label}</div>
+        {tooltipTitle}
+      </>
+    ) : (
+      tooltipTitle
+    );
   const preferBelow = relationsTooltip
     ? countRelationsTooltipLines(relationsTooltip) > 3
     : groupedTooltipLines
@@ -120,16 +181,24 @@ export const QueryPill: FunctionComponent<QueryPillProps> = (props) => {
       style={{
         backgroundColor: bg,
         color: text,
-        overflow: 'visible',
+        overflow: truncateToWidth ? 'hidden' : 'visible',
+        ...(truncateToWidth ? { minWidth: 0 } : {}),
         ...QUERY_PILL_LABEL_STYLE,
       }}
-      title={isTruncated ? item.label : undefined}
+      // The native title recovers a cut label where no rich tooltip shows it.
+      title={isTruncated || (clipped && !showTooltip) ? item.label : undefined}
     >
-      {displayLabel}
+      {truncateToWidth ? (
+        <span ref={setLabelElement} style={WIDTH_TRUNCATED_LABEL_STYLE}>
+          {displayLabel}
+        </span>
+      ) : (
+        displayLabel
+      )}
     </span>
   );
 
-  if (!showTooltip || tooltipTitle === null) {
+  if (!showTooltip || tooltipContent === null) {
     return pill;
   }
 
@@ -137,11 +206,17 @@ export const QueryPill: FunctionComponent<QueryPillProps> = (props) => {
     <QueryPillBubbleTooltip
       open={tipOpen}
       onOpenChange={setTipOpen}
-      content={tooltipTitle}
+      content={tooltipContent}
       preferBelow={preferBelow}
       boundaryElement={tooltipBoundaryElement}
     >
-      <span className="csdk-cursor-default">{pill}</span>
+      <span
+        className="csdk-cursor-default"
+        style={truncateToWidth ? SHRINKABLE_STYLE : undefined}
+        tabIndex={clipped ? 0 : undefined}
+      >
+        {pill}
+      </span>
     </QueryPillBubbleTooltip>
   );
 };

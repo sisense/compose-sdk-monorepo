@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { DashStyle, EndCapType } from '@/types';
 
 import type { CartesianChartDataOptionsInternal } from '../../../chart-data-options/types';
 import type { CategoricalSeriesValues } from '../../../chart-data/types';
@@ -221,7 +223,7 @@ describe('processSeries', () => {
     });
 
     it('should handle various dashStyle values', () => {
-      const dashStyles = [
+      const dashStyles: DashStyle[] = [
         'Solid',
         'ShortDash',
         'ShortDot',
@@ -239,7 +241,7 @@ describe('processSeries', () => {
         config.chartDesignOptions = {
           ...config.chartDesignOptions,
           line: {
-            dashStyle: dashStyle as any,
+            dashStyle,
           },
         } as ChartDesignOptions;
 
@@ -316,14 +318,15 @@ describe('processSeries', () => {
     });
 
     it('should handle various endCap values', () => {
-      const endCaps = ['Round', 'Square', 'Butt'];
+      // 'Butt' is not an EndCapType; the processor lower-cases whatever value it gets
+      const endCaps: string[] = ['Round', 'Square', 'Butt'];
 
       endCaps.forEach((endCap) => {
         const config = createBaseConfig();
         config.chartDesignOptions = {
           ...config.chartDesignOptions,
           line: {
-            endCap: endCap as any,
+            endCap: endCap as EndCapType,
           },
         } as ChartDesignOptions;
 
@@ -711,6 +714,74 @@ describe('processSeries', () => {
       const result = processSeries(config);
 
       expect(result[0]).not.toHaveProperty('step');
+    });
+  });
+
+  describe('continuous date axis point names', () => {
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    const day1 = Date.UTC(2024, 0, 4);
+
+    const createContinuousConfig = (
+      dateFormat?: string,
+      granularity?: string,
+    ): SeriesProcessingConfig => {
+      const config = createBaseConfig();
+      config.continuousDatetimeXAxis = true;
+      config.chartData = {
+        series: [
+          {
+            name: 'Series1',
+            data: [0, 1].map((day) => ({
+              value: 10,
+              xValue: [`2024-01-0${4 + day}T00:00:00`],
+              xDisplayValue: [`cell text ${day}`],
+              xCompareValue: [day1 + day * MS_PER_DAY],
+            })),
+          },
+        ],
+      };
+      config.indexMap = [0, 1];
+      config.dataOptions = {
+        ...config.dataOptions,
+        x: [{ column: { name: 'Days', type: 'date' }, continuous: true, dateFormat, granularity }],
+      };
+      config.xAxisSettings = [{ ...config.xAxisSettings[0], tickInterval: MS_PER_DAY }];
+      config.dateFormatter = vi.fn((_date: Date, format: string, timeZone?: string) =>
+        [format, timeZone].join('|'),
+      );
+      return config;
+    };
+
+    const getDisplayValues = (config: SeriesProcessingConfig) =>
+      (processSeries(config)[0].data as { custom?: { xDisplayValue?: unknown } }[]).map(
+        (point) => point.custom?.xDisplayValue,
+      );
+
+    it('names points from their x in UTC when the category has a date format', () => {
+      const config = createContinuousConfig('yyyy-MM-dd');
+
+      expect(getDisplayValues(config)).toEqual([['yyyy-MM-dd|UTC'], ['yyyy-MM-dd|UTC']]);
+      expect(config.dateFormatter).toHaveBeenCalledWith(new Date(day1), 'yyyy-MM-dd', 'UTC');
+    });
+
+    it('names points from their x in UTC with the default format of the granularity', () => {
+      const config = createContinuousConfig(undefined, 'Days');
+
+      expect(getDisplayValues(config)).toEqual([['M/d/yy|UTC'], ['M/d/yy|UTC']]);
+    });
+
+    it('keeps the cell text of points whose category has neither a date format nor a granularity', () => {
+      const config = createContinuousConfig();
+
+      // The Years fallback would name every day of a year the same
+      expect(getDisplayValues(config)).toEqual([['cell text 0'], ['cell text 1']]);
+    });
+
+    it('keeps the cell text of points without a date formatter', () => {
+      const config = createContinuousConfig('yyyy-MM-dd');
+      config.dateFormatter = undefined;
+
+      expect(getDisplayValues(config)).toEqual([['cell text 0'], ['cell text 1']]);
     });
   });
 });

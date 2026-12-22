@@ -11,7 +11,15 @@ type DateRangeFilterDisplayProps = {
 
 type DisplayVariant = 'from-to' | 'only-from' | 'only-to';
 
-export const DateRangeFilterDisplay: React.FC<DateRangeFilterDisplayProps> = ({ filter }) => {
+/**
+ * Static, uneditable text of a date range filter, to be shown when vertically aligned filter
+ * tiles are collapsed.
+ *
+ * @param props - Date range filter to display.
+ * @returns The rendered display.
+ */
+export const DateRangeFilterDisplay: React.FC<DateRangeFilterDisplayProps> = (props) => {
+  const { filter } = props;
   const { t } = useTranslation();
   const { from, to } = filter;
 

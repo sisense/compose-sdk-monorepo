@@ -19,7 +19,7 @@ function escapeStringLiteral(value: string): string {
  * @param excludeProps - Optional array of property names to exclude when stringifying objects (that don't have 'composeCode').
  * @returns The stringified representation of the argument.
  */
-export function stringifyHelper(arg: any, excludeProps: string[] = []): string {
+export function stringifyHelper(arg: unknown, excludeProps: string[] = []): string {
   try {
     if (arg === null || arg === undefined) {
       return String(arg);
@@ -43,7 +43,7 @@ export function stringifyHelper(arg: any, excludeProps: string[] = []): string {
 
     if (typeof arg === 'object' && arg !== null) {
       if ('composeCode' in arg) {
-        return arg.composeCode;
+        return arg.composeCode as string;
       }
 
       const entries = Object.entries(arg)
@@ -62,7 +62,7 @@ export function stringifyHelper(arg: any, excludeProps: string[] = []): string {
   }
 }
 
-function trimTrailingUndefined<T extends (...args: any[]) => any>(
+function trimTrailingUndefined<T extends (...args: never[]) => unknown>(
   args: Parameters<T>,
 ): Parameters<T> {
   let i = args.length;
@@ -85,8 +85,8 @@ function withComposeCode(
   factoryName: string,
   funcName?: string,
   excludeProps: string[] = ['guid'],
-): <T extends (...args: any[]) => any>(func: T) => T {
-  return function <T extends (...args: any[]) => any>(func: T): T {
+): <T extends (...args: never[]) => unknown>(func: T) => T {
+  return function <T extends (...args: never[]) => unknown>(func: T): T {
     return function (...args: Parameters<T>): ReturnType<T> {
       const trimmedArgs = trimTrailingUndefined(args);
       const length = trimmedArgs.length;
@@ -100,7 +100,7 @@ function withComposeCode(
         .join(', ');
       const signature = `${factoryName}.${funcName ?? func.name}(${argValues})`;
       // Call the original function and get the result
-      const result = func(...args);
+      const result = func(...args) as ReturnType<T>;
       (result as DimensionalElement).composeCode = signature; // Type assertion needed here
       return result;
     } as T;
@@ -114,7 +114,7 @@ function withComposeCode(
  * @param funcName - Name of the filter factory function. Needed if the function name is minified.
  * @returns Filter factory function with composeCode property added to the filter.
  */
-export function withComposeCodeForFilter<T extends (...args: any[]) => any>(
+export function withComposeCodeForFilter<T extends (...args: never[]) => unknown>(
   func: T,
   funcName?: string,
 ): T {
@@ -130,7 +130,7 @@ export function withComposeCodeForFilter<T extends (...args: any[]) => any>(
  * @returns Filter relations factory function that sets the composeCode property on the returned
  * filter relations.
  */
-export function withComposeCodeForFilterRelations<T extends (...args: any[]) => any>(
+export function withComposeCodeForFilterRelations<T extends (...args: never[]) => unknown>(
   func: T,
   funcName?: string,
 ): T {
@@ -144,7 +144,7 @@ export function withComposeCodeForFilterRelations<T extends (...args: any[]) => 
  * @param funcName - Name of the analytics factory function. Needed if the function name is minified.
  * @returns Analytics factory function with composeCode property added to the analytics.
  */
-export function withComposeCodeForAnalytics<T extends (...args: any[]) => any>(
+export function withComposeCodeForAnalytics<T extends (...args: never[]) => unknown>(
   func: T,
   funcName?: string,
 ): T {
@@ -158,7 +158,7 @@ export function withComposeCodeForAnalytics<T extends (...args: any[]) => any>(
  * @param funcName - Name of the measure factory function. Needed if the function name is minified.
  * @returns Measure factory function with composeCode property added to the measure.
  */
-export function withComposeCodeForMeasure<T extends (...args: any[]) => any>(
+export function withComposeCodeForMeasure<T extends (...args: never[]) => unknown>(
   func: T,
   funcName?: string,
 ): T {
@@ -172,7 +172,7 @@ export function withComposeCodeForMeasure<T extends (...args: any[]) => any>(
  * @param funcName - Name of the attribute factory function. Needed if the function name is minified.
  * @returns Attribute factory function with composeCode property added to the attribute.
  */
-export function withComposeCodeForAttribute<T extends (...args: any[]) => any>(
+export function withComposeCodeForAttribute<T extends (...args: never[]) => unknown>(
   func: T,
   funcName?: string,
 ): T {

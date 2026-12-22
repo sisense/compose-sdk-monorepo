@@ -1,11 +1,13 @@
 /** @vitest-environment jsdom */
+import type { MembersFilter } from '@sisense/sdk-data';
 import { filterFactory, measureFactory } from '@sisense/sdk-data';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import * as jaqlAgeRange from '@/__mocks__/data/mock-jaql-age-range.json';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import { setup } from '@/__test-helpers__';
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider';
 import type { SisenseContextProviderProps } from '@/props';
@@ -44,6 +46,47 @@ describe('FilterEditorPopover', () => {
     expect(filterEditorPopover).toBeInTheDocument();
   });
 
+  it('opens read-only with a note: its controls inert and Apply disabled', async () => {
+    const onChange = vi.fn();
+    setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorPopover
+          filter={filter}
+          position={{ anchorEl: document.body }}
+          defaultDataSource={''}
+          onChange={onChange}
+          readOnlyNote="Locked by the dashboard owner"
+        />
+      </SisenseContextProvider>,
+    );
+
+    expect(await screen.findByTestId('filter-editor-popover-read-only-note')).toHaveTextContent(
+      'Locked by the dashboard owner',
+    );
+    // set on the element itself: React 18, which some hosts run, drops an `inert` prop
+    expect(screen.getByTestId('filter-editor-popover-read-only-content').inert).toBe(true);
+    const apply = screen.getByTestId('csdk-filter-editor-apply-button');
+    expect(apply).toBeDisabled();
+    fireEvent.click(apply);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('opens editable without a read-only note', async () => {
+    setup(
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorPopover
+          filter={filter}
+          position={{ anchorEl: document.body }}
+          defaultDataSource={''}
+        />
+      </SisenseContextProvider>,
+    );
+
+    await screen.findByLabelText('Filter editor popover');
+    expect(screen.queryByTestId('filter-editor-popover-read-only-note')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('filter-editor-popover-read-only-content')).not.toBeInTheDocument();
+  });
+
   it('should contain valid filter information in header', async () => {
     setup(
       <SisenseContextProvider {...contextProviderProps}>
@@ -57,7 +100,9 @@ describe('FilterEditorPopover', () => {
     const headerAttribute = await screen.findByTestId('filter-editor-popover-header-attribute');
     const headerDatasource = await screen.findByTestId('filter-editor-popover-header-datasource');
     expect(headerAttribute).toHaveTextContent(filter.attribute.title);
-    expect(headerDatasource).toHaveTextContent(filter.attribute.dataSource!.title);
+    expect(headerDatasource).toHaveTextContent(
+      defined(filter.attribute.dataSource, 'filter data source').title,
+    );
   });
 
   it('should execute "onChange" callback when apply button is clicked', async () => {
@@ -75,6 +120,48 @@ describe('FilterEditorPopover', () => {
     const applyButton = await screen.findByText('Apply');
     await user.click(applyButton);
     expect(onChangeMock).toHaveBeenCalled();
+  });
+
+  describe('Clear all in the members list', () => {
+    const clearAllMembers = async (
+      props: { emptyMembersIncludeAll?: boolean; onChange?: () => void } = {},
+    ) => {
+      const { user } = setup(
+        <SisenseContextProvider {...contextProviderProps}>
+          <FilterEditorPopover
+            filter={filter}
+            position={{ anchorEl: document.body }}
+            defaultDataSource={''}
+            {...props}
+          />
+        </SisenseContextProvider>,
+      );
+      const members = await screen.findByLabelText('Members section');
+      await user.click(within(members).getByLabelText('Searchable multi-select'));
+      await user.click(await screen.findByText('Clear All'));
+      return user;
+    };
+
+    it('should disable Apply with no member selected', async () => {
+      await clearAllMembers();
+
+      await waitFor(() =>
+        expect(screen.getByTestId('csdk-filter-editor-apply-button')).toBeDisabled(),
+      );
+    });
+
+    it('should apply an "Include all" filter that keeps the config when asked to', async () => {
+      const onChange = vi.fn();
+      const user = await clearAllMembers({ emptyMembersIncludeAll: true, onChange });
+
+      const apply = screen.getByTestId('csdk-filter-editor-apply-button');
+      expect(apply).toBeEnabled();
+      await user.click(apply);
+
+      const applied = onChange.mock.calls[0][0] as MembersFilter;
+      expect(applied.members).toEqual([]);
+      expect(applied.config.guid).toBe(filter.config.guid);
+    });
   });
 
   it('should render existing top ranking filter in condition section', async () => {

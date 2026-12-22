@@ -5,6 +5,7 @@ import {
   DASHBOARD_HEADER_ITEM_SIZE,
   DASHBOARD_HEADER_ITEMS_GAP,
 } from '@/domains/dashboarding/components/dashboard-header/constants';
+import type { DashboardHeaderConfig } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-config';
 import { DashboardHeaderTargets } from '@/domains/dashboarding/components/dashboard-header/dashboard-header-targets';
 import type { DashboardHeaderProps } from '@/domains/dashboarding/types';
 import { getDividerStyle } from '@/domains/dashboarding/utils';
@@ -42,8 +43,12 @@ const DashboardHeaderContainer = styled.div<Themable>`
  * Pure renderer: it receives the full list of built-in header items (title and center spacer
  * included), resolves them against the user {@link DashboardHeaderConfig} (ordering then
  * `onBeforeRender`), and renders the result. Auto-positioned items land after the center spacer.
+ *
+ * @param props - {@link DashboardHeaderProps}.
+ * @returns The header bar with its resolved items.
  */
-export const DashboardHeader = ({ items = [], config }: DashboardHeaderProps) => {
+export const DashboardHeader = (props: DashboardHeaderProps) => {
+  const { items = [], config } = props;
   const { themeSettings } = useThemeContext();
 
   const resolvedItems = useResolvedHeaderItems(items, config, {

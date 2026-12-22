@@ -18,7 +18,8 @@ import type { SdkUiModule } from '../sdk-ui.module';
  *
  * @public
  */
-export interface SisenseContextConfig extends Omit<SisenseContextProviderProps, 'modules'> {}
+export interface SisenseContextConfig
+  extends Omit<SisenseContextProviderProps, 'modules' | 'client'> {}
 
 /**
  * Represents the state of the Sisense client application.

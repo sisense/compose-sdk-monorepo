@@ -1,4 +1,8 @@
 /** @vitest-environment jsdom */
+import { areamapChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/areamap-chart/areamap-chart-builder';
+import { lineChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/line-chart/line-chart-builder';
+import { columnChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/cartesians/stackable/column-chart/column-chart-builder';
+import { funnelChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/highchart-based-charts/categoricals/funnel-chart/funnel-chart-builder';
 import type {
   AreamapChartDataOptionsInternal,
   CartesianChartDataOptionsInternal,
@@ -76,7 +80,12 @@ describe('prepareChartDesignOptions', () => {
         rotation: -90,
       },
     };
-    const result = prepareChartDesignOptions(chartType, dataOptionsInternal, styleOptions);
+    const result = prepareChartDesignOptions(
+      lineChartBuilder,
+      chartType,
+      dataOptionsInternal,
+      styleOptions,
+    );
     expect(result).toMatchSnapshot();
   });
 
@@ -99,7 +108,12 @@ describe('prepareChartDesignOptions', () => {
     const styleOptions: AreamapStyleOptions = {
       mapType: 'world',
     };
-    const result = prepareChartDesignOptions(chartType, dataOptionsInternal, styleOptions);
+    const result = prepareChartDesignOptions(
+      areamapChartBuilder,
+      chartType,
+      dataOptionsInternal,
+      styleOptions,
+    );
     expect(result).toMatchSnapshot();
   });
 
@@ -137,12 +151,17 @@ describe('prepareChartDesignOptions', () => {
       breakBy: [],
     };
 
-    const incorrectStyleOptions = {
+    const incorrectStyleOptions: LineStyleOptions = {
       subtype: 'line/basic',
     };
 
     expect(() =>
-      prepareChartDesignOptions(chartType, dataOptionsInternal, incorrectStyleOptions as any),
+      prepareChartDesignOptions(
+        columnChartBuilder,
+        chartType,
+        dataOptionsInternal,
+        incorrectStyleOptions,
+      ),
     ).toThrowErrorMatchingSnapshot();
   });
 
@@ -167,7 +186,12 @@ describe('prepareChartDesignOptions', () => {
     };
 
     expect(() =>
-      prepareChartDesignOptions(chartType, incorrectDataOptionsInternal as any, styleOptions),
+      prepareChartDesignOptions(
+        columnChartBuilder,
+        chartType,
+        incorrectDataOptionsInternal,
+        styleOptions,
+      ),
     ).toThrowErrorMatchingSnapshot();
   });
 
@@ -189,7 +213,12 @@ describe('prepareChartDesignOptions', () => {
         fill: 'hollow-bold',
       },
     };
-    const result = prepareChartDesignOptions(chartType, dataOptionsInternal, styleOptions);
+    const result = prepareChartDesignOptions(
+      undefined,
+      chartType,
+      dataOptionsInternal,
+      styleOptions,
+    );
     expect(result).toMatchSnapshot();
   });
 
@@ -226,7 +255,12 @@ describe('prepareChartDesignOptions', () => {
         seriesCapacity: 3,
       },
     };
-    const result = prepareChartDesignOptions(chartType, dataOptionsInternal, styleOptions);
+    const result = prepareChartDesignOptions(
+      funnelChartBuilder,
+      chartType,
+      dataOptionsInternal,
+      styleOptions,
+    );
     expect(result).toMatchSnapshot();
   });
 });

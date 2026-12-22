@@ -35,10 +35,18 @@ class SimpleComponent {
   regularProp?: string;
 }
 
+/** Non-input props the tests read back from the component instance after a direct assignment. */
+interface InstanceProps {
+  someProp?: unknown;
+  regularProp?: unknown;
+  callback?: unknown;
+  testProp?: unknown;
+}
+
 describe('AngularComponentAdapter', () => {
-  let adapter: AngularComponentAdapter<any>;
+  let adapter: AngularComponentAdapter<object>;
   let dynamicRendererMock: Mocked<DynamicRenderer>;
-  let componentRefMock: Mocked<ComponentRef<any>>;
+  let componentRefMock: Mocked<ComponentRef<InstanceProps>>;
   let changeDetectorRefMock: Mocked<ChangeDetectorRef>;
   let containerElement: HTMLElement;
   let renderedElement: HTMLElement;
@@ -48,7 +56,7 @@ describe('AngularComponentAdapter', () => {
     vi.clearAllMocks();
 
     // Mock reflectComponentType to return input metadata for TestComponent
-    reflectComponentTypeMock.mockImplementation((componentClass: any) => {
+    reflectComponentTypeMock.mockImplementation((componentClass: unknown) => {
       if (componentClass === TestComponent) {
         return {
           inputs: [
@@ -75,7 +83,7 @@ describe('AngularComponentAdapter', () => {
       detach: vi.fn(),
       reattach: vi.fn(),
       checkNoChanges: vi.fn(),
-    } as unknown as Mocked<ChangeDetectorRef>;
+    };
 
     // Create mock component ref
     componentRefMock = {
@@ -87,10 +95,10 @@ describe('AngularComponentAdapter', () => {
       location: {
         nativeElement: renderedElement,
       },
-    } as unknown as Mocked<ComponentRef<any>>;
+    } as unknown as Mocked<ComponentRef<InstanceProps>>;
 
     // Create mock rendered component result
-    const renderedComponentMock: RenderedComponent<any> = {
+    const renderedComponentMock: RenderedComponent<object> = {
       element: renderedElement,
       componentRef: componentRefMock,
       destroy: vi.fn(),
@@ -123,7 +131,7 @@ describe('AngularComponentAdapter', () => {
       // Create a dummy component class
       class UnknownComponent {}
 
-      adapter = new AngularComponentAdapter(dynamicRendererMock, UnknownComponent as any);
+      adapter = new AngularComponentAdapter(dynamicRendererMock, UnknownComponent);
 
       expect(adapter).toBeTruthy();
       // Should initialize with empty input names

@@ -20,6 +20,7 @@ export type SisenseComponentConfig<P = unknown> = {
   /** The name of the component to be used in the tracking events and error messages. */
   componentName: string;
   /** If set to true (or function returns true), the component will not wait for the Sisense context to be initialized. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- every chart passes one shared callback; typing it needs a wider refactor
   shouldSkipSisenseContextWaiting?: boolean | ((props: any) => boolean);
   /**
    * If set, the component shows this widget skeleton instead of the loading overlay while waiting
@@ -28,7 +29,7 @@ export type SisenseComponentConfig<P = unknown> = {
   loadingSkeleton?: VisualizationSkeletonVariant | ((props: P) => VisualizationSkeletonVariant);
   trackingConfig?: {
     /** If set to true (or function returns true), the component will not be tracked. */
-    skip?: boolean | ((props: any) => boolean);
+    skip?: boolean | ((props: P) => boolean);
     /** If set to true, children will be tracked too. */
     transparent?: boolean;
   };
@@ -41,8 +42,14 @@ export type SisenseComponentConfig<P = unknown> = {
 };
 
 /** Props of any component a decorator wraps. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 export type DecoratedProps = Record<string, any>;
 
+/**
+ * A decorator factory: takes a configuration and returns a function that wraps a component.
+ *
+ * @typeParam DecoratorConfig - Configuration of the decorator.
+ */
 export type ComponentDecorator<DecoratorConfig> = (
   decoratorConfig: DecoratorConfig,
 ) => <ComponentProps extends DecoratedProps>(

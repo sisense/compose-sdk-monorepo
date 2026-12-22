@@ -14,6 +14,15 @@ import type { ChartStyleOptions, StackableStyleOptions, StackableSubtype } from 
 
 import { shouldHaveY2Axis } from '../../helpers/data-options.js';
 
+const subtypeToStackTypeDictionary: Record<StackableSubtype, StackType> = {
+  'bar/classic': 'classic',
+  'bar/stacked': 'stacked',
+  'bar/stacked100': 'stack100',
+  'column/classic': 'classic',
+  'column/stackedcolumn': 'stacked',
+  'column/stackedcolumn100': 'stack100',
+};
+
 /**
  * Translates bar or column chart style options into design options: the cartesian style, one
  * design per series, the stack type from the subtype, the total labels, and the series padding and
@@ -55,15 +64,6 @@ export function translateStackableStyleOptionsToDesignOptions(
     borderRadius: styleOptions.series?.borderRadius ?? 0,
   };
 }
-
-const subtypeToStackTypeDictionary: Record<StackableSubtype, StackType> = {
-  'bar/classic': 'classic',
-  'bar/stacked': 'stacked',
-  'bar/stacked100': 'stack100',
-  'column/classic': 'classic',
-  'column/stackedcolumn': 'stacked',
-  'column/stackedcolumn100': 'stack100',
-};
 
 /**
  * Checks whether style options fit a bar or column chart.

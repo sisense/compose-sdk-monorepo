@@ -33,7 +33,7 @@ export type OnChangesApplyProps = {
 };
 
 export class Header extends React.PureComponent<Props, State> {
-  containerTimeout?: NodeJS.Timeout | number;
+  containerTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(props: Props) {
     super(props);
@@ -108,7 +108,7 @@ export class Header extends React.PureComponent<Props, State> {
       isFocused: true,
     });
     if (this.containerTimeout) {
-      clearTimeout(this.containerTimeout as NodeJS.Timeout);
+      clearTimeout(this.containerTimeout);
     }
   };
 

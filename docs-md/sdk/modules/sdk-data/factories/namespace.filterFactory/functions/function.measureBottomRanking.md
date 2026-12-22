@@ -28,7 +28,7 @@ The order of dimensions in your query determines the grouping behavior.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `measure` | [`BaseMeasure`](../../../interfaces/interface.BaseMeasure.md) | Base measure to rank by. |
+| `measure` | [`BaseMeasure`](../../../interfaces/interface.BaseMeasure.md) \| [`CalculatedMeasure`](../../../interfaces/interface.CalculatedMeasure.md) | Measure to rank by: a base measure or a calculated measure. |
 | `count` | `number` | Number of items to return per group (applies to the last dimension). |
 | `config`? | [`BaseFilterConfig`](../../../interfaces/interface.BaseFilterConfig.md) | Optional configuration for the filter. |
 

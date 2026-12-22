@@ -10,7 +10,8 @@ Property of [StackableSubtype](type-alias.StackableSubtype.md).
 
 Subtype of BarChart.
 
- **Values**
+The possible values are:
+
 - `bar/classic` - y axis values displayed vertically.
 - `bar/stacked` - y axis values are stacked next to each other and do not overlap.
 - `bar/stacked100` - y axis values are stacked next to each other but do not overlap and combined and stretched to represent 100%.

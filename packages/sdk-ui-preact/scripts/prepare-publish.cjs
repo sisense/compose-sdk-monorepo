@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 
+const console = require('node:console');
 const fs = require('fs');
 const path = require('path');
+const process = require('node:process');
 
 /**
  * Prepare package.json for publishing by removing dependencies
  * since sdk-ui-preact is bundled as a self-contained package
  */
 function preparePackageForPublish() {
-  const packageJsonPath = path.join(__dirname, '..', 'package.json');
+  const packageJsonPath = path.join(module.path, '..', 'package.json');
 
   if (!fs.existsSync(packageJsonPath)) {
     console.error('❌ package.json not found!');
@@ -34,3 +36,5 @@ function preparePackageForPublish() {
 
 // Temporarily disables the script
 // preparePackageForPublish();
+
+module.exports = { preparePackageForPublish };

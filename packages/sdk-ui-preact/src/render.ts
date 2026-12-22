@@ -68,8 +68,6 @@ export const createWrapperElement = <R = VNode>(
   onDestroy?: () => void,
 ): R => createElement(CustomElement, { nativeElement, onDestroy }) as R;
 
-type AnyObject = Record<string, any>;
-
 /**
  * Turns a function that builds a native DOM element from props into a render function that
  * returns a Preact element, for props of `sdk-ui` components that expect a component.
@@ -82,7 +80,7 @@ type AnyObject = Record<string, any>;
  * @returns A function that takes the props and returns the wrapping Preact element.
  * @internal
  */
-export const createWrapperElementHandler = <P extends AnyObject>(
+export const createWrapperElementHandler = <P extends object>(
   handler: (props: P) => HTMLDivElement,
 ) => {
   return (props: P) => {

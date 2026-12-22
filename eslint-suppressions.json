@@ -1,12 +1,2 @@
 {
-  "scripts/demo-features/env-switcher/env-switcher.js": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    }
-  },
-  "scripts/get-mrs.cjs": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  }
 }

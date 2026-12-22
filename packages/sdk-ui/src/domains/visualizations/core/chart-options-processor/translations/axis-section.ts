@@ -153,10 +153,11 @@ export type AxisPlotBand = {
   from: number;
   to: number;
   color?: string;
+  borderWidth?: number;
   label?: {
-    text: string;
-    x: number;
-    y: number;
+    text?: string;
+    x?: number;
+    y?: number;
     style?: TextStyle;
   };
 };

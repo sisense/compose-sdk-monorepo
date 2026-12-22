@@ -61,6 +61,10 @@ export interface NlqChartWidgetProps {
 /**
  * Compares NlqChartWidgetProps based on timestamp for memoization.
  * Only re-renders when nlqResponse.timestamp changes.
+ *
+ * @param prevProps - Props of the previous render.
+ * @param nextProps - Props of the next render.
+ * @returns `true` when both responses have the same timestamp, so the render can be skipped.
  */
 const arePropsEqual = (prevProps: NlqChartWidgetProps, nextProps: NlqChartWidgetProps): boolean => {
   return prevProps.nlqResponse.timestamp === nextProps.nlqResponse.timestamp;

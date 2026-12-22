@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import type { CartesianChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
-import type { LineStyleOptions, LineSubtype } from '@/types';
+import type { ChartStyleOptions, LineStyleOptions, LineSubtype } from '@/types';
 
 import { isLineStyleOptions, translateLineStyleOptionsToDesignOptions } from './design-options.js';
 
@@ -282,15 +282,16 @@ describe('isLineStyleOptions', () => {
   });
 
   test('returns false for invalid subtypes', () => {
-    const invalidStyleOptions = [
-      { subtype: 'column/classic' as any },
-      { subtype: 'area/basic' as any },
-      { subtype: 'pie/classic' as any },
-      { subtype: 'invalid/type' as any },
+    const invalidStyleOptions: ChartStyleOptions[] = [
+      { subtype: 'column/classic' },
+      { subtype: 'area/basic' },
+      { subtype: 'pie/classic' },
+      // Invalid on purpose: not the subtype of any chart.
+      { subtype: 'invalid/type' } as unknown as ChartStyleOptions,
     ];
 
     invalidStyleOptions.forEach((styleOptions) => {
-      expect(isLineStyleOptions(styleOptions as any)).toBe(false);
+      expect(isLineStyleOptions(styleOptions)).toBe(false);
     });
   });
 

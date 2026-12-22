@@ -158,12 +158,12 @@ export function translateStreamgraphStyleOptionsToDesignOptions(
  *
  * It does not inspect the options: every style options object is accepted.
  *
- * @param styleOptions - Chart style options to check.
+ * @param _styleOptions - Chart style options to check.
  * @returns Always `true`.
  */
 export function isStreamgraphStyleOptions(
-  styleOptions: ChartStyleOptions,
-): styleOptions is StreamgraphStyleOptions {
+  _styleOptions: ChartStyleOptions,
+): _styleOptions is StreamgraphStyleOptions {
   return true;
 }
 

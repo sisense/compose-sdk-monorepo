@@ -57,7 +57,7 @@ export interface Module<TSchema = any> {
   /**
    * Declarative contributions to other modules, keyed by target module name.
    *
-   * Every target must be declared in {@link requires}; contributions to
+   * Every target must be declared in {@link Module.requires}; contributions to
    * undeclared modules throw at startup.
    */
   integrations?: Record<string, unknown>;

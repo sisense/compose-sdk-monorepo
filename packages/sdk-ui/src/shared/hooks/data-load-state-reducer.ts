@@ -76,6 +76,13 @@ export type DataLoadAction<Data> =
     };
 
 /**
+ * Reducer that computes the next data load state from the current state and an action.
+ *
+ * @param state - The current data load state.
+ * @param action - The action to apply: `loading`, `success` (with its data) or `error` (with its
+ *   error).
+ * @returns The next data load state. On `loading`, a state that is already loading is returned
+ *   as is, otherwise the previous data is kept while loading.
  * @internal
  */
 export function dataLoadStateReducer<Data>(

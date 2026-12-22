@@ -10,6 +10,12 @@ type DateLevelRef = {
   source: string;
 };
 
+/** Input of {@link validateQueryDatetimeConsistency}. */
+type QueryDatetimeConsistencyInput = {
+  /** Query dimensions to check. */
+  dimensions: Attribute[];
+};
+
 function getDateLevelRef(attribute: Attribute, source: string): DateLevelRef | null {
   if (!isDateLevelAttribute(attribute)) {
     return null;
@@ -41,7 +47,7 @@ function findGranularityConflict(left: DateLevelRef, right: DateLevelRef): strin
  *   Filters and dimensions are independent leveled attributes on the same column
  *   (e.g. YEARS vs MONTHS). Period filter members are rewritten to half-open
  *   [from, to) ranges on the raw datetime column, while the breakdown truncates
- *   at its own level (e.g. years filter → Date >= 2013-01-01 AND Date < 2014-01-01,
+ *   at its own level (e.g. years filter → `Date >= 2013-01-01 AND Date < 2014-01-01`,
  *   months dimension → truncate to month). The backend does not reject this pattern.
  * - Filter vs filter (or highlight) on the same column at different levels is allowed.
  *   The backend ANDs them (e.g. years = 2013 AND months = 2013-03 returns March 2013),
@@ -52,9 +58,9 @@ function findGranularityConflict(left: DateLevelRef, right: DateLevelRef): strin
  * @param input - Query dimensions to check for same-column datetime granularity conflicts.
  * @returns Translation errors for conflicting dimension (D2) date levels; empty when consistent.
  */
-export function validateQueryDatetimeConsistency(input: {
-  dimensions: Attribute[];
-}): NlqTranslationError[] {
+export function validateQueryDatetimeConsistency(
+  input: QueryDatetimeConsistencyInput,
+): NlqTranslationError[] {
   const errors: NlqTranslationError[] = [];
 
   const dimensionRefs = input.dimensions

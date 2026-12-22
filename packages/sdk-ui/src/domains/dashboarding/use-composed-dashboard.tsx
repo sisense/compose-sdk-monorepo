@@ -16,6 +16,11 @@ import { followedFilterWidgetUpdates } from '@/domains/dashboarding/common-filte
 import { planSelectionFilterWidgets } from '@/domains/dashboarding/common-filters/selection-filter-widgets.js';
 import { useCommonFilters } from '@/domains/dashboarding/common-filters/use-common-filters.js';
 import {
+  getLockedFilters,
+  withHeaderFilterLocks,
+} from '@/domains/dashboarding/common-filters/with-header-filter-locks.js';
+import { DEFAULT_DASHBOARD_CONFIG } from '@/domains/dashboarding/constants';
+import {
   FILTER_WIDGET_CELL_SIZE,
   useConvertFilterToWidget,
   type UseConvertFilterToWidgetParams,
@@ -27,6 +32,8 @@ import {
   type AddDuplicatedWidget,
   useDuplicateWidgetMenuItem,
 } from '@/domains/dashboarding/hooks/duplicate-widget/use-duplicate-widget-menu-item.js';
+import { withoutHeaderItemsWhenLocked } from '@/domains/dashboarding/hooks/filter-widget-lock/filter-widget-lock.js';
+import { useFilterWidgetLockMenuItem } from '@/domains/dashboarding/hooks/filter-widget-lock/use-filter-widget-lock-menu-item.js';
 import { useWidgetRenaming } from '@/domains/dashboarding/hooks/rename-widget/use-widget-renaming.js';
 import {
   useDeferredFilters,
@@ -498,6 +505,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
   // Widget duplication: only when editMode is enabled, (runtime) isEditing is true, batch mode is disabled, and duplicateWidget is enabled.
   // If batch mode is enabled, the duplicate widget feature is disabled because it would not be possible to undo/redo the duplication.
   const isEditing = isEditingRuntime ?? initialDashboard.config?.widgetsPanel?.editMode?.isEditing;
+  const editModeConfig = initialDashboard.config?.widgetsPanel?.editMode;
   const shouldEnableWidgetDuplication = Boolean(
     initialDashboard.config?.widgetsPanel?.editMode?.enabled &&
       isEditing &&
@@ -581,6 +589,12 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     [deferredFilters.viewFilters, filterWidgetPeers],
   );
 
+  /* The filters panel's own switch setting — revoked by a role without `on_off` — so the filter
+     widgets show their switch exactly when the panel shows its own. */
+  const toggleFilterVisible =
+    config?.filtersPanel?.actions?.toggleFilter?.visible ??
+    DEFAULT_DASHBOARD_CONFIG.filtersPanel.actions.toggleFilter.visible;
+
   // Connect common filters to widgets
   const widgetsWithCommonFilters = useMemo(() => {
     // Pass 1: connect all widgets (resolves linked filters into FilterWidget props)
@@ -588,6 +602,7 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
       connectToWidgetProps(widget, {
         ...widgetsOptions[widget.id]?.filtersOptions,
         filterWidgetClaims: { widgetId: widget.id, claims: filterWidgetClaims },
+        toggleVisible: toggleFilterVisible,
         filterWidgetOptions: widgetsOptions[widget.id]?.filterWidgetOptions,
         setFilterWidgetOptions: (opts: FilterWidgetLinks) =>
           dispatch({
@@ -606,14 +621,58 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     widgetsWithTitleBar,
     widgetsOptions,
     filterWidgetClaims,
+    toggleFilterVisible,
     connectToWidgetProps,
     dispatch,
     deferredFilters.viewFilters,
   ]);
 
+  // Lock filter / Unlock filter in each filter widget's menu: while the dashboard is edited, where
+  // the panel may lock filters and the host lets filter widgets be locked. It writes the filters as
+  // the panel's lock does, so a change held back for Apply and persistence behave the same.
+  const shouldEnableFilterWidgetLock = Boolean(
+    editModeConfig?.enabled &&
+      isEditing &&
+      (config?.filtersPanel?.actions?.lockFilter?.enabled ??
+        DEFAULT_DASHBOARD_CONFIG.filtersPanel.actions.lockFilter.enabled) &&
+      (editModeConfig.lockFilterWidget?.enabled ??
+        DEFAULT_DASHBOARD_CONFIG.widgetsPanel.editMode.lockFilterWidget.enabled),
+  );
+  const { widgets: widgetsWithFilterWidgetLock } = useFilterWidgetLockMenuItem({
+    widgets: widgetsWithCommonFilters,
+    filters: deferredFilters.viewFilters,
+    setFilters: deferredFilters.setFilters,
+    enabled: shouldEnableFilterWidgetLock,
+  });
+
+  // A locked filter widget does not show the host controls the host names, such as its Edit
+  // control: read here from the filters it draws, a held-back change included.
+  const hiddenWhenLocked =
+    editModeConfig?.lockFilterWidget?.hiddenHeaderItemIds ??
+    DEFAULT_DASHBOARD_CONFIG.widgetsPanel.editMode.lockFilterWidget.hiddenHeaderItemIds;
+  const widgetsWithLockedHeaderItems = useMemo(
+    () => widgetsWithFilterWidgetLock.map(withoutHeaderItemsWhenLocked(hiddenWhenLocked)),
+    [widgetsWithFilterWidgetLock, hiddenWhenLocked],
+  );
+
+  // Outside edit mode, a viewer cannot override a locked dashboard filter from a pivot's headers.
+  const lockedDashboardFilters = useMemo(
+    () => getLockedFilters(getFiltersArray(document.filters)),
+    [document.filters],
+  );
+  const widgetsWithHeaderFilterLocks = useMemo(
+    () =>
+      widgetsWithLockedHeaderItems.map(
+        withHeaderFilterLocks(lockedDashboardFilters, Boolean(isEditing)),
+      ),
+    [widgetsWithLockedHeaderItems, lockedDashboardFilters, isEditing],
+  );
+
   const widgetsWithFilterAndJtd = useMemo(() => {
-    return widgetsWithCommonFilters.map((widget: WidgetProps) => connectToWidgetPropsJtd(widget));
-  }, [widgetsWithCommonFilters, connectToWidgetPropsJtd]);
+    return widgetsWithHeaderFilterLocks.map((widget: WidgetProps) =>
+      connectToWidgetPropsJtd(widget),
+    );
+  }, [widgetsWithHeaderFilterLocks, connectToWidgetPropsJtd]);
 
   const emitWidgetUpdate = useCallback(
     (widgetId: string, update: WidgetPropsUpdate) =>
@@ -716,8 +775,6 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
     },
     [addDuplicatedWidget, dashboardDefaultDataSource, app, widgetRegistry, widgetsLayout],
   );
-  const editModeConfig = initialDashboard.config?.widgetsPanel?.editMode;
-
   // A selection adds filter widgets for the filters it wrote, for any user and outside edit mode,
   // but not while changes are applied as a batch: the add would save the unapplied layout and
   // clear its history. One selection at a time, so two quick ones cannot create two widgets.
@@ -888,10 +945,10 @@ export function useComposedDashboardInternal<D extends ComposableDashboardProps 
  * }
  *   export default CodeExample;
  * ```
- * @template {D extends ComposableDashboardProps | DashboardProps} D - The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps.
+ * @typeParam D - Dashboard props type, restricted to ComposableDashboardProps or DashboardProps.
  * @param initialDashboard - Set of properties for the Dashboard component.
  * @param options - Options for the composable.
- * @return An object containing the composed dashboard and APIs to interact with it.
+ * @returns An object containing the composed dashboard and APIs to interact with it.
  * @group Dashboards
  * @public
  */

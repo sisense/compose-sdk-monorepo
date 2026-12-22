@@ -2,6 +2,7 @@
 import { type HttpClient } from '@sisense/sdk-rest-client';
 import zipObject from 'lodash-es/zipObject';
 
+import { defined } from '@/__test-helpers__/defined';
 import { isWidgetModel } from '@/domains/widgets/widget-model';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
@@ -32,6 +33,13 @@ vi.mock('@/infra/api/rest-api', () => ({
 
 const httpClientMock: HttpClient = {} as HttpClient;
 
+/** The mock dashboard's widgets, failing the test when they are missing. */
+const mockWidgets = () => defined(dashboardMock.widgets, 'mock dashboard widgets');
+
+/** The mock dashboard's palette colors, failing the test when they are missing. */
+const mockPaletteColors = () =>
+  defined(dashboardMock.style?.palette?.colors, 'mock dashboard palette colors');
+
 describe('getDashboardModel', () => {
   beforeEach(() => {
     getDashboardMock.mockClear();
@@ -59,7 +67,7 @@ describe('getDashboardModel', () => {
       },
       styleOptions: {
         palette: {
-          variantColors: dashboardMock.style!.palette!.colors,
+          variantColors: mockPaletteColors(),
         },
       },
       settings: dashboardMock.settings,
@@ -91,14 +99,14 @@ describe('getDashboardModel', () => {
       ),
       widgetsOptions: expect.objectContaining(
         zipObject(
-          dashboardMock.widgets!.map(({ oid }) => oid),
-          dashboardMock.widgets!.map(() => expect.anything()),
+          mockWidgets().map(({ oid }) => oid),
+          mockWidgets().map(() => expect.anything()),
         ),
       ),
       config: expect.anything(),
       styleOptions: {
         palette: {
-          variantColors: dashboardMock.style!.palette!.colors,
+          variantColors: mockPaletteColors(),
         },
       },
       settings: dashboardMock.settings,
@@ -146,7 +154,7 @@ describe('getDashboardModel', () => {
       config: expect.anything(),
       styleOptions: {
         palette: {
-          variantColors: dashboardMock.style!.palette!.colors,
+          variantColors: mockPaletteColors(),
         },
       },
       settings: dashboardMock.settings,
@@ -216,7 +224,7 @@ describe('getDashboardModel', () => {
         },
         styleOptions: {
           palette: {
-            variantColors: dashboardMock.style!.palette!.colors,
+            variantColors: mockPaletteColors(),
           },
         },
         settings: dashboardMock.settings,

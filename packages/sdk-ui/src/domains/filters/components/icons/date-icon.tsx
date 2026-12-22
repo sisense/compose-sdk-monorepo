@@ -2,12 +2,21 @@ import type { SVGProps } from 'react';
 
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
+/** Props of {@link DateIcon}. */
 export type DateIconProps = Pick<
   SVGProps<SVGElement>,
   'className' | 'width' | 'height' | 'style'
 > & {
+  /** Fill color of the icon; defaults to the default text color. */
   iconColor?: string;
 };
+
+/**
+ * Calendar icon, 24 by 24 unless sized otherwise.
+ *
+ * @param props - Size, class name, style and icon color of the icon.
+ * @returns The icon element.
+ */
 export const DateIcon = (props: DateIconProps) => {
   const width = props.width || '24';
   const height = props.height || '24';

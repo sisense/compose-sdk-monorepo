@@ -1,8 +1,18 @@
+import type { ComponentType } from 'react';
+
 import type { Data } from '@sisense/sdk-data';
+import { DateLevels } from '@sisense/sdk-data';
+import type { StoryFn } from '@storybook/react';
 
 import type { HighchartsOptions } from '..';
 import { Chart } from '../domains/visualizations/components/chart';
 import type { ChartStyleOptions, NumberFormatConfig } from '../types';
+import {
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  timelineRows,
+  WithDateConfigTimeZone,
+} from './continuous-date-axis-helpers';
 import { templateForComponent } from './template';
 
 const template = templateForComponent(Chart);
@@ -475,6 +485,61 @@ export const ContinuousMonthDatetimeAxis = template({
     breakBy: [],
   },
 });
+
+// Continuous date axes below the month level: each point has to sit on its own label in any
+// browser timezone (check with the OS timezone set to e.g. Europe/Kyiv or America/New_York).
+const dayRows = timelineRows(Date.UTC(2024, 0, 1), MS_PER_DAY, 60, [5, 6, 20, 33, 34, 35]);
+
+const continuousDayArgs = {
+  ...cartesianArgs,
+  dataSet: { ...dataSet, rows: dayRows },
+  chartType: 'column' as const,
+  dataOptions: {
+    category: [
+      { column: cat1, continuous: true, granularity: DateLevels.Days, dateFormat: 'yyyy-MM-dd' },
+    ],
+    value: [meas1],
+    breakBy: [],
+  },
+  styleOptions: { ...styleOptions, navigator: { enabled: true } },
+};
+
+export const ContinuousDayDatetimeAxis = template(continuousDayArgs);
+
+export const ContinuousWeekDatetimeAxis = template({
+  ...cartesianArgs,
+  // Mondays
+  dataSet: { ...dataSet, rows: timelineRows(Date.UTC(2024, 0, 1), 7 * MS_PER_DAY, 30) },
+  chartType: 'line',
+  dataOptions: {
+    category: [{ column: cat1, continuous: true, granularity: DateLevels.Weeks }],
+    value: [meas1],
+    breakBy: [],
+  },
+});
+
+export const ContinuousHourDatetimeAxis = template({
+  ...cartesianArgs,
+  dataSet: { ...dataSet, rows: timelineRows(Date.UTC(2024, 2, 1), MS_PER_HOUR, 72) },
+  chartType: 'line',
+  dataOptions: {
+    category: [{ column: cat1, continuous: true, granularity: DateLevels.Hours }],
+    value: [meas1],
+    breakBy: [],
+  },
+});
+
+// Labels and tooltips still name the data's own day, not the day before in New York
+export const ContinuousDayDatetimeAxisNewYork = template(continuousDayArgs, [
+  (Story: StoryFn) => {
+    const StoryComponent = Story as unknown as ComponentType;
+    return (
+      <WithDateConfigTimeZone timeZone="America/New_York">
+        <StoryComponent />
+      </WithDateConfigTimeZone>
+    );
+  },
+]);
 
 export const ContinuousDatetimeAxisWithTwoMeas = template({
   ...cartesianArgs,

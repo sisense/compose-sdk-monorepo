@@ -552,6 +552,7 @@ export function DeleteDialog(props: DeleteDialogProps) {
     >
       <Dialog
         ref={dialogRef}
+        data-testid="csdk-formula-editor-delete-view"
         role="alertdialog"
         aria-modal="true"
         aria-label={t('formulaEditor.sharedFormulas.delete.title')}
@@ -595,10 +596,20 @@ export function DeleteDialog(props: DeleteDialogProps) {
           )}
         </Body>
         <Footer>
-          <SecondaryButton ref={cancelRef} type="button" onClick={dismiss}>
+          <SecondaryButton
+            ref={cancelRef}
+            type="button"
+            onClick={dismiss}
+            data-testid="csdk-formula-editor-cancel-button"
+          >
             {t('formulaEditor.common.cancel')}
           </SecondaryButton>
-          <PrimaryButton type="button" disabled={isLoading || busy} onClick={confirm}>
+          <PrimaryButton
+            type="button"
+            disabled={isLoading || busy}
+            onClick={confirm}
+            data-testid="csdk-formula-editor-delete-button"
+          >
             {busy
               ? t('formulaEditor.sharedFormulas.delete.deleting')
               : t('formulaEditor.common.delete')}

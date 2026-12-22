@@ -143,8 +143,10 @@ describe('formula filter helpers', () => {
       const result = withAddedFormulaFilter(countryMembers)(measure);
       const newEntry = getFormulaFilterEntries(result).find(([, f]) => f === countryMembers);
 
-      expect(newEntry?.[0]).not.toBe('[Country]');
-      expect(result.expression).toContain(newEntry![0]);
+      expect(newEntry).toBeDefined();
+      if (!newEntry) throw new Error('new formula filter entry missing');
+      expect(newEntry[0]).not.toBe('[Country]');
+      expect(result.expression).toContain(newEntry[0]);
     });
   });
 

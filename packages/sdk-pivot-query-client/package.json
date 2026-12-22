@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.42.0",
+  "version": "2.43.0",
   "type": "module",
   "exports": "./dist/index.js",
   "main": "./dist/index.js",
@@ -41,6 +41,8 @@
     "@sisense/sdk-common": "workspace:*",
     "@sisense/sdk-data": "workspace:*",
     "@sisense/sdk-rest-client": "workspace:*",
+    "@types/events": "^3.0.3",
+    "events": "^3.3.0",
     "lodash-es": "^4.17.21",
     "socket.io-client": "^2.5.0",
     "uuid": "^13.0.0"

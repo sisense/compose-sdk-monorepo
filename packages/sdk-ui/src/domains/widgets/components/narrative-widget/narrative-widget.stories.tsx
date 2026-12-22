@@ -21,9 +21,8 @@ type Story = StoryObj<typeof NarrativeWidget>;
 const queryClient = new QueryClient();
 
 /** A dashboard row: full width, fixed height, themed like a dashboard would theme it. */
-const inRow =
-  (height: number, isDarkMode = false) =>
-  (Story: StoryFn) => {
+const inRow = (height: number, isDarkMode = false) =>
+  function InRow(Story: StoryFn) {
     const StoryComponent = Story as unknown as React.ComponentType;
     return (
       <QueryClientProvider client={queryClient}>

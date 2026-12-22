@@ -1,7 +1,4 @@
-import {
-  isMultiDimensionFilterWidget,
-  withFilterWidgetDimension,
-} from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import { withFilterWidgetDimension } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import {
   isChartWidgetProps,
   isFilterWidgetProps,
@@ -67,6 +64,10 @@ export function widgetChangeEventToDelta(
   switch (event.type) {
     case 'title/changed':
       return { title: event.payload.title };
+    case 'filterDisabled/changed':
+      // The off flag belongs to the dimension's dashboard filter, written by whoever owns it —
+      // no widget-prop delta.
+      return {};
     case 'filter/changed':
       // FilterWidget selection state lives in the dashboard's common filters
       // (written by the useCommonFilters connector) — no widget-prop delta.
@@ -76,20 +77,14 @@ export function widgetChangeEventToDelta(
       // so adoption (isSameAttribute: expression + granularity) keeps matching the
       // re-leveled backing filter.
       if (isFilterWidgetProps(currentWidget)) {
-        // A multi-dimension widget re-levels the dimension the event names; the
+        // Re-levels the dimension the event names — the first when it names none; the
         // first one is mirrored onto `attribute`.
-        if (isMultiDimensionFilterWidget(currentWidget)) {
-          const { dimensions, attribute } = withFilterWidgetDimension(
-            currentWidget,
-            event.payload.index ?? 0,
-            { attribute: event.payload.attribute },
-          );
-          return { dimensions, attribute };
-        }
-        // Cast rationale: `attribute` exists only on the FilterWidgetProps member of
-        // the WidgetProps union; the isFilterWidgetProps guard above ensures the
-        // delta is applied to a filter widget, but TS cannot narrow Partial unions.
-        return { attribute: event.payload.attribute };
+        const { dimensions, attribute } = withFilterWidgetDimension(
+          currentWidget,
+          event.payload.index ?? 0,
+          { attribute: event.payload.attribute },
+        );
+        return { dimensions, attribute };
       }
       return {};
     case 'drilldownSelections/changed':

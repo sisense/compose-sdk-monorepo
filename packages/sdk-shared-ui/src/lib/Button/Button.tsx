@@ -17,7 +17,10 @@ export type ButtonProps = {
 } & MuiButtonProps &
   React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-const Button = forwardRef((props: ButtonProps, ref: ForwardedRef<HTMLButtonElement>) => {
+const Button = forwardRef(function Button(
+  props: ButtonProps,
+  ref: ForwardedRef<HTMLButtonElement>,
+) {
   const { children, theme, ...rest } = props;
 
   const appliedButtonTheme = theme

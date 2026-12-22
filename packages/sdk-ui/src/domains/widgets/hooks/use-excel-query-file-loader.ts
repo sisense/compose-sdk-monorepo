@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback } from 'react';
 
-import { useExecuteExcelQueryInternal } from '@/domains/query-execution/hooks/use-execute-excel-query/use-execute-excel-query.js';
+import { executeExcelQuery } from '@/domains/query-execution/core/execute-excel-query.js';
 import type { ExecuteExcelQueryParams } from '@/domains/query-execution/types.js';
-import {
-  downloadBlobAsFile,
-  normalizeFileName,
-} from '@/domains/widgets/helpers/download-blob-as-file.js';
+import { normalizeFileName } from '@/domains/widgets/helpers/download-blob-as-file.js';
 import type { useCsvQueryFileLoader } from '@/domains/widgets/hooks/use-csv-query-file-loader.js';
+import { useFileDownloadRun } from '@/domains/widgets/hooks/use-file-download-run.js';
+import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
+import { TranslatableError } from '@/infra/translation/translatable-error.js';
 
 const DEFAULT_EXCEL_FILENAME = 'data.xlsx';
 
@@ -19,62 +19,29 @@ export type UseExcelQueryLoaderResult = {
   execute: (params: ExcelExecuteParams) => void;
 };
 
-const idleExcelQueryParams: ExecuteExcelQueryParams = {
-  dimensions: [],
-  measures: [],
-  mergeRows: false,
-  enabled: false,
-};
-
 /**
  * Hook that runs an Excel JAQL export on demand and triggers a browser file download.
- * Uses {@link useExecuteExcelQueryInternal} for loading and error state (mirrors {@link useCsvQueryFileLoader}).
+ * Each call runs {@link executeExcelQuery} at once (mirrors {@link useCsvQueryFileLoader}): only the
+ * latest call downloads, nothing downloads after the component unmounts, and a failure is logged
+ * to the console with nothing downloaded.
  *
  * @returns `execute` callback.
  */
 export function useExcelQueryFileLoader(): UseExcelQueryLoaderResult {
-  const [pendingParams, setPendingParams] = useState<
-    (ExcelExecuteParams & { exportRunId: number }) | null
-  >(null);
-  const exportRunIdRef = useRef(0);
+  const { isInitialized, app } = useSisenseContext();
+  const startRun = useFileDownloadRun('xlsx');
 
-  /**
-   * Stable reference while `pendingParams` is unchanged. A new object literal each render would
-   * retrigger `useExecuteExcelQueryInternal`'s effect (deps include `params`), run cleanup
-   * (`isCancelled`), and drop `success` dispatches for in-flight requests.
-   */
-  const excelQueryParams: ExecuteExcelQueryParams = useMemo(
-    () => ({
-      ...idleExcelQueryParams,
-      ...(pendingParams ?? {}),
-      enabled: !!pendingParams,
-      mergeRows: pendingParams?.mergeRows ?? false,
-    }),
-    [pendingParams],
+  const execute = useCallback(
+    (params: ExcelExecuteParams) => {
+      startRun(normalizeFileName(params.filename ?? DEFAULT_EXCEL_FILENAME), async () => {
+        if (!isInitialized) {
+          throw new TranslatableError('errors.executeQueryNoSisenseContext');
+        }
+        return executeExcelQuery(params, app);
+      });
+    },
+    [app, isInitialized, startRun],
   );
-
-  const excelState = useExecuteExcelQueryInternal(excelQueryParams);
-
-  useEffect(() => {
-    if (!pendingParams) {
-      return;
-    }
-
-    if (excelState.isSuccess && excelState.data) {
-      downloadBlobAsFile(
-        excelState.data,
-        normalizeFileName(pendingParams.filename ?? DEFAULT_EXCEL_FILENAME),
-      );
-      setPendingParams(null);
-    } else if (excelState.isError) {
-      setPendingParams(null);
-    }
-  }, [pendingParams, excelState.isSuccess, excelState.isError, excelState.data]);
-
-  const execute = useCallback((params: ExcelExecuteParams) => {
-    exportRunIdRef.current += 1;
-    setPendingParams({ ...params, exportRunId: exportRunIdRef.current });
-  }, []);
 
   return { execute };
 }

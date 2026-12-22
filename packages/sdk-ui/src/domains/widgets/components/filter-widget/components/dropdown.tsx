@@ -46,6 +46,30 @@ export type DropdownScrollEvent = {
 
 const SCROLL_THROTTLE_MS = 300;
 
+/**
+ * Where each list stood at its last scroll report, so the next one can say which way it
+ * moved. Keyed by the list element, which lives exactly as long as its dropdown, so the
+ * position outlasts a change of `onScroll` the way the list itself does.
+ */
+const lastScrollTops = new WeakMap<HTMLUListElement, number>();
+
+/**
+ * Builds the list's throttled scroll handler.
+ * @param onScroll - The owner's callback.
+ * @returns The handler for the list's `onScroll`, and the throttled report so it can be
+ *   cancelled.
+ */
+function createScrollReporter(onScroll: (event: DropdownScrollEvent) => void) {
+  const report = throttle((element: HTMLUListElement) => {
+    const scrollable = element.scrollHeight - element.clientHeight;
+    const direction = element.scrollTop >= (lastScrollTops.get(element) ?? 0) ? 'down' : 'up';
+    lastScrollTops.set(element, element.scrollTop);
+    onScroll({ top: scrollable > 0 ? element.scrollTop / scrollable : 0, direction });
+  }, SCROLL_THROTTLE_MS);
+
+  return { handler: (event: UIEvent<HTMLUListElement>) => report(event.currentTarget), report };
+}
+
 /** Props of the dropdown. */
 export type DropdownProps = {
   mode?: DropdownMode;
@@ -286,21 +310,11 @@ export function Dropdown(props: DropdownProps) {
   const { t } = useTranslation();
   const multi = mode === 'multi';
   const hint = mode === 'hint';
-  const lastScrollTop = useRef(0);
 
-  const handleScroll = useMemo(() => {
-    if (!onScroll) {
-      return undefined;
-    }
-    const report = throttle((element: HTMLUListElement) => {
-      const scrollable = element.scrollHeight - element.clientHeight;
-      const direction = element.scrollTop >= lastScrollTop.current ? 'down' : 'up';
-      lastScrollTop.current = element.scrollTop;
-      onScroll({ top: scrollable > 0 ? element.scrollTop / scrollable : 0, direction });
-    }, SCROLL_THROTTLE_MS);
-
-    return { handler: (event: UIEvent<HTMLUListElement>) => report(event.currentTarget), report };
-  }, [onScroll]);
+  const handleScroll = useMemo(
+    () => (onScroll ? createScrollReporter(onScroll) : undefined),
+    [onScroll],
+  );
 
   /* The trailing call would otherwise land after the panel closed, paging a list nobody is
      looking at. */

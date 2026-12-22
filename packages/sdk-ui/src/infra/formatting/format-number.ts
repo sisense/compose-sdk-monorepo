@@ -13,6 +13,7 @@ import type { NumberFormatConfig } from '@/types';
  * Returns an empty string when `value` is `NaN`.
  *
  * @example
+ * ```ts
  * formatNumber(1234567);
  * // returns '1.23M'
  *
@@ -21,6 +22,7 @@ import type { NumberFormatConfig } from '@/types';
  *
  * formatNumber(1500, { name: 'Currency', symbol: '€', prefix: true });
  * // returns '€1.5K'
+ * ```
  * @param value - The numeric value to format.
  * @param config - Formatting configuration.
  * @returns Formatted string representation of the value.

@@ -103,6 +103,11 @@ function filterTabbersConfigByLayout(
 
 /**
  * For each tabber widget config, the tab is visible in case it is either visible or not controlled by the tabber config at all.
+ *
+ * @param widgetId - The id of the widget to check.
+ * @param tabbersOptions - The tabber configs, by tabber widget id.
+ * @param tabberState - The selected tab index, by tabber widget id.
+ * @returns True unless a tabber that controls the widget has a selected tab that does not show it.
  */
 function isVisible(
   widgetId: string,
@@ -161,10 +166,12 @@ const useSelectedTabs = (
 /**
  * Hook that modifies widget properties so it became a tabber widget.
  * Incapsulates logic for updating layout via navigating tabs.
- * @param widgets
- * @param tabbersConfigs
+ * @param params - The dashboard widgets and the tabber configs, by tabber widget id.
+ * @returns The widgets wired to their tabbers and a layout manager that hides the widgets of
+ *   unselected tabs.
  */
-export const useTabber: UseTabber = ({ widgets, config: tabbersConfigs = {} }) => {
+export const useTabber: UseTabber = (params) => {
+  const { widgets, config: tabbersConfigs = {} } = params;
   const [selectedTabs, setSelectedTabs] = useSelectedTabs(widgets);
 
   const widgetsWithTabberSubscription = useMemo(

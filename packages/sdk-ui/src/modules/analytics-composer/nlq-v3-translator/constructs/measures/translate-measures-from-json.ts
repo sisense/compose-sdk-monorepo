@@ -28,6 +28,10 @@ const UNKNOWN_ERROR_MESSAGE = 'Unknown error';
 
 /**
  * Validates sortType for error reporting. Does not apply sort.
+ *
+ * @param sortType - The sort direction.
+ * @param context - Error context.
+ * @returns An error for an invalid sort direction; `undefined` when it is valid or absent.
  */
 const validateMeasureSortType = (
   sortType: string | undefined,
@@ -45,6 +49,11 @@ const validateMeasureSortType = (
 
 /**
  * Translate a single function call to a measure.
+ *
+ * @param functionCall - The measure function call, e.g. `measureFactory.sum`.
+ * @param context - Schema context for translation.
+ * @param errorContext - Path and input attached to any error.
+ * @returns A successful result with the measure, or a failed result with a single error.
  */
 export const translateMeasureFromJSONFunctionCall = (
   functionCall: FunctionCall,
@@ -206,11 +215,19 @@ const processMeasureItem = (
  *
  * Direction: JSON → CSDK.
  *
+ * @param input - The measure items JSON and the schema context to translate them with.
+ * @returns A successful result with the translated measures and their styles, or a failed result
+ *   with an error per invalid item.
  * @example
+ * ```json
  * [
  *   { "function": "measureFactory.sum", "args": ["DM.Commerce.Revenue", "Total Revenue"] },
- *   { "column": { "function": "measureFactory.sum", "args": ["DM.Commerce.Cost", "Total Cost"] }, "sortType": "sortDesc" }
+ *   {
+ *     "column": { "function": "measureFactory.sum", "args": ["DM.Commerce.Cost", "Total Cost"] },
+ *     "sortType": "sortDesc"
+ *   }
  * ]
+ * ```
  */
 export const translateMeasuresFromJSON = (
   input: MeasuresInput,

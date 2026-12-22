@@ -44,6 +44,12 @@ export class CodeExample {
 ```
 <img src="../../../img/kpi-chart-example-1.png" width="400px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

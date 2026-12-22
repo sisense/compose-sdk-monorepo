@@ -74,13 +74,12 @@ type DraggableLineProps = {
 
 /**
  * Renders a draggable line component that can be used to resize columns or rows.
+ *
+ * @param props - {@link DraggableLineProps}.
+ * @returns A vertical or horizontal resize line registered as a dnd-kit draggable.
  */
-export const DraggableLine = ({
-  id,
-  orientation = 'horizontal',
-  ariaLabel,
-  disabled = false,
-}: DraggableLineProps) => {
+export const DraggableLine = (props: DraggableLineProps) => {
+  const { id, orientation = 'horizontal', ariaLabel, disabled = false } = props;
   const { attributes, listeners, setNodeRef } = useDraggable({
     id,
   });

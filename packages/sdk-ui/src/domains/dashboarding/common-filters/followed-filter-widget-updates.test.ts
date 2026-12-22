@@ -10,6 +10,8 @@ const revenue = measureFactory.sum(DM.Commerce.Revenue);
 const cost = measureFactory.sum(DM.Commerce.Cost);
 
 describe('followedFilterWidgetUpdates', () => {
+  /* A widget without `dimensions` is changed as the list of its one dimension, as every consumer
+     reads it; the top-level props stay as they were. */
   it('makes a Condition widget a List for the members a selection wrote', () => {
     const selection = filterFactory.members(DM.Commerce.Gender, ['Female']);
     const widget: WidgetProps = {
@@ -20,7 +22,14 @@ describe('followedFilterWidgetUpdates', () => {
     };
 
     expect(followedFilterWidgetUpdates([widget], {}, [selection])).toEqual([
-      { widgetId: 'fw', delta: { filterType: 'members' } },
+      {
+        widgetId: 'fw',
+        delta: {
+          dimensions: [
+            expect.objectContaining({ attribute: DM.Commerce.Gender, filterType: 'members' }),
+          ],
+        },
+      },
     ]);
   });
 
@@ -35,7 +44,12 @@ describe('followedFilterWidgetUpdates', () => {
     };
 
     expect(followedFilterWidgetUpdates([widget], {}, [selection])).toEqual([
-      { widgetId: 'fw', delta: { filterType: 'members', rankBy: revenue } },
+      {
+        widgetId: 'fw',
+        delta: {
+          dimensions: [expect.objectContaining({ filterType: 'members', rankBy: revenue })],
+        },
+      },
     ]);
   });
 
@@ -49,7 +63,10 @@ describe('followedFilterWidgetUpdates', () => {
     };
 
     expect(followedFilterWidgetUpdates([widget], {}, [ranking])).toEqual([
-      { widgetId: 'fw', delta: { filterType: 'rank', rankBy: cost } },
+      {
+        widgetId: 'fw',
+        delta: { dimensions: [expect.objectContaining({ filterType: 'rank', rankBy: cost })] },
+      },
     ]);
   });
 

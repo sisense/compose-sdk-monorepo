@@ -56,6 +56,12 @@ interface CleanDistPlugin {
   buildStart(): void;
 }
 
+/** Returns the value, failing the test when it is null or undefined */
+function defined<T>(value: T | null | undefined, what: string): T {
+  if (value == null) throw new Error(`${what} is missing`);
+  return value;
+}
+
 function getFusionPlugin(argv: string[] = ['node', 'script.js']): FusionPlugin {
   process.argv = argv;
   const plugins = sisenseFusionPlugin({ manifest: MANIFEST_PATH });
@@ -136,28 +142,40 @@ describe('sisenseFusionPlugin', () => {
   describe('config', () => {
     it('returns es format with manifest entry in csdk mode', () => {
       const plugin = getFusionPlugin();
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.formats).toEqual(['es']);
-      expect(result!.build.lib.entry).toBe('./src/index.tsx');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.formats).toEqual(['es']);
+      expect(result.build.lib.entry).toBe('./src/index.tsx');
     });
 
     it('returns iife format with manifest entry in fusion mode', () => {
       const plugin = getFusionPlugin(['node', 'script.js', '--fusion']);
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.formats).toEqual(['iife']);
-      expect(result!.build.lib.entry).toBe('./src/index.tsx');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.formats).toEqual(['iife']);
+      expect(result.build.lib.entry).toBe('./src/index.tsx');
     });
 
     it('sets plugin name as lib name', () => {
       const plugin = getFusionPlugin();
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.name).toBe('plugin_my_plugin');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.name).toBe('plugin_my_plugin');
     });
 
     it('fileName always returns main.js', () => {
       const plugin = getFusionPlugin();
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.fileName()).toBe('main.js');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.fileName()).toBe('main.js');
     });
 
     it('returns null for non-build commands', () => {
@@ -167,38 +185,56 @@ describe('sisenseFusionPlugin', () => {
 
     it('returns es format with manifest entry in react mode', () => {
       const plugin = getFusionPlugin(['node', 'script.js', '--react']);
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.formats).toEqual(['es']);
-      expect(result!.build.lib.entry).toBe('./src/index.tsx');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.formats).toEqual(['es']);
+      expect(result.build.lib.entry).toBe('./src/index.tsx');
     });
 
     it('returns es format with manifest entry in preact mode', () => {
       const plugin = getFusionPlugin(['node', 'script.js', '--preact']);
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.formats).toEqual(['es']);
-      expect(result!.build.lib.entry).toBe('./src/index.tsx');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.formats).toEqual(['es']);
+      expect(result.build.lib.entry).toBe('./src/index.tsx');
     });
 
     it('fileName returns main.js in preact mode', () => {
       const plugin = getFusionPlugin(['node', 'script.js', '--preact']);
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.fileName()).toBe('main.js');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.fileName()).toBe('main.js');
     });
 
     it('fileName returns main.js in fusion mode', () => {
       const plugin = getFusionPlugin(['node', 'script.js', '--fusion']);
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      expect(result!.build.lib.fileName()).toBe('main.js');
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      expect(result.build.lib.fileName()).toBe('main.js');
     });
 
     it('onwarn passes through non-MODULE_LEVEL_DIRECTIVE warnings', () => {
       const plugin = getFusionPlugin();
-      const result = plugin.config({}, { command: 'build', mode: 'production' });
-      const { onwarn } = result!.build.rollupOptions!;
+      const result = defined(
+        plugin.config({}, { command: 'build', mode: 'production' }),
+        'build config',
+      );
+      const onwarn = defined(
+        defined(result.build.rollupOptions, 'rollupOptions').onwarn,
+        'rollupOptions.onwarn',
+      );
       const mockWarn = vi.fn();
-      onwarn!({ code: 'MODULE_LEVEL_DIRECTIVE' }, mockWarn);
+      onwarn({ code: 'MODULE_LEVEL_DIRECTIVE' }, mockWarn);
       expect(mockWarn).not.toHaveBeenCalled();
-      onwarn!({ code: 'OTHER_WARNING' }, mockWarn);
+      onwarn({ code: 'OTHER_WARNING' }, mockWarn);
       expect(mockWarn).toHaveBeenCalledWith({ code: 'OTHER_WARNING' });
     });
   });

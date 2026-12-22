@@ -31,8 +31,15 @@ const ErrorMessage = styled.div<Themable>`
   padding: 4px 12px;
 `;
 
+/**
+ * Checks whether chat input text is a drop-up command.
+ *
+ * @param text - The typed text.
+ * @returns `true` if the text starts with `/`.
+ */
 export const isCommand = (text: string) => text.startsWith('/');
 
+/** Props of {@link ChatDropup}. */
 interface ChatDropupProps {
   recentPrompts: string[];
   suggestions: string[];
@@ -43,15 +50,23 @@ interface ChatDropupProps {
   recommendationsError: boolean;
 }
 
-export default function ChatDropup({
-  recentPrompts,
-  suggestions,
-  isLoading,
-  onSelection,
-  anchorEl,
-  text,
-  recommendationsError,
-}: ChatDropupProps) {
+/**
+ * Drop-up above the chat input that opens on a `/` command, with the recent prompts and AI
+ * recommendations sections whose title starts with the typed command.
+ *
+ * @param props - The prompts, suggestions, anchor element, typed text and selection handler.
+ * @returns The drop-up.
+ */
+export default function ChatDropup(props: ChatDropupProps) {
+  const {
+    recentPrompts,
+    suggestions,
+    isLoading,
+    onSelection,
+    anchorEl,
+    text,
+    recommendationsError,
+  } = props;
   const sections: DropupSectionProps[] = [
     {
       title: '/recent searches',

@@ -35,8 +35,14 @@ vi.mock('lodash-es/omit', () => ({
 }));
 
 vi.mock('@/shared/utils/__development-utils__/highcharts-options-builder-collector', () => ({
-  withMethodsInputOutputCollection: vi.fn(() => (target: any) => target),
+  withMethodsInputOutputCollection: vi.fn(() => (target: unknown) => target),
 }));
+
+const mockedGetLegacyCartesianChartOptions = vi.mocked(getLegacyCartesianChartOptions);
+const mockedGetAxes = vi.mocked(getAxes);
+const mockedGetBasicCartesianLegend = vi.mocked(getBasicCartesianLegend);
+const mockedGetBasicCartesianTooltip = vi.mocked(getBasicCartesianTooltip);
+const mockedOmit = vi.mocked(omit);
 
 describe('areaHighchartsOptionsBuilder', () => {
   const createMockBuildContext = (
@@ -44,6 +50,7 @@ describe('areaHighchartsOptionsBuilder', () => {
     showTotal = false,
     legendPosition: 'top' | 'left' | 'right' | 'bottom' | null = 'bottom',
   ): BuildContext<'area'> => ({
+    // Simplified on purpose: plain numbers as series points and strings as x values.
     chartData: {
       type: 'cartesian',
       series: [
@@ -58,7 +65,7 @@ describe('areaHighchartsOptionsBuilder', () => {
       ],
       xAxisCount: 1,
       xValues: ['A', 'B', 'C'],
-    } as any,
+    } as unknown as BuildContext<'area'>['chartData'],
     dataOptions: {
       x: [{ column: { name: 'Category', type: 'string' }, sortType: 'sortNone' }],
       y: [
@@ -124,6 +131,8 @@ describe('areaHighchartsOptionsBuilder', () => {
   });
 
   // Mock return values for dependencies
+  // Simplified on purpose: single axes instead of arrays, plain numbers as series points, and
+  // properties the type does not declare.
   const mockLegacyOptions = {
     chart: {
       type: 'area',
@@ -169,7 +178,7 @@ describe('areaHighchartsOptionsBuilder', () => {
         enabled: false,
       },
     },
-  };
+  } as unknown as ReturnType<typeof getLegacyCartesianChartOptions>;
 
   const mockAxes = {
     xAxis: [
@@ -187,7 +196,7 @@ describe('areaHighchartsOptionsBuilder', () => {
     ],
   };
 
-  const mockLegend = {
+  const mockLegend: ReturnType<typeof getBasicCartesianLegend> = {
     enabled: true,
     align: 'center',
     verticalAlign: 'bottom',
@@ -204,15 +213,16 @@ describe('areaHighchartsOptionsBuilder', () => {
     vi.clearAllMocks();
 
     // Setup default mock behaviors
-    (getLegacyCartesianChartOptions as any).mockReturnValue(mockLegacyOptions);
-    (getAxes as any).mockReturnValue(mockAxes);
-    (getBasicCartesianLegend as any).mockReturnValue(mockLegend);
-    (getBasicCartesianTooltip as any).mockReturnValue(mockTooltip);
-    (omit as any).mockImplementation((obj: any, keys: string[]) => {
-      const result = { ...obj };
+    mockedGetLegacyCartesianChartOptions.mockReturnValue(mockLegacyOptions);
+    mockedGetAxes.mockReturnValue(mockAxes);
+    mockedGetBasicCartesianLegend.mockReturnValue(mockLegend);
+    mockedGetBasicCartesianTooltip.mockReturnValue(mockTooltip);
+    // Implements only the object-and-keys form of the overloaded `omit` the code under test calls.
+    mockedOmit.mockImplementation(((obj: object, keys: string[]) => {
+      const result: Record<string, unknown> = { ...obj };
       keys.forEach((key: string) => delete result[key]);
       return result;
-    });
+    }) as typeof omit);
   });
 
   describe('getChart', () => {
@@ -416,7 +426,7 @@ describe('areaHighchartsOptionsBuilder', () => {
         extraneous: { property: 'value' },
         navigation: { buttonOptions: { enabled: false } },
       };
-      (omit as any).mockReturnValue(expectedExtras);
+      mockedOmit.mockReturnValue(expectedExtras);
 
       const ctx = createMockBuildContext();
       const result = areaHighchartsOptionsBuilder.getExtras(ctx);
@@ -524,7 +534,7 @@ describe('areaHighchartsOptionsBuilder', () => {
 
       // Verify all calls used 'area' as chart type
       expect(getLegacyCartesianChartOptions).toHaveBeenCalledTimes(4);
-      (getLegacyCartesianChartOptions as any).mock.calls.forEach((call: any[]) => {
+      mockedGetLegacyCartesianChartOptions.mock.calls.forEach((call) => {
         expect(call[1]).toBe('area');
       });
     });
@@ -544,7 +554,7 @@ describe('areaHighchartsOptionsBuilder', () => {
       const ctx = createMockBuildContext();
 
       // Mock one dependency to throw
-      (getLegacyCartesianChartOptions as any).mockImplementation(() => {
+      mockedGetLegacyCartesianChartOptions.mockImplementation(() => {
         throw new Error('Mock error');
       });
 
@@ -565,8 +575,8 @@ describe('areaHighchartsOptionsBuilder', () => {
       const minimalCtx = createMockBuildContext();
 
       // Remove optional properties to test minimal configuration
-      delete (minimalCtx.designOptions as any).totalLabelRotation;
-      delete (minimalCtx.designOptions as any).showTotal;
+      Reflect.deleteProperty(minimalCtx.designOptions, 'totalLabelRotation');
+      Reflect.deleteProperty(minimalCtx.designOptions, 'showTotal');
 
       expect(() => {
         areaHighchartsOptionsBuilder.getChart(minimalCtx);

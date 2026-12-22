@@ -2,6 +2,7 @@ import { createAttribute, type DataSource } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
 import { describe, expect, it } from 'vitest';
 
+import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { BUILT_IN_WIDGET_DEFINITIONS } from '@/domains/widgets/widget-definitions/built-in-definitions';
@@ -273,6 +274,39 @@ describe('checkForAutoHeight', () => {
     expect(checkForAutoHeight([tableWidget(true), chartWidget()], builtInsOnly)).toBe(false);
   });
 
+  describe('a filter widget', () => {
+    const gender = createAttribute({
+      name: 'Gender',
+      expression: '[Commerce.Gender]',
+      type: 'text-attribute',
+    });
+    const filterWidget = (props: Partial<FilterWidgetProps>): WidgetProps => ({
+      id: 'fw',
+      widgetType: 'filter',
+      attribute: gender,
+      styleOptions: { isAutoHeight: true },
+      ...props,
+    });
+
+    it('has auto height only for chips', () => {
+      expect(checkForAutoHeight([filterWidget({ filterType: 'chips' })], builtInsOnly)).toBe(true);
+      expect(checkForAutoHeight([filterWidget({ filterType: 'members' })], builtInsOnly)).toBe(
+        false,
+      );
+    });
+
+    /* A filter that something else changed makes the widget take another type in its
+       `dimensions`; the top-level props it had are left behind. */
+    it('reads the type from its dimension once it has `dimensions`', () => {
+      const followed = filterWidget({
+        filterType: 'members',
+        dimensions: [{ attribute: gender, filterType: 'chips' }],
+      });
+
+      expect(checkForAutoHeight([followed], builtInsOnly)).toBe(true);
+    });
+  });
+
   it('rejects non-table chart types even when styleOptions say otherwise', () => {
     const barWithFlag = {
       ...chartWidget(),
@@ -308,6 +342,20 @@ describe('withOptionallyDisabledAutoHeight', () => {
   it('leaves the widget untouched when not asked to disable', () => {
     const widget = tableWidget(true);
     expect(withOptionallyDisabledAutoHeight(widget, false, builtInsOnly)).toBe(widget);
+  });
+
+  it('disables auto height on a filter widget the dashboard does not size, so it matches its row', () => {
+    const listWidget = {
+      id: 'fw',
+      widgetType: 'filter',
+      attribute: createAttribute({ name: 'Brand', expression: '[Brand.Brand]', type: 'text' }),
+      filterType: 'members',
+      styleOptions: { isAutoHeight: true },
+    } as WidgetProps;
+
+    expect(isAutoHeightOf(withOptionallyDisabledAutoHeight(listWidget, true, builtInsOnly))).toBe(
+      false,
+    );
   });
 
   it('leaves an unsupported widget type untouched', () => {

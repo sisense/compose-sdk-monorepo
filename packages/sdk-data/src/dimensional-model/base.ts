@@ -129,6 +129,7 @@ export abstract class DimensionalElement implements Element {
     return this.serialize();
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   abstract jaql(nested?: boolean): any;
 
   /**
@@ -141,6 +142,14 @@ export abstract class DimensionalElement implements Element {
   }
 }
 
+/** Identity and display names of a create* JSON input, both optional. */
+type ElementNamesInput = {
+  /** Identity name of the element. */
+  name?: string;
+  /** Display title of the element; also the identity name when `name` is omitted. */
+  title?: string;
+};
+
 /**
  * Resolves identity `name` and display `title` from create* JSON input.
  * Supports legacy `title`-only input (used as identity when `name` is omitted).
@@ -149,7 +158,7 @@ export abstract class DimensionalElement implements Element {
  * @returns Resolved name and title.
  * @internal
  */
-export function resolveElementNames(json: { name?: string; title?: string }): {
+export function resolveElementNames(json: ElementNamesInput): {
   name: string;
   title: string;
 } {

@@ -1,4 +1,5 @@
 import {
+  type Attribute,
   createAttribute,
   createDateDimension,
   type DataSource,
@@ -14,14 +15,20 @@ import type { FormulaColumn } from '../types';
  *
  * @param field - The field, as the data source lists it.
  * @param dataSource - The data source it belongs to.
- * @returns The column.
+ * @returns The column, whose element is the field's attribute (a date dimension for a datetime field).
  */
-export function columnFromField(field: DataSourceField, dataSource: DataSource): FormulaColumn {
+export function columnFromField(
+  field: DataSourceField,
+  dataSource: DataSource,
+): FormulaColumn & { element: Attribute } {
   const name = field.title || field.column;
   // The browser groups by table; without it every column lands in one group.
   const table = field.tableTitle || field.table;
   const config = {
     name: field.column,
+    // The title is what the element's JAQL carries, and so what a saved formula's context keeps: a
+    // token read back from it must show the name the column was picked under, not the source name.
+    title: name,
     expression: field.id,
     dataSource,
     description: field.description ?? undefined,

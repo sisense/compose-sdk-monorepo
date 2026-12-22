@@ -22,7 +22,8 @@ React component that renders a dashboard whose elements are customizable. It inc
 
 ## Example
 
-Example of rendering a Fusion dashboard using the `useGetDashboardModel hook and the `Dashboard` component.
+Example of rendering a Fusion dashboard using the `useGetDashboardModel` hook and the `Dashboard`
+component.
 
 ```ts
 import { Dashboard, useGetDashboardModel, dashboardModelTranslator } from '@sisense/sdk-ui';

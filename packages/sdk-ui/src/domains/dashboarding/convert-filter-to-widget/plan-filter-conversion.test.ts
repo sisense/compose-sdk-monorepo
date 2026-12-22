@@ -170,15 +170,21 @@ describe('planFilterConversion — data source and nothing to plan', () => {
 });
 
 describe('planFilterConversion — the filter after the conversion', () => {
-  it('clears locked and primary on the linked filter and reports both', () => {
+  it('keeps the lock of the linked filter, clears primary and reports only primary', () => {
     const jaql = textJaql({ members: ['Cell Phones'] }, { isPrimary: true });
 
     const plan = planFilterConversion(regular(jaql, { locked: true }));
 
-    expect(plan?.reasons).toEqual(['locked', 'primary']);
-    expect(plan?.widget.linkedFilter).toMatchObject({ locked: false, isPrimary: false });
+    expect(plan?.reasons).toEqual(['primary']);
+    expect(plan?.widget.linkedFilter).toMatchObject({ locked: true, isPrimary: false });
     expect(plan?.widget.linkedFilter.jaql).not.toHaveProperty('isPrimary');
     expect(plan?.widget.linkedFilter.jaql.filter).toEqual({ members: ['Cell Phones'] });
+  });
+
+  it('leaves an unlocked filter unlocked', () => {
+    const plan = planFilterConversion(regular(textJaql({ members: ['Cell Phones'] })));
+
+    expect(plan?.widget.linkedFilter.locked).toBe(false);
   });
 
   it('turns an is within filter into an empty Condition on the same level', () => {

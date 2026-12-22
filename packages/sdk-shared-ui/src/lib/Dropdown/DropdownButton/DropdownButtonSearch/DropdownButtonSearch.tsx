@@ -22,7 +22,7 @@ export type DropdownButtonSearchProps = {
 };
 
 export const DropdownButtonSearch = forwardRef<HTMLDivElement, DropdownButtonSearchProps>(
-  (
+  function DropdownButtonSearch(
     {
       width = DEFAULT_SEARCH_WIDTH,
       onClick = noop,
@@ -30,7 +30,7 @@ export const DropdownButtonSearch = forwardRef<HTMLDivElement, DropdownButtonSea
       className = '',
     },
     ref,
-  ) => {
+  ) {
     const dropdownSearchClass = classNames(className || style.searchInputWrapper);
     const styles = { width };
 

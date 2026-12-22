@@ -18,6 +18,58 @@ import type { AnyObject, JaqlDataSource, JSONObject } from '../types.js';
 import { DateLevels, MetadataTypes, Sort } from '../types.js';
 
 /**
+ * The fields `createDimension` reads from an entry of a JSON dimension's `attributes`. The
+ * attribute constructor takes the expression as it is given, so those fields are typed as present.
+ */
+type DimensionAttributeJson = {
+  name?: string;
+  title?: string;
+  expression: string;
+  attribute: string;
+  dim: string;
+  type?: string;
+  desc?: string;
+  description?: string;
+  sort?: Sort;
+  dataSource?: JaqlDataSource;
+  indexed?: boolean;
+  merged?: boolean;
+};
+
+/**
+ * The fields `createDimension` and `createDateDimension` read from their JSON input, plus the
+ * attributes and dimensions it carries under any other name. The constructors take the expression
+ * and the type as they are given, so those fields are typed as present.
+ */
+type DimensionJson = {
+  name?: string;
+  title?: string;
+  expression: string;
+  dim: string;
+  type: string;
+  dimtype?: string;
+  desc?: string;
+  description?: string;
+  sort?: Sort;
+  dataSource?: JaqlDataSource;
+  indexed?: boolean;
+  merged?: boolean;
+  attributes?: DimensionAttributeJson[];
+  dimensions?: unknown[];
+  defaultAttribute?: string;
+  [key: string]: unknown;
+};
+
+/**
+ * Reads the `type` of a JSON value the way `value?.type` does.
+ *
+ * @param value - The JSON value.
+ * @returns The value's `type`, or `undefined` for `null` and `undefined`.
+ */
+const typeOfJsonValue = (value: unknown): unknown =>
+  (value as { type?: unknown } | null | undefined)?.type;
+
+/**
  * Checks whether a property is defined anywhere on an object's prototype chain
  * (as a data or accessor property), regardless of its current value. Used to
  * detect reserved instance members (e.g. getters) before attaching a child
@@ -68,6 +120,7 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
     return MetadataTypes.TextDimension;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   [propName: string]: any;
 
   defaultAttribute: Attribute | undefined;
@@ -262,6 +315,7 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
    *   the dimension's own JAQL (`dim`, `datatype`, `title`, `sort`), as the inner object when
    *   `nested` is `true` or wrapped in `{ jaql }` otherwise.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     if (this.defaultAttribute) {
       return this.defaultAttribute.jaql(nested);
@@ -271,13 +325,13 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
       return this.dimensions[0].jaql(nested);
     }
 
-    const result = {
+    const result: { jaql: { title: string; dim: string; datatype: string; sort?: string } } = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
       },
-    } as any;
+    };
 
     if (this._sort != Sort.None) {
       result.jaql.sort = this._sort == Sort.Ascending ? 'asc' : 'desc';
@@ -296,7 +350,7 @@ export class DimensionalDimension extends DimensionalElement implements Dimensio
  * @internal
  */
 export const isDimensionalDimension = (v: AnyObject): v is DimensionalDimension => {
-  return v && v.__serializable === 'DimensionalDimension';
+  return Boolean(v) && v.__serializable === 'DimensionalDimension';
 };
 
 /**
@@ -604,6 +658,7 @@ export class DimensionalDateDimension extends DimensionalDimension implements Da
    * @returns The JAQL of the default level (years unless changed), titled with this dimension's
    *   title: the inner JAQL object when `nested` is truthy, otherwise wrapped in `{ jaql }`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     const result = this[this.defaultLevel].jaql();
     result.jaql.title = this.title;
@@ -653,15 +708,16 @@ export const isDimensionalDateDimension = (v: AnyObject): v is DimensionalDateDi
  * @returns A new Dimension instance.
  * @group Data Model Utilities
  */
-export function createDimension(json: any): Dimension {
-  const { name, title } = resolveElementNames(json);
-  const description = json.desc || json.description;
-  const expression = json.expression || json.dim;
-  const type = DimensionalDimension.parseType(json.dimtype || json.type);
-  const sort = json.sort;
-  const dataSource = json.dataSource;
-  const indexed = json.indexed;
-  const merged = json.merged;
+export function createDimension(json: unknown): Dimension {
+  const dimensionJson = json as DimensionJson;
+  const { name, title } = resolveElementNames(dimensionJson);
+  const description = dimensionJson.desc || dimensionJson.description;
+  const expression = dimensionJson.expression || dimensionJson.dim;
+  const type = DimensionalDimension.parseType(dimensionJson.dimtype || dimensionJson.type);
+  const sort = dimensionJson.sort;
+  const dataSource = dimensionJson.dataSource;
+  const indexed = dimensionJson.indexed;
+  const merged = dimensionJson.merged;
   const composeCode: string | undefined = undefined;
   const defaultAttribute: Attribute | undefined = undefined;
   // date dimension
@@ -680,14 +736,14 @@ export function createDimension(json: any): Dimension {
   }
 
   // attributes
-  const atts: DimensionalAttribute[] = Object.getOwnPropertyNames(json)
-    .map((p) => json[p])
-    .filter((v) => MetadataTypes.isAttribute(v?.type));
+  const atts: DimensionalAttribute[] = Object.getOwnPropertyNames(dimensionJson)
+    .map((p) => dimensionJson[p])
+    .filter((v): v is DimensionalAttribute => MetadataTypes.isAttribute(typeOfJsonValue(v)));
   if (atts.length == 0) {
-    if (json.attributes) {
+    if (dimensionJson.attributes) {
       let att;
-      for (let i = 0; i < json.attributes.length; i++) {
-        att = json.attributes[i];
+      for (let i = 0; i < dimensionJson.attributes.length; i++) {
+        att = dimensionJson.attributes[i];
         const { name: attName, title: attTitle } = resolveElementNames(att);
         atts.push(
           new DimensionalAttribute(
@@ -727,12 +783,12 @@ export function createDimension(json: any): Dimension {
   }
 
   // nested dimensions
-  const dims: Dimension[] = Object.getOwnPropertyNames(json)
-    .map((p) => json[p])
-    .filter((v) => MetadataTypes.isDimension(v?.type));
-  if (dims.length == 0 && json.dimensions) {
-    for (let i = 0; i < json.dimensions.length; i++) {
-      dims.push(createDimension(json.dimensions[i]));
+  const dims: Dimension[] = Object.getOwnPropertyNames(dimensionJson)
+    .map((p) => dimensionJson[p])
+    .filter((v): v is Dimension => MetadataTypes.isDimension(typeOfJsonValue(v)));
+  if (dims.length == 0 && dimensionJson.dimensions) {
+    for (let i = 0; i < dimensionJson.dimensions.length; i++) {
+      dims.push(createDimension(dimensionJson.dimensions[i]));
     }
   }
 
@@ -750,8 +806,8 @@ export function createDimension(json: any): Dimension {
     title,
   );
 
-  if (json.defaultAttribute) {
-    d.defaultAttribute = atts.find((a) => a.name === json.defaultAttribute);
+  if (dimensionJson.defaultAttribute) {
+    d.defaultAttribute = atts.find((a) => a.name === dimensionJson.defaultAttribute);
   }
 
   return d;
@@ -781,12 +837,13 @@ export function createDimension(json: any): Dimension {
  * @returns A new Date Dimension instance.
  * @group Data Model Utilities
  */
-export function createDateDimension(json: any): DateDimension {
-  const { name, title } = resolveElementNames(json);
-  const expression = json.expression || json.dim;
-  const description = json.desc || json.description;
-  const sort = json.sort;
-  const dataSource = json.dataSource;
+export function createDateDimension(json: unknown): DateDimension {
+  const dimensionJson = json as DimensionJson;
+  const { name, title } = resolveElementNames(dimensionJson);
+  const expression = dimensionJson.expression || dimensionJson.dim;
+  const description = dimensionJson.desc || dimensionJson.description;
+  const sort = dimensionJson.sort;
+  const dataSource = dimensionJson.dataSource;
   const composeCode: string | undefined = undefined;
   return new DimensionalDateDimension(
     name,
@@ -795,8 +852,8 @@ export function createDateDimension(json: any): DateDimension {
     sort,
     dataSource,
     composeCode,
-    json.indexed,
-    json.merged,
+    dimensionJson.indexed,
+    dimensionJson.merged,
     title,
   );
 }

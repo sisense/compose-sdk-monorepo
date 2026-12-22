@@ -1,7 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { type ScattermapChartProps as ScattermapChartPropsPreact } from '@sisense/sdk-ui-preact';
+import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  ScattermapChart as ScattermapChartPreact,
+  type ScattermapChartProps as ScattermapChartPropsPreact,
+} from '@sisense/sdk-ui-preact';
 
-import { type ChartType } from '../../sdk-ui-core-exports';
+import { injectTypedChartMount, rootId, styles, template } from '../../component-wrapper-helpers';
 import type {
   ScattermapChartEventProps,
   WithoutPreactChartEventProps,
@@ -52,20 +56,16 @@ export interface ScattermapChartProps
 @Component({
   standalone: false,
   selector: 'csdk-scattermap-chart',
-  template: `
-    <csdk-chart
-      [chartType]="chartType"
-      [dataSet]="dataSet"
-      [dataOptions]="dataOptions"
-      [filters]="filters"
-      [highlights]="highlights"
-      [styleOptions]="styleOptions"
-      [dataReady]="dataReady"
-      (dataPointClick)="dataPointClick.emit($any($event))"
-    />
-  `,
+  template,
+  styles,
 })
-export class ScattermapChartComponent {
+export class ScattermapChartComponent implements AfterViewInit, OnChanges, OnDestroy {
+  /**
+   * @internal
+   */
+  @ViewChild(rootId)
+  preactRef!: ElementRef<HTMLDivElement>;
+
   /**
    * {@inheritDoc @sisense/sdk-ui!ScattermapChartProps.dataSet}
    *
@@ -122,6 +122,26 @@ export class ScattermapChartComponent {
   @Output()
   dataPointClick = new EventEmitter<ScattermapDataPointEvent>();
 
-  /** @internal */
-  public chartType: ChartType = 'scattermap';
+  private readonly chartMount = injectTypedChartMount(this, ScattermapChartPreact);
+
+  /**
+   * @internal
+   */
+  ngAfterViewInit() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnChanges() {
+    this.chartMount.render();
+  }
+
+  /**
+   * @internal
+   */
+  ngOnDestroy() {
+    this.chartMount.destroy();
+  }
 }

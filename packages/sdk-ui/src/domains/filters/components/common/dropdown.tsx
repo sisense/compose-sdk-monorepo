@@ -1,4 +1,4 @@
-import { type FunctionComponent, useRef, useState } from 'react';
+import { type FunctionComponent, type ReactElement, useState } from 'react';
 
 import Button from '@mui/material/Button';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
@@ -10,20 +10,30 @@ import { getSlightlyDifferentColor } from '@/shared/utils/color';
 
 import { useThemeContext } from '../../../../infra/contexts/theme-provider';
 
+/** Props of {@link Dropdown}. */
 export type DropdownProps = {
-  elements: JSX.Element[];
-  icon?: JSX.Element;
+  // Same type as `JSX.Element` in every supported @types/react version.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  elements: ReactElement<any, any>[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  icon?: ReactElement<any, any>;
   selectedIdx?: number;
   disabled?: boolean;
 } & React.ComponentProps<typeof MenuList>;
 
+/**
+ * Button that opens a menu of the given elements and shows the selected one.
+ *
+ * @param props - Menu elements, selected index, icon and disabled flag.
+ * @returns The rendered component.
+ */
 export const Dropdown: FunctionComponent<DropdownProps> = (props) => {
   const [open, setOpen] = useState(false);
   const { themeSettings } = useThemeContext();
   const toggleOpen = () => {
     setOpen(!open);
   };
-  const anchorRef = useRef(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const selected = props.selectedIdx ?? null;
   const muiSx = {
     fontFamily: themeSettings.typography.fontFamily,
@@ -56,7 +66,7 @@ export const Dropdown: FunctionComponent<DropdownProps> = (props) => {
   return (
     <>
       <Button
-        ref={anchorRef}
+        ref={setAnchorEl}
         onClick={toggleOpen}
         className={'csdk-h-full csdk-border-solid csdk-border-input csdk-box-border'}
         sx={{
@@ -76,7 +86,7 @@ export const Dropdown: FunctionComponent<DropdownProps> = (props) => {
       </Button>
       <Popper
         open={open}
-        anchorEl={anchorRef.current}
+        anchorEl={anchorEl}
         placement="bottom-start"
         sx={{
           backgroundColor: themeSettings.general.backgroundColor,

@@ -3,12 +3,22 @@ import { useTranslation } from 'react-i18next';
 import ClickableMessage from './clickable-message.js';
 import TextMessage from './text-message.js';
 
+/** Props for {@link ClearHistoryMessage}. */
 export type ClearHistoryMessageProps = {
+  /** Called when the user confirms clearing the chat history. */
   onConfirm: () => void;
+  /** Called when the user cancels clearing the chat history. */
   onCancel: () => void;
 };
 
-export default function ClearHistoryMessage({ onCancel, onConfirm }: ClearHistoryMessageProps) {
+/**
+ * Prompt asking the user to confirm clearing the chat history, with yes and no buttons.
+ *
+ * @param props - The confirm and cancel handlers.
+ * @returns The clear-history prompt element.
+ */
+export default function ClearHistoryMessage(props: ClearHistoryMessageProps) {
+  const { onCancel, onConfirm } = props;
   const { t } = useTranslation();
 
   return (

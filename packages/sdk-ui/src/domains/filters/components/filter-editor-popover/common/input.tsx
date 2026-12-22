@@ -87,6 +87,10 @@ type InputProps = DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLI
  * Themed text input with error state support.
  *
  * `className` — and so `styled(Input)` — styles the `<input>` element itself.
+ *
+ * @param props - Native input attributes, plus `error` (a message, or `true` for the error
+ *   border only) and `inputRef`, which receives the mounted input element.
+ * @returns The input, with the error message below it when `error` is a non-empty string.
  */
 export function Input(props: InputProps) {
   const { themeSettings } = useThemeContext();

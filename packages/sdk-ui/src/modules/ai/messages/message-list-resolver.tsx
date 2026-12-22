@@ -14,11 +14,21 @@ const unexpectedErrorHandler = ({
   return <TextMessage align="left">{displayMessage}</TextMessage>;
 };
 
+/** Props for {@link MessageListResolver}. */
 export type MessageListResolverProps = {
+  /** Chat messages to render, oldest first. */
   messages: ChatMessage[];
 };
 
-export default function MessageListResolver({ messages }: MessageListResolverProps) {
+/**
+ * Renders each chat message with its matching message component, wrapping each one in an error
+ * boundary that shows a generic error message if it fails to render.
+ *
+ * @param props - The chat messages to render.
+ * @returns The rendered message list.
+ */
+export default function MessageListResolver(props: MessageListResolverProps) {
+  const { messages } = props;
   const { t } = useTranslation();
   return (
     <>

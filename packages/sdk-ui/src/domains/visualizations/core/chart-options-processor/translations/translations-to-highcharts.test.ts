@@ -9,6 +9,7 @@ import {
   addStackingIfSpecified,
   determineYAxisOptions,
   formatSeries,
+  formatSeriesContinuousXAxis,
 } from './translations-to-highcharts.js';
 
 describe('formatSeries', () => {
@@ -677,5 +678,66 @@ describe('determineYAxisOptions', () => {
 
       expect(result).toEqual([[0], [undefined], [false], [false]]);
     });
+  });
+});
+
+describe('formatSeriesContinuousXAxis', () => {
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  const day1 = Date.UTC(2024, 0, 4);
+  const day2 = Date.UTC(2024, 0, 5);
+  const series: CategoricalSeriesValues = {
+    name: 'Series 1',
+    data: [
+      {
+        value: 10,
+        rawValue: 10,
+        xValue: ['2024-01-04T00:00:00'],
+        xDisplayValue: ['Jan 03'],
+        xCompareValue: [day1],
+      },
+      {
+        value: 20,
+        rawValue: 20,
+        xValue: ['2024-01-05T00:00:00'],
+        xDisplayValue: ['Jan 04'],
+        xCompareValue: [day2],
+      },
+      { value: 30, rawValue: 30, xValue: ['N\\A'] },
+    ],
+  };
+  const dateFormatter = (time: number) => `utc:${new Date(time).toISOString().slice(0, 10)}`;
+
+  const format = (formatDisplayFromX?: boolean) =>
+    formatSeriesContinuousXAxis(
+      series,
+      [0, 1, 2],
+      false,
+      MS_PER_DAY,
+      100,
+      dateFormatter,
+      {},
+      { minClipped: false, maxClipped: false },
+      'Days',
+      formatDisplayFromX,
+    ).data.map((point) => (point as { custom?: { xDisplayValue?: unknown } }).custom);
+
+  it('names real points from their x when asked to', () => {
+    const [first, second] = format(true);
+
+    expect(first?.xDisplayValue).toEqual(['utc:2024-01-04']);
+    expect(second?.xDisplayValue).toEqual(['utc:2024-01-05']);
+  });
+
+  it('keeps the cell text of real points otherwise', () => {
+    const [first, second] = format(false);
+
+    expect(first?.xDisplayValue).toEqual(['Jan 03']);
+    expect(second?.xDisplayValue).toEqual(['Jan 04']);
+  });
+
+  it('keeps the cell text of a point without a finite x', () => {
+    const [, , third] = format(true);
+
+    expect(third?.xDisplayValue).toEqual(['N\\A']);
   });
 });

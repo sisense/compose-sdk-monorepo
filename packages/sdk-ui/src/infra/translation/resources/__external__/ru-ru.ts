@@ -14,6 +14,14 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST API не инициализирован',
     componentRenderError: 'Не удалось отобразить компонент',
     sisenseContextNoAuthentication: 'Метод аутентификации не указан',
+    pivotQueryHttpNotSupported:
+      'Эта версия Sisense не может загружать данные сводной таблицы по HTTP',
+    sisenseClient: {
+      disposed: 'Клиент Sisense закрыт',
+      incompatible:
+        'Клиент Sisense создан Compose SDK {{clientVersion}}, а провайдер использует {{version}}',
+      urlMismatch: 'Свойство url ({{- url}}) не совпадает с URL клиента Sisense ({{- clientUrl}})',
+    },
     chartNoSisenseContext:
       'Контекст Sisense для графика не найден. Чтобы исправить, оберните компонент провайдером контекста Sisense или предоставьте существующий набор данных через props.',
     widgetByIdNoSisenseContext:
@@ -48,7 +56,7 @@ const translation: TranslationDictionary = {
     themeNotFound: 'Тема с oid {{themeOid}} не найдена в подключенной среде Sisense',
     paletteNotFound: "Палитра '{{paletteName}}' не найдена в подключенной среде Sisense",
     chartTypeNotSupported: 'Тип графика {{chartType}} не поддерживается',
-    chartInvalidProps: 'Недопустимые props графика для типа графика: {{chartType}}',
+    tableNoColumns: "Параметры данных таблицы должны содержать массив 'columns'",
     unsupportedWidgetType:
       'Не удалось извлечь props для неподдерживаемого типа виджета - {{widgetType}}',
     dashboardInvalidIdentifier:
@@ -263,6 +271,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: 'Установить фильтр',
+    },
+    switch: {
+      disable: 'Нажмите, чтобы отключить',
+      enable: 'Нажмите, чтобы включить',
+    },
+    lock: {
+      locked: 'Заблокировано',
+      lock: 'Заблокировать фильтр',
+      unlock: 'Разблокировать фильтр',
     },
     dateRange: {
       from: 'С',
@@ -713,6 +730,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         'Сводная таблица ограничена {{recordsCount}} записями и {{columnsCount}} столбцами',
     },
+    headerFilter: {
+      openFilter: 'Фильтровать {{field}}',
+      openFilteredFilter: 'Фильтровать {{field}}, отфильтровано',
+      lockedNote: 'Заблокировано владельцем панели',
+    },
   },
   dashboard: {
     toolbar: {
@@ -770,15 +792,12 @@ const translation: TranslationDictionary = {
         question: 'Всё равно добавить его?',
         stem: 'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель:',
         single: {
-          unlock:
-            'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет разблокирован.',
           makeRegular:
             'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет преобразован в обычный фильтр.',
           includeAll:
             'Виджет фильтра с такими же настройками настроить невозможно. При добавлении этого фильтра на панель он будет преобразован в фильтр «Включить все».',
         },
         changes: {
-          unlock: 'он будет разблокирован',
           makeRegular: 'он будет преобразован в обычный фильтр',
           includeAll: 'он будет преобразован в фильтр «Включить все»',
         },
@@ -823,6 +842,11 @@ const translation: TranslationDictionary = {
       toGo: 'осталось {{value}}',
     },
     percentFormat: '{{sign}}{{value}}\u00A0%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: 'Выбрано: {{count}}',
+      latestOfSelected: '{{period}} · последний из {{count}}',
+    },
   },
   loadingOverlay: {
     label: 'Загрузка содержимого',
@@ -920,6 +944,141 @@ const translation: TranslationDictionary = {
     median: 'Медиана',
     variance: 'Дисперсия',
   },
+  browser: {
+    searchPlaceholder: 'Поиск',
+    searchAriaLabel: 'Поиск',
+    clearSearch: 'Очистить поиск',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: 'Ничего не найдено по запросу «{{query}}»',
+    noItems: 'Нет элементов для отображения',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'Нет элементов, подходящих под эти фильтры',
+    clearFilters: 'Сбросить фильтры',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: 'Поиск: {{filter}}',
+      searchPlaceholder: 'Поиск',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: 'Ничего не найдено',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: 'Сбросить фильтр «{{filter}}»',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: 'Сортировка',
+    },
+    nothingSelected: 'Ничего не выбрано',
+    selectedCount_one: 'Выбран {{count}} элемент',
+    selectedCount_few: 'Выбрано {{count}} элемента',
+    selectedCount_many: 'Выбрано {{count}} элементов',
+    selectedCount_other: 'Выбрано {{count}} элемента',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: 'Выбрать элемент',
+    clearSelection: 'Снять выделение',
+    confirmButton: 'Выбрать',
+    cancelButton: 'Отмена',
+    list: {
+      nameColumn: 'Название',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'Выбрать все на этой странице',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: 'по возрастанию',
+      sortedDescending: 'по убыванию',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: 'Изменить ширину столбца «{{column}}»',
+    },
+    view: {
+      label: 'Вид',
+      grid: 'В виде сетки',
+      list: 'В виде списка',
+    },
+    pager: {
+      label: 'Страницы',
+      rowsPerPage: 'Строк на странице:',
+      previous: 'Назад',
+      next: 'Далее',
+      /** Name of a page number button. */
+      goToPage: 'Страница {{page}}',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{from}}–{{to}} из {{count}} элемента',
+      range_few: '{{from}}–{{to}} из {{count}} элементов',
+      range_many: '{{from}}–{{to}} из {{count}} элементов',
+      range_other: '{{from}}–{{to}} из {{count}} элемента',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: 'Нет виджетов для отображения',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'Нет виджетов, подходящих под эти фильтры',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'Источник данных',
+        dashboard: 'Панель',
+        widgetType: 'Тип виджета',
+        chartType: 'Тип диаграммы',
+        owner: 'Автор',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: 'Недавние',
+        lastModified: 'Последнее изменение',
+        name: 'Название',
+        dashboard: 'Панель',
+        author: 'Автор',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'Диаграмма',
+        pivot: 'Сводная таблица',
+        text: 'Текст',
+        filter: 'Фильтр',
+        narrative: 'Повествование',
+        custom: 'Пользовательский',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'С областями',
+        areamap: 'Карта областей',
+        arearange: 'Диапазон с областями',
+        bar: 'Линейчатая',
+        boxplot: 'Ящик с усами',
+        calendarHeatmap: 'Календарная тепловая карта',
+        column: 'Гистограмма',
+        funnel: 'Воронка',
+        indicator: 'Индикатор',
+        kpi: 'KPI',
+        line: 'График',
+        pie: 'Круговая',
+        polar: 'Полярная',
+        sankey: 'Санкей',
+        scatter: 'Точечная',
+        scattermap: 'Точечная карта',
+        streamgraph: 'Потоковая',
+        sunburst: 'Солнечные лучи',
+        table: 'Таблица',
+        treemap: 'Древовидная карта',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{from}}–{{to}} из {{count}} виджета',
+      pageRange_few: '{{from}}–{{to}} из {{count}} виджетов',
+      pageRange_many: '{{from}}–{{to}} из {{count}} виджетов',
+      pageRange_other: '{{from}}–{{to}} из {{count}} виджета',
+      selectedCount_one: 'Выбран {{count}} виджет',
+      selectedCount_few: 'Выбрано {{count}} виджета',
+      selectedCount_many: 'Выбрано {{count}} виджетов',
+      selectedCount_other: 'Выбрано {{count}} виджета',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'Измерения',
+        measures: 'Меры',
+        dashboard: 'Панель',
+        dataSource: 'Источник данных',
+        author: 'Автор',
+        lastModified: 'Изменён',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '# уникальных',
     count: 'Кол-во',
@@ -954,8 +1113,10 @@ const translation: TranslationDictionary = {
         expression: 'выражение',
         field: 'поле',
         groupByField: 'группировать по полю',
+        high: 'верхняя граница',
         lambda: 'лямбда',
         length: 'длина',
+        low: 'нижняя граница',
         mean: 'среднее',
         newString: 'новая строка',
         numberOfDays: 'количество дней',
@@ -1563,6 +1724,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           'Возвращает значение истины, если выражение не содержит данных (Null). Может использоваться в качестве условия при написании условных выражений.',
+        calculatedDimension: {
+          description:
+            'Возвращает true, если выражение пустое (Null), и false, если у него есть значение. Используйте только в условии оператора CASE WHEN или IF.',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          'Возвращает true, если у выражения есть значение, и false, если оно пустое (Null). Используйте только в условии оператора CASE WHEN или IF.',
+      },
+      BETWEEN: {
+        name: 'Между',
+        description:
+          'Возвращает true, если выражение больше или равно нижней границе и меньше или равно верхней границе, и false в противном случае. Обе границы включаются. Работает с числовыми полями и полями дат; возвращает false, если нижняя граница больше верхней. Используйте только в условии оператора CASE WHEN или IF.',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          'Возвращает первое выражение, у которого есть значение (не Null), проверяя слева направо. Если все пусты (Null), возвращает Null. Работает с числовыми, текстовыми полями и полями дат; все аргументы должны быть одного типа. Константой может быть только последний аргумент.',
       },
       ORDERING: {
         name: 'Порядок',

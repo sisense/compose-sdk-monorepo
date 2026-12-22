@@ -6,6 +6,7 @@ import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-cont
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import type { ThemeProviderProps } from '@/props';
 import { useTracking } from '@/shared/hooks/use-tracking';
+import type { ThemeSettings } from '@/types';
 
 import { EmotionCacheProvider } from '../emotion-cache-provider';
 import { FontsLoader } from './fonts-loader/fonts-loader';

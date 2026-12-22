@@ -7,6 +7,7 @@ import { getDefaultStyleOptions } from '@/domains/visualizations/core/chart-opti
 import type { ChartSubtype } from '@/domains/visualizations/core/chart-options-processor/subtype-to-design-options';
 import { isCartesian } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 import { readDatetimeMaskFormat } from '@/domains/widgets/components/widget-by-id/translate-widget-data-options';
+import { INDICATOR_DEFAULT_STYLE_OPTIONS } from '@/modules/analytics-composer/code/default-options/style-options';
 import type {
   AxesMapping,
   ChartRecommendations,
@@ -20,6 +21,10 @@ import type {
 } from '@/types';
 
 /**
+ * Returns the chart recommendations of a query response, or a table when it has none.
+ *
+ * @param response - The expanded query model returned by the NLQ API.
+ * @returns The response's chart recommendations, or a table recommendation with no axes mapping.
  * @sisenseInternal
  */
 export const getChartRecommendationsOrDefault = (
@@ -91,7 +96,8 @@ export const getChartDataOptions = (
   axesMapping: AxesMapping,
 ): ChartDataOptions => {
   const metadataItemByTitle = metadataItems.reduce<Record<string, MetadataItem>>((acc, item) => {
-    acc[item.jaql.title!] = item;
+    // String() keys a missing title as 'undefined', the key the plain index gave it
+    acc[String(item.jaql.title)] = item;
     return acc;
   }, {});
 
@@ -264,7 +270,14 @@ export const getMinimalChartStyleOptions = (
       };
     }
 
-    return { indicatorComponents };
+    // The discriminators the public `IndicatorStyleOptions` requires, read from the SDK's own
+    // indicator defaults rather than spelled out again here. They are the values the renderer
+    // already assumes when they are missing (`BaseDesignOptions`: numeric, numericSimple,
+    // vertical), so writing them changes nothing that is drawn and the style options now satisfy
+    // the public type and its generated schema.
+    const { subtype, numericSubtype, skin } = INDICATOR_DEFAULT_STYLE_OPTIONS;
+
+    return { subtype, numericSubtype, skin, indicatorComponents };
   }
 
   return {};
@@ -348,6 +361,7 @@ export const getChartStyleOptions = (
  * @param jaql - Metadata items.
  * @param chartRecommendations - Chart recommendations.
  * @param useCustomizedStyleOptions - Whether to use customized style. Charts as inline response messages use customized style. Charts for Query Composer use default style.
+ * @returns The chart data options and style options.
  * @sisenseInternal
  */
 export const getChartOptions = (

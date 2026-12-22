@@ -7,7 +7,7 @@ import { getCalendarHeatmapChartData } from '../data.js';
 
 // Mock the withCalendarHeatmapDataColoring function
 vi.mock('../../../utils/index.js', () => ({
-  withCalendarHeatmapDataColoring: vi.fn(() => (data: any) => data),
+  withCalendarHeatmapDataColoring: vi.fn(() => (data: unknown) => data),
 }));
 
 describe('Calendar Heatmap Data Processing', () => {

@@ -16,11 +16,37 @@ Boolean flag whether to apply background color to alternate columns.
 
 ***
 
+### alternatingColumnsFillColor
+
+> **alternatingColumnsFillColor**?: `string`
+
+Background color of alternate columns.
+
+When [alternatingColumnsColor](interface.PivotTableStyleOptions.md#alternatingcolumnscolor) is not
+specified, setting this color turns the fill of alternate columns on. When
+`alternatingColumnsColor` is `false`, alternate columns are not filled and this color is
+ignored. If not specified, a color derived from the background is used.
+
+***
+
 ### alternatingRowsColor
 
 > **alternatingRowsColor**?: `boolean`
 
 Boolean flag whether to apply background color to alternate rows.
+
+***
+
+### alternatingRowsFillColor
+
+> **alternatingRowsFillColor**?: `string`
+
+Background color of alternate rows.
+
+When [alternatingRowsColor](interface.PivotTableStyleOptions.md#alternatingrowscolor) is not
+specified, setting this color turns the fill of alternate rows on. When
+`alternatingRowsColor` is `false`, alternate rows are not filled and this color is ignored.
+If not specified, a color derived from the background is used.
 
 ***
 
@@ -37,6 +63,27 @@ If `true`, the results per page select will be shown even if there is only one p
 ```ts
 false
 ```
+
+***
+
+### fontFamily
+
+> **fontFamily**?: `string`
+
+Font family of the text in every cell of the pivot table.
+
+Overrides the theme's `typography.fontFamily`. If not specified, the theme font is used.
+
+***
+
+### fontSize
+
+> **fontSize**?: `number`
+
+Font size of the text in every cell of the pivot table, in pixels.
+
+If not specified, the default size is used. Rows do not grow to fit a larger font: set
+[rowHeight](interface.PivotTableStyleOptions.md#rowheight) to match it.
 
 ***
 
@@ -121,6 +168,29 @@ Manual height of each row (default is 25px).
 Number of rows per page.
 
 Default value is 25.
+
+***
+
+### tableBackgroundColor
+
+> **tableBackgroundColor**?: `string`
+
+Background color of the pivot table's cells.
+
+Overrides the theme's `chart.backgroundColor`. If not specified or empty, the theme background
+is used. The default fill colors of alternate rows, alternate columns, headers, members and
+totals are derived from this background. It is separate from the widget container's
+`backgroundColor`, so the table and the container around it can have different backgrounds.
+
+***
+
+### textColor
+
+> **textColor**?: `string`
+
+Color of the text in every cell of the pivot table.
+
+Overrides the theme's `chart.textColor`. If not specified, the theme text color is used.
 
 ***
 

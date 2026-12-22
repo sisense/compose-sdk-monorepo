@@ -1,8 +1,8 @@
+import { IndicatorChartBody } from '@/domains/widgets/built-in-widgets/indicator/definition';
 import { indicator as indicatorManifest } from '@/domains/widgets/built-in-widgets/indicator/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { IndicatorChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -88,5 +88,5 @@ export const IndicatorChart = asSisenseComponent({
   loadingSkeleton: indicatorManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: IndicatorChartProps) => {
-  return <Chart {...props} chartType="indicator" />;
+  return <IndicatorChartBody {...props} />;
 });

@@ -3,7 +3,6 @@ import type { Filter } from '@sisense/sdk-data';
 import type { WidgetsOptions } from '@/domains/dashboarding/dashboard-model/types.js';
 import {
   getFilterWidgetDimensions,
-  isMultiDimensionFilterWidget,
   withFilterWidgetDimension,
 } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
@@ -54,9 +53,7 @@ export function followedFilterWidgetUpdates(
         }),
       widget,
     );
-    const delta: Partial<FilterWidgetProps> = isMultiDimensionFilterWidget(next)
-      ? { dimensions: next.dimensions }
-      : { filterType: next.filterType, ...(next.rankBy ? { rankBy: next.rankBy } : {}) };
+    const delta: Partial<FilterWidgetProps> = { dimensions: next.dimensions };
     return [{ widgetId: widget.id, delta }];
   });
 }

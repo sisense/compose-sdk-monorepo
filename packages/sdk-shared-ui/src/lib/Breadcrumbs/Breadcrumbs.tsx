@@ -32,37 +32,37 @@ export type BreadcrumbsProps = {
 } & MuiBreadcrumbsProps &
   React.HTMLAttributes<HTMLDivElement>;
 
-const BreadcrumbSeparator = React.memo(() => <Icon name="general-double-arrow-front" />);
+const BreadcrumbSeparator = React.memo(function BreadcrumbSeparator() {
+  return <Icon name="general-double-arrow-front" />;
+});
 
-const Breadcrumbs = React.forwardRef(
-  (
-    { theme, breadcrumbItems, separator = <BreadcrumbSeparator />, ...rest }: BreadcrumbsProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    const appliedBreadcrumbsTheme = theme
-      ? deepmerge(breadcrumbsTheme, { components: { MuiBreadcrumbs: theme } })
-      : breadcrumbsTheme;
+const Breadcrumbs = React.forwardRef(function Breadcrumbs(
+  { theme, breadcrumbItems, separator = <BreadcrumbSeparator />, ...rest }: BreadcrumbsProps,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
+  const appliedBreadcrumbsTheme = theme
+    ? deepmerge(breadcrumbsTheme, { components: { MuiBreadcrumbs: theme } })
+    : breadcrumbsTheme;
 
-    return (
-      <EmotionCacheProvider>
-        <ThemeProvider theme={appliedBreadcrumbsTheme}>
-          <MuiBreadcrumbs aria-label="breadcrumb" ref={ref} {...rest} separator={separator}>
-            {breadcrumbItems.map(({ label, isActive, onClick }, index) => (
-              <Typography
-                key={`${label}-${index}`}
-                variant={isActive ? 'laccent' : 'bodyUI'}
-                onClick={onClick}
-                sx={onClick ? { cursor: 'pointer' } : {}}
-              >
-                {label}
-              </Typography>
-            ))}
-          </MuiBreadcrumbs>
-        </ThemeProvider>
-      </EmotionCacheProvider>
-    );
-  },
-);
+  return (
+    <EmotionCacheProvider>
+      <ThemeProvider theme={appliedBreadcrumbsTheme}>
+        <MuiBreadcrumbs aria-label="breadcrumb" ref={ref} {...rest} separator={separator}>
+          {breadcrumbItems.map(({ label, isActive, onClick }, index) => (
+            <Typography
+              key={`${label}-${index}`}
+              variant={isActive ? 'laccent' : 'bodyUI'}
+              onClick={onClick}
+              sx={onClick ? { cursor: 'pointer' } : {}}
+            >
+              {label}
+            </Typography>
+          ))}
+        </MuiBreadcrumbs>
+      </ThemeProvider>
+    </EmotionCacheProvider>
+  );
+});
 
 export default Breadcrumbs;
 export { Breadcrumbs };

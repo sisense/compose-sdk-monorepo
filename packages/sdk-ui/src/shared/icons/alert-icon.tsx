@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Alert icon: a filled circle with an exclamation mark (24x24).
+ *
+ * @param props - SVG attributes spread onto the root `svg` element.
+ * @returns The SVG element.
+ */
 export const AlertIcon = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" {...props}>

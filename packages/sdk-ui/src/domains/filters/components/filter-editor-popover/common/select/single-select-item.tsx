@@ -25,6 +25,13 @@ type SingleSelectItemProps<Value> = SelectItem<Value> & {
   checkColor?: string;
 };
 
+/**
+ * Row of a single-select dropdown: optional icon, label, and a check icon when selected.
+ *
+ * @param props - The item (value, display value, icon, inactive flag), whether it is selected,
+ *   `onSelect`, called with its value on click, and the check icon color.
+ * @returns The item row.
+ */
 export function SingleSelectItem<Value = unknown>(props: SingleSelectItemProps<Value>) {
   const { value, displayValue, icon, selected, inactive, onSelect, checkColor } = props;
   const { themeSettings } = useThemeContext();

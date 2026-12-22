@@ -16,6 +16,7 @@ import type {
 import {
   getColumnByName,
   getValue,
+  isBlurred,
 } from '@/domains/visualizations/core/chart-data-processor/table-processor.js';
 import { formatNumber } from '@/infra/formatting/index.js';
 
@@ -46,8 +47,8 @@ function readMeasureValue(row: Row, column: Column): number | undefined {
  *
  * Reading them from `currentRow` rather than the first row is what keeps a threshold aligned
  * with the number it gates: with a `category`, these measures are grouped per bucket like the
- * value, so the last-bucket headline must be compared against the last bucket's threshold, and
- * a `'total'` headline against the ungrouped total row's.
+ * value, so a bucket headline must be compared against its own bucket's threshold, and a
+ * `'total'` headline against the ungrouped total row's.
  *
  * @param row - The row the headline value was read from, or `undefined` when there is none.
  * @param dataTable - Table to locate each measure's column in.
@@ -194,7 +195,8 @@ function readComparisonBaseline(
  * @param currentRow - The row the headline value was read from, which also holds the comparison
  * measures.
  * @param value - The headline value, which `'delta'` and `'target'` compare.
- * @param lastBucketValue - The last bucket's value, which `'previous-period'` compares.
+ * @param headlineBucketValue - The headline bucket's value (the last bucket, or the last highlighted
+ * one while a highlight is active), which `'previous-period'` compares.
  * @param priorBucketValue - The value of the bucket before it, the `'previous-period'` baseline.
  * @returns The comparison payload, or `undefined` when no comparison is configured or one of its
  * inputs is missing.
@@ -204,7 +206,7 @@ function buildComparison(
   dataTable: DataTable,
   currentRow: Row | undefined,
   value: number | undefined,
-  lastBucketValue: number | undefined,
+  headlineBucketValue: number | undefined,
   priorBucketValue: number | undefined,
 ): KpiComparisonData | undefined {
   const comparison = dataOptions.comparison;
@@ -214,10 +216,13 @@ function buildComparison(
 
   switch (comparison.type) {
     case 'previous-period': {
-      if (lastBucketValue === undefined || priorBucketValue === undefined) {
+      if (headlineBucketValue === undefined || priorBucketValue === undefined) {
         return undefined;
       }
-      const { deltaValue, deltaPercent } = calcDeltaComparison(lastBucketValue, priorBucketValue);
+      const { deltaValue, deltaPercent } = calcDeltaComparison(
+        headlineBucketValue,
+        priorBucketValue,
+      );
       return {
         type: 'previous-period',
         baseline: priorBucketValue,
@@ -315,6 +320,38 @@ function toSparklinePoints(
 }
 
 /**
+ * Blurs, while a highlight is active, every sparkline point no bucket row backs (a bucket that
+ * zero-filling added). The query returned no row for it, so it carries no `blur` of its own, and it
+ * stays blurred even when the selection names it (a click on that zero point): the highlight then
+ * leaves out every row, so the card has no headline either.
+ *
+ * @param isHighlightActive - Whether a highlight is active (see {@link isActiveHighlight}).
+ * @param points - Sparkline points, row-backed ones carrying their row's `blur`.
+ * @returns The points, each one without a `blur` blurred while a highlight is active.
+ */
+function withAddedBucketsBlurred(
+  isHighlightActive: boolean,
+  points: SparklinePoint[],
+): SparklinePoint[] {
+  return isHighlightActive
+    ? points.map((point) => (point.blur === undefined ? { ...point, blur: true } : point))
+    : points;
+}
+
+/**
+ * Checks whether a highlight is active over the bucket rows: at least one bucket is blurred. A
+ * highlight blurring none selects all of them, so the card reads it as no highlight at all. One
+ * blurring every bucket is still active: it selects nothing this card shows, so the card has no
+ * headline bucket, the same empty result a `'total'` headline gets from the same highlight.
+ *
+ * @param blurs - Whether each bucket row is blurred, in query order.
+ * @returns Whether a highlight is active.
+ */
+function isActiveHighlight(blurs: readonly boolean[]): boolean {
+  return blurs.some((blur) => blur);
+}
+
+/**
  * Converts a data table to KPI chart data.
  *
  * Without `category`: a single-row query -- the headline is read straight from the first row.
@@ -333,6 +370,16 @@ function toSparklinePoints(
  * `Data` datasets (no query runs, so no merge) and an `onDataReady` handler that rebuilt
  * `columns` instead of spreading them. A blank headline is the worse answer in both cases:
  * the last bucket is a real number drawn from the rows actually supplied.
+ *
+ * The headline follows a highlight: while one is active (see {@link isActiveHighlight}), the
+ * headline bucket is the last highlighted bucket rather than the last bucket. A `'last'` headline,
+ * its caption, its category value, its color conditions and its row-based comparisons all read
+ * that bucket's row, and `'previous-period'` compares it with the bucket right before it in query
+ * order, highlighted or not. A `'total'` headline is already an aggregate over the highlighted
+ * buckets (`load-data.ts` moves the highlights into the total query's filters), and its
+ * `'previous-period'` comparison anchors on the same headline bucket, or is left out while the
+ * highlight spans several buckets, whose sum it would misrepresent. Each sparkline point carries
+ * its bucket's `blur` while a highlight is active, and none otherwise.
  *
  * @param dataOptions - Internal KPI data options.
  * @param dataTable - The query result as a data table.
@@ -376,7 +423,7 @@ export function getKpiChartData(
   let categoryValue: string | number | undefined;
   let categoryDisplayValue: string | undefined;
   let sparklinePoints: KpiChartData['sparklinePoints'];
-  let lastBucketValue: number | undefined;
+  let headlineBucketValue: number | undefined;
   let priorBucketValue: number | undefined;
   let currentRow: Row | undefined;
 
@@ -386,6 +433,8 @@ export function getKpiChartData(
     // keeps one series on one scale: a category whose cells parse to numbers would otherwise mix
     // real values with the row-index fallback its blank cells take, yielding non-monotonic x.
     const dateCategory = isDateCategory(dataOptions.category);
+    const blurs = bucketRows.map((row) => isBlurred(row, valueColumn) === true);
+    const isHighlightActive = isActiveHighlight(blurs);
     const points = bucketRows.map((row, index): SparklinePoint => {
       const rawX = dateCategory && categoryColumn ? getValue(row, categoryColumn) : undefined;
       const x = typeof rawX === 'number' && Number.isFinite(rawX) ? rawX : index;
@@ -400,13 +449,22 @@ export function getKpiChartData(
         y,
         ...(label !== undefined && { categoryDisplayValue: label }),
         ...(categoryValue !== undefined && { categoryValue }),
+        ...(isHighlightActive && { blur: blurs[index] }),
       };
     });
-    sparklinePoints = toSparklinePoints(dataOptions, dateCategory, points);
+    sparklinePoints = withAddedBucketsBlurred(
+      isHighlightActive,
+      toSparklinePoints(dataOptions, dateCategory, points),
+    );
 
-    const lastBucketRow = bucketRows.length > 0 ? bucketRows[bucketRows.length - 1] : undefined;
-    const priorBucketRow = bucketRows.length > 1 ? bucketRows[bucketRows.length - 2] : undefined;
-    lastBucketValue = lastBucketRow ? readMeasureValue(lastBucketRow, valueColumn) : undefined;
+    // The bucket the headline describes: the last highlighted one while a highlight is active,
+    // else the last one. `-1` when there are no bucket rows.
+    const headlineIndex = isHighlightActive ? blurs.lastIndexOf(false) : bucketRows.length - 1;
+    const headlineBucketRow = headlineIndex >= 0 ? bucketRows[headlineIndex] : undefined;
+    const priorBucketRow = headlineIndex > 0 ? bucketRows[headlineIndex - 1] : undefined;
+    headlineBucketValue = headlineBucketRow
+      ? readMeasureValue(headlineBucketRow, valueColumn)
+      : undefined;
     priorBucketValue = priorBucketRow ? readMeasureValue(priorBucketRow, valueColumn) : undefined;
 
     // A `'total'` headline is the ungrouped total row produced by the dual-query merge in
@@ -421,11 +479,18 @@ export function getKpiChartData(
       // so there's no "current period" epoch to caption the header with.
       currentRow = totalRow;
       value = totalRow ? readMeasureValue(totalRow, valueColumn) : undefined;
+      // Under a highlight spanning several buckets the headline sums them all, while a
+      // `'previous-period'` comparison would weigh only the last of them against its prior
+      // bucket, and read as a change of the whole sum. Without a prior value it is left out. With no
+      // highlight every bucket is unblurred, and the comparison keeps its usual meaning.
+      if (isHighlightActive && blurs.filter((blur) => !blur).length > 1) {
+        priorBucketValue = undefined;
+      }
     } else {
-      currentRow = lastBucketRow;
-      value = lastBucketValue;
-      if (lastBucketRow && categoryColumn) {
-        const rawPeriod = dateCategory ? getValue(lastBucketRow, categoryColumn) : undefined;
+      currentRow = headlineBucketRow;
+      value = headlineBucketValue;
+      if (headlineBucketRow && categoryColumn) {
+        const rawPeriod = dateCategory ? getValue(headlineBucketRow, categoryColumn) : undefined;
         valuePeriodMs =
           typeof rawPeriod === 'number' && Number.isFinite(rawPeriod) ? rawPeriod : undefined;
         // The caption's stand-in for the epoch: what a non-date bucket is called. Set only when
@@ -433,10 +498,10 @@ export function getKpiChartData(
         // through the category's own `dateFormat`.
         categoryDisplayValue = dateCategory
           ? undefined
-          : readDisplayValue(lastBucketRow, categoryColumn);
+          : readDisplayValue(headlineBucketRow, categoryColumn);
         // Unlike the epoch above, this is kept for every category type (a non-datetime category
         // has no period to caption the header with, but still identifies the bucket).
-        categoryValue = readRawValue(lastBucketRow, categoryColumn);
+        categoryValue = readRawValue(headlineBucketRow, categoryColumn);
       }
     }
   } else {
@@ -449,7 +514,7 @@ export function getKpiChartData(
     dataTable,
     currentRow,
     value,
-    lastBucketValue,
+    headlineBucketValue,
     priorBucketValue,
   );
 

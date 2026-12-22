@@ -29,14 +29,25 @@ type ColumnFormatter =
   | { kind: 'date'; format: string }
   | { kind: 'text' };
 
-/** Type guard distinguishing a column from non-column dataOptions values (color maps, flags, etc.). */
+/**
+ * Type guard distinguishing a column from non-column dataOptions values (color maps, flags, etc.).
+ *
+ * @param value - A dataOptions property value.
+ * @returns Whether the value is a column.
+ */
 function isAnyColumn(value: unknown): value is AnyColumn {
   if (typeof value !== 'object' || value === null) return false;
   // Styled wrappers carry `.column`; raw attributes carry `type`; raw measures carry `aggregation`/`formula`.
   return 'column' in value || 'type' in value || 'aggregation' in value || 'formula' in value;
 }
 
-/** Collects every column referenced by a dataOptions object, from both single-column and array properties. */
+/**
+ * Collects every column referenced by a dataOptions object, from both single-column and array
+ * properties.
+ *
+ * @param dataOptions - The data options to collect columns from.
+ * @returns The referenced columns.
+ */
 function collectColumns(dataOptions: CommonDataOptions): AnyColumn[] {
   return Object.values(dataOptions as Record<string, unknown>).flatMap((value) =>
     (Array.isArray(value) ? value : [value]).filter(isAnyColumn),
@@ -47,6 +58,10 @@ function collectColumns(dataOptions: CommonDataOptions): AnyColumn[] {
  * Builds a per-column-index formatter aligned with `data.columns`. The formatter is chosen by
  * the column's type: datetime uses `dateFormat`, numeric uses `numberFormatConfig`, text is
  * always rendered as `String(data)`. Columns absent from `dataOptions` get no formatter.
+ *
+ * @param columns - The columns of the data set.
+ * @param dataOptions - The data options holding the column formatting styles.
+ * @returns A formatter (or `null` for no formatting) per column, in column order.
  */
 function buildColumnFormatters(
   columns: Column[],

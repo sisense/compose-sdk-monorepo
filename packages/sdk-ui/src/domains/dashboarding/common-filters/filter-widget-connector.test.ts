@@ -1085,3 +1085,52 @@ describe('claimFilterWidgetFilters', () => {
     });
   });
 });
+
+describe('connectFilterWidgetToProps — a locked filter is never written', () => {
+  const lockedFilter = filterFactory.members(attr, ['France', 'Italy'], {
+    guid: 'f-locked',
+    locked: true,
+  });
+  const connect = (link: { filterId: string } | undefined) => {
+    const setFilters = vi.fn();
+    const setLink = vi.fn();
+    const { onChange } = connectFilterWidgetToProps({
+      filters: [lockedFilter],
+      setFilters,
+      link,
+      setLink,
+    })({ attribute: attr, filterType: 'members' });
+    return { onChange, setFilters, setLink };
+  };
+
+  it.each([
+    ['linked', { filterId: 'f-locked' }],
+    ['adopted by attribute (after a reload)', undefined],
+  ])('when it is %s', (_name, link) => {
+    const { onChange, setFilters, setLink } = connect(link);
+
+    onChange(filterFactory.members(attr, ['Germany']));
+    onChange(null);
+
+    expect(setFilters).not.toHaveBeenCalled();
+    expect(setLink).not.toHaveBeenCalled();
+  });
+
+  it('when it is the widget’s own filter at the level it moved from', () => {
+    const years = filterFactory.members(DM.Commerce.Date.Years, ['2012-01-01T00:00:00'], {
+      guid: 'f-years',
+      locked: true,
+    });
+    const setFilters = vi.fn();
+    const { onChange } = connectFilterWidgetToProps({
+      filters: [years],
+      setFilters,
+      link: { filterId: 'f-years' },
+      setLink: vi.fn(),
+    })({ attribute: DM.Commerce.Date.Months, filterType: 'members' });
+
+    onChange(filterFactory.members(DM.Commerce.Date.Months, ['2012-01-01T00:00:00']));
+
+    expect(setFilters).not.toHaveBeenCalled();
+  });
+});

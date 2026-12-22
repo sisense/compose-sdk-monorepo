@@ -471,14 +471,14 @@ export type GaugeSpecificDesignOptions = {
 
 /**
  * Indicator design options that apply only to a numeric indicator. Only the simple numeric
- * subtype has a skin.
+ * subtype has a skin of its own; the numeric bar subtype keeps the default `vertical` skin.
  */
 export type NumericSpecificDesignOptions<
   NumericSubtype extends NumericIndicatorSubType = NumericIndicatorSubType,
 > = {
   indicatorType: 'numeric';
   numericSubtype: NumericSubtype;
-  skin: NumericSubtype extends 'numericSimple' ? 'vertical' | 'horizontal' : never;
+  skin: 'vertical' | 'horizontal';
 };
 
 /**

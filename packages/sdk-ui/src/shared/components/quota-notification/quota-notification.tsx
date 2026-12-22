@@ -27,7 +27,7 @@ export interface QuotaNotificationProps extends QuotaNotificationOptions {
  * Component that displays credit balance warnings/errors.
  *
  * Shows an error banner when credit is exceeded (not dismissible).
- * Shows a warning banner when credit usage >= warningThreshold (dismissible via close button,
+ * Shows a warning banner when credit usage \>= warningThreshold (dismissible via close button,
  * resets each time the assistant loads).
  * Automatically updates via polling every 60 seconds.
  *
@@ -35,12 +35,8 @@ export interface QuotaNotificationProps extends QuotaNotificationOptions {
  * @returns QuotaNotification component or null.
  * @sisenseInternal
  */
-export function QuotaNotification({
-  className = '',
-  enabled = true,
-  warningThreshold,
-  exceededThreshold,
-}: QuotaNotificationProps = {}) {
+export function QuotaNotification(props: QuotaNotificationProps = {}) {
+  const { className = '', enabled = true, warningThreshold, exceededThreshold } = props;
   const { t } = useTranslation();
   const {
     enabled: effectiveEnabled,

@@ -62,7 +62,7 @@ export const styleOptionsSchema: JsonSchema = {
         "center",
         "right"
       ],
-      "description": "For step charts: defines where the step occurs (before, between, or after points). Only used when subtype is 'line/step'.\n\n**Values**\n\n- `left` - step occurs before the point (default).\n- `center` - step occurs between points.\n- `right` - step occurs after the point."
+      "description": "For step charts: defines where the step occurs (before, between, or after points). Only used when subtype is 'line/step'.\n\nThe possible values are:\n\n- `left` - step occurs before the point (default).\n- `center` - step occurs between points.\n- `right` - step occurs after the point."
     },
     "seriesLabels": {
       "$ref": "#/definitions/SeriesLabels",
@@ -454,7 +454,7 @@ export const styleOptionsSchema: JsonSchema = {
         "line/basic",
         "line/step"
       ],
-      "description": "Property of  {@link  LineStyleOptions } .\n\nSubtype of LineChart.\n\n**Values**\n\n- `line/spline` - curved line from point to point.\n- `line/basic` - straight line from point to point.\n- `line/step` - step line where segments create a step-like pattern."
+      "description": "Property of  {@link  LineStyleOptions } .\n\nSubtype of LineChart.\n\nThe possible values are:\n\n- `line/spline` - curved line from point to point.\n- `line/basic` - straight line from point to point.\n- `line/step` - step line where segments create a step-like pattern."
     },
     "LinearGradientColor": {
       "type": "object",

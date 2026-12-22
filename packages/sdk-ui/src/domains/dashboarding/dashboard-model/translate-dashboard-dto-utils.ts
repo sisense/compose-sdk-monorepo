@@ -190,8 +190,12 @@ function rankingFilterToDto(filter: RankingFilter): FilterDto {
   // In case of formula we still have messing table and column names in context, but this not break filter
   if (filter.measure instanceof DimensionalBaseMeasure) {
     const resultFilter = filterDto.jaql.filter as ConditionFilterJaql;
-    resultFilter.by!.table = getTableNameFromAttribute(filter.measure.attribute);
-    resultFilter.by!.column = getColumnNameFromAttribute(filter.measure.attribute);
+    const { by } = resultFilter;
+    if (!by) {
+      throw new Error('Ranking filter JAQL has no "by" measure to set the table and column on');
+    }
+    by.table = getTableNameFromAttribute(filter.measure.attribute);
+    by.column = getColumnNameFromAttribute(filter.measure.attribute);
 
     resultFilter.rankingMessage = filter.measure.name;
   }
@@ -200,9 +204,11 @@ function rankingFilterToDto(filter: RankingFilter): FilterDto {
 }
 
 /**
- * Recursively sets the inner filter of a parent filter.
+ * Recursively sets the inner filter of a parent filter: walks down the chain of nested
+ * `filter` fields and attaches `innerFilter` to the innermost one. Mutates `parentFilter`.
  * @param parentFilter - The parent filter.
  * @param innerFilter - The inner filter.
+ * @returns Nothing; the parent filter is changed in place.
  */
 function setInnerFilter(
   parentFilter: FilterJaql,
@@ -215,6 +221,13 @@ function setInnerFilter(
   }
 }
 
+/**
+ * Translates a widgets panel layout to the Fusion layout DTO. Every cell becomes a subcell with a
+ * single element; unset sizes fall back to defaults (height `500px`, max width 2048, and the
+ * shared min/max row and column bounds).
+ * @param layout - The widgets panel layout to translate.
+ * @returns The Fusion layout DTO.
+ */
 export function layoutToLayoutDto(layout: WidgetsPanelLayout): LayoutDto {
   const DEFAULT_HEIGHT = '500px';
   return {

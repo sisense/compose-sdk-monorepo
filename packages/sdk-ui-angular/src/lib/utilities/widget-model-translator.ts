@@ -75,43 +75,43 @@ export const toExecutePivotQueryParams = (widgetModel: WidgetModel): ExecutePivo
  *
  * @example
  * ```html
-<csdk-chart
-  *ngIf="chartProps"
-  [chartType]="chartProps.chartType"
-  [dataSet]="chartProps.dataSet"
-  [dataOptions]="chartProps.dataOptions"
-  [filters]="chartProps.filters"
-  [highlights]="chartProps.highlights"
-  [styleOptions]="chartProps.styleOptions"
-/>
+ * <csdk-chart
+ *  *ngIf="chartProps"
+ *  [chartType]="chartProps.chartType"
+ *  [dataSet]="chartProps.dataSet"
+ *  [dataOptions]="chartProps.dataOptions"
+ *  [filters]="chartProps.filters"
+ *  [highlights]="chartProps.highlights"
+ *  [styleOptions]="chartProps.styleOptions"
+ * />
  * ```
  *
  * ```ts
-import { Component } from '@angular/core';
-import {
-  type ChartProps
-  WidgetService,
-  widgetModelTranslator,
-} from '@sisense/sdk-ui-angular';
-
-@Component({
-  selector: 'app-example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  chartProps: ChartProps | null = null;
-
-  constructor(private widgetService: WidgetService) {}
-
-  async ngOnInit(): Promise<void> {
-    const widgetModel = await widgetService.getWidgetModel({
-      dashboardOid: 'your-dashboard-oid',
-      widgetOid: 'your-widget-oid'
-    });
-    this.chartProps = widgetModelTranslator.toChartProps(widgetModel);
-  }
-}
+ * import { Component } from '@angular/core';
+ * import {
+ *  type ChartProps
+ *  WidgetService,
+ *  widgetModelTranslator,
+ * } from '@sisense/sdk-ui-angular';
+ *
+ * @Component({
+ *  selector: 'app-example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  chartProps: ChartProps | null = null;
+ *
+ *  constructor(private widgetService: WidgetService) {}
+ *
+ *  async ngOnInit(): Promise<void> {
+ *    const widgetModel = await widgetService.getWidgetModel({
+ *      dashboardOid: 'your-dashboard-oid',
+ *      widgetOid: 'your-widget-oid'
+ *    });
+ *    this.chartProps = widgetModelTranslator.toChartProps(widgetModel);
+ *  }
+ * }
  * ```
  *
  * Note: this method is not supported for pivot widgets.
@@ -130,41 +130,41 @@ export function toChartProps(widgetModel: WidgetModel): ChartProps {
  *
  * @example
  * ```html
-<csdk-table
-  *ngIf="tableProps"
-  [dataSet]="tableProps.dataSet"
-  [dataOptions]="tableProps.dataOptions"
-  [filters]="tableProps.filters"
-  [styleOptions]="tableProps.styleOptions"
-/>
+ * <csdk-table
+ *  *ngIf="tableProps"
+ *  [dataSet]="tableProps.dataSet"
+ *  [dataOptions]="tableProps.dataOptions"
+ *  [filters]="tableProps.filters"
+ *  [styleOptions]="tableProps.styleOptions"
+ * />
  * ```
  *
  * ```ts
-import { Component } from '@angular/core';
-import {
-  type TableProps
-  WidgetService,
-  widgetModelTranslator,
-} from '@sisense/sdk-ui-angular';
-
-@Component({
-  selector: 'app-example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  tableProps: TableProps | null = null;
-
-  constructor(private widgetService: WidgetService) {}
-
-  async ngOnInit(): Promise<void> {
-    const widgetModel = await widgetService.getWidgetModel({
-      dashboardOid: 'your-dashboard-oid',
-      widgetOid: 'your-widget-oid'
-    });
-    this.tableProps = widgetModelTranslator.toTableProps(widgetModel);
-  }
-}
+ * import { Component } from '@angular/core';
+ * import {
+ *  type TableProps
+ *  WidgetService,
+ *  widgetModelTranslator,
+ * } from '@sisense/sdk-ui-angular';
+ *
+ * @Component({
+ *  selector: 'app-example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  tableProps: TableProps | null = null;
+ *
+ *  constructor(private widgetService: WidgetService) {}
+ *
+ *  async ngOnInit(): Promise<void> {
+ *    const widgetModel = await widgetService.getWidgetModel({
+ *      dashboardOid: 'your-dashboard-oid',
+ *      widgetOid: 'your-widget-oid'
+ *    });
+ *    this.tableProps = widgetModelTranslator.toTableProps(widgetModel);
+ *  }
+ * }
  * ```
  *
  * Note: this method is not supported for chart and pivot widgets.
@@ -184,41 +184,41 @@ export function toTableProps(widgetModel: WidgetModel): TableProps {
  *
  * @example
  * ```html
-<csdk-pivot-table
-  *ngIf="pivotTableProps"
-  [dataSet]="pivotTableProps.dataSet"
-  [dataOptions]="pivotTableProps.dataOptions"
-  [filters]="pivotTableProps.filters"
-  [styleOptions]="pivotTableProps.styleOptions"
-/>
+ * <csdk-pivot-table
+ *  *ngIf="pivotTableProps"
+ *  [dataSet]="pivotTableProps.dataSet"
+ *  [dataOptions]="pivotTableProps.dataOptions"
+ *  [filters]="pivotTableProps.filters"
+ *  [styleOptions]="pivotTableProps.styleOptions"
+ * />
  * ```
  *
  * ```ts
-import { Component } from '@angular/core';
-import {
-  type PivotTableProps
-  WidgetService,
-  widgetModelTranslator,
-} from '@sisense/sdk-ui-angular';
-
-@Component({
-  selector: 'app-example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  pivotTableProps: PivotTableProps | null = null;
-
-  constructor(private widgetService: WidgetService) {}
-
-  async ngOnInit(): Promise<void> {
-    const widgetModel = await widgetService.getWidgetModel({
-      dashboardOid: 'your-dashboard-oid',
-      widgetOid: 'your-widget-oid'
-    });
-    this.pivotTableProps = widgetModelTranslator.toPivotTableProps(widgetModel);
-  }
-}
+ * import { Component } from '@angular/core';
+ * import {
+ *  type PivotTableProps
+ *  WidgetService,
+ *  widgetModelTranslator,
+ * } from '@sisense/sdk-ui-angular';
+ *
+ * @Component({
+ *  selector: 'app-example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  pivotTableProps: PivotTableProps | null = null;
+ *
+ *  constructor(private widgetService: WidgetService) {}
+ *
+ *  async ngOnInit(): Promise<void> {
+ *    const widgetModel = await widgetService.getWidgetModel({
+ *      dashboardOid: 'your-dashboard-oid',
+ *      widgetOid: 'your-widget-oid'
+ *    });
+ *    this.pivotTableProps = widgetModelTranslator.toPivotTableProps(widgetModel);
+ *  }
+ * }
  * ```
  *
  * Note: this method is not supported for chart or table widgets.
@@ -240,43 +240,43 @@ export function toPivotTableProps(widgetModel: WidgetModel): PivotTableProps {
  *
  * @example
  * ```html
-<csdk-chart-widget
-  *ngIf="chartWidgetProps"
-  [chartType]="chartWidgetProps.chartType"
-  [dataSource]="chartWidgetProps.dataSource"
-  [dataOptions]="chartWidgetProps.dataOptions"
-  [filters]="chartWidgetProps.filters"
-  [highlights]="chartWidgetProps.highlights"
-  [styleOptions]="chartWidgetProps.styleOptions"
-/>
+ * <csdk-chart-widget
+ *  *ngIf="chartWidgetProps"
+ *  [chartType]="chartWidgetProps.chartType"
+ *  [dataSource]="chartWidgetProps.dataSource"
+ *  [dataOptions]="chartWidgetProps.dataOptions"
+ *  [filters]="chartWidgetProps.filters"
+ *  [highlights]="chartWidgetProps.highlights"
+ *  [styleOptions]="chartWidgetProps.styleOptions"
+ * />
  * ```
  *
  * ```ts
-import { Component } from '@angular/core';
-import {
-  type ChartWidgetProps
-  WidgetService,
-  widgetModelTranslator,
-} from '@sisense/sdk-ui-angular';
-
-@Component({
-  selector: 'app-example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  chartWidgetProps: ChartWidgetProps | null = null;
-
-  constructor(private widgetService: WidgetService) {}
-
-  async ngOnInit(): Promise<void> {
-    const widgetModel = await widgetService.getWidgetModel({
-      dashboardOid: 'your-dashboard-oid',
-      widgetOid: 'your-widget-oid'
-    });
-    this.chartWidgetProps = widgetModelTranslator.toChartWidgetProps(widgetModel);
-  }
-}
+ * import { Component } from '@angular/core';
+ * import {
+ *  type ChartWidgetProps
+ *  WidgetService,
+ *  widgetModelTranslator,
+ * } from '@sisense/sdk-ui-angular';
+ *
+ * @Component({
+ *  selector: 'app-example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  chartWidgetProps: ChartWidgetProps | null = null;
+ *
+ *  constructor(private widgetService: WidgetService) {}
+ *
+ *  async ngOnInit(): Promise<void> {
+ *    const widgetModel = await widgetService.getWidgetModel({
+ *      dashboardOid: 'your-dashboard-oid',
+ *      widgetOid: 'your-widget-oid'
+ *    });
+ *    this.chartWidgetProps = widgetModelTranslator.toChartWidgetProps(widgetModel);
+ *  }
+ * }
  * ```
  *
  * Note: this method is not supported for pivot widgets.
@@ -296,41 +296,41 @@ export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
  *
  * @example
  * ```html
-<csdk-pivot-table-widget
-  *ngIf="pivotWidgetProps"
-  [dataSet]="pivotWidgetProps.dataSet"
-  [dataOptions]="pivotWidgetProps.dataOptions"
-  [filters]="pivotWidgetProps.filters"
-  [styleOptions]="pivotWidgetProps.styleOptions"
-/>
+ * <csdk-pivot-table-widget
+ *  *ngIf="pivotWidgetProps"
+ *  [dataSet]="pivotWidgetProps.dataSet"
+ *  [dataOptions]="pivotWidgetProps.dataOptions"
+ *  [filters]="pivotWidgetProps.filters"
+ *  [styleOptions]="pivotWidgetProps.styleOptions"
+ * />
  * ```
  *
  * ```ts
-import { Component } from '@angular/core';
-import {
-  type PivotTableWidgetProps
-  WidgetService,
-  widgetModelTranslator,
-} from '@sisense/sdk-ui-angular';
-
-@Component({
-  selector: 'app-example',
-  templateUrl: './example.component.html',
-  styleUrls: ['./example.component.scss'],
-})
-export class ExampleComponent {
-  pivotWidgetProps: PivotTableWidgetProps | null = null;
-
-  constructor(private widgetService: WidgetService) {}
-
-  async ngOnInit(): Promise<void> {
-    const widgetModel = await widgetService.getWidgetModel({
-      dashboardOid: 'your-dashboard-oid',
-      widgetOid: 'your-widget-oid'
-    });
-    this.pivotWidgetProps = widgetModelTranslator.toPivotTableWidgetProps(widgetModel);
-  }
-}
+ * import { Component } from '@angular/core';
+ * import {
+ *  type PivotTableWidgetProps
+ *  WidgetService,
+ *  widgetModelTranslator,
+ * } from '@sisense/sdk-ui-angular';
+ *
+ * @Component({
+ *  selector: 'app-example',
+ *  templateUrl: './example.component.html',
+ *  styleUrls: ['./example.component.scss'],
+ * })
+ * export class ExampleComponent {
+ *  pivotWidgetProps: PivotTableWidgetProps | null = null;
+ *
+ *  constructor(private widgetService: WidgetService) {}
+ *
+ *  async ngOnInit(): Promise<void> {
+ *    const widgetModel = await widgetService.getWidgetModel({
+ *      dashboardOid: 'your-dashboard-oid',
+ *      widgetOid: 'your-widget-oid'
+ *    });
+ *    this.pivotWidgetProps = widgetModelTranslator.toPivotTableWidgetProps(widgetModel);
+ *  }
+ * }
  * ```
  *
  * Note: this method is not supported for chart or table widgets.

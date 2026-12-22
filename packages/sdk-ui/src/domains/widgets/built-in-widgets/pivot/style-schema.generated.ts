@@ -62,6 +62,30 @@ export const styleOptionsSchema: JsonSchema = {
     "alwaysShowResultsPerPage": {
       "type": "boolean",
       "description": "Boolean flag whether to always show the results per page select.\n\nIf `true`, the results per page select will be shown even if there is only one page of results."
+    },
+    "fontFamily": {
+      "type": "string",
+      "description": "Font family of the text in every cell of the pivot table.\n\nOverrides the theme's `typography.fontFamily`. If not specified, the theme font is used."
+    },
+    "fontSize": {
+      "type": "number",
+      "description": "Font size of the text in every cell of the pivot table, in pixels.\n\nIf not specified, the default size is used. Rows do not grow to fit a larger font: set  {@link  PivotTableStyleOptions.rowHeight rowHeight }  to match it."
+    },
+    "textColor": {
+      "type": "string",
+      "description": "Color of the text in every cell of the pivot table.\n\nOverrides the theme's `chart.textColor`. If not specified, the theme text color is used."
+    },
+    "tableBackgroundColor": {
+      "type": "string",
+      "description": "Background color of the pivot table's cells.\n\nOverrides the theme's `chart.backgroundColor`. If not specified or empty, the theme background is used. The default fill colors of alternate rows, alternate columns, headers, members and totals are derived from this background. It is separate from the widget container's `backgroundColor`, so the table and the container around it can have different backgrounds."
+    },
+    "alternatingRowsFillColor": {
+      "type": "string",
+      "description": "Background color of alternate rows.\n\nWhen  {@link  PivotTableStyleOptions.alternatingRowsColor alternatingRowsColor }  is not specified, setting this color turns the fill of alternate rows on. When `alternatingRowsColor` is `false`, alternate rows are not filled and this color is ignored. If not specified, a color derived from the background is used."
+    },
+    "alternatingColumnsFillColor": {
+      "type": "string",
+      "description": "Background color of alternate columns.\n\nWhen  {@link  PivotTableStyleOptions.alternatingColumnsColor alternatingColumnsColor }  is not specified, setting this color turns the fill of alternate columns on. When `alternatingColumnsColor` is `false`, alternate columns are not filled and this color is ignored. If not specified, a color derived from the background is used."
     }
   },
   "additionalProperties": false,

@@ -48,8 +48,10 @@ function resolveSankeyNodeColor(
   paletteColors: Color[] | undefined,
 ): string {
   const displayName = node.name ?? node.id;
-  if (!paletteIndexByDisplayName.has(displayName)) {
-    paletteIndexByDisplayName.set(displayName, paletteIndexByDisplayName.size);
+  let paletteIndex = paletteIndexByDisplayName.get(displayName);
+  if (paletteIndex === undefined) {
+    paletteIndex = paletteIndexByDisplayName.size;
+    paletteIndexByDisplayName.set(displayName, paletteIndex);
   }
 
   if (node.color) {
@@ -66,7 +68,7 @@ function resolveSankeyNodeColor(
     return mappedColor;
   }
 
-  return getPaletteColor(paletteColors, paletteIndexByDisplayName.get(displayName)!);
+  return getPaletteColor(paletteColors, paletteIndex);
 }
 
 /** Sankey link data point — extends SeriesPointStructure so the array is assignable without casting. */

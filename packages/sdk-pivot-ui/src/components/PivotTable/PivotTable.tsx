@@ -14,6 +14,7 @@ import { debug } from '../../utils/index.js';
 import { Defer, LoggerI, Styles } from '../../utils/types.js';
 import { CustomScroll } from '../CustomScroll/index.js';
 import { MouseWheelCatcher } from '../MouseWheelCatcher/index.js';
+import { type PivotHeaderFilterOptions } from '../Pivot/HeaderFilterButton.js';
 import { PivotCell } from '../Pivot/index.js';
 import {
   MULTIGRID,
@@ -54,9 +55,13 @@ type Props = {
   isMobile?: boolean;
   allowHtml?: boolean;
   sanitizeHtml?: boolean;
+  /** Sanitizes cell HTML in place of DOMPurify (see PivotCell): a new one re-renders the cells. */
+  htmlSanitizer?: (html: string) => string;
   dataBars?: Array<[string, string]>;
   rangeMinMax?: Array<[string, string]>;
   getSortingPopupContainer?: () => HTMLElement;
+  /** Header filtering (see PivotCell): a new value re-renders the cells. */
+  headerFilter?: PivotHeaderFilterOptions;
   onGetInitialData?: () => void;
   onInitLoadingFinish?: () => void;
   onTotalSizeChange?: (height: number) => void;
@@ -194,6 +199,12 @@ export class PivotTable extends React.PureComponent<Props, State> {
 
   prevRangeMinMax: Array<[string, string]> | undefined;
 
+  /** Watches the scrolling view's size, to measure the cells again once the table is shown. */
+  visibilityObserver?: ResizeObserver;
+
+  /** Whether the scrolling view had no size when last observed: the table was hidden. */
+  isHidden = false;
+
   static defaultProps = {
     borderWidth: 1,
     borderColor: '',
@@ -234,6 +245,7 @@ export class PivotTable extends React.PureComponent<Props, State> {
 
   componentDidMount(): void {
     window.addEventListener('resize', this.onResize);
+    this.observeVisibility();
     if (this.props.onGetInitialData) {
       this.props.onGetInitialData();
     }
@@ -292,6 +304,39 @@ export class PivotTable extends React.PureComponent<Props, State> {
 
   componentWillUnmount(): void {
     window.removeEventListener('resize', this.onResize);
+    this.visibilityObserver?.disconnect();
+  }
+
+  /**
+   * Measures the cells again when the table is shown after being hidden. Cells measured inside a
+   * hidden container (`display: none`, as a host does with a view it puts away) have no size, and
+   * the fixed headers, sized from them, collapse until the cells are measured again.
+   *
+   * @returns {void}
+   */
+  observeVisibility(): void {
+    const view = this.scrollContainer?.view;
+    if (!view || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    this.visibilityObserver = new ResizeObserver(([entry]) => {
+      const isHidden = !entry || entry.contentRect.width === 0 || entry.contentRect.height === 0;
+      if (this.isHidden && !isHidden) {
+        this.state.tableSize.notifyChange();
+      }
+      this.isHidden = isHidden;
+    });
+    this.visibilityObserver.observe(view);
+  }
+
+  /**
+   * Whether the fixed tables have a size: the cells were measured, so `render` sizes the fixed
+   * tables from them; until then they have none and the scrolling table shows the whole table.
+   *
+   * @returns {boolean} - `true` once the first column has a measured width
+   */
+  hasFixedTablesSize(): boolean {
+    return !!this.state.widths[0];
   }
 
   initialize(
@@ -333,6 +378,62 @@ export class PivotTable extends React.PureComponent<Props, State> {
       tableSize,
       ...treeServices,
     });
+  }
+
+  /**
+   * Returns whether a header cell is the copy the user sees. With fixed headers, a header cell is
+   * drawn in the scrolling table and again in each fixed table that covers it (the corner in
+   * three); only the fixed table of the cell's own section draws its filter button, so the
+   * button has one copy, one tab stop and one element to anchor the editor to. While the fixed
+   * tables have no size (see {@link hasFixedTablesSize}), the scrolling table's copy is the one
+   * shown and draws it. While the corner and rows fixed tables are hidden because they would
+   * cover most of a narrow table (see `isFixedLeftHidden`), a corner cell, such as a Rows
+   * title, is seen in the columns fixed table, so that copy draws it. Every
+   * copy keeps the button's room: the scrolling table's copy is the one the column widths are
+   * measured on.
+   *
+   * @param renderedIn - The table the cell is drawn in.
+   * @param section - The section the cell belongs to.
+   * @param clone - Whether the table is a fixed copy.
+   * @returns `true` for the copy that shows the header filter button.
+   */
+  isShownHeaderCopy(renderedIn: string, section: string, clone?: boolean): boolean {
+    if (!this.props.isFixedEnabled || !this.hasFixedTablesSize()) {
+      return !clone;
+    }
+    if (section === typeOfTable.CORNER && this.isFixedLeftHidden()) {
+      return !!clone && renderedIn === typeOfTable.COLUMNS;
+    }
+    return !!clone && renderedIn === section;
+  }
+
+  /**
+   * Returns the width and height of the fixed headers: the Rows columns and the Columns rows, or
+   * zero while the fixed tables have no size.
+   *
+   * @returns The fixed width and height, in pixels.
+   */
+  getFixedSize(): { fWidth: number; fHeight: number } {
+    const { widths, heights, borderWidth } = this.state;
+    if (!this.hasFixedTablesSize()) {
+      return { fWidth: 0, fHeight: 0 };
+    }
+    const sum = (sizes: { [key: number]: number }, count: number) =>
+      Array.from(Array(count)).reduce((prev: number, cur, index) => prev + sizes[index], 0);
+    return {
+      fWidth: Math.ceil(sum(widths, this.fixColsCount) + (borderWidth || 1)),
+      fHeight: Math.ceil(sum(heights, this.fixRowsCount) + (borderWidth || 1)),
+    };
+  }
+
+  /**
+   * Returns whether the corner and rows fixed tables are hidden (`multi-grid--no-fixed-left`):
+   * they are when the Rows columns take more than three quarters of the table's width.
+   *
+   * @returns `true` while the left fixed tables are hidden.
+   */
+  isFixedLeftHidden(): boolean {
+    return this.getFixedSize().fWidth / this.props.width > 0.75;
   }
 
   addMore(newRowsTreeService: TreeServiceI, isLastPage: boolean): void {
@@ -830,6 +931,8 @@ export class PivotTable extends React.PureComponent<Props, State> {
         styleObj={this.styleObj}
         onSortingSettingsChanged={this.props.onSortingSettingsChanged}
         getSortingPopupContainer={this.props.getSortingPopupContainer}
+        headerFilter={this.props.headerFilter}
+        drawsHeaderFilterButton={this.isShownHeaderCopy(type, tableType, clone)}
         borderWidth={borderWidth}
         borderColor={this.props.borderColor}
         dataNode={dataNode}
@@ -850,6 +953,7 @@ export class PivotTable extends React.PureComponent<Props, State> {
         isSelectedMode={this.props.isSelectedMode}
         allowHtml={this.props.allowHtml}
         sanitizeHtml={this.props.sanitizeHtml}
+        htmlSanitizer={this.props.htmlSanitizer}
         onCellClick={this.props.onCellClick}
         onCellEnter={this.props.onCellEnter}
         onCellLeave={this.props.onCellLeave}
@@ -910,25 +1014,9 @@ export class PivotTable extends React.PureComponent<Props, State> {
       height: tableHeight + (borderWidth ?? 1),
     };
 
-    let fWidth = 0;
-    let fHeight = 0;
+    const { fWidth, fHeight } = this.getFixedSize();
 
-    if (widths[0]) {
-      fWidth = Array.from(Array(fixColsCount)).reduce(
-        (prev, cur, index) => prev + widths[index],
-        0,
-      );
-      fWidth += borderWidth || 1;
-      fHeight = Array.from(Array(fixRowsCount)).reduce(
-        (prev, cur, index) => prev + heights[index],
-        0,
-      );
-      fHeight += borderWidth || 1;
-    }
-    fWidth = Math.ceil(fWidth);
-    fHeight = Math.ceil(fHeight);
-
-    const noFixedLeftCN = fWidth / tableWidth > 0.75 ? MULTIGRID_NO_FIXED_LEFT : '';
+    const noFixedLeftCN = this.isFixedLeftHidden() ? MULTIGRID_NO_FIXED_LEFT : '';
     let noClasses = '';
     if (fixRowsCount === 0 && fixColsCount === 0) {
       noClasses += `${MULTIGRID_NO_ROWS} ${MULTIGRID_NO_COLUMNS} ${MULTIGRID_NO_CORNER}`;
@@ -956,9 +1044,12 @@ export class PivotTable extends React.PureComponent<Props, State> {
               borderColor={borderColor}
               tableSize={this.state.tableSize}
               cellRenderer={this.cellRenderer}
+              sanitizeHtml={this.props.sanitizeHtml}
               zoomRatio={this.state.zoomRatio}
               onGridUpdated={this.onMainGridUpdated}
               isMobile={isMobile}
+              htmlSanitizer={this.props.htmlSanitizer}
+              headerFilter={this.props.headerFilter}
             />
           </div>
         </CustomScroll>
@@ -981,8 +1072,11 @@ export class PivotTable extends React.PureComponent<Props, State> {
                 borderColor={borderColor}
                 tableSize={this.state.tableSize}
                 cellRenderer={this.cellRenderer}
+                sanitizeHtml={this.props.sanitizeHtml}
                 zoomRatio={this.state.zoomRatio}
                 isMobile={isMobile}
+                htmlSanitizer={this.props.htmlSanitizer}
+                headerFilter={this.props.headerFilter}
               />
             </div>
 
@@ -1003,8 +1097,11 @@ export class PivotTable extends React.PureComponent<Props, State> {
                 borderColor={borderColor}
                 tableSize={this.state.tableSize}
                 cellRenderer={this.cellRenderer}
+                sanitizeHtml={this.props.sanitizeHtml}
                 zoomRatio={this.state.zoomRatio}
                 isMobile={isMobile}
+                htmlSanitizer={this.props.htmlSanitizer}
+                headerFilter={this.props.headerFilter}
               />
             </div>
 
@@ -1025,8 +1122,11 @@ export class PivotTable extends React.PureComponent<Props, State> {
                 borderColor={borderColor}
                 tableSize={this.state.tableSize}
                 cellRenderer={this.cellRenderer}
+                sanitizeHtml={this.props.sanitizeHtml}
                 zoomRatio={this.state.zoomRatio}
                 isMobile={isMobile}
+                htmlSanitizer={this.props.htmlSanitizer}
+                headerFilter={this.props.headerFilter}
               />
             </div>
           </>

@@ -1,4 +1,12 @@
-export const ArrowIcon = (props: { direction: 'left' | 'right' | 'up' | 'down' }) => {
+type ArrowIconProps = { direction: 'left' | 'right' | 'up' | 'down' };
+
+/**
+ * Chevron arrow icon (24x24) rotated to point in the given direction.
+ *
+ * @param props - The `direction` the arrow points to.
+ * @returns The SVG element.
+ */
+export const ArrowIcon = (props: ArrowIconProps) => {
   const rotationDegree = RotationDegreeMap[props.direction];
   return (
     <svg

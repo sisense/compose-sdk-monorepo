@@ -51,110 +51,107 @@ export type TablePaginationProps = Omit<
 
 const PAGE_START_ZERO_BASE_INDEX = 1;
 
-const TablePagination = React.forwardRef(
-  (
-    {
-      count,
-      page,
-      rowsPerPage,
-      onRowsPerPageChange,
-      displayedLabelRows,
-      onPageChange,
-      labelRowsPerPage,
-      labelRowsPerPageShort = 'Rows',
-      rowsPerPageOptions = [10, 25, 50, 75],
-      theme = tablePaginationTheme,
-      dataTestId,
-      style,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      ...rest
-    }: TablePaginationProps,
-    ref: ForwardedRef<HTMLDivElement>,
-  ) => {
-    // React sensor hook that tracks dimensions of an HTML element using the Resize Observer API
-    const [measureRef, { width }] = useMeasure<HTMLDivElement>();
-    const breakpointIsLessThanLg = width < tablePaginationResponsiveWidth.lg;
+const TablePagination = React.forwardRef(function TablePagination(
+  {
+    count,
+    page,
+    rowsPerPage,
+    onRowsPerPageChange,
+    displayedLabelRows,
+    onPageChange,
+    labelRowsPerPage,
+    labelRowsPerPageShort = 'Rows',
+    rowsPerPageOptions = [10, 25, 50, 75],
+    theme = tablePaginationTheme,
+    dataTestId,
+    style,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    ...rest
+  }: TablePaginationProps,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
+  // React sensor hook that tracks dimensions of an HTML element using the Resize Observer API
+  const [measureRef, { width }] = useMeasure<HTMLDivElement>();
+  const breakpointIsLessThanLg = width < tablePaginationResponsiveWidth.lg;
 
-    const handleLabelDisplayedRows = ({
-      from,
-      to,
-      count,
-    }: {
-      from: number;
-      to: number;
-      count: number;
-    }) => {
-      const msg = breakpointIsLessThanLg
-        ? `${from}-${to} / ${count}`
-        : `${from}-${to} ${displayedLabelRows.conjunction} ${count} ${displayedLabelRows.result}`;
-
-      return (
-        <Typography variant={'bodyParagraph'} sx={{ color: siColors.StTextColors.secondary }}>
-          {msg}
-        </Typography>
-      );
-    };
-
-    const handleOnPageChange = (event: React.MouseEvent<HTMLButtonElement> | null, page: number) =>
-      onPageChange(page);
-
-    const handleOnRowsPerPage = (
-      event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    ) => onRowsPerPageChange(Number(event.target.value));
-
-    const breakpoint = getCurrentBreakpoint(width);
-    const paginationProps: UsePaginationProps = {
-      siblingCount: breakpointIsLessThanLg ? 0 : 1,
-    };
+  const handleLabelDisplayedRows = ({
+    from,
+    to,
+    count,
+  }: {
+    from: number;
+    to: number;
+    count: number;
+  }) => {
+    const msg = breakpointIsLessThanLg
+      ? `${from}-${to} / ${count}`
+      : `${from}-${to} ${displayedLabelRows.conjunction} ${count} ${displayedLabelRows.result}`;
 
     return (
-      <EmotionCacheProvider>
-        <ThemeProvider theme={theme}>
-          <TablePaginationContext.Provider value={paginationProps}>
-            <div className={`${RESPONSIVE_TABLE_PAGINATION_CLASS} ${breakpoint}`} ref={measureRef}>
-              <MuiTablePagination
-                ref={ref}
-                component={'div'}
-                count={count}
-                page={page - PAGE_START_ZERO_BASE_INDEX}
-                ActionsComponent={PaginationActionsComponent}
-                onPageChange={handleOnPageChange}
-                onRowsPerPageChange={handleOnRowsPerPage}
-                rowsPerPage={rowsPerPage}
-                rowsPerPageOptions={rowsPerPageOptions}
-                labelDisplayedRows={handleLabelDisplayedRows}
-                slotProps={{
-                  select: {
-                    SelectDisplayProps: SELECT_DISPLAY_PROPS,
-                    IconComponent: (props: IconProps) => (
-                      <Icon {...props} name="general-arrow-big-down" />
-                    ),
-                    renderValue: (value: unknown) => (
-                      <Typography variant={'bodyParagraph'}>{String(value)}</Typography>
-                    ),
-                    MenuProps: {
-                      sx: {
-                        '.MuiPaper-root': {
-                          fontFamily: style?.fontFamily,
-                        },
+      <Typography variant={'bodyParagraph'} sx={{ color: siColors.StTextColors.secondary }}>
+        {msg}
+      </Typography>
+    );
+  };
+
+  const handleOnPageChange = (event: React.MouseEvent<HTMLButtonElement> | null, page: number) =>
+    onPageChange(page);
+
+  const handleOnRowsPerPage = (event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) =>
+    onRowsPerPageChange(Number(event.target.value));
+
+  const breakpoint = getCurrentBreakpoint(width);
+  const paginationProps: UsePaginationProps = {
+    siblingCount: breakpointIsLessThanLg ? 0 : 1,
+  };
+
+  return (
+    <EmotionCacheProvider>
+      <ThemeProvider theme={theme}>
+        <TablePaginationContext.Provider value={paginationProps}>
+          <div className={`${RESPONSIVE_TABLE_PAGINATION_CLASS} ${breakpoint}`} ref={measureRef}>
+            <MuiTablePagination
+              ref={ref}
+              component={'div'}
+              count={count}
+              page={page - PAGE_START_ZERO_BASE_INDEX}
+              ActionsComponent={PaginationActionsComponent}
+              onPageChange={handleOnPageChange}
+              onRowsPerPageChange={handleOnRowsPerPage}
+              rowsPerPage={rowsPerPage}
+              rowsPerPageOptions={rowsPerPageOptions}
+              labelDisplayedRows={handleLabelDisplayedRows}
+              slotProps={{
+                select: {
+                  SelectDisplayProps: SELECT_DISPLAY_PROPS,
+                  IconComponent: (props: IconProps) => (
+                    <Icon {...props} name="general-arrow-big-down" />
+                  ),
+                  renderValue: (value: unknown) => (
+                    <Typography variant={'bodyParagraph'}>{String(value)}</Typography>
+                  ),
+                  MenuProps: {
+                    sx: {
+                      '.MuiPaper-root': {
+                        fontFamily: style?.fontFamily,
                       },
                     },
                   },
-                }}
-                labelRowsPerPage={
-                  <Typography variant={'bodyParagraph'}>
-                    {breakpointIsLessThanLg ? labelRowsPerPageShort : labelRowsPerPage}
-                  </Typography>
-                }
-                data-testid={dataTestId}
-              />
-            </div>
-          </TablePaginationContext.Provider>
-        </ThemeProvider>
-      </EmotionCacheProvider>
-    );
-  },
-);
+                },
+              }}
+              labelRowsPerPage={
+                <Typography variant={'bodyParagraph'}>
+                  {breakpointIsLessThanLg ? labelRowsPerPageShort : labelRowsPerPage}
+                </Typography>
+              }
+              data-testid={dataTestId}
+            />
+          </div>
+        </TablePaginationContext.Provider>
+      </ThemeProvider>
+    </EmotionCacheProvider>
+  );
+});
 
 export default TablePagination;
 export { TablePagination };

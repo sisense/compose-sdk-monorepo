@@ -215,7 +215,7 @@ export type GradientColor = LinearGradientColor | RadialGradientColor;
  * @group Styling
  * @public
  */
-export const isLinearGradient = (value: any): value is LinearGradientColor => {
+export const isLinearGradient = (value: unknown): value is LinearGradientColor => {
   return typeof value === 'object' && value !== null && 'type' in value && value.type === 'linear';
 };
 
@@ -227,7 +227,7 @@ export const isLinearGradient = (value: any): value is LinearGradientColor => {
  * @group Styling
  * @public
  */
-export const isRadialGradient = (value: any): value is RadialGradientColor => {
+export const isRadialGradient = (value: unknown): value is RadialGradientColor => {
   return typeof value === 'object' && value !== null && 'type' in value && value.type === 'radial';
 };
 
@@ -239,7 +239,7 @@ export const isRadialGradient = (value: any): value is RadialGradientColor => {
  * @group Styling
  * @public
  */
-export const isGradient = (value: any): value is GradientColor => {
+export const isGradient = (value: unknown): value is GradientColor => {
   return isLinearGradient(value) || isRadialGradient(value);
 };
 

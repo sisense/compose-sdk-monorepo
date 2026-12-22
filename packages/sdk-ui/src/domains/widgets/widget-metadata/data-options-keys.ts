@@ -17,13 +17,23 @@ import type { DataPanelInput, WidgetMetadata } from './types';
  * - `'setting'` — a value the type's `settings` schema declares (a mode, a flag).
  * - `'other'` — feature state the type's slots and settings do not declare, such as the member
  *   colors of a slot that offers them.
+ *
+ * @sisenseInternal
  */
 export type DataOptionsKeyKind = 'dimension' | 'measure' | 'setting' | 'other';
 
-/** The shape of one data options key: one item, a list, or an optional one-item tuple. */
+/**
+ * The shape of one data options key: one item, a list, or an optional one-item tuple.
+ *
+ * @sisenseInternal
+ */
 export type DataOptionsKeyCardinality = 'array' | 'single' | 'optional-tuple';
 
-/** One data options key of a widget type. */
+/**
+ * One data options key of a widget type.
+ *
+ * @sisenseInternal
+ */
 export interface DataOptionsKey {
   /** The `dataOptions` key itself. */
   readonly key: string;
@@ -42,6 +52,16 @@ export interface DataOptionsKey {
   readonly minItems?: number;
   /** The slot's `maxItems`, when it declares one. */
   readonly maxItems?: number;
+  /**
+   * The data types of the attributes the slot accepts, when it accepts only some of them: the box
+   * plot's `value` takes a numeric attribute, the calendar heatmap's `date` a datetime one. Absent
+   * when the slot accepts every data type, which is every slot of the built-in catalogue but those
+   * two. A measure key holds an aggregation rather than an attribute, so a restriction there says
+   * nothing a host can act on; the projection copies whatever the slot declares and does not
+   * enforce that. A host that cannot tell an attribute's data type ignores this and fills the key
+   * as it did before.
+   */
+  readonly dataTypes?: NonNullable<DataPanelInput['dataTypes']>;
   /** Whether the slot also accepts a fixed number instead of an item. */
   readonly acceptsConstant?: boolean;
   /** Whether the slot accepts items of the other type than its own too. */
@@ -112,6 +132,7 @@ const toSlotKey = (slot: DataPanelInput): DataOptionsKey => ({
   required: isRequired(slot.minItems),
   ...(slot.minItems === undefined ? {} : { minItems: slot.minItems }),
   ...(slot.maxItems === undefined ? {} : { maxItems: slot.maxItems }),
+  ...(slot.dataTypes === undefined ? {} : { dataTypes: slot.dataTypes }),
   ...(slot.acceptsConstant === undefined ? {} : { acceptsConstant: slot.acceptsConstant }),
   ...(slot.acceptsBoth === undefined ? {} : { acceptsBoth: true }),
 });
@@ -124,8 +145,31 @@ const toSlotKey = (slot: DataPanelInput): DataOptionsKey => ({
  * The keys come in that order: slots in slot order first, then settings in declaration order, then
  * the keys that neither declares.
  *
+ * A host that asks for a widget type's data options key by key builds one schema per key from the
+ * result: a `'single'` key holds one value, an `'array'` or `'optional-tuple'` key holds a list
+ * bounded by `minItems` and `maxItems`, and a `'setting'` key holds a value of the schema under
+ * `dataPanel.config.settings.properties[key]`. Reading the keys here rather than from the slots
+ * keeps the exceptions above, such as the box plot's `outliers`.
+ *
+ * Two `'setting'` keys are described more narrowly than their `settings` schema: the KPI's
+ * `comparison` and the pivot's `grandTotals`. For those, take the schema from
+ * `getDataOptionsJsonSchema(widget).properties[key]` (`@sisense/sdk-ui/widget-schemas`), which
+ * applies the overrides; reading `settings.properties[key]` instead accepts values the SDK
+ * rejects.
+ *
+ * Loads no React or chart code, so it is also available from
+ * `@sisense/sdk-ui/analytics-composer/node`, next to `getWidgetMetadata`.
+ *
+ * @example
+ * ```ts
+ * import { dataOptionsKeysOf, getWidgetMetadata } from '@sisense/sdk-ui/sisense-internal';
+ *
+ * const boxplot = getWidgetMetadata().find(({ key }) => key === 'boxplot');
+ * const required = boxplot ? dataOptionsKeysOf(boxplot).filter((key) => key.required) : [];
+ * ```
  * @param widget - The metadata of the widget type.
  * @returns Its data options keys, in order. Empty when the type has no data panel.
+ * @sisenseInternal
  */
 export const dataOptionsKeysOf = (widget: WidgetMetadata): readonly DataOptionsKey[] => {
   const config = widget.dataPanel?.config;

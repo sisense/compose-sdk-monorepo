@@ -1,5 +1,12 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Search icon: a magnifying glass (24x24 by default).
+ *
+ * @param props - SVG attributes (`className`, `width`, `height`, `color`, `opacity`) spread onto
+ *   the root `svg` element.
+ * @returns The SVG element.
+ */
 export const SearchIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'color' | 'opacity'>,
 ) => (

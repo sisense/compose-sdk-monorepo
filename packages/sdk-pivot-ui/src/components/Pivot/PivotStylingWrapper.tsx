@@ -14,15 +14,29 @@ export type PivotFillOptionsProps = {
 };
 
 const DEFAULT_TEXT_COLOR = '#5B6372';
+const DEFAULT_LINE_HEIGHT = 16;
+const LINE_HEIGHT_RATIO = 1.2;
 const DEFAULT_FILL_COLOR = 'rgba(244, 244, 244, 1)';
 const DEFAULT_ADDITIONAL_FILL_COLOR = 'rgba(239, 239, 239, 1)';
 
+/**
+ * Line height of a cell's text for a font size, never below the default 16px.
+ *
+ * @param fontSize - The cell font size in pixels.
+ * @returns The line height in pixels.
+ */
+const toLineHeight = (fontSize: number): number =>
+  Math.max(DEFAULT_LINE_HEIGHT, Math.round(fontSize * LINE_HEIGHT_RATIO));
+
 export const PivotStylingWrapper = styled.div<{
   fontFamily?: string;
+  fontSize?: number;
   textColor?: string;
   backgroundColor?: string;
   fillColor?: string;
   additionalFillColor?: string;
+  alternatingRowsFillColor?: string;
+  alternatingColumnsFillColor?: string;
   fillOptions?: PivotFillOptionsProps;
   navigationPrimaryColor?: string;
   navigationSecondaryColor?: string;
@@ -30,13 +44,45 @@ export const PivotStylingWrapper = styled.div<{
 }>`
   &,
   .table-grid {
-    background-color: ${(props) => props.backgroundColor};
     font-family: ${(props) => props.fontFamily};
   }
 
   .table-grid__row > .table-grid__cell {
-    color: ${(props) => props.textColor || DEFAULT_TEXT_COLOR};
+    color: ${DEFAULT_TEXT_COLOR};
   }
+
+  ${(props) =>
+    props.backgroundColor !== undefined &&
+    // A resolved color, the widget's own or the theme's, doubles the class (`&&`): a host
+    // stylesheet that colors the grid with the same specificity and loads later would otherwise
+    // win over it. Only a color that resolves to nothing keeps the single class, so a host theme
+    // decides then.
+    css`
+      &&,
+      && .table-grid {
+        background-color: ${props.backgroundColor};
+      }
+    `}
+
+  ${(props) =>
+    props.textColor !== undefined &&
+    // Doubled class for the same reason as the background above.
+    css`
+      && .table-grid__row > .table-grid__cell {
+        color: ${props.textColor};
+      }
+    `}
+
+  ${(props) =>
+    props.fontSize !== undefined &&
+    // Doubled class (`&&`): the pivot's own stylesheet sets the cell text size with
+    // `body .sisense-pivot__multi-grid .table-grid__content`, which a single class would lose to.
+    css`
+      && .table-grid__content {
+        font-size: ${props.fontSize}px;
+        line-height: ${toLineHeight(props.fontSize)}px;
+      }
+    `}
 
   ${(props) =>
     props.fillOptions?.alternatingRows &&
@@ -46,7 +92,9 @@ export const PivotStylingWrapper = styled.div<{
         ):not(.table-grid__cell--row-user-type-grandTotal):not(.table-grid__cell--drilled):not(
           .table-grid__cell--selected
         ) {
-        background-color: ${props.fillColor || DEFAULT_FILL_COLOR};
+        background-color: ${props.alternatingRowsFillColor ||
+        props.fillColor ||
+        DEFAULT_FILL_COLOR};
         color: ${props.textColor || DEFAULT_TEXT_COLOR};
       }
       .table-grid__cell--rows.table-grid__cell--level-last.table-grid__cell--sibling-odd:not(
@@ -54,7 +102,9 @@ export const PivotStylingWrapper = styled.div<{
         ):not(.table-grid__cell--user-type-grandTotal):not(.table-grid__cell--drilled):not(
           .table-grid__cell--selected
         ) {
-        background-color: ${props.fillColor || DEFAULT_FILL_COLOR};
+        background-color: ${props.alternatingRowsFillColor ||
+        props.fillColor ||
+        DEFAULT_FILL_COLOR};
         color: ${props.textColor || DEFAULT_TEXT_COLOR};
       }
       .table-grid--bottom.table-grid--right
@@ -63,7 +113,9 @@ export const PivotStylingWrapper = styled.div<{
         ):not(.table-grid__cell--row-user-type-grandTotal):not(.table-grid__cell--drilled):not(
           .table-grid__cell--selected
         ) {
-        background-color: ${props.fillColor || DEFAULT_FILL_COLOR};
+        background-color: ${props.alternatingRowsFillColor ||
+        props.fillColor ||
+        DEFAULT_FILL_COLOR};
         color: ${props.textColor || DEFAULT_TEXT_COLOR};
       }
       .table-grid--bottom.table-grid--left
@@ -72,7 +124,9 @@ export const PivotStylingWrapper = styled.div<{
         ):not(.table-grid__cell--user-type-grandTotal):not(.table-grid__cell--drilled):not(
           .table-grid__cell--selected
         ) {
-        background-color: ${props.fillColor || DEFAULT_FILL_COLOR};
+        background-color: ${props.alternatingRowsFillColor ||
+        props.fillColor ||
+        DEFAULT_FILL_COLOR};
         color: ${props.textColor || DEFAULT_TEXT_COLOR};
       }
     `}
@@ -82,7 +136,9 @@ export const PivotStylingWrapper = styled.div<{
     css`
       .table-grid--bottom.table-grid--left .table-grid__column:nth-of-type(even),
       .table-grid--bottom.table-grid--right .table-grid__column:nth-of-type(even) {
-        background-color: ${props.fillColor || DEFAULT_FILL_COLOR};
+        background-color: ${props.alternatingColumnsFillColor ||
+        props.fillColor ||
+        DEFAULT_FILL_COLOR};
         color: ${props.textColor || DEFAULT_TEXT_COLOR};
       }
     `}

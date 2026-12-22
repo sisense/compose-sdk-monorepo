@@ -4,7 +4,14 @@ interface Props {
   alerts?: string[];
 }
 
-export const AlertBox = ({ alerts = [] }: Props) => {
+/**
+ * Box listing alert messages, one per line, with duplicates removed.
+ *
+ * @param props - The `alerts` to display; defaults to none.
+ * @returns The alert box element.
+ */
+export const AlertBox = (props: Props) => {
+  const { alerts = [] } = props;
   return (
     <div className={styles.alert_box}>
       <div className={styles.content}>

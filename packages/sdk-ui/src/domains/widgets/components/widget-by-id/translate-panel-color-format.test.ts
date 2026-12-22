@@ -1,5 +1,7 @@
 import type { FormulaJaql } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import type {
   ConditionalDataColorOptions,
   DataColorOptions,
@@ -153,12 +155,13 @@ describe('createValueColorOptions', () => {
     } as PanelColorFormatConditional;
     const options = createValueColorOptions(format, paletteColors) as ConditionalDataColorOptions;
 
-    expect(options.conditions).toHaveLength(2);
-    expect(options.conditions![0]).toEqual({ expression: '10', color: 'blue', operator: '>' });
-    expect(options.conditions![1].color).toBe('red');
-    expect(options.conditions![1].operator).toBe('<');
-    expect(options.conditions![1].valueMeasure).toBeDefined();
-    expect(options.conditions![1].valueMeasure!.name).toBe('Target');
+    const conditions = defined(options.conditions, 'conditions');
+    expect(conditions).toHaveLength(2);
+    expect(conditions[0]).toEqual({ expression: '10', color: 'blue', operator: '>' });
+    expect(conditions[1].color).toBe('red');
+    expect(conditions[1].operator).toBe('<');
+    expect(conditions[1].valueMeasure).toBeDefined();
+    expect(defined(conditions[1].valueMeasure, 'valueMeasure').name).toBe('Target');
   });
 
   it('should create uniform color options for unknown type', () => {
@@ -332,7 +335,7 @@ describe('createPanelColorFormat', () => {
       conditions: [
         { color: 'red', expression: 'value > 10', operator: '>' },
         { color: 'blue', expression: 'value < 0', operator: '<' },
-        dataOptions.conditions![0],
+        defined(dataOptions.conditions, 'conditions')[0],
       ],
       defaultColor: '#00cee6',
     };

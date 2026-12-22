@@ -24,7 +24,7 @@ const contextProviderProps: SisenseContextProviderProps = {
 };
 
 describe('CustomFilterTile', () => {
-  it('should render a CustomFilterTile component', async () => {
+  it('should render a CustomFilterTile component', () => {
     const { getByText } = render(
       <MockedSisenseContextProvider {...contextProviderProps}>
         <CustomFilterTile filter={filter} onUpdate={() => {}} />
@@ -33,7 +33,7 @@ describe('CustomFilterTile', () => {
     expect(getByText('mockAttribute')).toBeInTheDocument();
   });
 
-  it('should show filter jaql in expanded state', async () => {
+  it('should show filter jaql in expanded state', () => {
     const { getByText, getByTestId } = render(
       <MockedSisenseContextProvider {...contextProviderProps}>
         <CustomFilterTile
@@ -48,7 +48,7 @@ describe('CustomFilterTile', () => {
     expect(getByText('"mockJaql"')).toBeInTheDocument();
   });
 
-  it('should not have a delete button by default', async () => {
+  it('should not have a delete button by default', () => {
     const { queryByTestId } = render(
       <MockedSisenseContextProvider {...contextProviderProps}>
         <CustomFilterTile filter={filter} onUpdate={() => {}} />

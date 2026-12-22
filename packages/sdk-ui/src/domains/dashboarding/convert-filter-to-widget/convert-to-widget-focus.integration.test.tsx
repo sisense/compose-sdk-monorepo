@@ -26,9 +26,13 @@ beforeEach(() => {
 });
 
 const Harness = () => {
-  // A locked condition filter (its tile runs no query): converting it needs the dialog.
+  // A custom filter (its tile runs no query): converting it needs the dialog.
   const [filter] = useState(() =>
-    filterFactory.greaterThan(DM.Commerce.Revenue, 100, { guid: 'revenue', locked: true }),
+    filterFactory.customFilter(
+      DM.Commerce.Revenue,
+      { custom: true, isAdvanced: true, members: ['a'] },
+      { guid: 'revenue' },
+    ),
   );
   const { filterTilePropsMap, dialogProps } = useConvertFilterToWidget({
     enabled: true,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 
 import type { DataSource, Filter } from '@sisense/sdk-data';
 
@@ -11,6 +11,8 @@ type FilterEditorContextValue = {
   parentFilters: Filter[];
   membersOnlyMode: boolean;
   rankingVisible: boolean;
+  /** Whether an empty member selection makes an "Include all" filter rather than no filter. */
+  emptyMembersIncludeAll?: boolean;
   /** Picks what a ranking ranks by in place of the Add Measure popover, when a host sets it. */
   rankingMeasureHost?: RankingMeasureHost;
 };
@@ -21,34 +23,39 @@ const FilterEditorContext = createContext<FilterEditorContextValue>({
   parentFilters: [],
   membersOnlyMode: false,
   rankingVisible: true,
+  emptyMembersIncludeAll: false,
 });
 
-/** Returns the filter editor context value. */
+/**
+ * Returns the filter editor context value.
+ *
+ * @returns The value of the nearest {@link FilterEditorContextProvider}, or the defaults (no
+ *   data sources, no parent filters, ranking visible, not members-only, an empty member
+ *   selection makes no filter) outside one.
+ */
 export const useFilterEditorContext = () => {
   return useContext(FilterEditorContext);
 };
 
-/** Provides the filter editor context to its children. */
-export const FilterEditorContextProvider = ({
-  value,
-  children,
-}: {
+type FilterEditorContextProviderProps = {
   value: FilterEditorContextValue;
   children: ReactNode;
-}) => {
-  const [defaultDataSource, setDefaultDataSource] = useState<DataSource | null>(
-    value.defaultDataSource,
-  );
+};
+
+/**
+ * Provides the filter editor context to its children.
+ *
+ * @param props - The context `value` and the children that read it. A missing list or flag in
+ *   `value` falls back to the context default.
+ * @returns The children wrapped in the context provider.
+ */
+export const FilterEditorContextProvider = (props: FilterEditorContextProviderProps) => {
+  const { value, children } = props;
+  const { defaultDataSource } = value;
   const parentFilters = useMemo(() => value.parentFilters ?? [], [value.parentFilters]);
   const membersOnlyMode = useMemo(() => value.membersOnlyMode ?? false, [value.membersOnlyMode]);
   const rankingVisible = useMemo(() => value.rankingVisible ?? true, [value.rankingVisible]);
   const dataSources = useMemo(() => value.dataSources ?? [], [value.dataSources]);
-
-  useEffect(() => {
-    if (defaultDataSource !== value.defaultDataSource) {
-      setDefaultDataSource(value.defaultDataSource);
-    }
-  }, [defaultDataSource, value.defaultDataSource]);
 
   return (
     <FilterEditorContext.Provider
@@ -58,6 +65,7 @@ export const FilterEditorContextProvider = ({
         parentFilters,
         membersOnlyMode,
         rankingVisible,
+        emptyMembersIncludeAll: value.emptyMembersIncludeAll ?? false,
         rankingMeasureHost: value.rankingMeasureHost,
       }}
     >

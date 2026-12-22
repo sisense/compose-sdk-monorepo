@@ -99,7 +99,9 @@ export type DashboardWidgetQueryParams =
 /**
  * Builds the query a dashboard widget runs, with the dashboard filters applied the way the
  * rendered dashboard applies them (see {@link withDashboardFilters}). Highlights are left out:
- * they mark data points without changing the data.
+ * they mark data points without changing the data. A KPI is the exception: its headline follows a
+ * member highlight on its category, which this query, covering every bucket, does not reproduce,
+ * and the KPI applies any other highlight on its category as a filter, which this query omits.
  *
  * Works on any `DashboardProps`: a saved dashboard translated from Fusion, a dashboard on screen
  * with unsaved changes, or one composed in code. Needs no Sisense context.

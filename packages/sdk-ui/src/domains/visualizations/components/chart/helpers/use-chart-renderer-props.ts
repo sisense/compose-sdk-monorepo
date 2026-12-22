@@ -22,8 +22,6 @@ type UnpreparedInternalChartProps = {
   onDataPointsSelected?: ChartProps['onDataPointsSelected'];
   onBeforeRender?: ChartProps['onBeforeRender'];
   onReady?: ChartProps['onReady'];
-  // separate filters may be needed for scattermap renederer
-  filters?: ChartProps['filters'];
 };
 
 /**

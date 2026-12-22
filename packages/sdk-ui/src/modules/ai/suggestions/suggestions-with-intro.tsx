@@ -9,7 +9,16 @@ type Props = {
   onSelection: (question: string) => void;
 };
 
-export default function SuggestionsWithIntro({ questions, isLoading, onSelection }: Props) {
+/**
+ * Suggested questions preceded by the configured `suggestionsWelcomeText`. Shows a skeleton while
+ * loading and renders nothing when there are no questions.
+ *
+ * @param props - The questions, the loading state and the handler called with the selected
+ *   question.
+ * @returns The suggestions element, or `null` when there are no questions.
+ */
+export default function SuggestionsWithIntro(props: Props) {
+  const { questions, isLoading, onSelection } = props;
   const hasQuestions = questions.length > 0;
 
   const { suggestionsWelcomeText } = useChatConfig();

@@ -6,6 +6,7 @@ import { attributeFactory, type DataSource } from '@sisense/sdk-data';
 import type { FormulaUsage } from '../core/formula-usage';
 import { sharedFormulaOutputType } from '../core/shared-formula-reference';
 import { CodeEditor } from '../engine/code-editor';
+import { useAiContextEnabled } from '../hooks/use-ai-context-enabled';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { useHeldLoading } from '../hooks/use-held-loading';
 import { tokens as T } from '../tokens';
@@ -21,6 +22,7 @@ import {
   SIDE_PANEL_WIDTH,
   StepActionButton,
   StepFooter,
+  ViewRoot,
 } from './step-styles';
 
 /** Props for {@link ClampedValue}. */
@@ -155,6 +157,7 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
     error,
   } = props;
   const { t, i18n } = useEditorTranslation();
+  const aiContextEnabled = useAiContextEnabled();
   const viewRef = useRef<HTMLDivElement>(null);
 
   // The keyboard starts in the view, where Tab reaches its pencils.
@@ -176,7 +179,7 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
   }, [formula]);
 
   return (
-    <>
+    <ViewRoot data-testid="csdk-formula-editor-manage-view">
       <View
         ref={viewRef}
         tabIndex={-1}
@@ -251,14 +254,16 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
                   <NotSet>{t('formulaEditor.common.noDescription')}</NotSet>
                 )}
               </ClampField>
-              <ClampField>
-                <FieldLabel>{t('formulaEditor.sharedFormulas.fields.aiContext')}</FieldLabel>
-                {formula.aiContext ? (
-                  <ClampedValue text={formula.aiContext} compact={compact} />
-                ) : (
-                  <NotSet>{t('formulaEditor.common.notSet')}</NotSet>
-                )}
-              </ClampField>
+              {aiContextEnabled && (
+                <ClampField>
+                  <FieldLabel>{t('formulaEditor.sharedFormulas.fields.aiContext')}</FieldLabel>
+                  {formula.aiContext ? (
+                    <ClampedValue text={formula.aiContext} compact={compact} />
+                  ) : (
+                    <NotSet>{t('formulaEditor.common.notSet')}</NotSet>
+                  )}
+                </ClampField>
+              )}
             </Fields>
           </DetailCard>
 
@@ -294,6 +299,7 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
               aria-expanded={deleteOpen}
               disabled={duplicateBusy}
               onClick={onDelete}
+              data-testid="csdk-formula-editor-delete-button"
             >
               <TrashIcon size={16} color={T.negative} />
               {t('formulaEditor.sharedFormulas.manage.deleteFormula')}
@@ -306,6 +312,7 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
               $pressed={duplicateBusy}
               disabled={duplicateBusy}
               onClick={onDuplicate}
+              data-testid="csdk-formula-editor-duplicate-button"
             >
               <CopyIcon size={16} color={T.iconPrimary} />
               {duplicateBusy
@@ -314,13 +321,17 @@ export function SharedFormulaManage(props: SharedFormulaManageProps) {
             </FooterButton>
           )}
           {onEdit && (
-            <StepActionButton type="button" onClick={onEdit}>
+            <StepActionButton
+              type="button"
+              onClick={onEdit}
+              data-testid="csdk-formula-editor-edit-button"
+            >
               {t('formulaEditor.common.edit')}
             </StepActionButton>
           )}
         </StepFooter>
       )}
-    </>
+    </ViewRoot>
   );
 }
 

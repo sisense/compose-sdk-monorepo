@@ -46,8 +46,12 @@ type RowDropOverlayProps = {
 
 /**
  * Renders a row drop overlay component that allows for drop operations.
+ *
+ * @param props - {@link RowDropOverlayProps}.
+ * @returns The overlay element with a drop zone that inserts a new row.
  */
-export const RowDropOverlay = ({ id, columnIndex, rowIndex, isLastRow }: RowDropOverlayProps) => {
+export const RowDropOverlay = (props: RowDropOverlayProps) => {
+  const { id, columnIndex, rowIndex, isLastRow } = props;
   return (
     <Wrapper isLastRow={isLastRow}>
       <Zone isLastRow={isLastRow}>

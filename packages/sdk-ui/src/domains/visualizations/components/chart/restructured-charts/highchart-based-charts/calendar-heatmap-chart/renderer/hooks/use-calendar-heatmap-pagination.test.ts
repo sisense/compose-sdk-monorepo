@@ -98,6 +98,53 @@ describe('useCalendarHeatmapPagination', () => {
     });
   });
 
+  describe('start month changes', () => {
+    const renderWithStartMonth = (startMonth?: Date) =>
+      renderHook(
+        (props: { startMonth?: Date }) =>
+          useCalendarHeatmapPagination({ chartData: mockChartData, startMonth: props.startMonth }),
+        { initialProps: { startMonth } },
+      );
+    const manualMonth: MonthData = { year: 2024, month: 8 };
+
+    it('keeps a manual move when the start month is passed again as a new Date of the same time', () => {
+      const { result, rerender } = renderWithStartMonth(new Date('2023-01-15'));
+      act(() => result.current.setCurrentMonth(manualMonth));
+
+      rerender({ startMonth: new Date('2023-01-15') });
+
+      expect(result.current.currentMonth).toEqual(manualMonth);
+    });
+
+    it('keeps a manual move when the start month is removed', () => {
+      const { result, rerender } = renderWithStartMonth(new Date('2023-01-15'));
+      act(() => result.current.setCurrentMonth(manualMonth));
+
+      rerender({ startMonth: undefined });
+
+      expect(result.current.currentMonth).toEqual(manualMonth);
+    });
+
+    it('moves back to a start month that is removed and then set again to the same time', () => {
+      const { result, rerender } = renderWithStartMonth(new Date('2023-01-15'));
+      rerender({ startMonth: undefined });
+      act(() => result.current.setCurrentMonth(manualMonth));
+
+      rerender({ startMonth: new Date('2023-01-15') });
+
+      expect(result.current.currentMonth).toEqual({ year: 2023, month: 0 });
+    });
+
+    it('moves to a start month first given after mount', () => {
+      const { result, rerender } = renderWithStartMonth(undefined);
+      expect(result.current.currentMonth).toEqual({ year: 2023, month: 0 });
+
+      rerender({ startMonth: new Date('2023-05-15') });
+
+      expect(result.current.currentMonth).toEqual({ year: 2023, month: 4 });
+    });
+  });
+
   describe('manual state management', () => {
     it('should allow manual updates to currentMonth', () => {
       const { result } = renderHook(() =>

@@ -9,6 +9,7 @@ import type {
 import isNull from 'lodash-es/isNull';
 
 import { type ClientApplication } from '../../../../infra/app/types.js';
+import { TranslatableError } from '../../../../infra/translation/translatable-error.js';
 import type { executeQuery as executeQueryFunction } from '../../../query-execution/core/execute-query.js';
 import { translateBoxplotDataOptions } from '../../core/chart-data-options/translate-boxplot-data-options.js';
 import type {
@@ -68,13 +69,20 @@ export const boxWhiskerProcessResultInternal = (
 
   // Capture the post-guard non-null index in a const so the narrowing holds inside the closures below.
   const outliersValueIndex = outliersValueColumnIndex;
+  const whiskerMaxIndex = boxWhiskerMaxColumnIndex;
+  const whiskerMinIndex = boxWhiskerMinColumnIndex;
 
   const combinedData: QueryResultData = {
     columns: [...boxWhiskerData.columns, outliersData.columns[outliersValueIndex]],
     rows: boxWhiskerData.rows.map((row) => {
       const boxCategory = isNull(boxCategoryColumnIndex) ? null : row[boxCategoryColumnIndex].data;
-      const whiskerMax = row[boxWhiskerMaxColumnIndex!].data;
-      const whiskerMin = row[boxWhiskerMinColumnIndex!].data;
+      if (isNull(whiskerMaxIndex) || isNull(whiskerMinIndex)) {
+        throw new TranslatableError('errors.requiredColumnMissing', {
+          hint: 'Box whisker data has no whisker min or max column',
+        });
+      }
+      const whiskerMax = row[whiskerMaxIndex].data;
+      const whiskerMin = row[whiskerMinIndex].data;
       const outliersCombinedString = outliersData.rows
         .filter((outliersRow) => {
           const outlierCategory = isNull(outliersCategoryColumnIndex)
@@ -172,6 +180,20 @@ type ExecuteBoxplotQueryParams = {
   highlights?: Filter[];
 };
 
+const getOutliersTotalCount = (data: QueryResultData, outliersCountColumnName: string) => {
+  if (!data?.columns) return 0;
+  const outliersCountColumnIndex = data.columns.findIndex(
+    ({ name }) => name === outliersCountColumnName,
+  );
+  let totalCount = 0;
+
+  data.rows.forEach((row) => {
+    totalCount += parseInt(row[outliersCountColumnIndex].data);
+  });
+
+  return totalCount;
+};
+
 /**
  * Runs the boxplot queries: the box and whisker values per category, then, when the chart shows
  * outliers and there are fewer of them than the limit, the outlier values, merged into the result.
@@ -239,18 +261,4 @@ export const executeBoxplotQuery = async (
   }
 
   return queryResultData;
-};
-
-const getOutliersTotalCount = (data: QueryResultData, outliersCountColumnName: string) => {
-  if (!data?.columns) return 0;
-  const outliersCountColumnIndex = data.columns.findIndex(
-    ({ name }) => name === outliersCountColumnName,
-  );
-  let totalCount = 0;
-
-  data.rows.forEach((row) => {
-    totalCount += parseInt(row[outliersCountColumnIndex].data);
-  });
-
-  return totalCount;
 };

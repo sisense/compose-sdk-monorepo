@@ -18,12 +18,15 @@ type GroupHeaderProps = {
   onOpenStateChange?: (open: boolean) => void;
 };
 
-export const GroupHeader: React.FC<GroupHeaderProps> = ({
-  group,
-  isOpen,
-  secondaryAction,
-  onOpenStateChange,
-}) => {
+/**
+ * Clickable header of a collapsible group: toggles the group open state and shows the group's
+ * secondary action button on hover.
+ *
+ * @param props - Group header props.
+ * @returns The group header element.
+ */
+export const GroupHeader: React.FC<GroupHeaderProps> = (props) => {
+  const { group, isOpen, secondaryAction, onOpenStateChange } = props;
   const { themeSettings } = useThemeContext();
   const handleClick = useCallback(() => {
     onOpenStateChange?.(!isOpen);

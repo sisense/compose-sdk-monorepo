@@ -1,4 +1,4 @@
-import { type FunctionComponent, useMemo, useState } from 'react';
+import { type CSSProperties, type FunctionComponent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { useExecuteQuery } from '@/domains/query-execution/hooks/use-execute-query/use-execute-query';
@@ -13,10 +13,17 @@ import { translateTableDataOptions } from '../chart-data-options/translate-data-
 import { translateColumnToAttribute, translateColumnToMeasure } from '../chart-data-options/utils';
 import { appendCustomPills, customPillsToViewModel } from './custom-pills';
 import { DEFAULT_MAX_VISIBLE_PILLS, splitCollapsedView } from './query-definition-collapse';
+import { QUERY_DEFINITION_ROW_GAP } from './query-definition-overflow';
 import { QUERY_DEFINITION_TEXT_STYLE } from './query-definition-style-constants';
+import {
+  overflowCountStyle,
+  QUERY_DEFINITION_ROW_HEIGHT,
+  QueryOverflowIndicator,
+} from './query-overflow-indicator';
 import { baseQueryParamsToViewModel } from './query-params-to-view-model';
 import { QueryPill } from './query-pill';
-import type { QueryDefinitionCustomPill } from './types';
+import type { QueryDefinitionCustomPill, QueryDefinitionViewModel } from './types';
+import { useQueryDefinitionOverflow } from './use-query-definition-overflow';
 
 export { DEFAULT_MAX_VISIBLE_PILLS };
 
@@ -26,6 +33,33 @@ const CONNECTOR_CLASS = 'csdk-select-none';
 
 /** The props of a pivot table: of the `PivotTable` component or of a pivot table widget. */
 type PivotTablePropsInput = PivotTableProps | PivotTableWidgetProps;
+
+/** Keeps a connector ("by", "where") at its natural width in a single row. */
+const ROW_CONNECTOR_STYLE: CSSProperties = { flex: '0 0 auto', whiteSpace: 'nowrap' };
+
+/** A pill in a single row, allowed to shrink (and ellipsize) when it alone exceeds the row. */
+const ROW_PILL_STYLE: CSSProperties = { display: 'flex', flex: '0 1 auto', minWidth: 0 };
+
+/**
+ * Off-screen layer that lays out every item at natural width so they can be measured.
+ * Not `display: none` (nothing would be measured) and out of flow (it must not affect the row).
+ */
+const MEASURE_LAYER_STYLE: CSSProperties = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  display: 'flex',
+  alignItems: 'center',
+  gap: QUERY_DEFINITION_ROW_GAP,
+  width: 'max-content',
+  visibility: 'hidden',
+  pointerEvents: 'none',
+};
+
+type ItemLayout = 'wrap' | 'row' | 'measure';
+
+/** A pill in the measure layer: natural width, never shrunk. */
+const MEASURE_PILL_STYLE: CSSProperties = { display: 'flex', flex: '0 0 auto' };
 
 /**
  * Props for the QueryDefinition component.
@@ -68,6 +102,17 @@ export interface QueryDefinitionProps {
    * Defaults to {@link DEFAULT_MAX_VISIBLE_PILLS} when omitted.
    */
   maxVisiblePills?: number;
+  /**
+   * What happens when the pills do not fit the available width. `'wrap'` flows them onto further
+   * lines. With `'collapse'` the row never wraps and has a fixed height: pills that do not fit are
+   * replaced by a "+N" indicator whose tooltip lists them, and a single pill that is too wide is
+   * ellipsized; `maxVisiblePills` and “Show N more” do not apply, as the width
+   * decides how many pills are shown, and `maxPillLength` defaults to `0` (labels are ellipsized
+   * by width instead).
+   *
+   * @default 'wrap'
+   */
+  overflow?: 'wrap' | 'collapse';
 }
 
 /** What {@link QueryDefinitionProps.query} accepts. */
@@ -172,8 +217,9 @@ export const QueryDefinition: FunctionComponent<QueryDefinitionProps> = (props) 
     customPills,
     showTooltip = true,
     tooltipBoundaryElement,
-    maxPillLength = 25,
+    maxPillLength: maxPillLengthProp,
     maxVisiblePills = DEFAULT_MAX_VISIBLE_PILLS,
+    overflow = 'wrap',
     ...presentation
   } = props;
   const { t } = useTranslation();
@@ -191,25 +237,23 @@ export const QueryDefinition: FunctionComponent<QueryDefinitionProps> = (props) 
     () => splitCollapsedView(viewModel, maxVisiblePills),
     [viewModel, maxVisiblePills],
   );
-  const showExpander = moreCount > 0;
+  const collapseToRow = overflow === 'collapse';
+  const maxPillLength = maxPillLengthProp ?? (collapseToRow ? 0 : 25);
+  const showExpander = !collapseToRow && moreCount > 0;
   const displayItems = expanded || !showExpander ? viewModel : visible;
+  const { rowRef, measureRef, fit } = useQueryDefinitionOverflow(viewModel, collapseToRow);
 
-  if (viewModel.length === 0) {
-    return null;
-  }
-
-  return (
-    <div
-      className="csdk-flex csdk-flex-wrap csdk-items-center csdk-gap-1 csdk-max-w-[800px]"
-      style={{
-        ...QUERY_DEFINITION_TEXT_STYLE,
-        color: themeSettings.chart.textColor,
-        overflow: 'visible',
-      }}
-    >
-      {displayItems.map((item, index) =>
+  const renderItems = (items: QueryDefinitionViewModel, layout: ItemLayout) =>
+    items.map((item, index) => {
+      const key =
+        item.type === 'connector' ? `connector-${index}-${item.label}` : item.id ?? `pill-${index}`;
+      const content =
         item.type === 'connector' ? (
-          <span key={`connector-${index}-${item.label}`} className={CONNECTOR_CLASS}>
+          <span
+            key={key}
+            className={CONNECTOR_CLASS}
+            style={layout === 'wrap' ? undefined : ROW_CONNECTOR_STYLE}
+          >
             {item.label === 'by'
               ? t('queryDefinition.connectorBy')
               : item.label === 'where'
@@ -218,15 +262,73 @@ export const QueryDefinition: FunctionComponent<QueryDefinitionProps> = (props) 
           </span>
         ) : (
           <QueryPill
-            key={item.id ?? `pill-${index}`}
+            key={key}
             item={item}
-            showTooltip={showTooltip}
+            showTooltip={showTooltip && layout !== 'measure'}
             tooltipBoundaryElement={tooltipBoundaryElement}
             maxLength={maxPillLength}
             size={presentation.pillSize}
+            truncateToWidth={layout === 'row'}
           />
-        ),
-      )}
+        );
+      return item.type === 'pill' && layout !== 'wrap' ? (
+        <span key={key} style={layout === 'row' ? ROW_PILL_STYLE : MEASURE_PILL_STYLE}>
+          {content}
+        </span>
+      ) : (
+        content
+      );
+    });
+
+  if (viewModel.length === 0) {
+    return null;
+  }
+
+  if (collapseToRow) {
+    return (
+      <div
+        ref={rowRef}
+        data-testid="query-definition"
+        className="csdk-flex csdk-items-center csdk-relative csdk-w-full csdk-min-w-0"
+        style={{
+          ...QUERY_DEFINITION_TEXT_STYLE,
+          color: themeSettings.chart.textColor,
+          gap: QUERY_DEFINITION_ROW_GAP,
+          height: QUERY_DEFINITION_ROW_HEIGHT[presentation.pillSize ?? 'default'],
+          overflow: 'hidden',
+        }}
+      >
+        {renderItems(fit?.visible ?? viewModel, 'row')}
+        {fit && fit.hidden.length > 0 && (
+          <span style={{ display: 'flex', flex: '0 0 auto' }}>
+            <QueryOverflowIndicator
+              hidden={fit.hidden}
+              size={presentation.pillSize ?? 'default'}
+              tooltipBoundaryElement={tooltipBoundaryElement}
+            />
+          </span>
+        )}
+        <div ref={measureRef} aria-hidden style={MEASURE_LAYER_STYLE}>
+          {renderItems(viewModel, 'measure')}
+          <span style={overflowCountStyle(presentation.pillSize ?? 'default')}>
+            {`+${viewModel.filter((item) => item.type === 'pill').length}`}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-testid="query-definition"
+      className="csdk-flex csdk-flex-wrap csdk-items-center csdk-gap-1 csdk-max-w-[800px]"
+      style={{
+        ...QUERY_DEFINITION_TEXT_STYLE,
+        color: themeSettings.chart.textColor,
+        overflow: 'visible',
+      }}
+    >
+      {renderItems(displayItems, 'wrap')}
       {showExpander && !expanded && (
         <button
           type="button"

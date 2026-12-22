@@ -45,15 +45,16 @@ export interface AlertProps {
  * @param props - Alert component props.
  * @returns Alert component.
  */
-export const Alert = ({
-  variant = 'info',
-  title,
-  description,
-  icon,
-  dismissible = false,
-  onDismiss,
-  className = '',
-}: AlertProps) => {
+export const Alert = (props: AlertProps) => {
+  const {
+    variant = 'info',
+    title,
+    description,
+    icon,
+    dismissible = false,
+    onDismiss,
+    className = '',
+  } = props;
   const displayIcon = icon || <AlertIcon />;
 
   const handleDismiss = () => {

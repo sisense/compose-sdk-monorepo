@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 
 import { TranslatableError } from '@/infra/translation/translatable-error';
 import { useGetChat } from '@/modules/ai/use-get-chat';
@@ -31,9 +30,21 @@ export interface UseChatSessionResult {
   lastError: Error | null;
 }
 
+/**
+ * Checks whether a chat message carries an NLQ result.
+ *
+ * @param message - The chat message.
+ * @returns `true` for an NLQ message.
+ */
 export const isNlqMessage = (message: ChatMessage | null | undefined): message is NlqMessage =>
   !!message && 'type' in message && message.type === 'nlq';
 
+/**
+ * Checks whether a chat message carries a text answer.
+ *
+ * @param message - The chat message.
+ * @returns `true` for a text message.
+ */
 export const isTextMessage = (message: ChatMessage | null | undefined): message is TextMessage =>
   !!message && 'type' in message && message.type === 'text';
 
@@ -48,13 +59,14 @@ export const isTextMessage = (message: ChatMessage | null | undefined): message 
  *
  * @param contextTitle - The title of the data model or perspective.
  * @param contextDetails - Optional chat context details.
+ * @returns The chat ID, history, last NLQ response, a `sendMessage` function and the loading and
+ *   error state.
  * @internal
  */
 export const useChatSession = (
   contextTitle: string,
   contextDetails?: ChatContextDetails,
 ): UseChatSessionResult => {
-  const { t } = useTranslation();
   const { enableFollowupQuestions } = useChatConfig();
 
   const { chatId, isError: isCreateChatError } = useGetChat(contextTitle, contextDetails, true);
@@ -63,13 +75,23 @@ export const useChatSession = (
 
   const { history: chatHistory, isLoading, isError: isFetchHistoryError } = useChatHistory(chatId);
 
-  useEffect(() => {
+  // The error is (re)created whenever a failure flag changes, and kept once the failure clears.
+  // Its message is always the English one, so a change of language does not recreate it.
+  const [checkedFlags, setCheckedFlags] = useState<{
+    isCreateChatError: boolean;
+    isFetchHistoryError: boolean;
+  } | null>(null);
+  if (
+    checkedFlags?.isCreateChatError !== isCreateChatError ||
+    checkedFlags.isFetchHistoryError !== isFetchHistoryError
+  ) {
+    setCheckedFlags({ isCreateChatError, isFetchHistoryError });
     if (isCreateChatError) {
       setLastError(new TranslatableError('ai.errors.chatUnavailable'));
     } else if (isFetchHistoryError) {
       setLastError(new TranslatableError('ai.errors.fetchHistory'));
     }
-  }, [isCreateChatError, isFetchHistoryError, t]);
+  }
 
   const { mutate: sendMessage, isLoading: isSendMessageLoading } = useSendChatMessage(
     chatId,

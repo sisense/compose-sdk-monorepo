@@ -1,7 +1,7 @@
 import { createNotificationsCenter, normalizeUrl } from '@sisense/sdk-common';
-import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
 import { DimensionalQueryClient } from '@sisense/sdk-query-client';
 import {
+  type Authenticator,
   getAuthenticator,
   HttpClient,
   type HttpClientOptions,
@@ -20,13 +20,15 @@ import {
   prepareApiTelemetryHeaders,
   type SystemSettingsWire,
 } from './helpers';
+import { createPivotQueryClient } from './pivot-query-client';
 import { getAppSettings } from './settings/settings';
 import { type ClientApplication } from './types';
 
-type ClientApplicationParams = Pick<
+/**
+ * The props of a Sisense context provider that select the instance and how to authenticate to it.
+ */
+export type ConnectionParams = Pick<
   SisenseContextProviderProps,
-  | 'appConfig'
-  | 'defaultDataSource'
   | 'url'
   | 'token'
   | 'wat'
@@ -36,17 +38,48 @@ type ClientApplicationParams = Pick<
   | 'alternativeSsoHost'
   | 'ssoMaxAuthRedirectAttempts'
   | 'ssoRedirectAttemptsTtlMs'
-  | 'disableFusionPalette'
-> & {
-  packageName?: string;
-};
+>;
 
-function getBaseUrl(url: string, tenantName: string) {
+type ClientApplicationParams = ConnectionParams &
+  Pick<
+    SisenseContextProviderProps,
+    'appConfig' | 'defaultDataSource' | 'disableFusionPalette' | 'pivotQueryTransport'
+  > & {
+    /**
+     * Name of the package making the requests.
+     */
+    packageName?: string;
+  };
+
+/**
+ * Returns the URL the pivot client connects to: the instance URL without the tenant path.
+ *
+ * @param url - Normalized instance URL.
+ * @param tenantName - Tenant of the current user.
+ * @returns The URL without the tenant sub path.
+ */
+export function getBaseUrl(url: string, tenantName: string) {
   return tenantName === SYSTEM_TENANT_NAME ? url : url.replace(`/${tenantName}`, '');
 }
 
+/**
+ * Returns the value of the `trc` query param that tags every request with the package and version.
+ *
+ * @param packageName - Name of the package making the requests.
+ * @returns The tracking value.
+ */
+export function getPackageEnv(packageName: string) {
+  return packageName + (__PACKAGE_VERSION__ ? `-${__PACKAGE_VERSION__}` : '');
+}
+
+let isErrorNormalizationInstalled = false;
+
 function normalizeErrors() {
-  // todo: add unsubscribe flow
+  // One listener per page: every application created afterwards would only log each rejection again
+  if (isErrorNormalizationInstalled) {
+    return;
+  }
+  isErrorNormalizationInstalled = true;
   window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
     // TODO: replace this with custom logger
     if (event.reason instanceof Error) {
@@ -57,31 +90,34 @@ function normalizeErrors() {
   });
 }
 
-/** @internal */
-export const createClientApplication = async ({
-  defaultDataSource,
-  url: rawUrl,
-  token,
-  wat,
-  ssoEnabled,
-  appConfig,
-  enableSilentPreAuth,
-  useFusionAuth,
-  alternativeSsoHost,
-  ssoMaxAuthRedirectAttempts,
-  ssoRedirectAttemptsTtlMs,
-  disableFusionPalette,
-  packageName = 'sdk-ui',
-}: ClientApplicationParams): Promise<ClientApplication> => {
+/**
+ * Creates the authenticator for a connection.
+ *
+ * @param connection - The instance URL and the authentication props.
+ * @returns The normalized instance URL and the authenticator.
+ * @throws {@link TranslatableError} When the URL is missing or no authentication method is set.
+ */
+export function createConnectionAuthenticator(connection: ConnectionParams): {
+  url: string;
+  auth: Authenticator;
+} {
+  const {
+    url: rawUrl,
+    token,
+    wat,
+    ssoEnabled,
+    enableSilentPreAuth,
+    useFusionAuth,
+    alternativeSsoHost,
+    ssoMaxAuthRedirectAttempts,
+    ssoRedirectAttemptsTtlMs,
+  } = connection;
   if (rawUrl === undefined) {
     throw new TranslatableError('errors.sisenseContextNoAuthentication');
   }
 
-  const url = normalizeUrl(rawUrl);
-  const urlWithSearchParams = normalizeUrl(rawUrl, true);
-
   const auth = getAuthenticator({
-    url: urlWithSearchParams,
+    url: normalizeUrl(rawUrl, true),
     token,
     wat,
     ssoEnabled,
@@ -98,7 +134,34 @@ export const createClientApplication = async ({
 
   normalizeErrors();
 
-  const env = packageName + (__PACKAGE_VERSION__ ? `-${__PACKAGE_VERSION__}` : '');
+  return { url: normalizeUrl(rawUrl), auth };
+}
+
+/**
+ * Authenticates against the Sisense instance and creates the client application: HTTP, query and
+ * pivot query clients, app settings and the notifications center.
+ *
+ * @param params - Connection and authentication props of the Sisense context, plus the name of the
+ *   SDK package reported in the request headers (`sdk-ui` by default).
+ * @returns Promise that resolves with the client application; it never resolves while an SSO
+ *   redirect is in flight.
+ * @internal
+ */
+export const createClientApplication = async (
+  params: ClientApplicationParams,
+): Promise<ClientApplication> => {
+  const {
+    defaultDataSource,
+    appConfig,
+    useFusionAuth,
+    disableFusionPalette,
+    pivotQueryTransport,
+    packageName = 'sdk-ui',
+    ...connection
+  } = params;
+  const { url, auth } = createConnectionAuthenticator({ ...connection, useFusionAuth });
+
+  const env = getPackageEnv(packageName);
 
   const notifications = createNotificationsCenter();
   const httpClientOptions: HttpClientOptions = {
@@ -122,7 +185,8 @@ export const createClientApplication = async ({
 
   const systemSettingsWire = await httpClient.get<SystemSettingsWire>('api/v1/settings/system');
   const systemSettings = normalizeSystemSettings(systemSettingsWire);
-  if (isApiTelemetryEnabled(systemSettings)) {
+  const apiTelemetryEnabled = isApiTelemetryEnabled(systemSettings);
+  if (apiTelemetryEnabled) {
     httpClient = new HttpClient(
       url,
       auth,
@@ -139,7 +203,12 @@ export const createClientApplication = async ({
     systemSettings,
   );
 
-  const pivotQueryClient = new PivotQueryClient(getBaseUrl(url, settings.user.tenant.name), auth);
+  const pivotQueryClient = createPivotQueryClient({
+    transport: pivotQueryTransport,
+    httpClient,
+    auth,
+    webSocketUrl: getBaseUrl(url, settings.user.tenant.name),
+  });
   const queryClient = new DimensionalQueryClient(httpClient, pivotQueryClient);
 
   const queryCache = {
@@ -149,11 +218,13 @@ export const createClientApplication = async ({
   return {
     httpClient,
     pivotQueryClient,
+    pivotQueryTransport,
     queryClient,
     settings,
     // todo: make it optional (incorrect previous implementation)
     defaultDataSource: defaultDataSource,
     queryCache,
     notifications,
+    apiTelemetryEnabled,
   };
 };

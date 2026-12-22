@@ -450,7 +450,8 @@ export function useAutoFitFontSize(params: UseAutoFitFontSizeParams): number {
 
   // Holds the latest inputs so the ResizeObserver and font-watch callbacks below -- both set
   // up only once per element attach -- never compute against stale props from whichever
-  // render happened to be current when they were created.
+  // render happened to be current when they were created. Written at the start of the layout
+  // effect below, on every commit, before anything there or in those callbacks reads it.
   const latestRef = useRef({
     text,
     font,
@@ -461,7 +462,6 @@ export function useAutoFitFontSize(params: UseAutoFitFontSizeParams): number {
     enabled,
     affixes,
   });
-  latestRef.current = { text, font, minPx, maxPx, measure, maxHeightPxOverride, enabled, affixes };
 
   const trackerRef = useRef<ElementTracker>({
     element: null,
@@ -486,6 +486,17 @@ export function useAutoFitFontSize(params: UseAutoFitFontSizeParams): number {
   // at `minPx`), so the re-render it triggers runs the effect once more as a no-op.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
+    latestRef.current = {
+      text,
+      font,
+      minPx,
+      maxPx,
+      measure,
+      maxHeightPxOverride,
+      enabled,
+      affixes,
+    };
+
     // `enabled: false` rides the existing null-element teardown path: the observer and font
     // watch are torn down (or never set up) exactly as if the element had unmounted.
     const element = latestRef.current.enabled === false ? null : containerRef.current;

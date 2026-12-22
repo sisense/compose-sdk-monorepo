@@ -1,4 +1,7 @@
+import type { TFunction } from '@sisense/sdk-common';
 import omit from 'lodash-es/omit';
+
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import type { BuildContext } from '../../../types.js';
 import { getLegacyCartesianChartOptions } from '../../helpers/highchart-options/get-legacy-cartesian-chart-options.js';
@@ -27,6 +30,8 @@ vi.mock('./axes', () => ({
 vi.mock('lodash-es/omit', () => ({
   default: vi.fn(),
 }));
+
+type LegacyCartesianChartOptions = ReturnType<typeof getLegacyCartesianChartOptions>;
 
 const mockedGetLegacyCartesianChartOptions = vi.mocked(getLegacyCartesianChartOptions);
 const mockedGetBasicCartesianLegend = vi.mocked(getBasicCartesianLegend);
@@ -83,14 +88,15 @@ describe('polar-chart highcharts-options-builder', () => {
       designPerSeries: {},
     },
     extraConfig: {
-      translate: vi.fn() as any,
-      themeSettings: {} as any,
-      dateFormatter: vi.fn() as any,
+      translate: vi.fn() as unknown as TFunction,
+      themeSettings: {} as CompleteThemeSettingsInternal,
+      dateFormatter: vi.fn(),
       accessibilityEnabled: false,
       defaultNumberFormattingEnabled: true,
     },
   };
 
+  // Simplified on purpose: plain numbers as series points, no `chart.polar`.
   const mockLegacyOptions = {
     chart: {
       type: 'column',
@@ -136,7 +142,7 @@ describe('polar-chart highcharts-options-builder', () => {
     exporting: {
       enabled: false,
     },
-  };
+  } as unknown as LegacyCartesianChartOptions;
 
   const mockAxes = {
     xAxis: [
@@ -174,9 +180,11 @@ describe('polar-chart highcharts-options-builder', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockedGetLegacyCartesianChartOptions.mockReturnValue(mockLegacyOptions as any);
-    mockedGetAxes.mockReturnValue(mockAxes as any);
-    mockedGetBasicCartesianLegend.mockReturnValue(mockLegend as any);
+    mockedGetLegacyCartesianChartOptions.mockReturnValue(mockLegacyOptions);
+    mockedGetAxes.mockReturnValue(mockAxes as ReturnType<typeof getAxes>);
+    mockedGetBasicCartesianLegend.mockReturnValue(
+      mockLegend as ReturnType<typeof getBasicCartesianLegend>,
+    );
     mockedGetBasicCartesianTooltip.mockReturnValue(mockTooltip);
     mockedOmit.mockReturnValue(mockExtras);
   });
@@ -200,10 +208,11 @@ describe('polar-chart highcharts-options-builder', () => {
         borderWidth: 1,
       };
 
+      // Simplified on purpose: a chart without `polar`, with a property the type does not declare.
       mockedGetLegacyCartesianChartOptions.mockReturnValue({
         ...mockLegacyOptions,
         chart: customChartOptions,
-      } as any);
+      } as unknown as LegacyCartesianChartOptions);
 
       const result = polarHighchartsOptionsBuilder.getChart(mockContext);
 
@@ -226,7 +235,7 @@ describe('polar-chart highcharts-options-builder', () => {
       mockedGetLegacyCartesianChartOptions.mockReturnValue({
         ...mockLegacyOptions,
         series: [],
-      } as any);
+      });
 
       const result = polarHighchartsOptionsBuilder.getSeries(mockContext);
 
@@ -269,7 +278,9 @@ describe('polar-chart highcharts-options-builder', () => {
         verticalAlign: 'top',
       };
 
-      mockedGetBasicCartesianLegend.mockReturnValue(topLegend as any);
+      mockedGetBasicCartesianLegend.mockReturnValue(
+        topLegend as ReturnType<typeof getBasicCartesianLegend>,
+      );
 
       const result = polarHighchartsOptionsBuilder.getLegend(contextWithTopLegend);
 
@@ -293,7 +304,7 @@ describe('polar-chart highcharts-options-builder', () => {
       mockedGetLegacyCartesianChartOptions.mockReturnValue({
         ...mockLegacyOptions,
         plotOptions: {},
-      } as any);
+      } as LegacyCartesianChartOptions);
 
       const result = polarHighchartsOptionsBuilder.getPlotOptions(mockContext);
 
@@ -343,7 +354,7 @@ describe('polar-chart highcharts-options-builder', () => {
         accessibility: { enabled: false },
       };
 
-      mockedGetLegacyCartesianChartOptions.mockReturnValue(extendedLegacyOptions as any);
+      mockedGetLegacyCartesianChartOptions.mockReturnValue(extendedLegacyOptions);
       mockedOmit.mockReturnValue(extendedExtras);
 
       const result = polarHighchartsOptionsBuilder.getExtras(mockContext);

@@ -5,7 +5,11 @@ import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definition
 
 import { isDownloadableWidget } from './download-actions-config.js';
 
+/**
+ * Parameters of {@link useWidgetExcelDownload}.
+ */
 export type UseWidgetExcelDownloadParams = {
+  /** The dashboard widgets. */
   widgets: WidgetProps[];
   /**
    * Excel download enabled value from `config.widgetsPanel.actions.downloadExcel.enabled`.
@@ -26,9 +30,10 @@ export type UseWidgetExcelDownloadParams = {
  * @param params - Widgets and panel-level Excel toggle.
  * @returns Widgets with resolved `config.actions.downloadExcel.enabled`.
  */
-export function useWidgetExcelDownload({ widgets, enabled }: UseWidgetExcelDownloadParams): {
+export function useWidgetExcelDownload(params: UseWidgetExcelDownloadParams): {
   widgets: WidgetProps[];
 } {
+  const { widgets, enabled } = params;
   const registry = useWidgetDefinitionRegistry();
   return useMemo(() => {
     const widgetsWithDownloadExcel = widgets.map((widget): WidgetProps => {

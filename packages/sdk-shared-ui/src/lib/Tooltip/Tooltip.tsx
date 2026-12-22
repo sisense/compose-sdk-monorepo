@@ -15,28 +15,29 @@ import styles from './Tooltip.module.scss';
  */
 export type TooltipProps = MuiTooltipProps & { theme?: TooltipTheme };
 
-const Tooltip = forwardRef(
-  ({ title, children, arrow, theme = tooltipTheme, ...rest }: TooltipProps, ref) => {
-    const { classes: customClasses = {} } = rest;
-    const classes = {
-      ...customClasses,
-      tooltip: classnames(
-        styles.tooltip,
-        customClasses.tooltip,
-        styleguideConstants.SISENSE_NAMESPACE,
-      ),
-    };
-    return (
-      <EmotionCacheProvider>
-        <ThemeProvider theme={theme}>
-          <MuiTooltip {...rest} title={title} arrow={arrow} ref={ref} classes={classes}>
-            {children}
-          </MuiTooltip>
-        </ThemeProvider>
-      </EmotionCacheProvider>
-    );
-  },
-);
+const Tooltip = forwardRef(function Tooltip(
+  { title, children, arrow, theme = tooltipTheme, ...rest }: TooltipProps,
+  ref,
+) {
+  const { classes: customClasses = {} } = rest;
+  const classes = {
+    ...customClasses,
+    tooltip: classnames(
+      styles.tooltip,
+      customClasses.tooltip,
+      styleguideConstants.SISENSE_NAMESPACE,
+    ),
+  };
+  return (
+    <EmotionCacheProvider>
+      <ThemeProvider theme={theme}>
+        <MuiTooltip {...rest} title={title} arrow={arrow} ref={ref} classes={classes}>
+          {children}
+        </MuiTooltip>
+      </ThemeProvider>
+    </EmotionCacheProvider>
+  );
+});
 
 export default Tooltip;
 export { Tooltip };

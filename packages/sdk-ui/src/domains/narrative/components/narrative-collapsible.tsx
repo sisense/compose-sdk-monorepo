@@ -27,12 +27,13 @@ type NarrativeCollapsibleProps = {
  *
  * Thin wrapper around {@link Collapsible} that maps legacy prop names and sets
  * narrative-appropriate defaults.
+ *
+ * @param props - The narrative text, its loading and error states, the collapsed and expanded
+ *   height limits and the collapse callback.
+ * @returns The collapsible narrative text with a disclaimer.
  */
-export function NarrativeCollapsible({
-  constrainedHeightPx,
-  maxConstrainedHeightPx,
-  ...rest
-}: NarrativeCollapsibleProps) {
+export function NarrativeCollapsible(props: NarrativeCollapsibleProps) {
+  const { constrainedHeightPx, maxConstrainedHeightPx, ...rest } = props;
   return (
     <Collapsible
       {...rest}

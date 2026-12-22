@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import type { TFunction } from '@sisense/sdk-common';
-import { DateLevels } from '@sisense/sdk-data';
+import { DateLevels, FORECAST_PREFIX } from '@sisense/sdk-data';
 import type { SeriesPieOptions } from '@sisense/sisense-charts';
 import { describe } from 'vitest';
 
@@ -192,6 +192,50 @@ it('renders a time series with multiple measures and no break by', () => {
   );
 
   expect(chartOptions).toMatchSnapshot();
+});
+
+it('renders forecast chart data without seriesOther as a cartesian chart', () => {
+  const forecastMeasure = {
+    column: {
+      name: `${FORECAST_PREFIX}_Quantity`,
+      aggregation: 'sum',
+      title: `${FORECAST_PREFIX}_Quantity`,
+    },
+  };
+  const forecastData = createDataTableFromData({
+    columns: [
+      { name: 'Months', type: 'date' },
+      { name: 'Quantity', type: 'number' },
+      { name: `${FORECAST_PREFIX}_Quantity`, type: 'number' },
+    ],
+    rows: [
+      ['2020-01', 6781, 6500],
+      ['2020-02', 4471, 4600],
+      ['2020-03', 1812, 2000],
+    ],
+  });
+  const dataOptions: CartesianChartDataOptionsInternal = {
+    x: [months],
+    y: [meas1, forecastMeasure],
+    breakBy: [],
+  };
+  const chartData = cartesianData(dataOptions, forecastData);
+  expect(chartData.seriesOther).toBeUndefined();
+
+  const { options: chartOptions } = highchartsOptionsService(
+    chartData,
+    'line',
+    baseChartDesignOptions,
+    dataOptions,
+    translateMock,
+    themeSettings,
+    dateFormatter,
+  );
+
+  expect(chartOptions.series.map((s) => s.name)).toContain('Quantity');
+  expect(chartOptions.series.map((s) => s.type)).not.toContain('arearange');
+  const forecast = chartOptions.series.find((s) => s.name === `${FORECAST_PREFIX}_Quantity`);
+  expect(forecast?.data.map((point) => point.y)).toEqual([6500, 4600, 2000]);
 });
 
 it('renders a time series with connectNulls true on one measure', () => {

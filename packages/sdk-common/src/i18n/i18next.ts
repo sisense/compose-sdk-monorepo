@@ -50,8 +50,9 @@ alreadyLoadedNamespaces.set('common', basicI18Next);
  * @returns The initialization result: the i18next instance and a promise that resolves to it once initialized.
  */
 export const initI18next = (config: I18NextInstanceConfig): I18NextInitResult => {
-  if (alreadyLoadedNamespaces.has(config.namespace)) {
-    return alreadyLoadedNamespaces.get(config.namespace)!;
+  const alreadyLoaded = alreadyLoadedNamespaces.get(config.namespace);
+  if (alreadyLoaded !== undefined) {
+    return alreadyLoaded;
   }
 
   if (config.plugins) {

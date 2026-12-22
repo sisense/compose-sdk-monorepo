@@ -104,7 +104,15 @@ export const isConditionFilter = (filter: AnyTypeFilterJaql): filter is Conditio
 const isAdvancedFilter = (filter: AnyTypeFilterJaql): boolean =>
   Object.keys(filter).includes('isAdvanced');
 
-const isTimeLevelNotSupported = (timeData: { level?: DatetimeLevel; bucket?: string }): boolean =>
+/** Datetime level and minutes bucket of a filtered attribute. */
+type FilterTimeData = {
+  /** Datetime level of the filtered attribute. */
+  level?: DatetimeLevel;
+  /** Minutes bucket of the filtered attribute, used with the minutes level. */
+  bucket?: string;
+};
+
+const isTimeLevelNotSupported = (timeData: FilterTimeData): boolean =>
   !!(
     timeData.level &&
     timeData.bucket &&
@@ -131,7 +139,7 @@ const isInvalidFilter = (filter: AnyTypeFilterJaql): boolean =>
 export const getFilterType = (
   filter: AnyTypeFilterJaql,
   dataType = FilterModalType.DATE_TIME,
-  timeData?: { level?: DatetimeLevel; bucket?: string },
+  timeData?: FilterTimeData,
 ): FilterType => {
   if (timeData && isTimeLevelNotSupported(timeData)) return FILTER_TYPES.ADVANCED;
 

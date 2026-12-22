@@ -2,6 +2,11 @@
 import { createAttribute, measureFactory } from '@sisense/sdk-data';
 import { fireEvent, render } from '@testing-library/react';
 
+import type { TableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
+import { SisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import { I18nProvider } from '@/infra/translation/i18n-provider';
+import { TranslatableError } from '@/infra/translation/translatable-error';
+
 import { Table } from './table.js';
 
 // Table tests
@@ -203,6 +208,49 @@ describe('Table', () => {
     expect(onDataReadyMock).toHaveBeenCalledTimes(2);
   });
 
+  it('should report a translatable error for data options without columns', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+
+    const { findByLabelText, container } = render(
+      <SisenseContext.Provider
+        value={{
+          isInitialized: true,
+          app: undefined,
+          tracking: { enabled: false, packageName: 'sdk-ui' },
+          errorBoundary: { showErrorBox: true, onError },
+        }}
+      >
+        {/* An initialized context brings its own translations, as the real provider does. */}
+        <I18nProvider>
+          {/*
+           * Chart data options, which a caller can pass to the table at run time even though the
+           * prop type says otherwise.
+           */}
+          <Table
+            dataSet={dataSet}
+            dataOptions={{ category: [col1], value: [] } as unknown as TableDataOptions}
+          />
+        </I18nProvider>
+      </SisenseContext.Provider>,
+    );
+
+    const errorBox = await findByLabelText('error-box');
+    // The box reveals its text on hover.
+    fireEvent.mouseOver(errorBox);
+    expect(errorBox.textContent).toContain("Table data options must have a 'columns' array");
+    expect(container.querySelector('[data-testid="table-root"]')).toBeFalsy();
+
+    // The host's programmatic path gets the same failure, as a translatable error it can map.
+    expect(onError).toHaveBeenCalledTimes(1);
+    const [reportedError, errorDetails] = onError.mock.calls[0];
+    expect(reportedError).toBeInstanceOf(TranslatableError);
+    expect((reportedError as TranslatableError).key).toBe('errors.tableNoColumns');
+    expect(errorDetails?.componentName).toBe('Table');
+
+    spy.mockRestore();
+  });
+
   it('should show the current page row range next to the pagination control', async () => {
     const tableDataOptions = {
       columns: [col1, col2],
@@ -320,5 +368,32 @@ describe('Table', () => {
 
     const clampedRange = await findByTestId('table-pagination-rows-range');
     expect(clampedRange.textContent).toBe('Rows 1-2');
+  });
+  it('should clamp the current page when a larger page size leaves fewer pages', async () => {
+    const tenRowDataSet = {
+      columns: [col1, col2],
+      rows: Array.from({ length: 10 }, (_, index) => [`range-${index}`, index]),
+    };
+    const tableDataOptions = { columns: [col1, col2] };
+    const { findByTestId, findByRole, rerender } = render(
+      <Table
+        dataSet={tenRowDataSet}
+        dataOptions={tableDataOptions}
+        styleOptions={{ rowsPerPage: 2, width: 900 }}
+      />,
+    );
+
+    fireEvent.click(await findByRole('button', { name: 'Go to page 5' }));
+    expect((await findByTestId('table-pagination-rows-range')).textContent).toBe('Rows 9-10');
+
+    // Same data, bigger pages: page 5 no longer exists, so the last one (2) is shown.
+    rerender(
+      <Table
+        dataSet={tenRowDataSet}
+        dataOptions={tableDataOptions}
+        styleOptions={{ rowsPerPage: 5, width: 900 }}
+      />,
+    );
+    expect((await findByTestId('table-pagination-rows-range')).textContent).toBe('Rows 6-10');
   });
 });

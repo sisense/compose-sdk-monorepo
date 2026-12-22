@@ -1,4 +1,4 @@
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 import { v4 as uuid } from 'uuid';
 
 import { Jaql, JaqlPanel, JaqlRequest } from '../data-load/types.js';

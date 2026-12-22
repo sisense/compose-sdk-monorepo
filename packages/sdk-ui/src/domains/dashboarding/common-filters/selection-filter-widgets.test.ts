@@ -271,9 +271,13 @@ describe('planSelectionFilterWidgets', () => {
   });
 
   it('skips a filter that would need a confirmation to convert', () => {
-    const locked = filterFactory.members(DM.Commerce.Gender, ['Female'], { locked: true });
+    const custom = filterFactory.customFilter(DM.Commerce.Gender, {
+      custom: true,
+      isAdvanced: true,
+      members: ['a'],
+    });
 
-    expect(plan({ filters: [locked] })).toEqual([]);
+    expect(plan({ filters: [custom] })).toEqual([]);
   });
 
   it('makes one change per data source', () => {
@@ -373,5 +377,71 @@ describe('planSelectionFilterWidgets', () => {
 
   it('changes nothing when the selection wrote nothing new', () => {
     expect(plan({ filters: [], writtenGuids: [] })).toEqual([]);
+  });
+});
+
+describe('planSelectionFilterWidgets — a locked marked widget', () => {
+  const selection = filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'f-gender' });
+  const ageFilter = (locked: boolean) =>
+    filterFactory.members(DM.Commerce.AgeRange, ['19-24'], { guid: 'f-age', locked });
+  const categoryFilter = (locked: boolean) =>
+    filterFactory.members(DM.Category.Category, ['Cell Phones'], { guid: 'f-category', locked });
+  const markedLinkedTo = (filterId: string) => ({
+    ...MARK,
+    filterWidgetOptions: { filterId },
+  });
+  const ageWidget = filterWidget('age', { attribute: DM.Commerce.AgeRange });
+  const categoryWidget = filterWidget('category', { attribute: DM.Category.Category });
+
+  it('is never extended: a new marked widget is created', () => {
+    const changes = plan({
+      widgets: [ageWidget, chart],
+      widgetsOptions: { age: markedLinkedTo('f-age') },
+      filters: [ageFilter(true), selection],
+      writtenGuids: ['f-gender'],
+    });
+
+    expect(changes.map((change) => change.kind)).toEqual(['create']);
+    expect(asCreate(changes[0]).widget).toMatchObject({
+      attribute: { expression: DM.Commerce.Gender.expression },
+    });
+  });
+
+  it('gives way to the first marked widget that is not locked', () => {
+    const changes = plan({
+      widgets: [ageWidget, categoryWidget, chart],
+      widgetsOptions: { age: markedLinkedTo('f-age'), category: markedLinkedTo('f-category') },
+      filters: [ageFilter(true), categoryFilter(false), selection],
+      writtenGuids: ['f-gender'],
+    });
+
+    expect(asUpdate(changes[0]).widgetId).toBe('category');
+  });
+
+  it('makes a new widget when every marked widget is locked', () => {
+    const changes = plan({
+      widgets: [ageWidget, categoryWidget, chart],
+      widgetsOptions: { age: markedLinkedTo('f-age'), category: markedLinkedTo('f-category') },
+      filters: [ageFilter(true), categoryFilter(true), selection],
+      writtenGuids: ['f-gender'],
+    });
+
+    expect(changes.map((change) => change.kind)).toEqual(['create']);
+  });
+
+  it('still extends a partly locked marked widget', () => {
+    const both = filterWidget('both', {
+      attribute: DM.Commerce.AgeRange,
+      dimensions: [{ attribute: DM.Commerce.AgeRange }, { attribute: DM.Category.Category }],
+    });
+
+    const changes = plan({
+      widgets: [both, chart],
+      widgetsOptions: { both: MARK },
+      filters: [ageFilter(true), categoryFilter(false), selection],
+      writtenGuids: ['f-gender'],
+    });
+
+    expect(asUpdate(changes[0]).widgetId).toBe('both');
   });
 });

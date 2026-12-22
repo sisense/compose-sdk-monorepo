@@ -10,7 +10,7 @@ Property of [LineStyleOptions](../interfaces/interface.LineStyleOptions.md).
 
 Subtype of LineChart.
 
-**Values**
+The possible values are:
 
 - `line/spline` - curved line from point to point.
 - `line/basic` - straight line from point to point.

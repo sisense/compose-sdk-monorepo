@@ -1,4 +1,5 @@
-import type { Cell, QueryResultData } from '@sisense/sdk-data';
+import { type Cell, isMembersFilter, type QueryResultData } from '@sisense/sdk-data';
+import partition from 'lodash-es/partition';
 
 import type { QueryDescription } from '@/domains/query-execution/core/execute-query.js';
 
@@ -47,13 +48,17 @@ export type LoadKpiDataOptions = Parameters<TypedLoadDataFunction<'kpi'>>[0];
  * In every other case (`valueMode: 'last'`, or `'total'` without a `category`), a single
  * regular query is sufficient and its result is returned untouched.
  *
+ * Only member selections highlight the card; every other highlight filters both queries (see
+ * {@link withNonMemberHighlightsAsFilters}).
+ *
  * @param options - The KPI's internal data options, its query description, the app to query
  * through, and the execution config.
  * @returns A promise of the query result: the single query's result as is, or the bucketed and
  * total results merged. It rejects when either query fails.
  */
 export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryResultData> => {
-  const { app, chartDataOptionsInternal, queryDescription, executionConfig } = options;
+  const { app, chartDataOptionsInternal, executionConfig } = options;
+  const queryDescription = withNonMemberHighlightsAsFilters(options.queryDescription);
 
   const needsTotalQuery =
     chartDataOptionsInternal.valueMode === 'total' && !!chartDataOptionsInternal.category;
@@ -62,13 +67,7 @@ export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryRes
     return loadDataBySingleQuery({ app, queryDescription, executionConfig });
   }
 
-  // Same data source, measures, filters, etc. as the regular query -- only the
-  // grouping dimensions are dropped, so the backend aggregates across the whole
-  // period into a single row instead of one row per date bucket.
-  const totalQueryDescription: QueryDescription = {
-    ...queryDescription,
-    dimensions: [],
-  };
+  const totalQueryDescription = toTotalQueryDescription(queryDescription);
 
   const [bucketed, total] = await Promise.all([
     loadDataBySingleQuery({ app, queryDescription, executionConfig }),
@@ -77,6 +76,55 @@ export const loadKpiData = async (options: LoadKpiDataOptions): Promise<QueryRes
 
   return mergeTotalIntoResult(bucketed, total);
 };
+
+/**
+ * Keeps only member selections (a `MembersFilter`, what a click on a chart point creates) as
+ * highlights, and turns every other highlight into a filter. A range, relative-date or condition
+ * filter on the card's category (for example "last 30 days" from the filters panel) reaches the
+ * card as a highlight too, since it is on the attribute the card selects; highlighted, it would
+ * draw the category's whole history with the range marked, which a sparkline is too small to
+ * read. Filtering keeps the card on that range, as it was before the card took highlights.
+ *
+ * @param queryDescription - The query, with the highlights the dashboard gave the card.
+ * @returns The query with only member highlights left, the rest added to its filters.
+ */
+export function withNonMemberHighlightsAsFilters(
+  queryDescription: QueryDescription,
+): QueryDescription {
+  const { highlights = [], filters = [] } = queryDescription;
+  const [memberHighlights, otherHighlights] = partition(highlights, isMembersFilter);
+  return otherHighlights.length > 0
+    ? {
+        ...queryDescription,
+        filters: [...filters, ...otherHighlights],
+        highlights: memberHighlights,
+      }
+    : queryDescription;
+}
+
+/**
+ * Builds the ungrouped total query from the regular one: same data source, measures and filters,
+ * with the grouping dimensions dropped, so the backend aggregates across the whole period into a
+ * single row instead of one row per bucket.
+ *
+ * Highlights become filters of the total query. A highlight dims buckets rather than removing them,
+ * which an ungrouped query has none of, so the total follows the selection only as a filter: it is
+ * then the aggregate over the highlighted buckets, the headline a highlighted card shows. When the
+ * highlights match no bucket at all, that aggregate is empty, and so is the headline. The move is
+ * explicit rather than left to the query client, which sends a highlight on an attribute the query
+ * doesn't group by as a filter only by default, and can be set to drop it instead.
+ *
+ * @param queryDescription - The regular (grouped) query.
+ * @returns The total query.
+ */
+export function toTotalQueryDescription(queryDescription: QueryDescription): QueryDescription {
+  const { highlights = [], filters = [] } = queryDescription;
+  return {
+    ...queryDescription,
+    dimensions: [],
+    ...(highlights.length > 0 && { filters: [...filters, ...highlights], highlights: [] }),
+  };
+}
 
 /**
  * Merges a bucketed (grouped-by-date) KPI query result with an ungrouped total

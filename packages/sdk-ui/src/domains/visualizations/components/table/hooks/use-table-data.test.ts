@@ -405,4 +405,218 @@ describe('useTableData', () => {
       });
     });
   });
+  describe('state transitions', () => {
+    type HookProps = Parameters<typeof useTableData>[0];
+    const deferred = <T>() => {
+      let resolveDeferred: (value: T) => void = () => {};
+      const promise = new Promise<T>((resolve) => {
+        resolveDeferred = resolve;
+      });
+      return { promise, resolve: (value: T) => resolveDeferred(value) };
+    };
+
+    it('returns null data while a query runs and the new rows once it resolves', async () => {
+      executeQueryMock.mockResolvedValue(dataSet);
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+      await waitFor(() => {
+        expect(result.current.loadedRowRange).toEqual({ start: 0, end: 2 });
+      });
+
+      const pending = deferred<QueryResultData>();
+      executeQueryMock.mockReturnValueOnce(pending.promise);
+      rerender({ ...fetchProps, offset: 10 });
+
+      // The previous rows and their range stay put, but data is hidden while loading.
+      expect(result.current.data).toBeNull();
+      expect(result.current.loadedRowRange).toEqual({ start: 0, end: 2 });
+      expect(result.current.dataOptions).toBe(fetchProps.dataOptions);
+
+      pending.resolve({ columns: dataSet.columns, rows: [[{ data: 'X' }, { data: 1 }]] });
+      await waitFor(() => {
+        expect(result.current.data?.rows).toEqual([[{ data: 'X' }, { data: 1 }]]);
+      });
+      expect(result.current.loadedRowRange).toEqual({ start: 10, end: 11 });
+    });
+
+    it('ignores the result of a query superseded by newer props', async () => {
+      const stale = deferred<QueryResultData>();
+      executeQueryMock.mockReturnValueOnce(stale.promise);
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+
+      const fresh = deferred<QueryResultData>();
+      executeQueryMock.mockReturnValueOnce(fresh.promise);
+      rerender({ ...fetchProps, offset: 10 });
+      expect(executeQueryMock).toHaveBeenCalledTimes(2);
+
+      fresh.resolve({ columns: dataSet.columns, rows: [[{ data: 'fresh' }, { data: 1 }]] });
+      await waitFor(() => {
+        expect(result.current.data?.rows).toEqual([[{ data: 'fresh' }, { data: 1 }]]);
+      });
+
+      stale.resolve(dataSet);
+      await stale.promise;
+      await waitFor(() => {
+        expect(result.current.data?.rows).toEqual([[{ data: 'fresh' }, { data: 1 }]]);
+        expect(result.current.loadedRowRange).toEqual({ start: 10, end: 11 });
+      });
+    });
+
+    it('re-queries the same props only when an input changes by reference', async () => {
+      executeQueryMock.mockResolvedValue(dataSet);
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+      await waitFor(() => {
+        expect(result.current.data).not.toBeNull();
+      });
+      expect(executeQueryMock).toHaveBeenCalledTimes(1);
+
+      rerender({ ...fetchProps });
+      expect(executeQueryMock).toHaveBeenCalledTimes(1);
+      expect(result.current.data).not.toBeNull();
+
+      // A new but equal mapping still re-runs the query (the query identity stays the same).
+      rerender({ ...fetchProps, dataColumnNamesMapping: {} });
+      expect(executeQueryMock).toHaveBeenCalledTimes(2);
+      expect(result.current.data).toBeNull();
+      await waitFor(() => {
+        expect(result.current.data).not.toBeNull();
+      });
+    });
+
+    it('switches to new static data and clears the query state', async () => {
+      executeQueryWithRowCountMock.mockResolvedValue({ data: dataSet, rowCount: 42 });
+      const initialProps: HookProps = { ...fetchProps, includeTotalRows: true };
+      const { result, rerender } = renderHook(useTableData, { initialProps });
+      await waitFor(() => {
+        expect(result.current.rowCount).toBe(42);
+      });
+
+      const staticData = { columns: dataSet.columns, rows: [dataSet.rows[2]] };
+      const staticDataOptions = { columns: [] };
+      const staticMapping = { a: 'b' };
+      rerender({
+        ...fetchProps,
+        dataSet: staticData,
+        dataOptions: staticDataOptions,
+        dataColumnNamesMapping: staticMapping,
+        includeTotalRows: true,
+      });
+
+      await waitFor(() => {
+        expect(result.current.data).toBe(staticData);
+      });
+      expect(result.current.dataOptions).toBe(staticDataOptions);
+      expect(result.current.dataColumnNamesMapping).toBe(staticMapping);
+      expect(result.current.loadedRowRange).toBeNull();
+      expect(result.current.rowCount).toBeUndefined();
+      expect(executeQueryWithRowCountMock).toHaveBeenCalledTimes(1);
+
+      const otherStaticData = { columns: dataSet.columns, rows: [dataSet.rows[0]] };
+      rerender({
+        ...fetchProps,
+        dataSet: otherStaticData,
+        dataOptions: staticDataOptions,
+        dataColumnNamesMapping: staticMapping,
+        includeTotalRows: true,
+      });
+      await waitFor(() => {
+        expect(result.current.data).toBe(otherStaticData);
+      });
+    });
+
+    it('shows new static data at once while a superseded query is still running', async () => {
+      const pending = deferred<QueryResultData>();
+      executeQueryMock.mockReturnValueOnce(pending.promise);
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+      expect(result.current.data).toBeNull();
+
+      const staticData = { columns: dataSet.columns, rows: [dataSet.rows[1]] };
+      rerender({ ...fetchProps, dataSet: staticData });
+      expect(result.current.data).toBe(staticData);
+
+      // The superseded result is ignored.
+      pending.resolve(dataSet);
+      await pending.promise;
+      await waitFor(() => expect(result.current.data).toBe(staticData));
+      expect(result.current.loadedRowRange).toBeNull();
+    });
+
+    it('keeps the previous static data while the data options are missing', async () => {
+      const staticDataOptions = { columns: [] };
+      const initialProps: HookProps = { ...staticProps, dataOptions: staticDataOptions };
+      const { result, rerender } = renderHook(useTableData, { initialProps });
+      expect(result.current.data).toBe(dataSet);
+
+      const otherStaticData = { columns: dataSet.columns, rows: [dataSet.rows[0]] };
+      rerender({ ...staticProps, dataSet: otherStaticData, dataOptions: null });
+      await waitFor(() => {
+        expect(result.current.dataOptions).toBe(staticDataOptions);
+      });
+      expect(result.current.data).toBe(dataSet);
+
+      rerender({ ...staticProps, dataSet: otherStaticData, dataOptions: staticDataOptions });
+      await waitFor(() => {
+        expect(result.current.data).toBe(otherStaticData);
+      });
+    });
+
+    it('reports a missing Sisense context and does not query', async () => {
+      const mockSetError = vi.fn();
+      useSetErrorMock.mockImplementation(() => mockSetError);
+      useSisenseContextMock.mockReturnValue({ ...defaultSisenseContext, isInitialized: false });
+
+      const { result } = renderHook(useTableData, { initialProps: fetchProps });
+
+      await waitFor(() => {
+        expect(mockSetError).toHaveBeenCalledWith(
+          expect.objectContaining({ key: 'errors.chartNoSisenseContext' }),
+        );
+      });
+      expect(executeQueryMock).not.toHaveBeenCalled();
+      expect(result.current.data).toBeNull();
+    });
+
+    it('forgets an exhausted window on a query change even when that render cannot query yet', async () => {
+      executeQueryMock.mockResolvedValueOnce({ columns: [], rows: [] });
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+      await waitFor(() => {
+        expect(result.current.loadedRowRange).toEqual({ start: 0, end: 0 });
+      });
+      executeQueryMock.mockClear();
+      executeQueryMock.mockResolvedValue(dataSet);
+
+      // New filters arrive while the app is gone, then the app comes back at the same offset.
+      const newFilter = filterFactory.members(
+        createAttribute({ name: 'AgeRange', expression: '[Commerce.AgeRange]' }),
+        ['0-18'],
+      );
+      useSisenseContextMock.mockReturnValue({ ...defaultSisenseContext, app: undefined });
+      rerender({ ...fetchProps, filters: [newFilter] });
+      expect(executeQueryMock).not.toHaveBeenCalled();
+
+      useSisenseContextMock.mockReturnValue(defaultSisenseContext);
+      rerender({ ...fetchProps, filters: [newFilter] });
+      await waitFor(() => {
+        expect(result.current.loadedRowRange).toEqual({ start: 0, end: 2 });
+      });
+      expect(executeQueryMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not query or start loading without an app', async () => {
+      useSisenseContextMock.mockReturnValue({ ...defaultSisenseContext, app: undefined });
+      const { result, rerender } = renderHook(useTableData, { initialProps: fetchProps });
+      rerender({ ...fetchProps, offset: 2 });
+
+      await Promise.resolve();
+      expect(executeQueryMock).not.toHaveBeenCalled();
+      expect(result.current.data).toBeNull();
+      expect(result.current.loadedRowRange).toBeNull();
+
+      executeQueryMock.mockResolvedValue(dataSet);
+      useSisenseContextMock.mockReturnValue(defaultSisenseContext);
+      rerender({ ...fetchProps, offset: 2 });
+      await waitFor(() => {
+        expect(result.current.loadedRowRange).toEqual({ start: 2, end: 4 });
+      });
+    });
+  });
 });

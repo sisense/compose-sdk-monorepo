@@ -1,3 +1,5 @@
+import { defined } from '@/__test-helpers__/defined';
+
 import { SAMPLE_ECOMMERCE_TREEMAP_CHART } from '../../__mocks__/example-charts.js';
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -58,8 +60,8 @@ describe('translateChartFromJSON', () => {
     expect(chartProps.dataOptions).toBeDefined();
     const value = (chartProps.dataOptions as { value?: unknown[] }).value;
     expect(value).toHaveLength(1);
-    expect(value![0]).toHaveProperty('column');
-    expect(value![0]).toHaveProperty('sortType', 'sortDesc');
+    expect(defined(value, 'value')[0]).toHaveProperty('column');
+    expect(defined(value, 'value')[0]).toHaveProperty('sortType', 'sortDesc');
   });
 
   it('should produce StyledColumn for breakBy with sortType', () => {
@@ -90,8 +92,8 @@ describe('translateChartFromJSON', () => {
     expect(chartProps.dataOptions).toBeDefined();
     const breakBy = (chartProps.dataOptions as { breakBy?: unknown[] }).breakBy;
     expect(breakBy).toHaveLength(1);
-    expect(breakBy![0]).toHaveProperty('column');
-    expect(breakBy![0]).toHaveProperty('sortType', 'sortAsc');
+    expect(defined(breakBy, 'breakBy')[0]).toHaveProperty('column');
+    expect(defined(breakBy, 'breakBy')[0]).toHaveProperty('sortType', 'sortAsc');
   });
 
   it('should produce unwrapped Attribute/Measure for plain string/FunctionCall', () => {
@@ -126,11 +128,11 @@ describe('translateChartFromJSON', () => {
     expect(dataOptions.category).toHaveLength(1);
     expect(dataOptions.value).toHaveLength(1);
     // Plain string produces Attribute (no column wrapper)
-    expect(dataOptions.category![0]).not.toHaveProperty('column');
-    expect(dataOptions.category![0]).toHaveProperty('composeCode');
+    expect(defined(dataOptions.category, 'dataOptions.category')[0]).not.toHaveProperty('column');
+    expect(defined(dataOptions.category, 'dataOptions.category')[0]).toHaveProperty('composeCode');
     // Plain FunctionCall produces Measure (no column wrapper)
-    expect(dataOptions.value![0]).not.toHaveProperty('column');
-    expect(dataOptions.value![0]).toHaveProperty('composeCode');
+    expect(defined(dataOptions.value, 'dataOptions.value')[0]).not.toHaveProperty('column');
+    expect(defined(dataOptions.value, 'dataOptions.value')[0]).toHaveProperty('composeCode');
   });
 
   it('should return error with suggestion when dimension has table typo', () => {
@@ -206,11 +208,13 @@ describe('translateChartFromJSON', () => {
     const valueError = errors.find((e) => e.path.startsWith('dataOptions.value'));
 
     expect(categoryError).toBeDefined();
-    expect(categoryError!.message).toMatch(/Invalid date level 'Year'/);
-    expect(categoryError!.message).toMatch(/Did you mean 'Years'/);
+    expect(defined(categoryError, 'categoryError').message).toMatch(/Invalid date level 'Year'/);
+    expect(defined(categoryError, 'categoryError').message).toMatch(/Did you mean 'Years'/);
 
     expect(valueError).toBeDefined();
-    expect(valueError!.message).toMatch(/RevenueTYPO|not found|Did you mean 'Revenue'/);
+    expect(defined(valueError, 'valueError').message).toMatch(
+      /RevenueTYPO|not found|Did you mean 'Revenue'/,
+    );
   });
 
   it('should return error when chartType prop has typo (chartTypeZZ)', () => {
@@ -235,9 +239,10 @@ describe('translateChartFromJSON', () => {
     const errors = (result as { errors: NlqTranslationError[] }).errors;
     const chartTypeError = errors.find((e) => e.path === 'chartType');
     expect(chartTypeError).toBeDefined();
-    expect(chartTypeError!.message).toMatch(/chartType is required/);
-    expect(chartTypeError!.message).toMatch(/chartTypeZZ/);
-    expect(chartTypeError!.input).toEqual({ chartTypeZZ: 'column' });
+    const error = defined(chartTypeError, 'chartTypeError');
+    expect(error.message).toMatch(/chartType is required/);
+    expect(error.message).toMatch(/chartTypeZZ/);
+    expect(error.input).toEqual({ chartTypeZZ: 'column' });
   });
 
   it('should return error with suggestion when chartType value is invalid (colunn)', () => {
@@ -262,8 +267,8 @@ describe('translateChartFromJSON', () => {
     const errors = (result as { errors: NlqTranslationError[] }).errors;
     const chartTypeError = errors.find((e) => e.path === 'chartType');
     expect(chartTypeError).toBeDefined();
-    expect(chartTypeError!.message).toMatch(/Invalid chartType 'colunn'/);
-    expect(chartTypeError!.message).toMatch(/Did you mean 'column'/);
+    expect(defined(chartTypeError, 'chartTypeError').message).toMatch(/Invalid chartType 'colunn'/);
+    expect(defined(chartTypeError, 'chartTypeError').message).toMatch(/Did you mean 'column'/);
   });
 
   it('should return error when chartType value is invalid (columnINVALID) without suggestion', () => {
@@ -287,8 +292,10 @@ describe('translateChartFromJSON', () => {
     const errors = (result as { errors: NlqTranslationError[] }).errors;
     const chartTypeError = errors.find((e) => e.path === 'chartType');
     expect(chartTypeError).toBeDefined();
-    expect(chartTypeError!.message).toMatch(/Invalid chartType 'columnINVALID'/);
-    expect(chartTypeError!.message).toMatch(/Valid types/);
+    expect(defined(chartTypeError, 'chartTypeError').message).toMatch(
+      /Invalid chartType 'columnINVALID'/,
+    );
+    expect(defined(chartTypeError, 'chartTypeError').message).toMatch(/Valid types/);
   });
 
   it('should return error when dataOptions has typo in axis key (categry)', () => {
@@ -312,8 +319,12 @@ describe('translateChartFromJSON', () => {
     const errors = (result as { errors: NlqTranslationError[] }).errors;
     const dataOptionsError = errors.find((e) => e.path === 'dataOptions.categry');
     expect(dataOptionsError).toBeDefined();
-    expect(dataOptionsError!.message).toMatch(/Unknown dataOptions key 'categry'/);
-    expect(dataOptionsError!.message).toMatch(/Did you mean 'category'/);
+    expect(defined(dataOptionsError, 'dataOptionsError').message).toMatch(
+      /Unknown dataOptions key 'categry'/,
+    );
+    expect(defined(dataOptionsError, 'dataOptionsError').message).toMatch(
+      /Did you mean 'category'/,
+    );
   });
 
   it('should not duplicate error when typo suggests required axis (categoryz -> category)', () => {
@@ -340,8 +351,8 @@ describe('translateChartFromJSON', () => {
       (e) => e.path === 'dataOptions.category' && e.message.includes('Missing'),
     );
     expect(typoError).toBeDefined();
-    expect(typoError!.message).toMatch(/Unknown dataOptions key 'categoryz'/);
-    expect(typoError!.message).toMatch(/Did you mean 'category'/);
+    expect(defined(typoError, 'typoError').message).toMatch(/Unknown dataOptions key 'categoryz'/);
+    expect(defined(typoError, 'typoError').message).toMatch(/Did you mean 'category'/);
     expect(missingError).toBeUndefined();
   });
 
@@ -368,8 +379,10 @@ describe('translateChartFromJSON', () => {
       (e) => e.path === 'dataOptions.category' && e.message.includes('not valid for chart type'),
     );
     expect(invalidAxisError).toBeDefined();
-    expect(invalidAxisError!.message).toMatch(/scattermap/);
-    expect(invalidAxisError!.message).toMatch(/geo|size|colorBy|details/);
+    expect(defined(invalidAxisError, 'invalidAxisError').message).toMatch(/scattermap/);
+    expect(defined(invalidAxisError, 'invalidAxisError').message).toMatch(
+      /geo|size|colorBy|details/,
+    );
   });
 
   it('should return error when required axis is missing (column without value)', () => {
@@ -394,7 +407,7 @@ describe('translateChartFromJSON', () => {
       (e) => e.path === 'dataOptions.value' && e.message.includes('Missing'),
     );
     expect(missingError).toBeDefined();
-    expect(missingError!.message).toMatch(/requires.*value/);
+    expect(defined(missingError, 'missingError').message).toMatch(/requires.*value/);
   });
 
   it('should accept a required list key sent as an empty list, and still miss it when absent', () => {

@@ -29,6 +29,7 @@ import type { CustomWidgetComponent, CustomWidgetComponentProps } from './types'
  *   return <DashboardById dashboardOid="your-dashboard-oid" />;
  * }
  * ```
+ * @returns Functions to register, unregister, check and get custom widgets.
  * @group Dashboards
  * @public
  */

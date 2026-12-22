@@ -107,7 +107,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 6781,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -121,7 +121,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 4471,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -135,7 +135,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 1812,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -163,7 +163,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 5001,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -177,7 +177,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -191,7 +191,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 3010,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -205,7 +205,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 5447,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -219,7 +219,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 4242,
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -233,7 +233,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 936,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -280,7 +280,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 10,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -294,7 +294,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 70,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -308,7 +308,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 50,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -336,7 +336,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 60,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -350,7 +350,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 40,
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -364,7 +364,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 90,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -378,7 +378,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 80,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -392,7 +392,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -406,7 +406,7 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
             "custom": {
               "rawValue": 20,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -445,6 +445,9 @@ exports[`cartesianData > timeseries treat null as zero 1`] = `
         "yAxis": 1,
       },
     ],
+    "time": {
+      "useUTC": true,
+    },
     "title": {
       "text": null,
     },
@@ -801,7 +804,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 6781,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -815,7 +818,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 4471,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -829,7 +832,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 1812,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -857,7 +860,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 5001,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -871,7 +874,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -885,7 +888,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 3010,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -899,7 +902,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 5447,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -913,7 +916,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 4242,
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -927,7 +930,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 936,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -974,7 +977,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 10,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -988,7 +991,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 70,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -1002,7 +1005,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 50,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -1030,7 +1033,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 60,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -1044,7 +1047,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 40,
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -1058,7 +1061,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 90,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -1072,7 +1075,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 80,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -1086,7 +1089,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -1100,7 +1103,7 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
             "custom": {
               "rawValue": 20,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -1139,6 +1142,9 @@ exports[`cartesianData > timeseries treat null as zero 2`] = `
         "yAxis": 1,
       },
     ],
+    "time": {
+      "useUTC": true,
+    },
     "title": {
       "text": null,
     },
@@ -1502,7 +1508,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -6781,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -1516,7 +1522,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -4471,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -1530,7 +1536,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -1812,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -1558,7 +1564,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -5001,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -1572,7 +1578,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -1586,7 +1592,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -3010,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -1600,7 +1606,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -5447,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -1614,7 +1620,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -4242,
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -1628,7 +1634,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -936,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -1675,7 +1681,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -10,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -1689,7 +1695,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -70,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -1703,7 +1709,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -50,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -1731,7 +1737,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -60,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -1745,7 +1751,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -40,
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -1759,7 +1765,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -90,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -1773,7 +1779,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -80,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -1787,7 +1793,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -1801,7 +1807,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
             "custom": {
               "rawValue": -20,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -1840,6 +1846,9 @@ exports[`cartesianData > timeseries treat null as zero when negative values 1`] 
         "yAxis": 1,
       },
     ],
+    "time": {
+      "useUTC": true,
+    },
     "title": {
       "text": null,
     },
@@ -2196,7 +2205,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -6781,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -2210,7 +2219,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -4471,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -2224,7 +2233,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -1812,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -2252,7 +2261,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -5001,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -2266,7 +2275,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -2280,7 +2289,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -3010,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -2294,7 +2303,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -5447,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -2308,7 +2317,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -4242,
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -2322,7 +2331,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -936,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -2369,7 +2378,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -10,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -2383,7 +2392,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -70,
               "xDisplayValue": [
-                "2020-02",
+                "Y-02",
               ],
               "xValue": [
                 "2020-02-01T00:00:00.000Z",
@@ -2397,7 +2406,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -50,
               "xDisplayValue": [
-                "2020-03",
+                "Y-03",
               ],
               "xValue": [
                 "2020-03-01T00:00:00.000Z",
@@ -2425,7 +2434,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -60,
               "xDisplayValue": [
-                "2020-06",
+                "Y-06",
               ],
               "xValue": [
                 "2020-06-01T00:00:00.000Z",
@@ -2439,7 +2448,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -40,
               "xDisplayValue": [
-                "2020-07",
+                "Y-07",
               ],
               "xValue": [
                 "2020-07-01T00:00:00.000Z",
@@ -2453,7 +2462,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -90,
               "xDisplayValue": [
-                "2020-08",
+                "Y-08",
               ],
               "xValue": [
                 "2020-08-01T00:00:00.000Z",
@@ -2467,7 +2476,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -80,
               "xDisplayValue": [
-                "2020-09",
+                "Y-09",
               ],
               "xValue": [
                 "2020-09-01T00:00:00.000Z",
@@ -2481,7 +2490,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": "",
               "xDisplayValue": [
-                "2020-10",
+                "Y-10",
               ],
               "xValue": [
                 "2020-10-01T00:00:00.000Z",
@@ -2495,7 +2504,7 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
             "custom": {
               "rawValue": -20,
               "xDisplayValue": [
-                "2020-11",
+                "Y-11",
               ],
               "xValue": [
                 "2020-11-01T00:00:00.000Z",
@@ -2534,6 +2543,9 @@ exports[`cartesianData > timeseries treat null as zero when negative values 2`] 
         "yAxis": 1,
       },
     ],
+    "time": {
+      "useUTC": true,
+    },
     "title": {
       "text": null,
     },
@@ -2895,7 +2907,7 @@ exports[`cartesianData > timeseries with N\\A values 1`] = `
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -2920,7 +2932,7 @@ exports[`cartesianData > timeseries with N\\A values 1`] = `
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -2973,6 +2985,9 @@ exports[`cartesianData > timeseries with N\\A values 1`] = `
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },
@@ -3248,7 +3263,7 @@ exports[`cartesianData > timeseries with one data point 1`] = `
             "custom": {
               "rawValue": -6781,
               "xDisplayValue": [
-                "2020-01",
+                "Y-01",
               ],
               "xValue": [
                 "2020-01-01T00:00:00.000Z",
@@ -3291,6 +3306,9 @@ exports[`cartesianData > timeseries with one data point 1`] = `
         "yAxis": 0,
       },
     ],
+    "time": {
+      "useUTC": true,
+    },
     "title": {
       "text": null,
     },
@@ -4680,7 +4698,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -4694,7 +4712,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 4471,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -4708,7 +4726,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -4736,7 +4754,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -4750,7 +4768,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 2045,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -4768,7 +4786,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -4782,7 +4800,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 5447,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -4800,7 +4818,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -4814,7 +4832,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -4870,7 +4888,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -4888,7 +4906,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -4902,7 +4920,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -4930,7 +4948,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 5001,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -4944,7 +4962,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -4958,7 +4976,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 3010,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -4976,7 +4994,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -4990,7 +5008,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 4242,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -5004,7 +5022,7 @@ exports[`renders a time series chart with break by 1`] = `
           "custom": {
             "rawValue": 936,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -5043,6 +5061,9 @@ exports[`renders a time series chart with break by 1`] = `
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },
@@ -5334,7 +5355,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -5348,7 +5369,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 4471,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -5362,7 +5383,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -5390,7 +5411,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -5404,7 +5425,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 2045,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -5422,7 +5443,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -5436,7 +5457,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 5447,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -5454,7 +5475,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -5468,7 +5489,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -5524,7 +5545,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -5542,7 +5563,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -5556,7 +5577,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -5584,7 +5605,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 5001,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -5598,7 +5619,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -5612,7 +5633,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 3010,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -5630,7 +5651,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": NaN,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -5644,7 +5665,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 4242,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -5658,7 +5679,7 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
           "custom": {
             "rawValue": 936,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -5697,6 +5718,9 @@ exports[`renders a time series chart with break by with connectNulls true 1`] = 
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },
@@ -5983,7 +6007,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -5997,7 +6021,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 4471,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -6011,7 +6035,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -6039,7 +6063,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 5001,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -6053,7 +6077,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 2045,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -6067,7 +6091,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 3010,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -6081,7 +6105,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 5447,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -6095,7 +6119,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 4242,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -6109,7 +6133,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 936,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -6156,7 +6180,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 10,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -6170,7 +6194,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -6184,7 +6208,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 50,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -6212,7 +6236,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 60,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -6226,7 +6250,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 40,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -6240,7 +6264,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 90,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -6254,7 +6278,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 80,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -6268,7 +6292,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -6282,7 +6306,7 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
           "custom": {
             "rawValue": 20,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -6321,6 +6345,9 @@ exports[`renders a time series with connectNulls true on one measure 1`] = `
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },
@@ -6607,7 +6634,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -6621,7 +6648,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 4471,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -6635,7 +6662,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -6663,7 +6690,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 5001,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -6677,7 +6704,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 2045,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -6691,7 +6718,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 3010,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -6705,7 +6732,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 5447,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -6719,7 +6746,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 4242,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -6733,7 +6760,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 936,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -6780,7 +6807,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 10,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -6794,7 +6821,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -6808,7 +6835,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 50,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -6836,7 +6863,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 60,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -6850,7 +6877,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 40,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -6864,7 +6891,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 90,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -6878,7 +6905,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 80,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -6892,7 +6919,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -6906,7 +6933,7 @@ exports[`renders a time series with granularity Month 1`] = `
           "custom": {
             "rawValue": 20,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -6945,6 +6972,9 @@ exports[`renders a time series with granularity Month 1`] = `
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },
@@ -7231,7 +7261,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 6781,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -7245,7 +7275,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 4471,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -7259,7 +7289,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 1812,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -7287,7 +7317,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 5001,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -7301,7 +7331,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 2045,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -7315,7 +7345,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 3010,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -7329,7 +7359,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 5447,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -7343,7 +7373,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 4242,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -7357,7 +7387,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 936,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -7404,7 +7434,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 10,
             "xDisplayValue": [
-              "2020-01",
+              "Y-01",
             ],
             "xValue": [
               "2020-01-01T00:00:00.000Z",
@@ -7418,7 +7448,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-02",
+              "Y-02",
             ],
             "xValue": [
               "2020-02-01T00:00:00.000Z",
@@ -7432,7 +7462,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 50,
             "xDisplayValue": [
-              "2020-03",
+              "Y-03",
             ],
             "xValue": [
               "2020-03-01T00:00:00.000Z",
@@ -7460,7 +7490,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 60,
             "xDisplayValue": [
-              "2020-06",
+              "Y-06",
             ],
             "xValue": [
               "2020-06-01T00:00:00.000Z",
@@ -7474,7 +7504,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 40,
             "xDisplayValue": [
-              "2020-07",
+              "Y-07",
             ],
             "xValue": [
               "2020-07-01T00:00:00.000Z",
@@ -7488,7 +7518,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 90,
             "xDisplayValue": [
-              "2020-08",
+              "Y-08",
             ],
             "xValue": [
               "2020-08-01T00:00:00.000Z",
@@ -7502,7 +7532,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 80,
             "xDisplayValue": [
-              "2020-09",
+              "Y-09",
             ],
             "xValue": [
               "2020-09-01T00:00:00.000Z",
@@ -7516,7 +7546,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 70,
             "xDisplayValue": [
-              "2020-10",
+              "Y-10",
             ],
             "xValue": [
               "2020-10-01T00:00:00.000Z",
@@ -7530,7 +7560,7 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
           "custom": {
             "rawValue": 20,
             "xDisplayValue": [
-              "2020-11",
+              "Y-11",
             ],
             "xValue": [
               "2020-11-01T00:00:00.000Z",
@@ -7569,6 +7599,9 @@ exports[`renders a time series with multiple measures and no break by 1`] = `
       "yAxis": 0,
     },
   ],
+  "time": {
+    "useUTC": true,
+  },
   "title": {
     "text": null,
   },

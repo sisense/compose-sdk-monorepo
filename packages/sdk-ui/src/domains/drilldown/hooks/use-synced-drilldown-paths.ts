@@ -9,17 +9,23 @@ import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import type { Hierarchy, HierarchyId } from '../hierarchy-model/index';
 import { useHierarchiesLoader } from './use-hierarchies-loader';
 
-/**
- * Synchronizes drilldown paths with hierarchy data from a Fusion instance.
- * It loads all hierarchies provided as hierarchy IDs, and also includes any hierarchies
- * that are marked as `alwaysIncluded` in a Fusion instance.
- */
-export function useSyncedDrilldownPaths(params: {
+type UseSyncedDrilldownPathsParams = {
   attribute: Attribute;
   dataSource?: DataSource;
   drilldownPaths?: (Attribute | Hierarchy | HierarchyId)[];
   enabled: boolean;
-}) {
+};
+
+/**
+ * Synchronizes drilldown paths with hierarchy data from a Fusion instance.
+ * It loads all hierarchies provided as hierarchy IDs, and also includes any hierarchies
+ * that are marked as `alwaysIncluded` in a Fusion instance.
+ *
+ * @param params - The attribute to load the hierarchies for, the data source, the drilldown paths
+ *   (attributes, hierarchies or hierarchy IDs) and whether loading is enabled.
+ * @returns The loaded hierarchies followed by the drilldown paths that are not hierarchy IDs.
+ */
+export function useSyncedDrilldownPaths(params: UseSyncedDrilldownPathsParams) {
   const isParamsChanged = useHasChanged(params, [
     'attribute',
     'dataSource',

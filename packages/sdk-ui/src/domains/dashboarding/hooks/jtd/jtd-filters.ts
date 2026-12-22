@@ -22,6 +22,16 @@ import type { DataPoint, DataPointEntry, KpiDataPoint, ScatterDataPoint } from '
 import type { JtdConfig } from './jtd-types.js';
 
 /**
+ * Reads a property of a loosely shaped value, the way optional chaining would.
+ *
+ * @param value - The value to read from.
+ * @param key - The property name.
+ * @returns The property value, or `undefined` when `value` is not an object.
+ */
+const getProperty = (value: unknown, key: string): unknown =>
+  typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined;
+
+/**
  * Jump To Dashboard (JTD) Filter Merging Logic:
  *
  * When a user clicks on a datapoint to open a JTD modal, multiple types of filters are merged:
@@ -72,57 +82,6 @@ import type { JtdConfig } from './jtd-types.js';
  */
 
 /**
- * Extract formula context filters from data point.
- *
- * @param clickedWidget - The clicked widget.
- * @param jtdConfig - The JTD configuration.
- * @returns Array of formula context filters.
- */
-export const getFormulaContextFilters = (
-  clickedWidget: WidgetProps,
-  jtdConfig: JtdConfig,
-): Filter[] => {
-  const allFilters: Filter[] = [];
-
-  try {
-    // Check if this is a chart widget that has dataOptions
-    if (isChartWidgetProps(clickedWidget) && clickedWidget.dataOptions) {
-      const dataOptions = clickedWidget.dataOptions;
-
-      // Helper function to extract context from a column
-      const extractContextFromColumn = (column: any) => {
-        if (column?.column?.context) {
-          const context = column.column.context;
-
-          // Handle different context types
-          if (typeof context === 'object' && context !== null) {
-            // If context is already parsed as an object
-            for (const key in context) {
-              // eslint-disable-next-line max-depth
-              if (context[key] && typeof context[key].filterType !== 'undefined') {
-                allFilters.push(context[key] as Filter);
-              }
-            }
-          }
-        }
-      };
-
-      // Extract from different data option fields based on chart type
-      // Handle value arrays (present in most chart types)
-      if ('value' in dataOptions && Array.isArray(dataOptions.value)) {
-        dataOptions.value.forEach((column) => extractContextFromColumn(column));
-      }
-    }
-
-    // Apply duplicate handling logic based on sendFormulaFiltersDuplicate
-    return handleFormulaDuplicateFilters(allFilters, jtdConfig.sendFormulaFiltersDuplicate);
-  } catch (error) {
-    console.warn('Error extracting formula context filters:', error);
-    return [];
-  }
-};
-
-/**
  * Handle duplicate formula filters based on sendFormulaFiltersDuplicate parameter.
  *
  * @param filters - The filters to handle.
@@ -142,10 +101,12 @@ export const handleFormulaDuplicateFilters = (
 
   filters.forEach((filter) => {
     const dimensionKey = filter.attribute.expression;
-    if (!filtersByDimension.has(dimensionKey)) {
-      filtersByDimension.set(dimensionKey, []);
+    const dimensionFilters = filtersByDimension.get(dimensionKey);
+    if (dimensionFilters) {
+      dimensionFilters.push(filter);
+    } else {
+      filtersByDimension.set(dimensionKey, [filter]);
     }
-    filtersByDimension.get(dimensionKey)!.push(filter);
   });
 
   const result: Filter[] = [];
@@ -181,6 +142,54 @@ export const handleFormulaDuplicateFilters = (
   });
 
   return result;
+};
+
+/**
+ * Extract formula context filters from data point.
+ *
+ * @param clickedWidget - The clicked widget.
+ * @param jtdConfig - The JTD configuration.
+ * @returns Array of formula context filters.
+ */
+export const getFormulaContextFilters = (
+  clickedWidget: WidgetProps,
+  jtdConfig: JtdConfig,
+): Filter[] => {
+  const allFilters: Filter[] = [];
+
+  try {
+    // Check if this is a chart widget that has dataOptions
+    if (isChartWidgetProps(clickedWidget) && clickedWidget.dataOptions) {
+      const dataOptions = clickedWidget.dataOptions;
+
+      // Helper function to extract context from a column
+      const extractContextFromColumn = (column: unknown) => {
+        const context = getProperty(getProperty(column, 'column'), 'context');
+        // Handle different context types
+        if (typeof context === 'object' && context !== null) {
+          // If context is already parsed as an object
+          for (const key in context) {
+            const contextEntry = getProperty(context, key);
+            if (contextEntry && typeof getProperty(contextEntry, 'filterType') !== 'undefined') {
+              allFilters.push(contextEntry as Filter);
+            }
+          }
+        }
+      };
+
+      // Extract from different data option fields based on chart type
+      // Handle value arrays (present in most chart types)
+      if ('value' in dataOptions && Array.isArray(dataOptions.value)) {
+        dataOptions.value.forEach((column) => extractContextFromColumn(column));
+      }
+    }
+
+    // Apply duplicate handling logic based on sendFormulaFiltersDuplicate
+    return handleFormulaDuplicateFilters(allFilters, jtdConfig.sendFormulaFiltersDuplicate);
+  } catch (error) {
+    console.warn('Error extracting formula context filters:', error);
+    return [];
+  }
 };
 
 /**
@@ -324,6 +333,9 @@ type MixedDataPointEntries = {
 
 /**
  * Helper function to safely access mixed entries with proper typing.
+ *
+ * @param point - The data point whose entries to read.
+ * @returns The point's entries, scatter-specific ones included, or `undefined` if it has none.
  */
 const getMixedEntries = (point: DataPoint): MixedDataPointEntries | undefined => {
   // Ensure we preserve the required arrays from DataPoint while allowing additional properties
@@ -447,10 +459,32 @@ export const convertKpiToDataPoint = (point: KpiDataPoint): DataPoint => {
 };
 
 /**
+ * Extracts the Jump To Dashboard filters of a {@link KpiDataPoint}, by its `origin`.
+ *
+ * - `'sparkline'`: the clicked point's own bucket. The filter is built from the point's
+ *   `entries.category` alone; its value is a measure and filters nothing.
+ * - `'card'`, or no `origin` (a point built by hand): the headline's bucket, through the regular
+ *   extraction over {@link convertKpiToDataPoint}. Its `entries.category` is the headline bucket's,
+ *   or absent for `valueMode: 'total'`, whose headline spans every bucket and so filters nothing.
+ *
+ * @param point - The KPI data point.
+ * @returns The filters for the jump: at most one, on the KPI category.
+ */
+export const getFiltersFromKpiDataPoint = (point: KpiDataPoint): Filter[] => {
+  if (point.origin === 'sparkline') {
+    const bucketEntry = point.entries?.category;
+    const filter = bucketEntry ? createFilterFromEntry(bucketEntry) : null;
+    return filter ? [filter] : [];
+  }
+  return getFiltersFromRegularDataPoint(convertKpiToDataPoint(point));
+};
+
+/**
  * Extracts filters from a data point for Jump To Dashboard functionality.
  *
  * This function handles regular DataPoint, ScatterDataPoint and KpiDataPoint types:
- * - If data point carries the KPI card's single-entry shape, normalize it first.
+ * - If data point carries the KPI card's single-entry shape, extract by its `origin` (see
+ *   {@link getFiltersFromKpiDataPoint}).
  * - If data point has scatter properties (breakByColor/breakByPoint), process as scatter chart.
  * - Otherwise, process as regular chart (category/breakBy entries).
  * - Scatter properties take priority over regular properties when both exist.
@@ -462,7 +496,7 @@ export const getFiltersFromDataPoint = (
   point: DataPoint | ScatterDataPoint | KpiDataPoint,
 ): Filter[] => {
   if (isKpiDataPoint(point)) {
-    return getFiltersFromRegularDataPoint(convertKpiToDataPoint(point));
+    return getFiltersFromKpiDataPoint(point);
   } else if (isScatterDataPoint(point)) {
     return getFiltersFromScatterDataPoint(point);
   } else {

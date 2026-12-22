@@ -31,22 +31,28 @@ describe('polar-chart data', () => {
     });
 
     it('should delegate loadData calls to loadDataBySingleQuery', () => {
+      // Shaped unlike the real options on purpose: only the delegation is checked.
       const mockQueryParams = {
         dataSource: 'mock-datasource',
         attributes: [],
         measures: [],
         filters: [],
-      };
+      } as unknown as Parameters<typeof dataTranslators.loadData>[0];
 
-      dataTranslators.loadData(mockQueryParams as any);
+      dataTranslators.loadData(mockQueryParams);
       expect(loadDataBySingleQuery).toHaveBeenCalledWith(mockQueryParams);
     });
 
     it('should delegate getChartData calls to getCartesianChartData', () => {
-      const mockQueryResult = { data: [], columns: [] };
-      const mockDataOptions = { x: [], y: [], breakBy: [] };
+      // Passed in an order unlike the real signature on purpose: only the delegation is checked.
+      const mockQueryResult = { data: [], columns: [] } as unknown as Parameters<
+        typeof dataTranslators.getChartData
+      >[0];
+      const mockDataOptions = { x: [], y: [], breakBy: [] } as unknown as Parameters<
+        typeof dataTranslators.getChartData
+      >[1];
 
-      dataTranslators.getChartData(mockQueryResult as any, mockDataOptions as any);
+      dataTranslators.getChartData(mockQueryResult, mockDataOptions);
       expect(getCartesianChartData).toHaveBeenCalledWith(mockQueryResult, mockDataOptions);
     });
   });

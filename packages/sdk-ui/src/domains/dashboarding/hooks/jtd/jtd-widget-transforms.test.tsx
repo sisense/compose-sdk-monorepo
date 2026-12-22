@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import { BUILT_IN_WIDGETS } from '@/domains/widgets/built-in-widgets';
 import * as widgetUtils from '@/domains/widgets/components/widget-by-id/utils';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widget-header-targets';
 import type { BuiltInWidget } from '@/domains/widgets/widget-metadata/built-in-widget';
-import type { BeforeRenderHandler, HighchartsOptions } from '@/props';
-import type { ChartType, PivotTableDataPoint } from '@/types';
+import type { BeforeRenderHandler, DataPointEventHandler, HighchartsOptions } from '@/props';
+import type { ChartType, DataPoint, PivotTableDataPoint } from '@/types';
 
 import * as jtdFormatters from './jtd-formatters.js';
 import * as jtdHandlers from './jtd-handlers.js';
@@ -25,7 +26,7 @@ import {
 
 // Mock dependencies
 vi.mock('@/domains/widgets/components/widget-by-id/utils', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<typeof widgetUtils>();
   return {
     ...actual,
     isChartWidgetProps: vi.fn(),
@@ -59,20 +60,24 @@ vi.mock('./jtd-formatters', () => ({
   getPivotTargetActionability: vi.fn(),
 }));
 
+type ChartWidgetVariant = Extract<WidgetProps, { widgetType: 'chart' }>;
+type PivotWidgetVariant = Extract<WidgetProps, { widgetType: 'pivot' }>;
+type TextWidgetVariant = Extract<WidgetProps, { widgetType: 'text' }>;
+
 const cursorOf = (widgetProps: WidgetProps) =>
   (widgetProps as { onBeforeRender?: BeforeRenderHandler }).onBeforeRender?.({})?.plotOptions
     ?.series?.cursor;
 
 describe('jtd-widget-transforms', () => {
-  const mockChartWidgetProps: WidgetProps = {
+  const mockChartWidgetProps = {
     id: 'widget-1',
     widgetType: 'chart',
     chartType: 'column',
     dataOptions: {
-      category: [{ name: 'Category', type: 'text-attribute' } as any],
-      value: [{ name: 'Revenue', aggregation: 'sum' } as any],
+      category: [{ name: 'Category', type: 'text-attribute' }],
+      value: [{ name: 'Revenue', aggregation: 'sum' }],
     },
-  } as any;
+  } as ChartWidgetVariant;
 
   /** Minimal chart widget props of a chart type: the transforms read only the widget and chart type. */
   const chartWidgetOf = (chartType: ChartType): WidgetProps => ({
@@ -82,23 +87,24 @@ describe('jtd-widget-transforms', () => {
     dataOptions: {},
   });
 
-  const mockPivotWidgetProps: WidgetProps = {
+  const mockPivotWidgetProps = {
     id: 'pivot-widget-1',
     widgetType: 'pivot',
     dataOptions: {
-      rows: [{ name: 'Category', type: 'text-attribute' } as any],
-      columns: [{ name: 'Quarter', type: 'datetime' } as any],
-      values: [{ name: 'Revenue', aggregation: 'sum' } as any],
+      rows: [{ name: 'Category', type: 'text-attribute' }],
+      columns: [{ name: 'Quarter', type: 'datetime' }],
+      values: [{ name: 'Revenue', aggregation: 'sum' }],
     },
-  } as any;
+  } as PivotWidgetVariant;
 
-  const mockTextWidgetProps: WidgetProps = {
+  const mockTextWidgetProps = {
     id: 'text-widget-1',
     widgetType: 'text',
     styleOptions: {
       htmlContent: '<p>Sample text</p>',
     },
-  } as any;
+    // partial style options, which TextWidgetStyleOptions does not allow
+  } as unknown as TextWidgetVariant;
 
   const mockConfig: JtdWidgetTransformConfig = {
     jtdConfig: {
@@ -173,7 +179,11 @@ describe('jtd-widget-transforms', () => {
 
     it('should return unchanged props for unsupported chart types', () => {
       vi.mocked(widgetUtils.isChartWidgetProps).mockReturnValue(true);
-      const unsupportedChart = { ...mockChartWidgetProps, chartType: 'unsupported' as any };
+      const unsupportedChart = {
+        ...mockChartWidgetProps,
+        // deliberately unsupported chart type, which ChartType does not allow
+        chartType: 'unsupported' as unknown as ChartType,
+      };
 
       const result = addPointerCursorToChart(unsupportedChart);
 
@@ -241,12 +251,16 @@ describe('jtd-widget-transforms', () => {
       const result = applyClickNavigationForChart(mockChartWidgetProps, mockConfig, mockActions);
 
       expect(result).not.toBe(mockChartWidgetProps);
-      expect((result as any).onDataPointClick).toBeDefined();
+      expect((result as ChartWidgetVariant).onDataPointClick).toBeDefined();
 
       // Verify the handler is called when onDataPointClick is triggered
       const mockPoint = { value: 100, categoryValue: 'Test', seriesValue: 'Series' };
-      const mockEvent = { type: 'click', bubbles: true, cancelable: true } as any;
-      (result as any).onDataPointClick(mockPoint, mockEvent);
+      const mockEvent = { type: 'click', bubbles: true, cancelable: true } as PointerEvent;
+      const onDataPointClick = defined(
+        (result as ChartWidgetVariant).onDataPointClick,
+        'onDataPointClick',
+      ) as DataPointEventHandler;
+      onDataPointClick(mockPoint, mockEvent);
 
       expect(jtdHandlers.handleDataPointClick).toHaveBeenCalled();
     });
@@ -258,8 +272,8 @@ describe('jtd-widget-transforms', () => {
 
       const result = applyClickNavigationForChart(chartWithClick, mockConfig, mockActions);
 
-      expect((result as any).onDataPointClick).toBeDefined();
-      expect((result as any).onDataPointClick).not.toBe(existingClickHandler);
+      expect((result as ChartWidgetVariant).onDataPointClick).toBeDefined();
+      expect((result as ChartWidgetVariant).onDataPointClick).not.toBe(existingClickHandler);
     });
 
     it('should call both existing handler and JTD handler when data point is clicked', () => {
@@ -270,9 +284,13 @@ describe('jtd-widget-transforms', () => {
       const result = applyClickNavigationForChart(chartWithClick, mockConfig, mockActions);
 
       // Simulate a data point click
-      const mockDataPoint = { categoryValue: 'test' } as any;
-      const mockNativeEvent = {} as any;
-      (result as any).onDataPointClick(mockDataPoint, mockNativeEvent);
+      const mockDataPoint = { categoryValue: 'test' } as DataPoint;
+      const mockNativeEvent = {} as PointerEvent;
+      const onDataPointClick = defined(
+        (result as ChartWidgetVariant).onDataPointClick,
+        'onDataPointClick',
+      ) as DataPointEventHandler;
+      onDataPointClick(mockDataPoint, mockNativeEvent);
 
       // Both handlers should be called
       expect(existingClickHandler).not.toHaveBeenCalled();
@@ -295,7 +313,7 @@ describe('jtd-widget-transforms', () => {
       const result = applyClickNavigationForPivot(mockPivotWidgetProps, mockConfig, mockActions);
 
       expect(result).not.toBe(mockPivotWidgetProps);
-      expect((result as any).onDataPointClick).toBeDefined();
+      expect((result as PivotWidgetVariant).onDataPointClick).toBeDefined();
     });
 
     it('should handle pivot data point click correctly', () => {
@@ -322,7 +340,7 @@ describe('jtd-widget-transforms', () => {
         },
       };
 
-      (result as any).onDataPointClick?.(mockPivotPoint, {} as any);
+      (result as PivotWidgetVariant).onDataPointClick?.(mockPivotPoint, {} as MouseEvent);
 
       expect(jtdHandlers.handlePivotDataPointClick).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -354,10 +372,14 @@ describe('jtd-widget-transforms', () => {
       const result = applyClickNavigationForText(mockTextWidgetProps, mockConfig, mockActions);
 
       expect(result).not.toBe(mockTextWidgetProps);
-      expect((result as any).onDataPointClick).toBeDefined();
+      expect((result as TextWidgetVariant).onDataPointClick).toBeDefined();
 
-      // Trigger the click handler to verify it was called
-      (result as any).onDataPointClick();
+      // Trigger the click handler to verify it was called; the JTD text handler reads no arguments
+      const onDataPointClick = defined(
+        (result as TextWidgetVariant).onDataPointClick,
+        'onDataPointClick',
+      ) as () => void;
+      onDataPointClick();
 
       expect(jtdHandlers.handleTextWidgetClick).toHaveBeenCalled();
     });
@@ -378,7 +400,7 @@ describe('jtd-widget-transforms', () => {
       const result = applyRightClickNavigation(mockChartWidgetProps, mockConfig, mockActions);
 
       expect(result).not.toBe(mockChartWidgetProps);
-      expect((result as any).onDataPointContextMenu).toBeDefined();
+      expect((result as ChartWidgetVariant).onDataPointContextMenu).toBeDefined();
     });
 
     it('should preserve existing onDataPointContextMenu when adding JTD navigation', () => {
@@ -391,8 +413,10 @@ describe('jtd-widget-transforms', () => {
 
       const result = applyRightClickNavigation(chartWithContextMenu, mockConfig, mockActions);
 
-      expect((result as any).onDataPointContextMenu).toBeDefined();
-      expect((result as any).onDataPointContextMenu).not.toBe(existingContextMenuHandler);
+      expect((result as ChartWidgetVariant).onDataPointContextMenu).toBeDefined();
+      expect((result as ChartWidgetVariant).onDataPointContextMenu).not.toBe(
+        existingContextMenuHandler,
+      );
     });
   });
 
@@ -419,7 +443,7 @@ describe('jtd-widget-transforms', () => {
       );
 
       expect(result).not.toBe(mockPivotWidgetProps);
-      expect((result as any).onDataPointContextMenu).toBeDefined();
+      expect((result as PivotWidgetVariant).onDataPointContextMenu).toBeDefined();
     });
   });
 
@@ -454,10 +478,10 @@ describe('jtd-widget-transforms', () => {
 
       const result = applyPivotLinkStyling(pivotWithFormatters, mockConfig);
 
-      expect((result as any).onDataCellFormat).toBeDefined();
-      expect((result as any).onHeaderCellFormat).toBeDefined();
-      expect((result as any).onDataCellFormat).not.toBe(existingDataFormatter);
-      expect((result as any).onHeaderCellFormat).not.toBe(existingHeaderFormatter);
+      expect((result as PivotWidgetVariant).onDataCellFormat).toBeDefined();
+      expect((result as PivotWidgetVariant).onHeaderCellFormat).toBeDefined();
+      expect((result as PivotWidgetVariant).onDataCellFormat).not.toBe(existingDataFormatter);
+      expect((result as PivotWidgetVariant).onHeaderCellFormat).not.toBe(existingHeaderFormatter);
     });
   });
 
@@ -532,7 +556,7 @@ describe('jtd-widget-transforms', () => {
         {
           ...mockPivotWidgetProps,
           title: 'Pivot Table',
-        } as WidgetProps,
+        },
         'click',
       );
 
@@ -552,8 +576,8 @@ describe('jtd-widget-transforms', () => {
 
       const result = addJtdIconToHeader(widgetWithHeaderConfig, 'click');
 
-      expect((result as any).styleOptions?.header?.backgroundColor).toBe('red');
-      expect((result as any).styleOptions?.header?.titleAlignment).toBe('Center');
+      expect((result as ChartWidgetVariant).styleOptions?.header?.backgroundColor).toBe('red');
+      expect((result as ChartWidgetVariant).styleOptions?.header?.titleAlignment).toBe('Center');
       expect(result.config?.header?.menu).toEqual({ items: [] });
       expect(result.config?.header?.onBeforeRender).toBe(onBeforeRender);
       expect(jtdIconItemOf(result)).toBeDefined();

@@ -47,8 +47,9 @@ function getSortBy(
   dataOptionsInternal: PivotTableDataOptionsInternal,
 ) {
   return {
+    // a missing field yields `NaN`, as `undefined` does in the subtraction
     valuesIndex:
-      sortDetails.field! -
+      (sortDetails.field ?? NaN) -
       (dataOptionsInternal.rows || []).length -
       (dataOptionsInternal.columns || []).length,
     columnsMembersPath: Object.values(sortDetails.measurePath || {}),
@@ -76,7 +77,9 @@ export function preparePivotRowsSortCriteriaList(
 ): PivotRowsSortCriteria[] {
   const { type, settings, sortDetails } = payload;
   if (type === 'simple') {
-    const isSortedByMeasure = sortDetails.field! >= (dataOptionsInternal.rows || []).length;
+    const { field } = sortDetails;
+    const isSortedByMeasure =
+      field !== undefined && field >= (dataOptionsInternal.rows || []).length;
 
     if (isSortedByMeasure) {
       return [
@@ -90,9 +93,14 @@ export function preparePivotRowsSortCriteriaList(
       ];
     }
 
+    // a simple sort without a field targets no row
+    if (field === undefined) {
+      return [];
+    }
+
     return [
       {
-        rowIndex: sortDetails.field!,
+        rowIndex: field,
         sort: {
           direction: getSortType(settings[0].direction as JaqlSortDirection),
         },

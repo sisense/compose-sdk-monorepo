@@ -31,7 +31,18 @@ const Container = styled.div<Themable>`
     box-shadow: none;
 `;
 
-export const ScrollToBottomButton = ({ onClick }: { onClick: () => void }) => {
+type ScrollToBottomButtonProps = {
+  onClick: () => void;
+};
+
+/**
+ * Floating button that scrolls the chat message list to the latest message.
+ *
+ * @param props - The click handler.
+ * @returns The scroll-to-bottom button element.
+ */
+export const ScrollToBottomButton = (props: ScrollToBottomButtonProps) => {
+  const { onClick } = props;
   const { themeSettings } = useThemeContext();
   return (
     <Container theme={themeSettings} onClick={onClick}>

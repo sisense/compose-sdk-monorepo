@@ -16,8 +16,13 @@ import { useEffect, useRef } from 'react';
  */
 export function useFireOnReady(isReady: boolean, callback: (() => void) | undefined): void {
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
   const wasReadyRef = useRef(false);
+
+  // Declared first, so it runs before the effect below in the same commit and that effect calls
+  // the callback of the render that committed.
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   useEffect(() => {
     if (isReady && !wasReadyRef.current) {

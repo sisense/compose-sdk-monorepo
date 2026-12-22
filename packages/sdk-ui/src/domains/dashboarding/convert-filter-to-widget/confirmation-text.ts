@@ -2,7 +2,7 @@ import type { TFunction } from '@sisense/sdk-common';
 
 import type { ConversionReasonCode } from './types';
 
-type Change = 'unlock' | 'makeRegular' | 'includeAll';
+type Change = 'makeRegular' | 'includeAll';
 
 /**
  * The text of the confirmation: one sentence for a single change, or a stem and a line per change.
@@ -12,7 +12,6 @@ export type ConfirmationText =
   | { kind: 'list'; stem: string; lines: string[] };
 
 const CHANGE_OF_REASON: Record<ConversionReasonCode, Change> = {
-  locked: 'unlock',
   primary: 'makeRegular',
   isWithin: 'includeAll',
   custom: 'includeAll',
@@ -20,7 +19,7 @@ const CHANGE_OF_REASON: Record<ConversionReasonCode, Change> = {
 };
 
 // The order the changes are listed in, whatever the order of the reasons.
-const CHANGE_ORDER: readonly Change[] = ['unlock', 'makeRegular', 'includeAll'];
+const CHANGE_ORDER: readonly Change[] = ['makeRegular', 'includeAll'];
 
 /**
  * Builds the confirmation text for the changes a conversion makes. Reasons that lead to the same

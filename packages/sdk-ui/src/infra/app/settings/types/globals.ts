@@ -6,6 +6,11 @@ import type { Features } from './features.js';
 import type { Globalization } from './globalization.js';
 import type { User } from './user.js';
 
+/**
+ * Response of the `api/globals` endpoint: the user, branding, design and deployment settings.
+ *
+ * @sisenseInternal
+ */
 export type GlobalsObject = {
   platform: string;
   user: User;

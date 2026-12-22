@@ -5,12 +5,12 @@ import { BuiltInWidgetRegistryProvider } from '@/infra/plugins/__test-helpers__/
 
 import { ContentPanel } from './content-panel.js';
 
-vi.mock('@/domains/widgets/components/widget', async () => {
+vi.mock('@/domains/widgets/components/widget', () => {
   return { Widget: (props: WidgetProps) => <div data-testid={'widget'}>{props.id}</div> };
 });
 
 describe('ContentPanel', () => {
-  it('should render widgets with provided layout', async () => {
+  it('should render widgets with provided layout', () => {
     const widgets = [
       { id: 'widget-1' },
       { id: 'widget-2' },

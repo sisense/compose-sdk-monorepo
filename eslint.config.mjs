@@ -16,12 +16,24 @@ import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 
 import rulesdir from './eslint-rules/index.js';
+import requireDescriptionCompleteSentence from './eslint-rules/require-description-complete-sentence.mjs';
 import tsdocSyntax from './eslint-rules/tsdoc-syntax.cjs';
 
 // `tsdoc/syntax` that accepts TypeDoc's `@sisense/<pkg>!Name` cross-package references (see
 // `eslint-rules/tsdoc-syntax.cjs`). It keeps the plugin's rule id, so the baselines stay keyed
 // the same.
 const tsdocWithTypeDocReferences = { ...tsdoc, rules: { ...tsdoc.rules, syntax: tsdocSyntax } };
+
+// `jsdoc` whose `require-description-complete-sentence` accepts a description that is only an
+// `{@inheritDoc …}` tag (see `eslint-rules/require-description-complete-sentence.mjs`). It keeps
+// the plugin's rule id, so the baselines stay keyed the same.
+const jsdocWithInheritDocDescriptions = {
+  ...jsdoc,
+  rules: {
+    ...jsdoc.rules,
+    'require-description-complete-sentence': requireDescriptionCompleteSentence,
+  },
+};
 
 // No-op rule used to keep a few `@typescript-eslint` rule ids resolvable that were
 // renamed/removed in typescript-eslint v8 but are still referenced by `eslint-disable`
@@ -216,7 +228,7 @@ const baseRules = {
   'jsdoc/empty-tags': ['error'],
   'jsdoc/implements-on-classes': ['error'],
   'jsdoc/multiline-blocks': ['error'],
-  'jsdoc/no-multi-asterisks': ['error'],
+  'jsdoc/no-multi-asterisks': ['error', { allowWhitespace: true }],
   'jsdoc/no-undefined-types': ['error'],
   'jsdoc/require-param-description': ['error'],
   'jsdoc/require-param-name': ['error'],
@@ -273,6 +285,11 @@ const baseRules = {
   // Added with the review-rules enforcement effort; debt lives in eslint-suppressions.json.
   // This group and the one below it must stay after the preset spreads above, whose own entries
   // for `promise/catch-or-return` and `security/detect-object-injection` would otherwise win.
+  // sdk-ui-angular: its lint tsconfig (packages/sdk-ui-angular/tsconfig.eslint.json) sets
+  // `emitDecoratorMetadata` so that this rule does not ask for `import type` on Angular DI
+  // constructor imports. It must live there, not in parserOptions: the type program's compiler
+  // options take precedence. Accepted blind spot: the rule then skips every file that contains a
+  // decorator (typescript-eslint issue 5468).
   '@typescript-eslint/consistent-type-imports': [
     'error',
     { prefer: 'type-imports', fixStyle: 'separate-type-imports', disallowTypeAnnotations: false },
@@ -392,11 +409,33 @@ const MANIFEST_DEFINITION_PATTERNS = [
 /**
  * `built-in-widgets/<key>/definition.tsx` imports `widget-definitions` for types only, so
  * `built-in-definitions.ts` → `definition.tsx` → manifest stays one-way. It never imports the
- * manifest index (`BUILT_IN_WIDGETS`) or dashboarding.
+ * manifest index (`BUILT_IN_WIDGETS`) or dashboarding, and never the public `Chart`.
  */
 const DEFINITION_MESSAGE =
   'Built-in widget definitions import widget-definitions for types only, and never the ' +
   'manifest index (BUILT_IN_WIDGETS) or dashboarding.';
+
+/**
+ * A chart definition's body is the shared chart body, imported by its own deep path. The public
+ * `Chart` resolves its body through the registry and reaches every definition through the default
+ * registry mount, so importing `Chart` — by the `components/chart` folder, by the file inside it
+ * or through the folder's barrel — would close the cycle definition → Chart → mount → table →
+ * definition.
+ */
+const CHART_BARREL_MESSAGE =
+  'A built-in widget definition imports the shared chart body by its own path ' +
+  '(visualizations/components/chart/chart-body), never the components/chart barrel or Chart: ' +
+  'Chart resolves its body through the registry, so that import would close a cycle.';
+
+/**
+ * A typed public chart renders the body of its own definition, so a definition that imported a
+ * typed chart would close the cycle definition → typed chart → definition. Its props type is not a
+ * body and comes from `@/props`, so even a type import has no reason to name it.
+ */
+const TYPED_CHART_MESSAGE =
+  'A built-in widget definition never imports a typed public chart (LineChart, …): the typed ' +
+  "chart renders this definition's body, so the import would close a cycle.";
+
 const DEFINITION_PATTERNS = [
   {
     group: ['**/widget-definitions', '**/widget-definitions/**'],
@@ -406,6 +445,29 @@ const DEFINITION_PATTERNS = [
   { group: ['**/dashboarding', '**/dashboarding/**'], message: DEFINITION_MESSAGE },
   // The manifest index, by relative path or alias; `<key>/manifest` imports stay allowed.
   { regex: '(^\\.\\.|/built-in-widgets)(/index)?$', message: DEFINITION_MESSAGE },
+  // The `components/chart` folder, the same-named file inside it and the folder's barrel: every
+  // spelling that reaches `Chart`. The shared body one level deeper
+  // (`components/chart/chart-body`) is what a chart definition imports and stays allowed.
+  {
+    regex: '(^|/)visualizations/components/chart(/chart|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: CHART_BARREL_MESSAGE,
+  },
+  // A typed public chart: the flat module (`components/line-chart`), the same-named file in its
+  // folder (`components/pie-chart/pie-chart`) and that folder's barrel. The shared body's folder
+  // is `components/chart`, whose segment does not end in `-chart`, so it is untouched here.
+  {
+    regex: '(^|/)visualizations/components/([a-z0-9-]+-chart)(/\\2|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: TYPED_CHART_MESSAGE,
+  },
+  {
+    // The `@/` alias of the package entries, which re-export `Chart` and every typed chart: a way
+    // around the two patterns above. Types are fine: a definition names its chart type's props.
+    // Only this spelling — a relative path to an entry does not occur in this package and is not
+    // matched.
+    regex: '^@/(index|public-api)(/.*)?$',
+    allowTypeImports: true,
+    message: TYPED_CHART_MESSAGE,
+  },
 ];
 
 /**
@@ -466,6 +528,100 @@ const INTERNAL_DEFINITIONS_PATTERNS = [
   },
 ];
 
+/**
+ * The chart render path — the shared chart body, the chart helpers, the renderers and the design
+ * options translator — takes the builder of its chart type as an argument, handed down from the
+ * widget definition the body was built from. It never looks one up, so it never imports the
+ * built-in definitions table, a widget definition, the by-chart-type `CHART_DATA_OPTIONS` table,
+ * or `getTranslatedDataOptions`, the entry point that reads that table for a reader which knows
+ * its chart type only at runtime.
+ *
+ * Without this guard a single import anywhere on the render path would pull every chart type's
+ * builder — or every chart type's data-options translators — back into a chart that renders one
+ * of them, which is the whole gain of moving the builders into the definitions. The chart type's
+ * own translation reaches the render path through `helpers/translate-data-options`, which holds
+ * the translation and resolves nothing.
+ */
+const CHART_RENDER_PATH_MESSAGE =
+  'The chart render path takes its builder as an argument from the definition its body was ' +
+  'built from: it never imports the built-in definitions table, a widget definition, the ' +
+  'by-chart-type CHART_DATA_OPTIONS table or getTranslatedDataOptions, each of which reaches ' +
+  'every chart type. Use helpers/translate-data-options, which translates with what it is given.';
+
+/**
+ * The by-chart-type data-options table and the entry point that reads it. A chart that renders one
+ * chart type must not reach the translators of the other thirteen: its own arrive from its
+ * definition's builder, and `helpers/translate-data-options` holds the translation itself with no
+ * table in sight. Anchored on the file name alone, so the alias, every relative spelling and
+ * either file suffix are caught, each exactly once.
+ */
+const CHART_DATA_OPTIONS_TABLE_PATTERN = {
+  regex: '(^|/)(chart-data-options-map|use-translated-data-options)(\\.(js|ts))?$',
+  message: CHART_RENDER_PATH_MESSAGE,
+};
+
+const CHART_RENDER_PATH_PATTERNS = [
+  { regex: '(^|/)built-in-definitions(\\.(js|ts))?$', message: CHART_RENDER_PATH_MESSAGE },
+  {
+    regex: '(^|/)built-in-widgets/[^/]+/definition(\\.(js|jsx|ts|tsx))?$',
+    message: CHART_RENDER_PATH_MESSAGE,
+  },
+  CHART_DATA_OPTIONS_TABLE_PATTERN,
+  {
+    // The `@/` alias of the package entries, which re-export every definition-bearing module: a
+    // way around the patterns above. Types are fine. The `widget-definitions` barrel stays allowed
+    // in full, since it re-exports neither the table nor the lookup (guarded where it is defined).
+    regex: '^@/(index|public-api)(/.*)?$',
+    allowTypeImports: true,
+    message: CHART_RENDER_PATH_MESSAGE,
+  },
+];
+
+/**
+ * The public `Chart` and the shared chart body never import the built-in definitions table. `Chart`
+ * reaches every built-in body through the default registry mount (`infra/plugins`), which is the
+ * one place that decides what a registry holds by default; the shared body is one of those bodies
+ * and must not reach back for the table at all. Without this, `chart.tsx` → table →
+ * `definition.tsx` → shared body could be closed into a cycle from either end.
+ */
+const CHART_FACADE_MESSAGE =
+  'Chart and the shared chart body never import the built-in definitions table, a widget ' +
+  'definition or a typed public chart; Chart reaches the built-in bodies through the default ' +
+  'registry mount, and every one of those modules imports the shared body, not the other way.';
+
+const CHART_FACADE_PATTERNS = [
+  { regex: '(^|/)built-in-definitions(\\.(js|ts))?$', message: CHART_FACADE_MESSAGE },
+  {
+    // A definition imports the shared body, so the body importing a definition — or `Chart`
+    // importing one instead of going through the default mount — closes a cycle in one hop.
+    regex: '(^|/)built-in-widgets/[^/]+/definition(\\.(js|jsx|ts|tsx))?$',
+    message: CHART_FACADE_MESSAGE,
+  },
+  {
+    // A typed public chart imports the body constant of its definition, which is built on the
+    // shared body; the reverse import would close that cycle.
+    regex: '(^|/)visualizations/components/([a-z0-9-]+-chart)(/\\2|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: CHART_FACADE_MESSAGE,
+  },
+  {
+    // Both guarded files live inside `visualizations/components/chart/`, so their relative path to
+    // a typed chart beside that folder (`../line-chart`, `../pie-chart/pie-chart`) never contains
+    // the segment the pattern above anchors on. Anchored on `../` instead, which is where the
+    // typed charts are from here; the body's own renderers (`./components/regular-chart`) are
+    // below this folder and are untouched.
+    regex: '^\\.\\./([a-z0-9-]+-chart)(/\\1|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: CHART_FACADE_MESSAGE,
+  },
+  {
+    // The `@/` alias of the package entries, which re-export every typed chart: a way around the
+    // patterns above. Types are fine: `Chart` and the body name their props. Only this spelling —
+    // a relative path to an entry does not occur in this package and is not matched.
+    regex: '^@/(index|public-api)(/.*)?$',
+    allowTypeImports: true,
+    message: CHART_FACADE_MESSAGE,
+  },
+];
+
 const WIDGET_HOST_BODY_MESSAGE =
   'A widget family host never imports a widget body or the built-in definitions table; it ' +
   'renders the body of the definition the registry resolves for the widget key.';
@@ -482,6 +638,10 @@ const WIDGET_HOST_BODY_MESSAGE =
  * Like the other two, it anchors on a path ending rather than on the `@/domains` alias, so a
  * relative specifier is caught as well; nothing else in the package is under
  * `visualizations/components/`.
+ *
+ * The shared chart body is a body one level below its folder (`components/chart/chart-body`),
+ * which the third pattern deliberately does not reach, so it carries its own: a host that imported
+ * it would draw a chart without asking the registry which body the chart type has.
  */
 const WIDGET_HOST_PATTERNS = [
   { regex: '(^|/)built-in-definitions(\\.(js|ts))?$', message: WIDGET_HOST_BODY_MESSAGE },
@@ -491,6 +651,10 @@ const WIDGET_HOST_PATTERNS = [
   },
   {
     regex: '(^|/)visualizations/components/([a-z0-9-]+)(/\\2|/index)?(\\.(js|jsx|ts|tsx))?$',
+    message: WIDGET_HOST_BODY_MESSAGE,
+  },
+  {
+    regex: '(^|/)visualizations/components/chart/chart-body(\\.(js|jsx|ts|tsx))?$',
     message: WIDGET_HOST_BODY_MESSAGE,
   },
   {
@@ -567,7 +731,11 @@ export const recommended = [
 
 /** Vitest rules for unit tests — frozen to the previous effective set. */
 const vitestTestRules = {
-  'vitest/expect-expect': ['error'],
+  // verifyColumns and validateSeries are local test helpers that call expect.
+  'vitest/expect-expect': [
+    'error',
+    { assertFunctionNames: ['expect', 'assert', 'verifyColumns', 'validateSeries'] },
+  ],
   'vitest/no-alias-methods': ['error'],
   'vitest/no-commented-out-tests': ['error'],
   'vitest/no-conditional-expect': ['error'],
@@ -661,7 +829,7 @@ export default [
       sonarjs,
       promise,
       security,
-      jsdoc,
+      jsdoc: jsdocWithInheritDocDescriptions,
       i18next,
       tsdoc: tsdocWithTypeDocReferences,
       rulesdir,
@@ -788,6 +956,57 @@ export default [
         {
           paths: BARREL_IMPORT_PATHS,
           patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...INTERNAL_DEFINITIONS_PATTERNS],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the public Chart facade and the shared chart body it resolves through the registry.
+  {
+    files: [
+      'packages/sdk-ui/src/domains/visualizations/components/chart/chart.tsx',
+      'packages/sdk-ui/src/domains/visualizations/components/chart/chart-body.tsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: BARREL_IMPORT_PATHS,
+          patterns: [
+            ...ENTRY_POINT_IMPORT_PATTERNS,
+            ...CHART_FACADE_PATTERNS,
+            // The shared body is on the render path too: it is where the builder arrives from the
+            // definition, so it must not reach a by-chart-type table either. The rest of the
+            // render-path set is already covered by the facade patterns above.
+            CHART_DATA_OPTIONS_TABLE_PATTERN,
+          ],
+        },
+      ],
+    },
+  },
+
+  // sdk-ui: the chart render path, which takes its builder as an argument and looks none up.
+  {
+    files: [
+      'packages/sdk-ui/src/domains/visualizations/components/chart/helpers/**/*.{ts,tsx}',
+      'packages/sdk-ui/src/domains/visualizations/components/chart/components/**/*.{ts,tsx}',
+      'packages/sdk-ui/src/domains/visualizations/components/chart/restructured-charts/**/*.{ts,tsx}',
+      'packages/sdk-ui/src/domains/visualizations/core/chart-options-processor/style-to-design-options-translator/**/*.{ts,tsx}',
+    ],
+    ignores: [
+      '**/*.test.ts',
+      '**/*.test.tsx',
+      // The by-chart-type entry point and the table it reads are the two modules that are allowed
+      // to know every chart type; they are what the rest of the render path may not import.
+      'packages/sdk-ui/src/domains/visualizations/components/chart/helpers/use-translated-data-options.ts',
+      'packages/sdk-ui/src/domains/visualizations/components/chart/restructured-charts/chart-data-options-map.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: BARREL_IMPORT_PATHS,
+          patterns: [...ENTRY_POINT_IMPORT_PATTERNS, ...CHART_RENDER_PATH_PATTERNS],
         },
       ],
     },

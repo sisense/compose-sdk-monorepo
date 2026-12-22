@@ -26,6 +26,9 @@ export type { AxisValueJSON } from './shared/data-options/value-shape.js';
 export { getQueryElementSummary } from './constructs/get-query-element-summary.js';
 export type { GetQueryElementSummaryOptions } from './constructs/get-query-element-summary.js';
 
+// The attribute a plain aggregation measure aggregates (NLQ query JSON)
+export { getMeasureSourceAttribute } from './constructs/get-measure-source-attribute.js';
+
 // Export types
 export type {
   ChartJSON,

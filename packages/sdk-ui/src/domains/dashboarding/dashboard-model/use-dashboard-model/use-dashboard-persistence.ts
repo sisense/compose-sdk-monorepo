@@ -23,6 +23,9 @@ import {
 } from './dashboard-model-reducer';
 import { checkPersistenceSupport } from './use-dashboard-model-utils';
 
+/**
+ * Parameters of {@link useDashboardPersistence}.
+ */
 export interface UseDashboardPersistenceParams {
   /**
    * The dashboard model to manage persistence for.
@@ -42,6 +45,9 @@ export interface UseDashboardPersistenceParams {
   sharedMode?: boolean;
 }
 
+/**
+ * Result of {@link useDashboardPersistence}.
+ */
 export interface UseDashboardPersistenceResult {
   /**
    * The current dashboard model with local state.
@@ -145,11 +151,10 @@ const transformAction = (
  *
  * @sisenseInternal
  */
-export function useDashboardPersistence({
-  dashboard,
-  persist = true,
-  sharedMode = false,
-}: UseDashboardPersistenceParams): UseDashboardPersistenceResult {
+export function useDashboardPersistence(
+  params: UseDashboardPersistenceParams,
+): UseDashboardPersistenceResult {
+  const { dashboard, persist = true, sharedMode = false } = params;
   const { restApi: api, isReady: apiIsReady } = useRestApi();
   const { app } = useSisenseContext();
   const { themeSettings } = useThemeContext();
@@ -160,9 +165,10 @@ export function useDashboardPersistence({
   const widgetRegistry = useWidgetDefinitionRegistryRoot();
   const previousDashboard = usePrevious(dashboard);
 
+  const auth = app?.httpClient.auth;
   const isPersistenceSupported = useMemo(
-    () => !!app?.httpClient.auth && checkPersistenceSupport(app.httpClient.auth.type, persist),
-    [app?.httpClient.auth, persist],
+    () => !!auth && checkPersistenceSupport(auth.type, persist),
+    [auth, persist],
   );
   const shouldEnablePersist = persist && isPersistenceSupported;
 

@@ -1,7 +1,11 @@
 import { fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AddFilterDataBrowser } from '@/domains/data-browser/add-filter-popover/add-filter-data-browser';
 import { AddFilterPopover } from '@/domains/data-browser/add-filter-popover/add-filter-popover';
+
+type AddFilterDataBrowserProps = Parameters<typeof AddFilterDataBrowser>[0];
+type AttributiveElement = Parameters<AddFilterDataBrowserProps['onAttributeClick']>[0];
 
 // Create a dummy anchor element for the popover.
 const dummyAnchor = document.createElement('div');
@@ -17,9 +21,13 @@ const onFilterCreatedMock = vi.fn();
 // When the button is clicked, it calls its onAttributeClick prop with a sample attribute.
 vi.mock('@/domains/data-browser/add-filter-popover/add-filter-data-browser', () => {
   return {
-    AddFilterDataBrowser: (props: any) => (
+    AddFilterDataBrowser: (props: AddFilterDataBrowserProps) => (
       <div data-testid="add-filter-data-browser">
-        <button onClick={() => props.onAttributeClick({ type: 'test', name: 'TestAttribute' })}>
+        <button
+          onClick={() =>
+            props.onAttributeClick({ type: 'test', name: 'TestAttribute' } as AttributiveElement)
+          }
+        >
           Click Me
         </button>
       </div>

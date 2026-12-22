@@ -80,6 +80,7 @@ const SendMessageButton = styled.button<Themable & { disabled: boolean }>`
         `}
 `;
 
+/** Props of {@link ChatInput}. */
 export type ChatInputProps = {
   onSendMessage: (message: string) => void;
   onClearHistoryClick?: () => void;
@@ -93,16 +94,23 @@ export type ChatInputProps = {
 
 const MIN_TEXTAREA_HEIGHT = 34;
 
-export default function ChatInput({
-  onSendMessage,
-  onClearHistoryClick,
-  disabled,
-  recentPrompts,
-  suggestions,
-  isLoading,
-  recommendationsError,
-  onChange,
-}: ChatInputProps) {
+/**
+ * Chat text input with send and clear-history buttons and the prompt drop-up.
+ *
+ * @param props - The send, clear and change handlers, the prompts and suggestions, and the disabled state.
+ * @returns The chat input.
+ */
+export default function ChatInput(props: ChatInputProps) {
+  const {
+    onSendMessage,
+    onClearHistoryClick,
+    disabled,
+    recentPrompts,
+    suggestions,
+    isLoading,
+    recommendationsError,
+    onChange,
+  } = props;
   const [text, setText] = useState('');
 
   const { inputPromptText } = useChatConfig();
@@ -149,7 +157,13 @@ export default function ChatInput({
     [onChange],
   );
 
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+  // The input element is also held in state so the dropup can anchor to it while rendering
+  const [inputElement, setInputElement] = useState<HTMLTextAreaElement | null>(null);
+  const setInputRef = useCallback((element: HTMLTextAreaElement | null) => {
+    ref.current = element;
+    setInputElement(element);
+  }, []);
 
   useLayoutEffect(() => {
     if (ref.current) {
@@ -195,7 +209,7 @@ export default function ChatInput({
         suggestions={suggestions}
         isLoading={isLoading}
         onSelection={handleDropupSelect}
-        anchorEl={ref.current}
+        anchorEl={inputElement}
         text={text}
         recommendationsError={recommendationsError}
       />
@@ -210,7 +224,7 @@ export default function ChatInput({
         aria-label="chat input"
         onBlur={handleBlur}
         maxLength={CHAT_INPUT_MAX_LENGTH}
-        ref={ref}
+        ref={setInputRef}
         rows={1}
         onChange={handleChange}
         spellCheck={'true'}

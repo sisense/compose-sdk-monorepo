@@ -10,6 +10,22 @@ import type {
 
 import { withInputOutputCollection } from './input-output-collector.js';
 
+/** Options of {@link withMethodsInputOutputCollection}. */
+type MethodsInputOutputCollectionOptions = {
+  /** Name identifier for the object (used in collection namespacing). */
+  objectName: string;
+  /** Maximum number of unique snapshots to collect per method (default: 100). */
+  maxSnapshots?: number;
+};
+
+/** Options of {@link withHighchartsOptionsBuilderDataCollection}. */
+type HighchartsOptionsBuilderDataCollectionOptions = {
+  /** Name identifier for the builder (used in collection namespacing). */
+  builderName: string;
+  /** Maximum number of unique snapshots to collect per method (default: 100). */
+  maxSnapshots?: number;
+};
+
 /**
  * Generic decorator that wraps all methods of an object with input/output collection.
  * Uses currying pattern: withMethodsInputOutputCollection(config)(objectToDecorate).
@@ -32,32 +48,41 @@ import { withInputOutputCollection } from './input-output-collector.js';
  * printCollectedInfo(); // Shows data for all object methods
  * ```
  */
-export function withMethodsInputOutputCollection<T extends Record<string, any>>(options: {
-  /** Name identifier for the object (used in collection namespacing). */
-  objectName: string;
-  /** Maximum number of unique snapshots to collect per method (default: 100). */
-  maxSnapshots?: number;
-}) {
+export function withMethodsInputOutputCollection<T extends object>(
+  options: MethodsInputOutputCollectionOptions,
+) {
   const { objectName, maxSnapshots = 100 } = options;
 
   return function decorator(obj: T): T {
-    const decoratedObj = {} as T;
+    const decoratedObj: Record<string, unknown> = {};
 
     // Iterate over all enumerable properties of the object
     for (const key in obj) {
-      if (typeof obj[key] === 'function') {
-        (decoratedObj as any)[key] = withInputOutputCollection({
+      const value: unknown = obj[key];
+      if (isCallable(value)) {
+        decoratedObj[key] = withInputOutputCollection({
           functionName: `${objectName}.${key}`,
           maxSnapshots,
-        })(obj[key]);
+        })(value);
       } else {
         // Preserve non-function properties as-is
-        (decoratedObj as any)[key] = obj[key];
+        decoratedObj[key] = value;
       }
     }
 
-    return decoratedObj;
+    // every enumerable property of `obj` is copied, functions wrapped with the same signature
+    return decoratedObj as T;
   };
+}
+
+/**
+ * Checks whether a value is a function.
+ *
+ * @param value - The value to check.
+ * @returns `true` if the value is a function.
+ */
+function isCallable(value: unknown): value is (...args: never[]) => unknown {
+  return typeof value === 'function';
 }
 
 /**
@@ -72,7 +97,7 @@ export function withMethodsInputOutputCollection<T extends Record<string, any>>(
  *
  * @example
  * ```ts
- * const instrumentedBuilder = withHighchartsOptionsBuilderDataCollections({
+ * const instrumentedBuilder = withHighchartsOptionsBuilderDataCollection({
  *   builderName: 'myChartBuilder',
  *   maxSnapshots: 50
  * })(myChartBuilder);
@@ -81,14 +106,9 @@ export function withMethodsInputOutputCollection<T extends Record<string, any>>(
  * printCollectedInfo(); // Shows data for all builder methods
  * ```
  */
-export function withHighchartsOptionsBuilderDataCollection<
-  CT extends HighchartBasedChartTypes,
->(options: {
-  /** Name identifier for the builder (used in collection namespacing). */
-  builderName: string;
-  /** Maximum number of unique snapshots to collect per method (default: 100). */
-  maxSnapshots?: number;
-}) {
+export function withHighchartsOptionsBuilderDataCollection<CT extends HighchartBasedChartTypes>(
+  options: HighchartsOptionsBuilderDataCollectionOptions,
+) {
   return function decorator(builder: HighchartsOptionsBuilder<CT>): HighchartsOptionsBuilder<CT> {
     return withMethodsInputOutputCollection<HighchartsOptionsBuilder<CT>>({
       objectName: options.builderName,

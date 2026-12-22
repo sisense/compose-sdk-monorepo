@@ -217,6 +217,8 @@ export type WidgetCodeParams = ClientSideWidgetCodeParams | ByIdWidgetCodeParams
 /**
  * Check if widget code params is for client-side code.
  *
+ * @param params - The widget code params.
+ * @returns `true` if the params carry widget props.
  * @sisenseInternal
  */
 export const isClientSideWidgetCodeParams = (
@@ -228,6 +230,8 @@ export const isClientSideWidgetCodeParams = (
 /**
  * Check if widget code params is for by ID code.
  *
+ * @param params - The widget code params.
+ * @returns `true` if the params carry a dashboard ID and a widget ID.
  * @sisenseInternal
  */
 export const isByIdWidgetCodeParams = (
@@ -355,6 +359,8 @@ export type DashboardCodeParams = ClientSideDashboardCodeParams | ByIdDashboardC
 /**
  * Check if dashboard code params is for client-side code.
  *
+ * @param params - The dashboard code params.
+ * @returns `true` if the params carry dashboard props.
  * @sisenseInternal
  */
 export const isClientSideDashboardCodeParams = (
@@ -366,6 +372,8 @@ export const isClientSideDashboardCodeParams = (
 /**
  * Check if dashboard code params is for by ID code.
  *
+ * @param params - The dashboard code params.
+ * @returns `true` if the params carry a dashboard ID.
  * @sisenseInternal
  */
 export const isByIdDashboardCodeParams = (

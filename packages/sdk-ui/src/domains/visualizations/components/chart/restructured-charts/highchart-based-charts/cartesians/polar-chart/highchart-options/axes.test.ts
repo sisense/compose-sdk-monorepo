@@ -1,4 +1,8 @@
+import type { TFunction } from '@sisense/sdk-common';
+
 import { withPolarSpecificAxisSettings } from '@/domains/visualizations/core/chart-options-processor/cartesian/utils/axis/axis-transformers.js';
+import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type { CompleteThemeSettingsInternal } from '@/types';
 
 import type { BuildContext } from '../../../types.js';
 import { getCartesianXAxis } from '../../helpers/highchart-options/axis.js';
@@ -74,9 +78,9 @@ describe('polar-chart axes', () => {
       designPerSeries: {},
     },
     extraConfig: {
-      translate: vi.fn() as any,
-      themeSettings: {} as any,
-      dateFormatter: vi.fn() as any,
+      translate: vi.fn() as unknown as TFunction,
+      themeSettings: {} as CompleteThemeSettingsInternal,
+      dateFormatter: vi.fn(),
       accessibilityEnabled: false,
       defaultNumberFormattingEnabled: true,
     },
@@ -115,9 +119,9 @@ describe('polar-chart axes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockedGetCartesianXAxis.mockReturnValue(mockXAxisSettings as any);
-    mockedGetBasicYAxisSettings.mockReturnValue(mockYAxisSettings as any);
-    mockedWithPolarSpecificAxisSettings.mockReturnValue(mockPolarXAxisSettings as any);
+    mockedGetCartesianXAxis.mockReturnValue(mockXAxisSettings as AxisSettings[]);
+    mockedGetBasicYAxisSettings.mockReturnValue(mockYAxisSettings as AxisSettings[]);
+    mockedWithPolarSpecificAxisSettings.mockReturnValue(mockPolarXAxisSettings as AxisSettings[]);
   });
 
   describe('getAxes', () => {
@@ -184,9 +188,9 @@ describe('polar-chart axes', () => {
         { type: 'linear', enabled: true, title: { text: 'X2' }, startOnTick: false },
       ];
 
-      mockedGetCartesianXAxis.mockReturnValue(multipleXAxis as any);
-      mockedGetBasicYAxisSettings.mockReturnValue(multipleYAxis as any);
-      mockedWithPolarSpecificAxisSettings.mockReturnValue(polarMultipleXAxis as any);
+      mockedGetCartesianXAxis.mockReturnValue(multipleXAxis as AxisSettings[]);
+      mockedGetBasicYAxisSettings.mockReturnValue(multipleYAxis as AxisSettings[]);
+      mockedWithPolarSpecificAxisSettings.mockReturnValue(polarMultipleXAxis as AxisSettings[]);
 
       const result = getAxes(mockContext);
 

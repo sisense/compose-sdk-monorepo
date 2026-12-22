@@ -128,9 +128,9 @@ export const setupI18nMock = () => {
 
     // Helper function to get nested translations safely
     const getNestedTranslation = (key: string): string | undefined => {
-      return key.split('.').reduce((accumulator: any, currentKey: string) => {
+      return key.split('.').reduce<unknown>((accumulator, currentKey: string) => {
         if (accumulator && typeof accumulator === 'object' && currentKey in accumulator) {
-          return accumulator[currentKey];
+          return (accumulator as Record<string, unknown>)[currentKey];
         }
         return undefined;
       }, translation) as string | undefined;
@@ -140,7 +140,7 @@ export const setupI18nMock = () => {
       ...original,
       useTranslation: () => ({
         ...original.useTranslation(),
-        t: vi.fn((key, options?: Record<string, any>) => {
+        t: vi.fn((key, options?: Record<string, unknown>) => {
           // A `count` picks the `_one` / `_other` plural key, as i18next does for English.
           const pluralKey =
             typeof options?.count === 'number'
@@ -152,7 +152,8 @@ export const setupI18nMock = () => {
             // Replace variables in the translated string
             return translatedValue.replace(/{{(.*?)}}/g, (_, varName) => {
               const trimmedVarName = varName.trim();
-              return options[trimmedVarName] || `{{${trimmedVarName}}}`; // Fallback if variable is not found
+              // `String` matches the coercion `replace` applies to the callback's result.
+              return String(options[trimmedVarName] || `{{${trimmedVarName}}}`); // Fallback if variable is not found
             });
           }
           return translatedValue ?? key; // Fallback to the key if translation is not found

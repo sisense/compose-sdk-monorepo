@@ -13,6 +13,15 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST API başlatılmadı',
     componentRenderError: 'Bileşen oluşturulamıyor',
     sisenseContextNoAuthentication: 'Kimlik doğrulama yöntemi belirtilmedi',
+    pivotQueryHttpNotSupported:
+      'Bu Sisense sürümü pivot tablosu verilerini HTTP üzerinden yükleyemez',
+    sisenseClient: {
+      disposed: 'Sisense istemcisi kapatıldı',
+      incompatible:
+        'Sisense istemcisi Compose SDK {{clientVersion}} ile oluşturuldu, ancak sağlayıcı {{version}} sürümünü kullanıyor',
+      urlMismatch:
+        "url özelliği ({{- url}}), Sisense istemcisinin URL'si ({{- clientUrl}}) ile eşleşmiyor",
+    },
     chartNoSisenseContext:
       'Grafik için Sisense bağlamı bulunamadı. Düzeltmek için bileşeni bir Sisense bağlam sağlayıcısıyla sarın veya props aracılığıyla mevcut bir veri kümesi sağlayın.',
     widgetByIdNoSisenseContext:
@@ -47,7 +56,7 @@ const translation: TranslationDictionary = {
     themeNotFound: 'Bağlı Sisense ortamında oid {{themeOid}} teması bulunamadı',
     paletteNotFound: "Bağlı Sisense ortamında '{{paletteName}}' paleti bulunamadı",
     chartTypeNotSupported: 'Grafik türü {{chartType}} desteklenmiyor',
-    chartInvalidProps: 'Grafik türü için geçersiz grafik props: {{chartType}}',
+    tableNoColumns: "Tablo veri seçenekleri bir 'columns' dizisi içermelidir",
     unsupportedWidgetType: 'Desteklenmeyen widget türü için props çıkarılamıyor - {{widgetType}}',
     dashboardInvalidIdentifier:
       'Pano {{dashboardOid}} alınamadı. Panonun var olduğundan ve mevcut kullanıcı için erişilebilir olduğundan emin olun.',
@@ -260,6 +269,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: 'Filtre ayarla',
+    },
+    switch: {
+      disable: 'Devre dışı bırakmak için tıklayın',
+      enable: 'Etkinleştirmek için tıklayın',
+    },
+    lock: {
+      locked: 'Kilitli',
+      lock: 'Filtreyi kilitle',
+      unlock: 'Filtrenin kilidini aç',
     },
     dateRange: {
       from: 'Başlangıç',
@@ -708,6 +726,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         'Pivot tablosu {{recordsCount}} kayıt ve {{columnsCount}} sütunla sınırlıdır',
     },
+    headerFilter: {
+      openFilter: '{{field}} filtrele',
+      openFilteredFilter: '{{field}} filtrele, filtrelendi',
+      lockedNote: 'Pano sahibi tarafından kilitlendi',
+    },
   },
   dashboard: {
     toolbar: {
@@ -764,15 +787,12 @@ const translation: TranslationDictionary = {
         question: 'Yine de eklemek istiyor musunuz?',
         stem: "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek:",
         single: {
-          unlock:
-            "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtrenin kilidini açar.",
           makeRegular:
             "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtreyi normal filtreye dönüştürür.",
           includeAll:
             "Aynı ayarlara sahip bir filtre widget'ı yapılandırılamaz. Bu filtreyi panele eklemek filtreyi 'Tümünü dahil et' filtresine dönüştürür.",
         },
         changes: {
-          unlock: 'filtrenin kilidini açar',
           makeRegular: 'filtreyi normal filtreye dönüştürür',
           includeAll: "filtreyi 'Tümünü dahil et' filtresine dönüştürür",
         },
@@ -817,6 +837,11 @@ const translation: TranslationDictionary = {
       toGo: '{{value}} kaldı',
     },
     percentFormat: '{{sign}}%{{value}}',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}} seçili',
+      latestOfSelected: '{{period}} · {{count}} seçimin sonuncusu',
+    },
   },
   loadingOverlay: {
     label: 'İçerik yükleniyor',
@@ -914,6 +939,141 @@ const translation: TranslationDictionary = {
     median: 'Medyan',
     variance: 'Varyans',
   },
+  browser: {
+    searchPlaceholder: 'Ara',
+    searchAriaLabel: 'Ara',
+    clearSearch: 'Aramayı temizle',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: '“{{query}}” ile eşleşen öğe yok',
+    noItems: 'Gösterilecek öğe yok',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'Bu filtrelere uyan öğe yok',
+    clearFilters: 'Filtreleri temizle',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: '{{filter}} içinde ara',
+      searchPlaceholder: 'Ara',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: 'Sonuç yok',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: '{{filter}} filtresini temizle',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: 'Sıralama ölçütü',
+    },
+    nothingSelected: 'Hiçbir şey seçilmedi',
+    selectedCount_one: '{{count}} öğe seçildi',
+    selectedCount_few: '{{count}} öğe seçildi',
+    selectedCount_many: '{{count}} öğe seçildi',
+    selectedCount_other: '{{count}} öğe seçildi',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: 'Öğeyi seç',
+    clearSelection: 'Seçimi temizle',
+    confirmButton: 'Seç',
+    cancelButton: 'İptal',
+    list: {
+      nameColumn: 'Ad',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'Bu sayfadakilerin tümünü seç',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: 'artan sıralı',
+      sortedDescending: 'azalan sıralı',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: '{{column}} sütununu yeniden boyutlandır',
+    },
+    view: {
+      label: 'Görünüm',
+      grid: 'Izgara görünümü',
+      list: 'Liste görünümü',
+    },
+    pager: {
+      label: 'Sayfalar',
+      rowsPerPage: 'Sayfa başına satır:',
+      previous: 'Önceki',
+      next: 'Sonraki',
+      /** Name of a page number button. */
+      goToPage: 'Sayfa {{page}}',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{count}} öğeden {{from}}–{{to}}',
+      range_few: '{{count}} öğeden {{from}}–{{to}}',
+      range_many: '{{count}} öğeden {{from}}–{{to}}',
+      range_other: '{{count}} öğeden {{from}}–{{to}}',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: 'Gösterilecek widget yok',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'Bu filtrelere uyan widget yok',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'Veri kaynağı',
+        dashboard: 'Pano',
+        widgetType: 'Widget türü',
+        chartType: 'Grafik türü',
+        owner: 'Yazar',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: 'Son kullanılanlar',
+        lastModified: 'Son değiştirilme',
+        name: 'Ad',
+        dashboard: 'Pano',
+        author: 'Yazar',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'Grafik',
+        pivot: 'Pivot tablo',
+        text: 'Metin',
+        filter: 'Filtre',
+        narrative: 'Anlatı',
+        custom: 'Özel',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'Alan',
+        areamap: 'Alan haritası',
+        arearange: 'Alan aralığı',
+        bar: 'Çubuk',
+        boxplot: 'Kutu grafiği',
+        calendarHeatmap: 'Takvim ısı haritası',
+        column: 'Sütun',
+        funnel: 'Huni',
+        indicator: 'Gösterge',
+        kpi: 'KPI',
+        line: 'Çizgi',
+        pie: 'Pasta',
+        polar: 'Kutupsal',
+        sankey: 'Sankey',
+        scatter: 'Dağılım',
+        scattermap: 'Dağılım haritası',
+        streamgraph: 'Akış grafiği',
+        sunburst: 'Güneş patlaması',
+        table: 'Tablo',
+        treemap: 'Ağaç haritası',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{count}} widgetten {{from}}–{{to}}',
+      pageRange_few: '{{count}} widgetten {{from}}–{{to}}',
+      pageRange_many: '{{count}} widgetten {{from}}–{{to}}',
+      pageRange_other: '{{count}} widgetten {{from}}–{{to}}',
+      selectedCount_one: '{{count}} widget seçildi',
+      selectedCount_few: '{{count}} widget seçildi',
+      selectedCount_many: '{{count}} widget seçildi',
+      selectedCount_other: '{{count}} widget seçildi',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'Boyutlar',
+        measures: 'Ölçüler',
+        dashboard: 'Pano',
+        dataSource: 'Veri kaynağı',
+        author: 'Yazar',
+        lastModified: 'Değiştirilme',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '# benzersiz',
     count: '#',
@@ -948,8 +1108,10 @@ const translation: TranslationDictionary = {
         expression: 'ifade',
         field: 'alan',
         groupByField: 'alana göre grupla',
+        high: 'üst sınır',
         lambda: 'lambda',
         length: 'uzunluk',
+        low: 'alt sınır',
         mean: 'ortalama',
         newString: 'yeni dize',
         numberOfDays: 'gün sayısı',
@@ -1558,6 +1720,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           'İfade veri içermiyorsa doğru değerini verir (Boş). Koşullu ifadeler yazarken bir koşul olarak kullanılabilir.',
+        calculatedDimension: {
+          description:
+            'İfade boşsa (Null) true, bir değeri varsa false döndürür. Yalnızca bir CASE WHEN veya IF ifadesinin koşulunda kullanın.',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          'İfadenin bir değeri varsa true, boşsa (Null) false döndürür. Yalnızca bir CASE WHEN veya IF ifadesinin koşulunda kullanın.',
+      },
+      BETWEEN: {
+        name: 'Arasında',
+        description:
+          'İfade alt sınırdan büyük veya ona eşit ve üst sınırdan küçük veya ona eşitse true, aksi halde false döndürür. Her iki uç da dahildir. Sayısal ve tarih alanlarıyla çalışır; alt sınır üst sınırdan büyükse false döndürür. Yalnızca bir CASE WHEN veya IF ifadesinin koşulunda kullanın.',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          'Soldan sağa kontrol ederek değeri olan (Null olmayan) ilk ifadeyi döndürür. Tümü boşsa (Null), Null döndürür. Sayısal, metin ve tarih alanlarıyla çalışır; tüm bağımsız değişkenler aynı türde olmalıdır. Yalnızca son bağımsız değişken sabit bir değer olabilir.',
       },
       ORDERING: {
         name: 'Sıralama',

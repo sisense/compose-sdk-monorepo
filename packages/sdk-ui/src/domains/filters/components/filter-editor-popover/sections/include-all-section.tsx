@@ -17,8 +17,15 @@ type IncludeAllSectionProps = {
   onChange: (newFilter: Filter) => void;
 };
 
-/** Filter editor section for including all values. */
-export const IncludeAllSection = ({ filter, selected, onChange }: IncludeAllSectionProps) => {
+/**
+ * Filter editor section for including all values.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, and `onChange`, called
+ *   on select with a members filter that has no members and keeps the filter's config.
+ * @returns The selectable section with the "Include all" label.
+ */
+export const IncludeAllSection = (props: IncludeAllSectionProps) => {
+  const { filter, selected, onChange } = props;
   const { t } = useTranslation();
   const handleSelect = useCallback(() => {
     const includeAllFilter = filterFactory.members(filter.attribute, [], filter?.config);

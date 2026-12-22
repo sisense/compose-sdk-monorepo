@@ -13,8 +13,10 @@ export interface DashboardThemeParams {
  * {@link useDashboardTheme} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the dashboard to be retrieved.
+ * @returns The theme settings with the dashboard style options applied over the app theme.
  */
-export const useDashboardThemeInternal = ({ styleOptions }: DashboardThemeParams) => {
+export const useDashboardThemeInternal = (params: DashboardThemeParams) => {
+  const { styleOptions } = params;
   const { themeSettings: appThemeSettings } = useThemeContext();
 
   const themeSettings = useMemo(() => {
@@ -53,5 +55,6 @@ export const useDashboardThemeInternal = ({ styleOptions }: DashboardThemeParams
  * @group Dashboards
  *
  * @alpha
+ * @sisenseInternal
  */
 export const useDashboardTheme = withTracking('useDashboardTheme')(useDashboardThemeInternal);

@@ -5,10 +5,17 @@ import type {
 } from '@/domains/visualizations/core/chart-data-options/types.js';
 import type { DynamicChartType } from '@/domains/visualizations/core/chart-options-processor/translations/types.js';
 
-// A union of top-level data options types we might return
+/** Data options of any widget type: chart, table or pivot table. */
 export type WidgetDataOptions = ChartDataOptions | TableDataOptions | PivotTableDataOptions;
 
-// Return partials, since many data option shapes have required fields that should be provided by the caller.
+/**
+ * Returns the default data options for a widget type.
+ *
+ * The result is partial: many data option shapes have required fields that the caller provides.
+ *
+ * @param chartType - The chart type, or `'pivot'` / `'pivot2'` for a pivot table.
+ * @returns The default data options for that type.
+ */
 export function getWidgetTypeDefaultDataOptions(
   chartType: DynamicChartType | 'pivot' | 'pivot2',
 ): Partial<WidgetDataOptions> {

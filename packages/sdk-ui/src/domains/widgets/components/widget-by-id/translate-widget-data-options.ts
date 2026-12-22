@@ -421,6 +421,7 @@ function narrowGeoLevel(level: unknown): 'country' | 'state' | 'city' | undefine
  * @sisenseInternal
  */
 export const createDataOptionsFromPanels = (panels: Panel[], variantColors: Color[]) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- types a published return value; typing it is a breaking change
   const dataOptions: { [key: string]: any[] } = {};
   panels.forEach((panel) => {
     if (panel.name !== 'filters') {
@@ -440,7 +441,9 @@ export const createDataOptionsFromPanels = (panels: Panel[], variantColors: Colo
  * @param dataOptions - Widget data options keyed by panel name.
  * @returns The Fusion panels.
  */
-export const createPanelsFromDataOptions = (dataOptions: { [key: string]: any[] }) => {
+export const createPanelsFromDataOptions = <Item>(dataOptions: {
+  readonly [key: string]: readonly Item[];
+}) => {
   return Object.entries(dataOptions).map(([panelName, items]) => {
     return {
       name: panelName,

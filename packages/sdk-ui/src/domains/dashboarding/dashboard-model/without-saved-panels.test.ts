@@ -27,6 +27,22 @@ describe('withoutSavedPanels', () => {
     });
   });
 
+  it('removes the saved filters with the panels', () => {
+    expect(
+      withoutSavedPanels({
+        partialDtoOptions: { options: savedOptions, filters: [] },
+      }),
+    ).toEqual({ partialDtoOptions: { options: savedOptions } });
+  });
+
+  it('removes the saved metadata with the panels', () => {
+    expect(
+      withoutSavedPanels({
+        partialDtoOptions: { options: savedOptions, metadata: { drillHistory: [] } },
+      }),
+    ).toEqual({ partialDtoOptions: { options: savedOptions } });
+  });
+
   it('drops a partialDtoOptions left empty', () => {
     expect(withoutSavedPanels({ partialDtoOptions: { panels: [], type: 'chart/line' } })).toEqual(
       {},

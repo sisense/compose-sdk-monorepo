@@ -1,24 +1,43 @@
 import type { DataSource } from '@sisense/sdk-data';
 import { type DataSourceInfo, isDataSourceInfo } from '@sisense/sdk-data';
 
+/** A data source given as its id and title. */
 export type DataSourceObject = {
   title: string;
   id: string;
 };
 
+/**
+ * Gets the id of a data source.
+ *
+ * @param dataSource - Data source, as a title or a data source info object.
+ * @returns The data source id, else its title.
+ */
+export const getDataSourceId = (dataSource: DataSource): string => {
+  return isDataSourceInfo(dataSource) ? dataSource.id || dataSource.title : dataSource;
+};
+
+/**
+ * Gets the title of a data source.
+ *
+ * @param dataSource - Data source, as a title or a data source info object.
+ * @returns The data source title.
+ */
+export const getDataSourceTitle = (dataSource: DataSource): string => {
+  return isDataSourceInfo(dataSource) ? dataSource.title : dataSource;
+};
+
+/**
+ * Converts a data source to an object with its id and title.
+ *
+ * @param dataSource - Data source, as a title or a data source info object.
+ * @returns The data source id and title.
+ */
 export const toDataSourceObject = (dataSource: DataSource): DataSourceObject => {
   return {
     id: getDataSourceId(dataSource),
     title: getDataSourceTitle(dataSource),
   };
-};
-
-export const getDataSourceId = (dataSource: DataSource): string => {
-  return isDataSourceInfo(dataSource) ? dataSource.id || dataSource.title : dataSource;
-};
-
-export const getDataSourceTitle = (dataSource: DataSource): string => {
-  return isDataSourceInfo(dataSource) ? dataSource.title : dataSource;
 };
 
 const isNonBlankString = (value: unknown): value is string =>

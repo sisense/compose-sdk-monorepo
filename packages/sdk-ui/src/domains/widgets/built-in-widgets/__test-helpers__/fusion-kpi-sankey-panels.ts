@@ -83,15 +83,3 @@ export const FUSION_SANKEY_PANELS: readonly FusionPanelFixture[] = [
  * dimension panel, and the KPI declares none of its own.
  */
 export const FUSION_KPI_SELECTION: readonly string[] = ['category'];
-
-/**
- * Deliberate differences of the SDK KPI slots from the Fusion KPI data panel, each with the value
- * the SDK declares instead.
- */
-export const SDK_KPI_DELIBERATE_DIFFERENCES: { readonly selection: readonly string[] } = {
-  /**
-   * The SDK KPI emits no selections, the same fact as its `highlights: false` ability: dashboard
-   * selections always filter a KPI.
-   */
-  selection: [],
-};

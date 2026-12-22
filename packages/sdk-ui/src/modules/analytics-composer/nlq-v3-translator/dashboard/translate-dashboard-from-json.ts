@@ -54,6 +54,10 @@ function remapSingleFilterErrorPath(
  * one supplied context's `dataSource.title` — two contexts sharing a title is treated the same as
  * no match (ambiguous), never silently resolved against an arbitrary one of them — so a
  * multi-datasource dashboard never silently resolves a widget or filter against the wrong schema.
+ *
+ * @param contexts - The data schema contexts supplied for the dashboard.
+ * @param targetDataSource - The data source title the widget or filter names, if any.
+ * @returns The single matching context, or `undefined` when none or more than one matches.
  */
 function resolveDataSchemaContext(
   contexts: readonly DataSchemaContext[],

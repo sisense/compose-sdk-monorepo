@@ -3,7 +3,7 @@ import { PivotQueryResultData } from '@sisense/sdk-data';
 import { Authenticator } from '@sisense/sdk-rest-client';
 
 import { PivotDataBuilder, SocketBuilder } from './builders/index.js';
-import { JaqlRequest } from './data-load/types.js';
+import { JaqlRequest, PivotQueryClientOptions } from './data-load/types.js';
 
 export class PivotQueryClient {
   /**
@@ -12,8 +12,18 @@ export class PivotQueryClient {
    */
   public socketBuilder: SocketBuilder;
 
-  constructor(url: string, auth: Authenticator, mockSocket = false) {
-    this.socketBuilder = new SocketBuilder(normalizeUrl(url), auth, mockSocket);
+  /**
+   * @param url - Sisense instance URL
+   * @param auth - authenticator for the instance
+   * @param mockSocketOrOptions - `true` for a mock socket (tests), or options: a `transport` that
+   * delivers the pivot data instead of a WebSocket
+   */
+  constructor(
+    url: string,
+    auth: Authenticator,
+    mockSocketOrOptions: boolean | PivotQueryClientOptions = false,
+  ) {
+    this.socketBuilder = new SocketBuilder(normalizeUrl(url), auth, mockSocketOrOptions);
   }
 
   /**

@@ -76,7 +76,7 @@ export interface BuildXAxisSettingsParams {
   categoriesMeta: CategoriesMeta;
   orientation: XAxisOrientation;
   isContinuous: boolean;
-  dateFormatter?: (date: Date, format: string) => string;
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string;
 }
 
 /**
@@ -175,7 +175,7 @@ export const buildCategoriesMeta = (
   dataOptions: CartesianChartDataOptionsInternal,
   designOptions: ChartDesignOptions,
   isContinuous: boolean,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ): CategoriesMeta => {
   const { categoriesCapacity } = designOptions.dataLimits;
   const limitedChartData = {

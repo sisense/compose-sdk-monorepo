@@ -164,17 +164,38 @@ one dimension or measure. Menu-item construction and captions: [Widget header](.
    `chart-widget.tsx#isChartKey`: a `pivot` chart type would otherwise render the pivot body with chart
    props. A chart type that names no chart, and a chart type the registry holds no definition for,
    both render `UnsupportedWidgetBox` (`shared/unsupported-widget-box.tsx#UnsupportedWidgetBox`) inside the host's
-   own chrome — neither reaches `Chart`'s `errors.chartInvalidProps`.
+   own chrome. The box is **rendered, not thrown**: no error boundary runs, so neither the host's
+   `onError` nor the `sdkError` event fires for it. The public `Chart` resolves its body the same
+   way but is the named exception to that rule: a widget host's contract is "render what you can",
+   so it shows the box for a key it cannot resolve; a typed public component's contract is "a wrong
+   `chartType` is a caller error", so `Chart` throws `errors.unexpectedChartType` for a chart type
+   the registry holds no chart definition for, which reaches `onError` and `sdkError` under the
+   name `Chart` with the same key and message as before it resolved its body in the registry
+   (`domains/visualizations/components/chart/chart.tsx#ChartFromRegistry`). Nothing throws
+   `errors.chartInvalidProps` any more, so it is gone from the package and from every locale.
 7. Everything the host runs before the body must survive a chart type that names no chart, or the
    error boundary replaces the whole widget and the box of invariant 6 is never seen. The download
    hooks translate the data options during render, and the translator throws
    `errors.unexpectedChartType` for such a type, so both skip the translation and export no columns
    (`chartExportColumns`, `use-chart-widget-csv-download.ts#chartExportColumns`,
-   `use-chart-widget-excel-download.ts#chartExportColumns`). Their download menu item then switches itself off,
+   `use-chart-widget-excel-download.ts#chartExportColumns`). They translate through `getTranslatedDataOptions`,
+   which resolves the chart type's data-options translators only — never its builder, and so never
+   its renderer. Their download menu item then switches itself off,
    which is intended: a widget with no body has nothing to export.
-8. The body of a `table` chart type is `Table`, not `Chart`, so a table widget's errors reach
-   `onError` and tracking under the component name `Table`
-   (`domains/visualizations/components/table/table.tsx#componentName`).
+8. Every chart type's body is the shared chart body its definition builds from that type's
+   manifest and builder with `asChartBody(manifest, builder)`
+   (`domains/visualizations/components/chart/chart-body.tsx#asChartBody`), which carries
+   `componentName: 'Chart'` — the same name the public `Chart` carries, so a chart failure reaches
+   `onError` and the `sdkError` tracking event as `Chart` whichever path drew the chart. Init
+   tracking is the host's, not the chart's: `withTracking` suppresses `sdkComponentInit` below a
+   tracked component
+   (`infra/decorators/component-decorators/with-tracking/with-tracking.tsx#skipNested`,
+   `use-track-component-init.tsx#useTrackComponentInit`), so a widget-drawn chart fires none and a
+   public `Chart` fires one named `Chart`. The body of a `table` chart type is `Table`, not a chart
+   body, so a table widget's errors reach `onError` and tracking under the component name `Table`
+   (`domains/visualizations/components/table/table.tsx#componentName`) — and so do a public
+   `<Chart chartType="table">`'s, which draws that same body
+   (`domains/visualizations/components/chart/chart.tsx#ChartFromRegistry`).
 9. The chart-table toggle changes the widget's chart type, so the host resolves a different body:
    the body and its decorators remount, the host does not.
 10. Excel export needs the widget `id` (sent as `widgetId` without validation); a standalone

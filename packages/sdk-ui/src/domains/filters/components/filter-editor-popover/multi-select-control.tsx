@@ -23,8 +23,15 @@ type MultiSelectControlProps = {
   onChange?: (enabled: boolean) => void;
 };
 
-/** Control for enabling multi-selection in a filter editor. */
-export const MultiSelectControl = ({ enabled, onChange }: MultiSelectControlProps) => {
+/**
+ * Control for enabling multi-selection in a filter editor.
+ *
+ * @param props - Whether multi-selection is `enabled`, and `onChange`, called with the toggled
+ *   state.
+ * @returns The labelled switch.
+ */
+export const MultiSelectControl = (props: MultiSelectControlProps) => {
+  const { enabled, onChange } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   return (

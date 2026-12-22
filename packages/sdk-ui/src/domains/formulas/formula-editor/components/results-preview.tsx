@@ -169,9 +169,19 @@ function PreviewAnswer(props: PreviewAnswerProps) {
   const { t, i18n } = useEditorTranslation();
   const { value, isLoading, isError, error } = useFormulaResult(dataSource, measure, true);
 
-  if (isLoading) return <Muted>{t(PLACEHOLDER)}</Muted>;
-  if (isError) return <Muted $tone="error">{queryErrorText(error, t)}</Muted>;
-  return value === null ? null : <Value>{formatValue(value, i18n.language)}</Value>;
+  if (isLoading)
+    return <Muted data-testid="csdk-formula-editor-preview-loading">{t(PLACEHOLDER)}</Muted>;
+  if (isError)
+    return (
+      <Muted $tone="error" data-testid="csdk-formula-editor-preview-error">
+        {queryErrorText(error, t)}
+      </Muted>
+    );
+  return value === null ? null : (
+    <Value data-testid="csdk-formula-editor-preview-value">
+      {formatValue(value, i18n.language)}
+    </Value>
+  );
 }
 
 /**
@@ -289,12 +299,18 @@ function ValuesList(props: ValuesListProps) {
   }
 
   let body: React.ReactNode;
-  if (isError) body = <Message $tone="error">{queryErrorText(error, t)}</Message>;
-  else if (waiting) body = <Message>{t(PLACEHOLDER)}</Message>;
+  if (isError)
+    body = (
+      <Message $tone="error" data-testid="csdk-formula-editor-preview-error">
+        {queryErrorText(error, t)}
+      </Message>
+    );
+  else if (waiting)
+    body = <Message data-testid="csdk-formula-editor-preview-loading">{t(PLACEHOLDER)}</Message>;
   else if (empty) body = <Message>{t('formulaEditor.preview.noValues')}</Message>;
   else {
     body = (
-      <Rows $dim={!ready} data-testid="formula-values">
+      <Rows $dim={!ready} data-testid="csdk-formula-editor-preview-values">
         {rows.map((value, index) => (
           <Row key={start + index}>{value}</Row>
         ))}

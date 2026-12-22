@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import ClickAwayListener from '@mui/material/ClickAwayListener';
 import type dayjs from 'dayjs';
@@ -33,10 +33,21 @@ type CalendarMultiSelectProps = BaseCalendarSelectProps & {
 
 type CalendarSelectProps = CalendarSingleSelectProps | CalendarMultiSelectProps;
 
+/**
+ * Date field that opens a calendar popper to pick one date or several, by `type`.
+ *
+ * Dates in `value` and `limits` are UTC midnight of the day they name; picked days are reported
+ * the same way.
+ *
+ * @param props - The select `type`, its value and `onChange` (a date for single select, an array
+ *   for multi select), date limits, placeholder, width and `className`; any other prop is passed
+ *   to the field.
+ * @returns The date field and its calendar popper.
+ */
 export function CalendarSelect(props: CalendarSelectProps) {
   const { value, type, limits, placeholder, onChange, width, className, ...rest } = props;
   const [open, setOpen] = useState(false);
-  const selectElementRef = useRef<HTMLDivElement | null>(null);
+  const [selectElement, setSelectElement] = useState<HTMLDivElement | null>(null);
 
   const handleDateChange = useCallback(
     (date: dayjs.Dayjs) => {
@@ -89,7 +100,7 @@ export function CalendarSelect(props: CalendarSelectProps) {
     <ClickAwayListener onClickAway={() => setOpen(false)}>
       <SelectRoot width={width} className={className}>
         <CalendarSelectField
-          ref={selectElementRef}
+          ref={setSelectElement}
           values={valuesToDisplay}
           placeholder={placeholder}
           focus={open}
@@ -98,7 +109,7 @@ export function CalendarSelect(props: CalendarSelectProps) {
         />
         <Popper
           open={open}
-          anchorEl={selectElementRef.current}
+          anchorEl={selectElement}
           onClose={() => setOpen(false)}
           preventClickPropagation={true}
         >

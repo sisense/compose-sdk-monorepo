@@ -67,6 +67,9 @@ const JTD_READ_ONLY_CONFIG: DashboardConfig = {
 
 /**
  * Type guard to check if dashboard prop is a DashboardId (string).
+ *
+ * @param dashboard - The dashboard id or dashboard props.
+ * @returns `true` when `dashboard` is a dashboard id.
  */
 const isDashboardId = (dashboard: DashboardId | DashboardProps): dashboard is DashboardId => {
   return typeof dashboard === 'string';
@@ -74,6 +77,9 @@ const isDashboardId = (dashboard: DashboardId | DashboardProps): dashboard is Da
 
 /**
  * Hook to prepare dashboard props from either ID or props.
+ *
+ * @param dashboard - The dashboard id to load, or the dashboard props to use as is.
+ * @returns The dashboard props with the loading state and error of the load.
  */
 const useJtdTargetDashboardProps = (dashboard: DashboardId | DashboardProps) => {
   const shouldLoadDashboard = isDashboardId(dashboard);

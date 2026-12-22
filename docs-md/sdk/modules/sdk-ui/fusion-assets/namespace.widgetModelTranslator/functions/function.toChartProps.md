@@ -28,3 +28,4 @@ The props for the `Chart` component.
 
 Note: this method is not supported for pivot widgets.
 Use [toPivotTableProps](function.toPivotTableProps.md) instead for getting props for the `<PivotTable>`  component.
+It throws for a widget without a chart type, such as a custom widget.

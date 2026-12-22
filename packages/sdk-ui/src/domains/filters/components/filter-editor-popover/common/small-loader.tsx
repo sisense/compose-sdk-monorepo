@@ -8,6 +8,11 @@ const Container = styled.div`
   padding: 10px 0;
 `;
 
+/**
+ * Grey loading dots, centred, shown at the end of a list while more items load.
+ *
+ * @returns The loader.
+ */
 export const SmallLoader = () => (
   <Container>
     <LoadingDots color={'grey'} />

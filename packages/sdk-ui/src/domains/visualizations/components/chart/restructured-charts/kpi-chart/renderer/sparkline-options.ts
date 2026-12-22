@@ -47,14 +47,21 @@ export type SparklinePoint = {
    * reproduced.
    */
   categoryValue?: string | number;
+  /**
+   * Whether a highlight leaves this bucket out. Set on every point while a highlight is active and
+   * on none otherwise; see {@link withHighlightStates}.
+   */
+  blur?: boolean;
 };
 
 /**
  * A sparkline point as handed to Highcharts: a {@link SparklinePoint} optionally carrying its own
- * marker override (see {@link withIsolatedPointMarkers}).
+ * marker override (see {@link withIsolatedPointMarkers} and {@link withHighlightStates}) and its
+ * select state (see {@link withHighlightStates}).
  */
 export type SparklineSeriesPoint = SparklinePoint & {
   marker?: Highcharts.PointMarkerOptionsObject;
+  selected?: boolean;
 };
 
 /**
@@ -296,6 +303,163 @@ type SparklineSize = {
   height: number;
 };
 
+/** Opacity of a bucket a highlight leaves out, as every cartesian chart dims a blurred point. */
+const BLURRED_OPACITY = 0.3;
+
+/** CSS class of a KPI sparkline's tooltip label, which Highcharts renders outside the card. */
+export const SPARKLINE_TOOLTIP_CLASS_NAME = 'csdk-kpi-sparkline-tooltip';
+
+/**
+ * Select state of a column sparkline, which draws a column a highlight leaves out (see
+ * {@link withHighlightStates}): its own color, dimmed, the same dimming every cartesian chart gives
+ * a blurred point (`chart-options-processor/defaults/cartesian.ts`). Without it, Highcharts' own
+ * select state would repaint the column grey.
+ *
+ * `opacity` is honored by the `@sisense/sisense-charts` build, whose typings don't declare it; the
+ * declared type is widened here rather than cast.
+ */
+const BLURRED_COLUMN_SELECT_STATE: Highcharts.SeriesStatesSelectOptionsObject & {
+  opacity: number;
+} = { color: undefined, opacity: BLURRED_OPACITY };
+
+/**
+ * Builds the select state of an isolated point's marker (see {@link isolatedPointMarker}), which
+ * draws a lone point a highlight leaves out (see {@link withHighlightStates}): the series color,
+ * dimmed like a blurred column. The series' own marker select state paints a marker transparent,
+ * so without this the point, which no line segment reaches either, would vanish from the sparkline.
+ *
+ * `fillOpacity` is honored by the `@sisense/sisense-charts` build (for the marker's fill and
+ * stroke alike), whose typings don't declare it; the declared type is widened here rather than
+ * cast. A factory, like {@link isolatedPointMarker}, so that no two points share one state object.
+ *
+ * @param color - The series color.
+ * @returns A new select state for one isolated point's marker.
+ */
+const blurredMarkerSelectState = (
+  color: string,
+): Highcharts.PointStatesSelectOptionsObject & { fillOpacity: number } => ({
+  fillColor: color,
+  lineWidth: 0,
+  fillOpacity: BLURRED_OPACITY,
+});
+
+/**
+ * A marker that draws nothing, set on a point explicitly to switch off a marker an earlier render
+ * gave it (see {@link withHighlightStates}). A factory, like {@link isolatedPointMarker}, so that no
+ * two points share one marker object.
+ *
+ * @returns A new disabled marker for one point.
+ */
+const disabledPointMarker = (): Highcharts.PointMarkerOptionsObject => ({ enabled: false });
+
+/**
+ * Emphasizes the buckets a highlight selects and dims the rest, as a line or column chart over the
+ * same data does (`translations-to-highcharts.ts`).
+ *
+ * While a highlight is active (some point is blurred), each point the highlight leaves out is
+ * `selected`, which the series' select state draws dimmed. On a column sparkline that is all it
+ * takes: a highlighted column keeps its full color. A line, spline or area sparkline draws no
+ * markers, so each highlighted point that has a value gets one, which is what tells it apart; a
+ * blurred point keeps the line. A point that already has a marker (an isolated one) keeps it, and
+ * while blurred its marker is drawn dimmed (see {@link blurredMarkerSelectState}).
+ *
+ * Every point states its highlight explicitly, with or without an active highlight: `selected` is
+ * always set, and on a line, spline or area sparkline so is `marker` (disabled where none is
+ * drawn). `HighchartsReact` updates the chart in place, and Highcharts merges a point's new options
+ * into its old ones, so a state left out would keep the value an earlier highlight gave it: a
+ * cleared selection would leave the sparkline dimmed, and a moved one would keep its old marker.
+ *
+ * @param points - The sparkline points, isolated ones already carrying their marker.
+ * @param chartType - The series type the points are drawn as.
+ * @param color - The series color, which a blurred isolated point's marker is drawn in, dimmed.
+ * @returns The points with their highlight states.
+ */
+export function withHighlightStates(
+  points: SparklineSeriesPoint[],
+  chartType: SparklineChartType,
+  color: string,
+): SparklineSeriesPoint[] {
+  const isHighlightActive = points.some((point) => point.blur);
+
+  return points.map((point) => {
+    const selected = !!point.blur;
+    if (chartType === 'column') return { ...point, selected };
+    if (point.marker) {
+      return selected
+        ? {
+            ...point,
+            selected,
+            marker: {
+              ...point.marker,
+              states: { ...point.marker.states, select: blurredMarkerSelectState(color) },
+            },
+          }
+        : { ...point, selected };
+    }
+    const isEmphasized = isHighlightActive && !selected && isDrawable(point);
+    return {
+      ...point,
+      selected,
+      marker: isEmphasized ? isolatedPointMarker() : disabledPointMarker(),
+    };
+  });
+}
+
+/**
+ * The vertical gradient an area sparkline is filled with, at `scale` times its usual opacity.
+ *
+ * @param color - The series color.
+ * @param scale - Multiplies both gradient stops' opacity; `1` for the usual fill.
+ * @returns The fill, as Highcharts takes it.
+ */
+const areaFillColor = (color: string, scale: number): Highcharts.GradientColorObject => ({
+  linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+  stops: [
+    [0, applyOpacity(color, AREA_GRADIENT_TOP_OPACITY * scale)],
+    [1, applyOpacity(color, AREA_GRADIENT_BOTTOM_OPACITY * scale)],
+  ],
+});
+
+/**
+ * Dims the stretches of a line, spline or area sparkline that a highlight leaves out, as a column
+ * sparkline dims its blurred columns (see {@link withHighlightStates}). The markers alone are hard
+ * to spot on a small line, and a line whose every bucket is blurred has no marker at all.
+ *
+ * Returns x-axis zones, one per run of points that are all highlighted or all blurred, each run
+ * ending halfway to the next point, so the segment between a highlighted and a blurred point is
+ * drawn half in each style. Returns no zones on a column sparkline or while nothing is blurred:
+ * the caller always passes the result on, since `HighchartsReact` updates the chart in place and
+ * zones left out would keep the dimming a cleared highlight gave the line.
+ *
+ * @param points - The sparkline points, in x order.
+ * @param chartType - The series type the points are drawn as.
+ * @param color - The series color.
+ * @returns The zones, for a series with `zoneAxis: 'x'`.
+ */
+export function toHighlightZones(
+  points: readonly SparklinePoint[],
+  chartType: SparklineChartType,
+  color: string,
+): Highcharts.SeriesZonesOptionsObject[] {
+  if (chartType === 'column' || !points.some((point) => point.blur)) return [];
+
+  const zoneFor = (blurred: boolean, value?: number): Highcharts.SeriesZonesOptionsObject => ({
+    ...(value !== undefined && { value }),
+    color: blurred ? applyOpacity(color, BLURRED_OPACITY) : color,
+    ...(chartType === 'area' && {
+      fillColor: areaFillColor(color, blurred ? BLURRED_OPACITY : 1),
+    }),
+  });
+
+  const runEnds = points.flatMap((point, index) => {
+    const next = points[index + 1];
+    return next && !!next.blur !== !!point.blur
+      ? [zoneFor(!!point.blur, (point.x + next.x) / 2)]
+      : [];
+  });
+  return [...runEnds, zoneFor(!!points[points.length - 1].blur)];
+}
+
 /**
  * Builds the Highcharts options for the KPI card's inline sparkline.
  *
@@ -304,7 +468,9 @@ type SparklineSize = {
  * `highcharts-overrides.ts`) -- so no extra module import is needed to support it here.
  * @param points - Sparkline data; `null` `y` values are preserved as gaps, and points no line
  * segment can reach are given their own marker so they stay visible -- see
- * {@link withIsolatedPointMarkers}.
+ * {@link withIsolatedPointMarkers} -- and, while a highlight is active, highlighted points are
+ * emphasized and blurred ones dimmed; see {@link withHighlightStates} and
+ * {@link toHighlightZones}.
  * @param chartType - Series type to render.
  * @param color - Series (and, for `'area'`, gradient fill) color.
  * @param formatting - Tooltip formatting inputs.
@@ -365,6 +531,9 @@ export function buildSparklineOptions(
       // 10px radius, HTML content), so a KPI card's hover readout matches its dashboard neighbors
       // instead of showing Highcharts' own default styling.
       outside: true,
+      // Names the tooltip as a KPI sparkline's: `outside` appends its container to the page body,
+      // where nothing else ties it to its chart.
+      className: SPARKLINE_TOOLTIP_CLASS_NAME,
       animation: false,
       backgroundColor: colorWhite,
       borderColor: colorChineseSilver,
@@ -418,27 +587,24 @@ export function buildSparklineOptions(
       area: { fillOpacity: 0.25, lineWidth: 1.5, marker: noMarker },
       line: { lineWidth: 1.5, marker: noMarker },
       spline: { lineWidth: 1.5, marker: noMarker },
-      column: { borderWidth: 0, pointPadding: 0.05, groupPadding: 0.05 },
+      column: {
+        borderWidth: 0,
+        pointPadding: 0.05,
+        groupPadding: 0.05,
+        states: { select: BLURRED_COLUMN_SELECT_STATE },
+      },
     },
     series: [
       {
         type: chartType,
         name: '',
         showInLegend: false,
-        data: withIsolatedPointMarkers(points, chartType),
+        data: withHighlightStates(withIsolatedPointMarkers(points, chartType), chartType, color),
         color,
         marker: noMarker,
-        ...(chartType === 'area'
-          ? {
-              fillColor: {
-                linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
-                stops: [
-                  [0, applyOpacity(color, AREA_GRADIENT_TOP_OPACITY)],
-                  [1, applyOpacity(color, AREA_GRADIENT_BOTTOM_OPACITY)],
-                ],
-              },
-            }
-          : {}),
+        zoneAxis: 'x',
+        zones: toHighlightZones(points, chartType, color),
+        ...(chartType === 'area' ? { fillColor: areaFillColor(color, 1) } : {}),
       },
     ],
   };

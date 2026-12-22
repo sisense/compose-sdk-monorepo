@@ -124,7 +124,8 @@ export const LEGACY_DESIGN_TYPES = {
  *
  * @param legacyDesignSettings - Legacy design settings.
  * @param legacyPalette - Legacy palette object.
- * @returns
+ * @param domainUrl - Base URL of the Sisense instance, used to build the font file URLs.
+ * @returns Complete theme settings, with defaults for every setting the legacy settings lack.
  */
 export function convertToThemeSettings(
   legacyDesignSettings: LegacyDesignSettings,
@@ -234,6 +235,12 @@ export function convertToThemeSettings(
   return merge.withOptions({ mergeArrays: false }, getDefaultThemeSettings(), themeSettings);
 }
 
+/**
+ * Gets the name of the dashboards color palette from legacy design settings.
+ *
+ * @param legacyDesignSettings - Legacy design settings.
+ * @returns The color palette name.
+ */
 export function getPaletteName(legacyDesignSettings: LegacyDesignSettings): string {
   return legacyDesignSettings.dashboards.colorPaletteName;
 }

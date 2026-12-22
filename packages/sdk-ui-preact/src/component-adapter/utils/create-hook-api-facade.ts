@@ -5,7 +5,7 @@ import type { AnyHookFunction } from '../types';
  * Extracts the keys of an object `T` whose values are functions.
  */
 type FunctionKeys<T> = {
-  [K in keyof T]: T[K] extends (...args: any[]) => any ? K : never;
+  [K in keyof T]: T[K] extends (...args: never[]) => unknown ? K : never;
 }[keyof T];
 
 /**

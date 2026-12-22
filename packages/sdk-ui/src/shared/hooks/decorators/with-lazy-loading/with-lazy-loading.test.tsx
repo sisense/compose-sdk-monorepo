@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useEffect } from 'react';
 
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { renderHook as originalRenderHook, waitFor } from '@testing-library/react';
@@ -159,5 +159,90 @@ describe('withLazyLoading', () => {
     await waitFor(() => {
       expect(result.current.numbers).toEqual([1, 2, 3, 4, 5]);
     });
+  });
+  it('commits the same sequence of requested slices and data through load-more and params changes', async () => {
+    const commits: string[] = [];
+    const useRecordedNumbers: typeof useGetNumbersFromApi = (params) => {
+      const state = useGetNumbersFromApi(params);
+      useEffect(() => {
+        commits.push(`request ${params.offset}+${params.count} ${state.status}`);
+      });
+      return state;
+    };
+    const useLazyRecordedNumbers = withLazyLoading({
+      initialCount: 3,
+      chunkSize: 2,
+      dataKey: 'numbers',
+    })(useRecordedNumbers);
+    const useRecorded = (params: { multiplier: number }) => {
+      const result = useLazyRecordedNumbers(params);
+      useEffect(() => {
+        commits.push(`result ${result.status} [${(result.numbers ?? []).join(',')}]`);
+      });
+      return result;
+    };
+
+    const { result, rerender } = renderHook(({ multiplier }) => useRecorded({ multiplier }), {
+      initialProps: { multiplier: 1 },
+    });
+    await waitFor(() => expect(result.current.numbers).toEqual([1, 2, 3]));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.numbers).toEqual([1, 2, 3, 4, 5]));
+    rerender({ multiplier: 2 });
+    await waitFor(() => expect(result.current.numbers).toEqual([2, 4, 6]));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.numbers).toEqual([2, 4, 6, 8, 10]));
+    // back to cached data
+    rerender({ multiplier: 1 });
+    await waitFor(() => expect(result.current.numbers).toEqual([1, 2, 3]));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.numbers).toEqual([1, 2, 3, 4, 5]));
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.numbers).toEqual([1, 2, 3, 4, 5, 6]));
+
+    expect(commits).toEqual([
+      'request 0+3 loading',
+      'result loading []',
+      'request 0+3 loading',
+      'result loading []',
+      'request 0+3 success',
+      'result success [1,2,3]',
+      'request 3+2 loading',
+      'result loading [1,2,3]',
+      'request 3+2 success',
+      'result success [1,2,3,4,5]',
+      // multiplier 2: the slice is reset to the initial one
+      'request 0+3 loading',
+      'result loading []',
+      'request 0+3 loading',
+      'result loading []',
+      'request 0+3 success',
+      'result success [2,4,6]',
+      'request 3+2 loading',
+      'result loading [2,4,6]',
+      'request 3+2 success',
+      'result success [2,4,6,8,10]',
+      // multiplier 1 again: the previous data is kept until the cached data is accumulated
+      'request 0+3 success',
+      'result success [2,4,6,8,10]',
+      'request 0+3 success',
+      'result success [1,2,3]',
+      // a cached chunk is accumulated in the same render, so the last committed slice stays requested
+      'request 0+3 success',
+      'result success [1,2,3,4,5]',
+      'request 5+2 loading',
+      'result loading [1,2,3,4,5]',
+      'request 5+2 success',
+      'result success [1,2,3,4,5,6]',
+    ]);
+    expect(getNumbersFromApi.mock.calls).toEqual([
+      [{ count: 3, offset: 0 }, 1],
+      [{ count: 2, offset: 3 }, 1],
+      [{ count: 3, offset: 0 }, 2],
+      [{ count: 2, offset: 3 }, 2],
+      // stale cached query refetched in the background when observed again
+      [{ count: 3, offset: 0 }, 1],
+      [{ count: 2, offset: 5 }, 1],
+    ]);
   });
 });

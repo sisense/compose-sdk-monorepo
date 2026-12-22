@@ -1,4 +1,4 @@
-import { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import { createHttpPivotQueryTransport, PivotQueryClient } from '@sisense/sdk-pivot-query-client';
 import { DimensionalQueryClient } from '@sisense/sdk-query-client';
 import { getAuthenticator, HttpClient } from '@sisense/sdk-rest-client';
 import type { Mock } from 'vitest';
@@ -22,6 +22,9 @@ vi.mock('@sisense/sdk-query-client', () => ({
 
 vi.mock('@sisense/sdk-pivot-query-client', () => ({
   PivotQueryClient: vi.fn(),
+  createHttpPivotQueryTransport: vi.fn((getHttpClient: () => unknown) => ({
+    httpTransportOf: getHttpClient(),
+  })),
 }));
 
 vi.mock('./settings/settings', () => ({
@@ -141,6 +144,7 @@ describe('createClientApplication', () => {
     expect(clientApp).toHaveProperty('queryClient');
     expect(clientApp).toHaveProperty('notifications');
     expect(clientApp.notifications.getSnapshot()).toEqual([]);
+    expect(clientApp.apiTelemetryEnabled).toBe(false);
   });
 
   it('should pass normalized displayNameConfig into getAppSettings for AppSettings merge', async () => {
@@ -188,6 +192,86 @@ describe('createClientApplication', () => {
 
     expect(PivotQueryClient).toHaveBeenCalledWith(defaultParams.url, authMock);
   });
+
+  it("builds the pivot client over HTTP on the final HTTP client and the tenant URL for 'http'", async () => {
+    const authMock = {};
+    const tenantName = 'tenant1';
+    (HttpClient as Mock).mockImplementation(function (url: string) {
+      return {
+        url,
+        login: vi.fn().mockResolvedValue(true),
+        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: true } }),
+      };
+    });
+    (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: tenantName } } });
+    (getAuthenticator as Mock).mockReturnValue(authMock);
+    const tenantUrl = `${defaultParams.url}${tenantName}/`;
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const app = await createClientApplication({
+      ...defaultParams,
+      url: tenantUrl,
+      pivotQueryTransport: 'http',
+    });
+    // a known value: no warning about the transport
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('pivotQueryTransport'));
+    warn.mockRestore();
+
+    // the telemetry client replaced the login one; pivot requests keep the tenant, as JAQL does
+    const finalHttpClient = (HttpClient as Mock).mock.results.at(-1)?.value;
+    expect(app.httpClient).toBe(finalHttpClient);
+    expect(createHttpPivotQueryTransport).toHaveBeenCalledWith(expect.any(Function));
+    expect(PivotQueryClient).toHaveBeenCalledWith(tenantUrl, authMock, {
+      transport: { httpTransportOf: finalHttpClient },
+    });
+    expect(app.pivotQueryTransport).toBe('http');
+  });
+
+  it("builds the WebSocket pivot client, without a transport, for 'websocket'", async () => {
+    const authMock = {};
+    (HttpClient as Mock).mockImplementation(function () {
+      return {
+        login: vi.fn().mockResolvedValue(true),
+        get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+      };
+    });
+    (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
+    (getAuthenticator as Mock).mockReturnValue(authMock);
+
+    await createClientApplication({ ...defaultParams, pivotQueryTransport: 'websocket' });
+
+    expect(PivotQueryClient).toHaveBeenCalledWith(defaultParams.url, authMock);
+    expect(createHttpPivotQueryTransport).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a misspelled value', 'HTTP'],
+    ['an object without a prototype', Object.create(null)],
+  ])(
+    'warns about %s, without logging it, and builds the WebSocket pivot client',
+    async (_case, value) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      (HttpClient as Mock).mockImplementation(function () {
+        return {
+          login: vi.fn().mockResolvedValue(true),
+          get: vi.fn().mockResolvedValue({ tracking: { apiTelemetry: false } }),
+        };
+      });
+      (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
+      (getAuthenticator as Mock).mockReturnValue({});
+
+      await createClientApplication({
+        ...defaultParams,
+        pivotQueryTransport: value,
+      });
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown pivotQueryTransport'));
+      expect(String(warn.mock.calls[0][0])).not.toContain('HTTP');
+      expect(createHttpPivotQueryTransport).not.toHaveBeenCalled();
+      expect(PivotQueryClient).toHaveBeenCalledWith(defaultParams.url, expect.anything());
+      warn.mockRestore();
+    },
+  );
 
   describe('notifications wiring', () => {
     const forbiddenEvent = {
@@ -255,8 +339,9 @@ describe('createClientApplication', () => {
       (getAppSettings as Mock).mockResolvedValue({ user: { tenant: { name: 'system' } } });
       (getAuthenticator as Mock).mockReturnValue({});
 
-      await createClientApplication(defaultParams);
+      const clientApp = await createClientApplication(defaultParams);
 
+      expect(clientApp.apiTelemetryEnabled).toBe(true);
       expect(HttpClient).toHaveBeenCalledTimes(2);
       const [firstOptions, secondOptions] = (HttpClient as Mock).mock.calls.map((call) => call[4]);
       expect(secondOptions).toBe(firstOptions);

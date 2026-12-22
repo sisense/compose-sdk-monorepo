@@ -13,7 +13,14 @@ type MenuItemProps = {
   onClick?: () => void;
 };
 
-export const MenuItem = ({ children, disabled, style, className = '', onClick }: MenuItemProps) => {
+/**
+ * Themed context menu item.
+ *
+ * @param props - Menu item props.
+ * @returns The menu item element.
+ */
+export const MenuItem = (props: MenuItemProps) => {
+  const { children, disabled, style, className = '', onClick } = props;
   const { themeSettings } = useThemeContext();
   return (
     <div className={`csdk-menu-item ${className}`}>

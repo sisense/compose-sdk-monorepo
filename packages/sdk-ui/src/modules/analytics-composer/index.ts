@@ -48,6 +48,13 @@ export type {
   VisualizationSkeletonVariant,
   WidgetMetadata,
 } from '@/domains/widgets/widget-metadata/types';
+// The data options keys of a widget type, projected from its metadata (React-free)
+export { dataOptionsKeysOf } from '@/domains/widgets/widget-metadata/data-options-keys';
+export type {
+  DataOptionsKey,
+  DataOptionsKeyCardinality,
+  DataOptionsKeyKind,
+} from '@/domains/widgets/widget-metadata/data-options-keys';
 export {
   evaluateCondition,
   isDataPanelInputVisible,

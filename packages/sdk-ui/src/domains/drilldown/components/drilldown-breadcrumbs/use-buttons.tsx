@@ -34,12 +34,16 @@ interface Buttons {
   CurrentDrillButton: React.FC;
 }
 
-const useButtons = ({
-  clearDrilldownSelections,
-  currentDimension,
-  setIsHovered,
-  themeProps,
-}: ButtonsProps): Buttons => {
+/**
+ * Creates the themed buttons of the drilldown breadcrumbs: the button that clears all drilldown
+ * selections and the button that shows the current drilldown dimension.
+ *
+ * @param props - The clear callback, the current drilldown dimension, the hover state setter and
+ *   the theme properties.
+ * @returns The cancel button and the current drill button components.
+ */
+const useButtons = (props: ButtonsProps): Buttons => {
+  const { clearDrilldownSelections, currentDimension, setIsHovered, themeProps } = props;
   const { t: translate } = useTranslation();
   const currentColumn = currentDimension.name;
 

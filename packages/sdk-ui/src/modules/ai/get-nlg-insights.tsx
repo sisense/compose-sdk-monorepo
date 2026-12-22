@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import type { useExecuteQuery } from '@/domains/query-execution/hooks/use-execute-query/use-execute-query';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 
 import Collapsible from './common/collapsible.js';
+import type { GetNlgInsights } from './index.js';
 import type { UseGetNlgInsightsParams } from './use-get-nlg-insights.js';
 import { useGetNlgInsightsInternal } from './use-get-nlg-insights.js';
 

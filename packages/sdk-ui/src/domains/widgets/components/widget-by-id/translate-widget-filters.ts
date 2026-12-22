@@ -1,7 +1,17 @@
-import type { FilterJaql, IncludeAllFilterJaql, IncludeMembersFilterJaql } from '@sisense/sdk-data';
+import type {
+  BackgroundFilterJaql,
+  BaseFilterJaql,
+  FilterJaql,
+  IncludeAllFilterJaql,
+  IncludeMembersFilterJaql,
+  TurnOffMembersFilterJaql,
+} from '@sisense/sdk-data';
 import { createFilterFromJaql } from '@sisense/sdk-data';
 
 import type { Panel, PanelItem } from './types.js';
+
+/** The JAQL nested under a filter JAQL's `filter`: a background filter or turned-off members. */
+type NestedFilterJaql = BackgroundFilterJaql | TurnOffMembersFilterJaql;
 
 /**
  * Extracts filter model components from a FilterJaql object.
@@ -9,7 +19,12 @@ import type { Panel, PanelItem } from './types.js';
  * @param jaql - The FilterJaql object.
  * @returns An object containing the extracted filter model components, including filter, backgroundFilter, and turnOffMembersFilter.
  */
-export function extractFilterModelFromJaql(jaql: FilterJaql) {
+export function extractFilterModelFromJaql(jaql: FilterJaql): {
+  // Declared, not inferred: the inferred type names sdk-data types its package entry does not export
+  filter: BaseFilterJaql;
+  backgroundFilter?: NestedFilterJaql;
+  turnOffMembersFilter?: NestedFilterJaql;
+} {
   const { filter: nestedFilter, ...baseFilter } = jaql.filter;
   const isNestedTurnOffMembersFilter =
     nestedFilter && 'turnedOff' in nestedFilter && nestedFilter.turnedOff;

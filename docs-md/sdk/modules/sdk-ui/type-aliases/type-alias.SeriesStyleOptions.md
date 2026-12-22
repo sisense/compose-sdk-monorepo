@@ -15,7 +15,7 @@ Supported only for cartesian and polar charts.
 
 **lineWidth**?: [`LineWidth`](type-alias.LineWidth.md)
 
-#### Inherit Doc
+Configuration that defines the line width of the series.
 
 ***
 
@@ -23,4 +23,4 @@ Supported only for cartesian and polar charts.
 
 **markers**?: [`Markers`](type-alias.Markers.md)
 
-#### Inherit Doc
+Options that define the series markers – symbols or data points that highlight specific values.

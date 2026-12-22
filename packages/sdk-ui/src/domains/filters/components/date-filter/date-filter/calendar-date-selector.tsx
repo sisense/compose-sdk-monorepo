@@ -22,19 +22,32 @@ const Container = styled.div<Themable>`
   align-items: stretch;
 `;
 
+/**
+ * What a click on a calendar day selects: the start or the end of a range, a single date, or one
+ * more of several dates.
+ */
 export type SelectorMode = 'fromSelector' | 'toSelector' | 'pointSelector' | 'multiPointsSelector';
 
+/** Selector mode that edits one end of a date range. */
 export type RangeSelectorMode = Extract<SelectorMode, 'fromSelector' | 'toSelector'>;
 
+/**
+ * Checks whether a selector mode edits one end of a date range.
+ *
+ * @param mode - Selector mode.
+ * @returns Whether the mode is `fromSelector` or `toSelector`.
+ */
 export function isRangeSelectorMode(mode: SelectorMode): mode is RangeSelectorMode {
   return mode === 'fromSelector' || mode === 'toSelector';
 }
 
+/** Earliest and latest dates that can be selected. */
 export type DateRangeLimits = {
   maxDate?: dayjs.Dayjs;
   minDate?: dayjs.Dayjs;
 };
 
+/** Date range with Day.js start and end dates. */
 export type DayjsDateRange = {
   from: dayjs.Dayjs;
   to: dayjs.Dayjs;
@@ -48,6 +61,7 @@ function getEarliestDate(dates: dayjs.Dayjs[] | undefined): Date | undefined {
   return dates.reduce((earliest, date) => (date.isBefore(earliest) ? date : earliest)).toDate();
 }
 
+/** Props of {@link CalendarDateSelector}. */
 export type CalendarDateSelectorProps = {
   selectorMode: SelectorMode;
   limit?: DateRangeLimits;
@@ -60,17 +74,26 @@ export type CalendarDateSelectorProps = {
   onSelectorModeChanged?: (newSelectorMode: SelectorMode) => void;
 };
 
-export function CalendarDateSelector({
-  selectorMode,
-  limit,
-  selectedDate,
-  selectedDates,
-  selectedDateRange,
-  onDateChanged,
-  onDatesChanged,
-  onDateRangeChanged,
-  onSelectorModeChanged,
-}: CalendarDateSelectorProps) {
+/**
+ * Inline calendar for picking a single date, several dates, or either end of a date range,
+ * with quick selection buttons when limits are given. Picking one end of a range switches the
+ * selector mode to the other end.
+ *
+ * @param props - Selector mode, limits, current selection and change callbacks.
+ * @returns The rendered calendar.
+ */
+export function CalendarDateSelector(props: CalendarDateSelectorProps) {
+  const {
+    selectorMode,
+    limit,
+    selectedDate,
+    selectedDates,
+    selectedDateRange,
+    onDateChanged,
+    onDatesChanged,
+    onDateRangeChanged,
+    onSelectorModeChanged,
+  } = props;
   const onDateSelected = (selectedDate: dayjs.Dayjs) => {
     if (selectorMode === 'pointSelector' && onDateChanged) {
       onDateChanged(selectedDate);

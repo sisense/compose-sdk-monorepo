@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import type { Member } from '@/domains/filters/components/member-filter-tile/members-reducer';
 
 import { FilterSelect } from './filter-select';
@@ -257,7 +258,8 @@ describe('FilterSelect', () => {
     }
 
     expect(wrapper).not.toBeNull();
-    expect(wrapper!.style.minWidth).toBe('');
-    expect(wrapper!.style.width).toBe('');
+    const paletteWrapper = defined(wrapper, 'palette wrapper');
+    expect(paletteWrapper.style.minWidth).toBe('');
+    expect(paletteWrapper.style.width).toBe('');
   });
 });

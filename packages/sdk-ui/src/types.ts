@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react';
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactElement } from 'react';
 
 import type {
   Attribute,
@@ -807,7 +806,7 @@ export interface LineStyleOptions extends BaseStyleOptions, BaseAxisStyleOptions
    * For step charts: defines where the step occurs (before, between, or after points).
    * Only used when subtype is 'line/step'.
    *
-   * **Values**
+   * The possible values are:
    *
    * - `left` - step occurs before the point (default).
    * - `center` - step occurs between points.
@@ -1391,6 +1390,58 @@ export interface PivotTableStyleOptions {
    * @default false
    */
   highlightClickableCells?: boolean;
+
+  /**
+   * Font family of the text in every cell of the pivot table.
+   *
+   * Overrides the theme's `typography.fontFamily`. If not specified, the theme font is used.
+   */
+  fontFamily?: string;
+
+  /**
+   * Font size of the text in every cell of the pivot table, in pixels.
+   *
+   * If not specified, the default size is used. Rows do not grow to fit a larger font: set
+   * {@link PivotTableStyleOptions.rowHeight | rowHeight} to match it.
+   */
+  fontSize?: number;
+
+  /**
+   * Color of the text in every cell of the pivot table.
+   *
+   * Overrides the theme's `chart.textColor`. If not specified, the theme text color is used.
+   */
+  textColor?: string;
+
+  /**
+   * Background color of the pivot table's cells.
+   *
+   * Overrides the theme's `chart.backgroundColor`. If not specified or empty, the theme background
+   * is used. The default fill colors of alternate rows, alternate columns, headers, members and
+   * totals are derived from this background. It is separate from the widget container's
+   * `backgroundColor`, so the table and the container around it can have different backgrounds.
+   */
+  tableBackgroundColor?: string;
+
+  /**
+   * Background color of alternate rows.
+   *
+   * When {@link PivotTableStyleOptions.alternatingRowsColor | alternatingRowsColor} is not
+   * specified, setting this color turns the fill of alternate rows on. When
+   * `alternatingRowsColor` is `false`, alternate rows are not filled and this color is ignored.
+   * If not specified, a color derived from the background is used.
+   */
+  alternatingRowsFillColor?: string;
+
+  /**
+   * Background color of alternate columns.
+   *
+   * When {@link PivotTableStyleOptions.alternatingColumnsColor | alternatingColumnsColor} is not
+   * specified, setting this color turns the fill of alternate columns on. When
+   * `alternatingColumnsColor` is `false`, alternate columns are not filled and this color is
+   * ignored. If not specified, a color derived from the background is used.
+   */
+  alternatingColumnsFillColor?: string;
 }
 
 /**
@@ -1901,7 +1952,8 @@ export type KpiSparklineStyleOptions = {
  *
  * - `previous-period` — `baseline` (the bucket before the last one), `deltaValue` (last bucket
  *   minus `baseline`), and `deltaPercent`. Always measured between the last two buckets, so a
- *   `valueMode: 'total'` headline does not shift it.
+ *   `valueMode: 'total'` headline does not shift it. While a highlight on the category is active,
+ *   the last highlighted bucket stands in for the last one.
  * - `delta` — the same three figures, with `baseline` read from the comparison measure rather
  *   than from the preceding bucket.
  * - `target` — `target` (the fixed number, or the target measure's value), `percentOfTarget`, and
@@ -1918,13 +1970,17 @@ export type KpiComparisonInfo =
   | {
       /** Identifies the previous-period comparison. */
       type: 'previous-period';
-      /** Value of the category bucket preceding the last one. */
+      /**
+       * Value of the category bucket preceding the last one (the last highlighted one while a
+       * highlight on the category is active).
+       */
       baseline: number;
       /**
        * Last bucket's value minus `baseline`. Negative when the metric declined.
        *
        * Always measured between the last two buckets, so it is unaffected by
-       * `valueMode: 'total'` moving the headline to a whole-period aggregate.
+       * `valueMode: 'total'` moving the headline to a whole-period aggregate. While a highlight on
+       * the category is active, the last highlighted bucket stands in for the last one.
        */
       deltaValue: number;
       /**
@@ -2002,6 +2058,10 @@ export type KpiComparisonInfo =
  * that one bucket, its value and its category, and carries no comparison, which describes the
  * headline rather than a bucket. It goes to the same handler as the card's, and the card's own
  * event does not fire with it.
+ *
+ * In a dashboard, a sparkline point is what cross-filters: clicking one selects its bucket of the
+ * category, as clicking a point of a line chart over the same category would. The card as a whole
+ * selects nothing.
  *
  * Either way, every zone is exposed through the standard `entries` structure, keyed by the
  * {@link KpiChartDataOptions} field it comes from.
@@ -2127,12 +2187,20 @@ export type KpiRenderOptions = {
    * form as the buckets around it; in the rare case that form can't be reproduced, it has no
    * `categoryValue`. With a `category` configured, a point without `categoryValue` is not
    * clickable: its click and right-click are consumed and no event fires.
+   *
+   * `blur` is set on every point while a highlight on the category is active (it leaves out at
+   * least one bucket), and on none otherwise: `true` for a bucket the highlight leaves out, and
+   * `false` for a highlighted one, which the sparkline emphasizes (a column sparkline dims the
+   * left-out columns, a line or area sparkline marks the highlighted points). An added zero bucket
+   * counts as left out, even when the selection is that bucket (a click on the zero point): no row
+   * backs it, so the card then has no headline value either.
    */
   sparklinePoints?: {
     x: number;
     y: number | null;
     categoryDisplayValue?: string;
     categoryValue?: string | number;
+    blur?: boolean;
   }[];
 };
 
@@ -2374,7 +2442,8 @@ export type KpiTitleStyleOptions = {
   /**
    * Boolean flag that defines whether the current category bucket caption
    * (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that
-   * isn't) is shown within the title section. Applicable when
+   * isn't) is shown within the title section. While a highlight is active it names the
+   * highlighted buckets instead (see `KpiValueMode`). Applicable when
    * {@link KpiChartDataOptions.category} is set.
    * @default true
    */
@@ -3012,13 +3081,14 @@ export interface GeneralThemeSettings {
   /**
    * Theme settings for popover.
    *
-   * @internal
+   * @sisenseInternal
    */
   popover?: PopoverThemeSettings;
   /**
    * Theme settings for buttons.
    *
    * @internal
+   * @sisenseInternal
    */
   buttons?: ButtonsThemeSettings;
 }
@@ -4182,7 +4252,7 @@ export type ScattermapDataPoint = {
  * }
  *
  * const onDataPointClick = (point: MyWidgetDataPoint) => {
- *   console.log('Clicked category:', point.entries.category[0].value);
+ *   console.log('Clicked category:', point.entries.category[0]?.value);
  * };
  * ```
  *
@@ -4457,7 +4527,9 @@ export type CustomDrilldownResult = {
   /**
    * Breadcrumbs that only allow for selection slicing, clearing, & navigation.
    */
-  breadcrumbsComponent?: JSX.Element;
+  // Same type as `JSX.Element` in every supported @types/react version.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  breadcrumbsComponent?: ReactElement<any, any>;
 };
 
 /**

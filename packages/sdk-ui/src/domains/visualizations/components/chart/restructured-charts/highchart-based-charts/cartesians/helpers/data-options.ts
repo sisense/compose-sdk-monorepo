@@ -22,6 +22,8 @@ import {
 } from '@/domains/visualizations/core/chart-data-options/utils';
 import type { CartesianChartDataOptions } from '@/types';
 
+import type { ChartBuilder } from '../../../types.js';
+
 /**
  * Translates the data options for cartesian charts to internal format.
  *
@@ -142,3 +144,20 @@ export function isAttributeColumn(
 export function shouldHaveY2Axis(dataOptions: CartesianChartDataOptionsInternal): boolean {
   return dataOptions.y.some((y) => y.showOnRightAxis);
 }
+
+/**
+ * The data-options part of every cartesian chart type's builder: `line`, `area`, `bar`, `column`,
+ * `polar` and `streamgraph` all read the same shape, so they share one constant.
+ *
+ * It is named rather than written inline in each builder because `CHART_DATA_OPTIONS`
+ * (`restructured-charts/chart-data-options-map.ts`) collects these constants on their own: a
+ * reader that only translates data options for a chart type must not reach that type's renderer,
+ * which importing its builder would do.
+ */
+export const cartesianDataOptions: ChartBuilder<'line'>['dataOptions'] = {
+  translateDataOptionsToInternal: translateCartesianChartDataOptions,
+  getAttributes: getCartesianAttributes,
+  getMeasures: getCartesianMeasures,
+  isCorrectDataOptions: isCartesianChartDataOptions,
+  isCorrectDataOptionsInternal: isCartesianChartDataOptionsInternal,
+};

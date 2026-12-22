@@ -1,4 +1,4 @@
-import type { TabberWidgetDtoStyle } from '@/domains/widgets/components/widget-by-id/types';
+import type { Panel, TabberWidgetDtoStyle } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 
 import { processTabberWidget } from './process-tabber-widget.js';
@@ -214,7 +214,7 @@ describe('processTabberWidget', () => {
         variantColors: [],
       });
 
-      expect((result.styleOptions as any).tabs).toBeUndefined();
+      expect((result.styleOptions as Record<string, unknown>).tabs).toBeUndefined();
     });
 
     it('should not include activeTab in styleOptions', () => {
@@ -230,7 +230,7 @@ describe('processTabberWidget', () => {
         variantColors: [],
       });
 
-      expect((result.styleOptions as any).activeTab).toBeUndefined();
+      expect((result.styleOptions as Record<string, unknown>).activeTab).toBeUndefined();
     });
 
     it('should handle all corner radius options', () => {
@@ -407,7 +407,8 @@ describe('processTabberWidget', () => {
       ];
 
       const result = processTabberWidget({
-        panels: panels as any,
+        // Partial panel items: the jaql carries only the fields this test needs.
+        panels: panels as Panel[],
         widgetDto,
         variantColors: [],
       });

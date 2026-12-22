@@ -1,8 +1,7 @@
 import pick from 'lodash-es/pick';
 import { merge } from 'ts-deepmerge';
 
-import { getChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/chart-builder-factory';
-import { isRestructuredChartType } from '@/domains/visualizations/components/chart/restructured-charts/utils';
+import type { ChartBuilder } from '@/domains/visualizations/components/chart/restructured-charts/types';
 import type {
   CartesianChartDataOptionsInternal,
   ChartDataOptionsInternal,
@@ -23,27 +22,26 @@ import { translateStyleOptionsToDesignOptions as legacyTranslateStyleOptionsToDe
 import { getSeriesChartDesignOptions } from './translate-to-highcharts-options.js';
 
 /**
- * Resolves the design options of a chart from its style options, filling unset style options from
- * the defaults first.
+ * Translates a chart's style options into its design options, with the builder of its chart type
+ * when there is one and with the legacy translation otherwise.
  *
- * Restructured chart types use their chart builder's translation, defaults and validation; other
- * chart types use the legacy translator.
+ * The builder is handed in by the caller, which got it from the chart type's own widget
+ * definition through the shared chart body; this function resolves none by chart type.
  *
- * @param chartType - The chart type; selects the translator.
- * @param dataOptionsInternal - The internal data options of the chart.
- * @param styleOptions - The style options set on the chart. Optional.
- * @returns The design options used to build the Highcharts options.
- * @throws {@link TranslatableError} When the style options or the internal data options of a
- *   restructured chart type fail its builder's validation, or when the legacy translator does not
- *   support the chart type.
+ * @param chartBuilder - The builder of the chart type, absent for a chart type that has none.
+ * @param chartType - The chart type, which the legacy translation reads.
+ * @param dataOptionsInternal - The chart's internal data options.
+ * @param styleOptions - The chart's style options.
+ * @returns The design options the renderer draws with.
+ * @throws When the builder rejects the style options or the internal data options.
  */
 export function prepareChartDesignOptions(
+  chartBuilder: ChartBuilder | undefined,
   chartType: ChartType,
   dataOptionsInternal: ChartDataOptionsInternal,
   styleOptions?: ChartStyleOptions,
 ): DesignOptions {
-  if (isRestructuredChartType(chartType)) {
-    const chartBuilder = getChartBuilder(chartType);
+  if (chartBuilder) {
     const styleOptionsWithDefaults = extendStyleOptionsWithDefaults(
       chartBuilder.designOptions.translateLegacyStyleOptionsToModern?.(styleOptions) ??
         styleOptions ??

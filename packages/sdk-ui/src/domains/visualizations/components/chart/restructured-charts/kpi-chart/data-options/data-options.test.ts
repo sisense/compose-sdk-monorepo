@@ -45,7 +45,7 @@ describe('kpi - data options translators', () => {
       });
 
       expect(result.category).toBeDefined();
-      expect(result.category!.column).toBe(DM.Commerce.Date.Months);
+      expect(result.category?.column).toBe(DM.Commerce.Date.Months);
     });
 
     it('passes through comparison { type: previous-period }', () => {

@@ -4,12 +4,15 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 type TooltipProps = Pick<MuiTooltipProps, 'title' | 'placement' | 'describeChild' | 'children'>;
 
-export default function Tooltip({
-  title,
-  placement = 'top',
-  describeChild,
-  children,
-}: TooltipProps) {
+/**
+ * MUI tooltip with an arrow, styled with the theme AI chat tooltip colors. Placed on top by
+ * default.
+ *
+ * @param props - The tooltip title, placement, `describeChild` flag and the anchor element.
+ * @returns The tooltip element wrapping its children.
+ */
+export default function Tooltip(props: TooltipProps) {
+  const { title, placement = 'top', describeChild, children } = props;
   const { themeSettings } = useThemeContext();
   return (
     <MuiTooltip

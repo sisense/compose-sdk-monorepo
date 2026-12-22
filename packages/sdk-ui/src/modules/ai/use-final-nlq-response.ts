@@ -22,12 +22,11 @@ export interface UseFinalNlqResponseParams {
  * to the given data model or perspective.
  *
  * @param params - Parameters for the hook.
+ * @returns The newest NLQ response in the chat history, or `null` when there is none.
  * @internal
  */
-export const useFinalNlqResponse = ({
-  contextTitle,
-  contextDetails,
-}: UseFinalNlqResponseParams): NlqResponseData | null => {
+export const useFinalNlqResponse = (params: UseFinalNlqResponseParams): NlqResponseData | null => {
+  const { contextTitle, contextDetails } = params;
   const { chatId } = useGetChat(contextTitle, contextDetails);
 
   const { history: chatHistory } = useChatHistory(chatId);

@@ -28,13 +28,11 @@ export interface CriteriaFilterDisplayProps {
  *   />
  * );
  * ```
- * @param props - Criteria filter menu props.
- * @returns Criteria filter menu component.
+ * @param props - Filter type and values to display.
+ * @returns Criteria filter display component.
  */
-export const CriteriaFilterDisplay: FunctionComponent<CriteriaFilterDisplayProps> = ({
-  filterType,
-  values = [],
-}) => {
+export const CriteriaFilterDisplay: FunctionComponent<CriteriaFilterDisplayProps> = (props) => {
+  const { filterType, values = [] } = props;
   const filterInfo = CRITERIA_FILTER_MAP[filterType];
   const { t } = useTranslation();
 

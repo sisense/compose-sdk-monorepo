@@ -3,6 +3,7 @@ import omit from 'lodash-es/omit';
 import type { CompleteThemeSettings } from '@/types';
 
 import { useThemeContext } from './theme-context';
+import type { ThemeProvider } from './theme-provider';
 
 /**
  * Returns the resolved theme from the nearest {@link ThemeProvider}.

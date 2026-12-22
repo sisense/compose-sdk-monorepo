@@ -13,7 +13,7 @@ composes them into a coordinated dashboard with change detection, cross filterin
 
 | Parameter | Description |
 | :------ | :------ |
-| `D` *extends* [`ComposableDashboardProps`](../type-aliases/type-alias.ComposableDashboardProps.md) \| [`DashboardProps`](../interfaces/interface.DashboardProps.md) | The type parameter for a dashboard properties, restricted to ComposableDashboardProps or DashboardProps. |
+| `D` *extends* [`ComposableDashboardProps`](../type-aliases/type-alias.ComposableDashboardProps.md) \| [`DashboardProps`](../interfaces/interface.DashboardProps.md) | Dashboard props type, restricted to ComposableDashboardProps or DashboardProps. |
 
 ## Parameters
 

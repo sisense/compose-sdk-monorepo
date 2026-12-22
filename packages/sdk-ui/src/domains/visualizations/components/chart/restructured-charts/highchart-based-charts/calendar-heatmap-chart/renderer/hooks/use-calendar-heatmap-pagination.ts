@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
-
-import { usePrevious } from '@/shared/hooks/use-previous.js';
+import { useState } from 'react';
 
 import type { CalendarHeatmapChartData } from '../../data.js';
 import type { MonthData } from '../helpers/view-helpers.js';
@@ -31,7 +29,7 @@ export const useCalendarHeatmapPagination = (
   params: UseCalendarHeatmapPaginationParams,
 ): UseCalendarHeatmapPaginationResult => {
   const { chartData, startMonth } = params;
-  const prevStartMonth = usePrevious(startMonth);
+  const startMonthTime = startMonth?.getTime();
 
   // Convert start month or first data date to MonthData
   const initialMonth = startMonth
@@ -42,14 +40,17 @@ export const useCalendarHeatmapPagination = (
 
   const [currentMonth, setCurrentMonth] = useState<MonthData>(initialMonth);
 
-  // Update current view date when start month changes
-  useEffect(() => {
-    if (!startMonth) return;
-
-    if (!prevStartMonth || startMonth.getTime() !== prevStartMonth.getTime()) {
+  // Move the view to a start month whose time changed since the last render, adjusting state while
+  // rendering. Compared by time, so a parent passing a new `Date` of the same time on each render
+  // keeps a month the user navigated to (`Object.is`, so an invalid date's `NaN` is no change either);
+  // a removed start month leaves the view where it is.
+  const [seenStartMonthTime, setSeenStartMonthTime] = useState(startMonthTime);
+  if (!Object.is(seenStartMonthTime, startMonthTime)) {
+    setSeenStartMonthTime(startMonthTime);
+    if (startMonth) {
       setCurrentMonth(convertDateToMonthData(startMonth));
     }
-  }, [startMonth, prevStartMonth, setCurrentMonth]);
+  }
 
   return {
     currentMonth,

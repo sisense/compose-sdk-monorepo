@@ -6,13 +6,16 @@ import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { NarrativeRequest } from '@/infra/api/narrative/narrative-api-types.js';
 import { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
+import type { UseGetNlgInsightsState } from '@/modules/ai/use-get-nlg-insights.js';
 import type { HookEnableParam } from '@/shared/hooks/types';
 
+import type { WidgetNarrative } from '../components/widget-narrative.js';
 import {
   type NarrativeQueryParams,
   prepareNarrativeRequest,
 } from '../core/build-narrative-request.js';
 import { buildWidgetNarrativeRequests } from '../core/widget-props-to-narrative-params.js';
+import type { useGetWidgetNarrative } from './use-get-widget-narrative.js';
 
 /**
  * Hook state aligned with legacy {@link UseGetNlgInsightsState}; used by {@link useGetWidgetNarrative}.
@@ -33,10 +36,16 @@ const INACTIVE_NARRATIVE_PARAMS: NarrativeQueryParams = {
   filters: [],
 };
 
+/**
+ * Parameters of {@link useWidgetNarrativeState}.
+ */
 export type UseWidgetNarrativeStateParams = {
   widgetProps: WidgetProps;
 } & HookEnableParam;
 
+/**
+ * Result of {@link useWidgetNarrativeState}.
+ */
 export type UseWidgetNarrativeStateResult = WidgetNarrativeQueryState & {
   supported: boolean;
   /**
@@ -53,11 +62,16 @@ export type UseWidgetNarrativeStateResult = WidgetNarrativeQueryState & {
  * Resolves chart or pivot widget props to a narrative request and runs `getNarrative` via TanStack Query.
  * Depends on {@link useSisenseContext} (`httpClient`, narrative settings) and a `QueryClientProvider`.
  * Not exported from `@sisenseInternal` public API.
+ *
+ * @param params - The widget props to build the narrative request from, and whether the narrative
+ *   is enabled (defaults to `true`).
+ * @returns The narrative query state, whether the widget is supported, the effective `enabled`
+ *   value and the narrative request used for feedback.
  */
-export function useWidgetNarrativeState({
-  widgetProps,
-  enabled = true,
-}: UseWidgetNarrativeStateParams): UseWidgetNarrativeStateResult {
+export function useWidgetNarrativeState(
+  params: UseWidgetNarrativeStateParams,
+): UseWidgetNarrativeStateResult {
+  const { widgetProps, enabled = true } = params;
   const { app } = useSisenseContext();
   const httpClient = app?.httpClient;
   const narrativeOptions = useMemo(

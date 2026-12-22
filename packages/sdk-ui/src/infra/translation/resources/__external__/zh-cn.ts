@@ -13,6 +13,13 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST API未初始化',
     componentRenderError: '无法渲染组件',
     sisenseContextNoAuthentication: '未指定身份验证方法',
+    pivotQueryHttpNotSupported: '此版本的 Sisense 无法通过 HTTP 加载数据透视表数据',
+    sisenseClient: {
+      disposed: 'Sisense 客户端已释放',
+      incompatible:
+        'Sisense 客户端由 Compose SDK {{clientVersion}} 创建，但提供程序使用的是 {{version}}',
+      urlMismatch: 'url 属性 ({{- url}}) 与 Sisense 客户端的 URL ({{- clientUrl}}) 不匹配',
+    },
     chartNoSisenseContext:
       '未找到图表的Sisense上下文。要修复，请使用Sisense上下文提供程序包装组件，或通过props提供现有数据集。',
     widgetByIdNoSisenseContext:
@@ -43,7 +50,7 @@ const translation: TranslationDictionary = {
     themeNotFound: '在连接的Sisense环境中未找到oid为{{themeOid}}的主题',
     paletteNotFound: "在连接的Sisense环境中未找到调色板'{{paletteName}}'",
     chartTypeNotSupported: '图表类型{{chartType}}不受支持',
-    chartInvalidProps: '图表类型的图表props无效: {{chartType}}',
+    tableNoColumns: "表格数据选项必须包含 'columns' 数组",
     unsupportedWidgetType: '无法提取不受支持的小部件类型的props - {{widgetType}}',
     dashboardInvalidIdentifier:
       '无法检索仪表板{{dashboardOid}}。请确保仪表板存在且当前用户可以访问。',
@@ -240,6 +247,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: '设置筛选器',
+    },
+    switch: {
+      disable: '单击禁用',
+      enable: '单击启用',
+    },
+    lock: {
+      locked: '已锁定',
+      lock: '锁定筛选器',
+      unlock: '解锁筛选器',
     },
     dateRange: {
       from: '从',
@@ -672,6 +688,11 @@ const translation: TranslationDictionary = {
       columnsLimit: '数据透视表限制为{{columnsCount}}列',
       columnsAndRowsLimit: '数据透视表限制为{{recordsCount}}条记录和{{columnsCount}}列',
     },
+    headerFilter: {
+      openFilter: '筛选 {{field}}',
+      openFilteredFilter: '筛选 {{field}}，已筛选',
+      lockedNote: '已被仪表板所有者锁定',
+    },
   },
   dashboard: {
     toolbar: {
@@ -728,14 +749,12 @@ const translation: TranslationDictionary = {
         question: '是否仍要添加？',
         stem: '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会：',
         single: {
-          unlock: '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会解锁该筛选器。',
           makeRegular:
             '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会将其转换为常规筛选器。',
           includeAll:
             '无法配置具有相同设置的筛选器小部件。将此筛选器添加到仪表板会将其转换为“全部包括”筛选器。',
         },
         changes: {
-          unlock: '解锁该筛选器',
           makeRegular: '将其转换为常规筛选器',
           includeAll: '将其转换为“全部包括”筛选器',
         },
@@ -780,6 +799,11 @@ const translation: TranslationDictionary = {
       toGo: '还差{{value}}',
     },
     percentFormat: '{{sign}}{{value}}%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '已选择 {{count}} 个',
+      latestOfSelected: '{{period}} · {{count}} 个中的最新',
+    },
   },
   loadingOverlay: {
     label: '正在加载内容',
@@ -877,6 +901,141 @@ const translation: TranslationDictionary = {
     median: '中值',
     variance: '方差',
   },
+  browser: {
+    searchPlaceholder: '搜索',
+    searchAriaLabel: '搜索',
+    clearSearch: '清除搜索',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: '没有与“{{query}}”匹配的结果',
+    noItems: '没有可显示的项目',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: '没有符合这些筛选条件的项目',
+    clearFilters: '清除筛选条件',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: '搜索{{filter}}',
+      searchPlaceholder: '搜索',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: '无匹配结果',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: '清除{{filter}}',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: '排序方式',
+    },
+    nothingSelected: '未选择任何内容',
+    selectedCount_one: '已选择 {{count}} 项',
+    selectedCount_few: '已选择 {{count}} 项',
+    selectedCount_many: '已选择 {{count}} 项',
+    selectedCount_other: '已选择 {{count}} 项',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: '选择项目',
+    clearSelection: '清除选择',
+    confirmButton: '选择',
+    cancelButton: '取消',
+    list: {
+      nameColumn: '名称',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: '选择本页全部',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: '已升序排列',
+      sortedDescending: '已降序排列',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: '调整 {{column}} 列的宽度',
+    },
+    view: {
+      label: '视图',
+      grid: '网格视图',
+      list: '列表视图',
+    },
+    pager: {
+      label: '页面',
+      rowsPerPage: '每页行数：',
+      previous: '上一页',
+      next: '下一页',
+      /** Name of a page number button. */
+      goToPage: '第 {{page}} 页',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '第 {{from}}–{{to}} 项，共 {{count}} 项',
+      range_few: '第 {{from}}–{{to}} 项，共 {{count}} 项',
+      range_many: '第 {{from}}–{{to}} 项，共 {{count}} 项',
+      range_other: '第 {{from}}–{{to}} 项，共 {{count}} 项',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: '没有可显示的小部件',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: '没有符合这些筛选条件的小部件',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: '数据源',
+        dashboard: '仪表板',
+        widgetType: '小部件类型',
+        chartType: '图表类型',
+        owner: '作者',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: '最近',
+        lastModified: '上次修改时间',
+        name: '名称',
+        dashboard: '仪表板',
+        author: '作者',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: '图表',
+        pivot: '数据透视表',
+        text: '文本',
+        filter: '筛选器',
+        narrative: '叙述',
+        custom: '自定义',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: '面积图',
+        areamap: '面积地图',
+        arearange: '面积范围图',
+        bar: '条形图',
+        boxplot: '箱线图',
+        calendarHeatmap: '日历热力图',
+        column: '柱形图',
+        funnel: '漏斗图',
+        indicator: '指标',
+        kpi: 'KPI',
+        line: '折线图',
+        pie: '饼图',
+        polar: '极坐标图',
+        sankey: '桑基图',
+        scatter: '散点图',
+        scattermap: '散点地图',
+        streamgraph: '河流图',
+        sunburst: '旭日图',
+        table: '表格',
+        treemap: '树状图',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '第 {{from}}–{{to}} 个，共 {{count}} 个小部件',
+      pageRange_few: '第 {{from}}–{{to}} 个，共 {{count}} 个小部件',
+      pageRange_many: '第 {{from}}–{{to}} 个，共 {{count}} 个小部件',
+      pageRange_other: '第 {{from}}–{{to}} 个，共 {{count}} 个小部件',
+      selectedCount_one: '已选择 {{count}} 个小部件',
+      selectedCount_few: '已选择 {{count}} 个小部件',
+      selectedCount_many: '已选择 {{count}} 个小部件',
+      selectedCount_other: '已选择 {{count}} 个小部件',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: '维度',
+        measures: '度量',
+        dashboard: '仪表板',
+        dataSource: '数据源',
+        author: '作者',
+        lastModified: '修改时间',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: '唯一',
     count: '数目',
@@ -911,8 +1070,10 @@ const translation: TranslationDictionary = {
         expression: '表达式',
         field: '字段',
         groupByField: '按字段分组',
+        high: '上限',
         lambda: 'λ',
         length: '长度',
+        low: '下限',
         mean: '平均',
         newString: '新字符串',
         numberOfDays: '天数',
@@ -1507,6 +1668,25 @@ const translation: TranslationDictionary = {
       ISNULL: {
         name: 'IsNull',
         description: '如果表达式不含数据 (为空) 则返回真。可在写入条件语句时用作一个条件。',
+        calculatedDimension: {
+          description:
+            '如果表达式为空 (Null) 则返回 true，有值则返回 false。仅可在 CASE WHEN 或 IF 语句的条件中使用。',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          '如果表达式有值则返回 true，为空 (Null) 则返回 false。仅可在 CASE WHEN 或 IF 语句的条件中使用。',
+      },
+      BETWEEN: {
+        name: '介于',
+        description:
+          '如果表达式大于或等于下限且小于或等于上限，则返回 true，否则返回 false。包含两端。适用于数值字段和日期字段；如果下限大于上限，则返回 false。仅可在 CASE WHEN 或 IF 语句的条件中使用。',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          '从左到右检查，返回第一个有值 (不为 Null) 的表达式。如果全部为空 (Null)，则返回 Null。适用于数值、文本和日期字段；所有参数必须为同一类型。只有最后一个参数可以是常量值。',
       },
       ORDERING: {
         name: '排序',

@@ -35,6 +35,63 @@ const isSelectionAllowedForChart = (
   );
 };
 
+/** A data point of a Highcharts series, as the chart options carry it. */
+type SeriesPoint = HighchartsOptionsInternal['series'][number]['data'][number];
+
+/**
+ * Creates the function that marks one series point for the current selection: with nothing
+ * selected, every point is unmarked; otherwise every point outside the selection is marked
+ * `selected` (which the widget renders dimmed). A scatter point matches on its coordinates, size
+ * and break-by values; any other point matches on its category value.
+ *
+ * The selection holds the points of this chart only: it is filled by the `onDataPointsSelected` and
+ * `onDataPointClick` handlers `useHighlightSelection` hands to the chart of `chartType`, so a scatter
+ * chart's selection is `ScatterDataPoint[]` and any other allowed chart's is `DataPoint[]`. The
+ * `ChartDataPoints` union cannot carry that link to `chartType`, hence the assertions below.
+ *
+ * @param selectedDataPoints - The data points the user selected or clicked.
+ * @param chartType - The type of the chart.
+ * @returns The function that returns the point with its `selected` flag set.
+ */
+const createPointSelectionMarker = (
+  selectedDataPoints: ChartDataPoints,
+  chartType: ChartType,
+): ((point: Readonly<SeriesPoint>) => SeriesPoint) => {
+  if (selectedDataPoints.length === 0) {
+    return (d) => ({ ...d, selected: false });
+  }
+  if (isScatter(chartType)) {
+    return (d) => ({
+      ...d,
+      selected: !(selectedDataPoints as ScatterDataPoint[]).some(
+        (point) =>
+          point.x === d.x &&
+          point.y === d.y &&
+          point.size === d.z &&
+          point.breakByPoint === d.custom?.maskedBreakByPoint &&
+          point.breakByColor === d.custom?.maskedBreakByColor,
+      ),
+    });
+  }
+  const categoryValueMap = (selectedDataPoints as DataPoint[]).reduce<Record<string, boolean>>(
+    (accu, { categoryValue }) => {
+      if (categoryValue) {
+        accu[`${categoryValue}`] = true;
+      }
+      return accu;
+    },
+    {},
+  );
+  // `custom.xValue` is the point's raw category values (`CategoricalXValues.rawValues`, typed
+  // loosely on the series point), and selection is allowed only with exactly one category, so
+  // `[0]` is that category's value. The `as string` is type-only: an object key lookup
+  // stringifies it, matching the `${categoryValue}` keys above.
+  return (d) =>
+    categoryValueMap[(d.custom?.xValue as unknown[] | undefined)?.[0] as string]
+      ? d
+      : { ...d, selected: true };
+};
+
 /** Parameters of {@link useHighlightSelection}. */
 type UseHighlightSelectionParams = {
   chartType: ChartType;
@@ -68,58 +125,14 @@ export function useHighlightSelection(params: UseHighlightSelectionParams) {
   }, [chartType, dataOptions, enabled]);
 
   const applyPointSelections = useMemo(() => {
-    if (selectedDataPoints.length === 0) {
-      return (options: HighchartsOptionsInternal) => ({
-        ...options,
-        series: options.series.map((s) => ({
-          ...s,
-          data: s.data.map((d) => ({ ...d, selected: false })),
-        })),
-      });
-    }
-    if (isScatter(chartType)) {
-      return (options: HighchartsOptionsInternal) => ({
-        ...options,
-        series: options.series.map((s) => ({
-          ...s,
-          data: s.data.map((d) => {
-            return {
-              ...d,
-              selected: !(selectedDataPoints as ScatterDataPoint[]).some(
-                (point) =>
-                  point.x === d.x &&
-                  point.y === d.y &&
-                  point.size === d.z &&
-                  point.breakByPoint === d.custom?.maskedBreakByPoint &&
-                  point.breakByColor === d.custom?.maskedBreakByColor,
-              ),
-            };
-          }),
-        })),
-      });
-    } else {
-      const categoryValueMap = (selectedDataPoints as DataPoint[]).reduce<Record<string, boolean>>(
-        (accu, { categoryValue }) => {
-          if (categoryValue) {
-            accu[`${categoryValue}`] = true;
-          }
-          return accu;
-        },
-        {},
-      );
-
-      return (options: HighchartsOptionsInternal) => ({
-        ...options,
-        series: options.series.map((s) => ({
-          ...s,
-          data: s.data.map((d) =>
-            categoryValueMap[(d.custom?.xValue as unknown[] | undefined)?.[0] as string]
-              ? d
-              : { ...d, selected: true },
-          ),
-        })),
-      });
-    }
+    const markPoint = createPointSelectionMarker(selectedDataPoints, chartType);
+    return (options: HighchartsOptionsInternal) => ({
+      ...options,
+      series: options.series.map((s) => ({
+        ...s,
+        data: s.data.map((d) => markPoint(d)),
+      })),
+    });
   }, [selectedDataPoints, chartType]);
 
   const setOnClickOutside = useMemo(

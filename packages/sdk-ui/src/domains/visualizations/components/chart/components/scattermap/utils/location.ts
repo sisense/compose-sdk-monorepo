@@ -70,9 +70,9 @@ export function getScattermapDataPoint(
     };
   });
 
-  const entries = {
+  const entries: NonNullable<ScattermapDataPoint['entries']> = {
     geo: geoEntries,
-  } as NonNullable<ScattermapDataPoint['entries']>;
+  };
 
   if (dataOptions.size) {
     entries.size = {
@@ -99,12 +99,16 @@ export function getScattermapDataPoint(
     }
   }
 
+  if (!coordinates) {
+    throw new Error(`Scattermap location "${name}" has no coordinates`);
+  }
+
   return {
     categories: rawName,
     displayName: name,
     coordinates: {
-      lat: coordinates!.lat,
-      lng: coordinates!.lng,
+      lat: coordinates.lat,
+      lng: coordinates.lng,
     },
     value,
     entries,

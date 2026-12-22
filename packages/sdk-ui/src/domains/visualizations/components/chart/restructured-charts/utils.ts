@@ -28,7 +28,8 @@ export function hasForecastOrTrend(dataOptions: ChartDataOptions, chartType: Cha
 
 /**
  * Checks whether a chart type is rendered by the restructured-charts architecture,
- * that is, whether it has a builder in `chartBuildersMap`.
+ * that is, whether it has a data-options translation in `CHART_DATA_OPTIONS`, which every chart
+ * type this architecture builds has, and no other chart type does.
  *
  * @param chartType - Chart type to check.
  * @returns `true` if the chart type has a restructured chart builder.

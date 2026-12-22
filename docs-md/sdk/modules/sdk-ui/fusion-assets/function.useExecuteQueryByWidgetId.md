@@ -28,19 +28,19 @@ Query state that contains the status of the query execution, the result data, th
 
 The example below executes a query over the existing dashboard widget with the specified widget and dashboard OIDs.
 ```ts
- const { data, isLoading, isError } = useExecuteQueryByWidgetId({
-   widgetOid: '64473e07dac1920034bce77f',
-   dashboardOid: '6441e728dac1920034bce737'
- });
- if (isLoading) {
-   return <div>Loading...</div>;
- }
- if (isError) {
-   return <div>Error</div>;
- }
- if (data) {
-   return <div>{`Total Rows: ${data.rows.length}`}</div>;
- }
- return null;
+const { data, isLoading, isError } = useExecuteQueryByWidgetId({
+  widgetOid: '64473e07dac1920034bce77f',
+  dashboardOid: '6441e728dac1920034bce737'
+});
+if (isLoading) {
+  return <div>Loading...</div>;
+}
+if (isError) {
+  return <div>Error</div>;
+}
+if (data) {
+  return <div>{`Total Rows: ${data.rows.length}`}</div>;
+}
+return null;
 ```
-See also hook [useExecuteQuery](../queries/function.useExecuteQuery.md), which execute a query specified in code.
+See also hook [useExecuteQuery](../queries/function.useExecuteQuery.md), which executes a query specified in code.

@@ -2,26 +2,26 @@ import React from 'react';
 
 // Mock of PivotBuilder class
 export class PivotBuilderMock {
-  private listeners: Record<string, Array<(...args: any[]) => void>> = {};
+  private listeners: Record<string, Array<(...args: unknown[]) => void>> = {};
 
   defaultPageSize = 50;
 
   pageSize = 50;
 
-  on(eventName: string, callback: (...args: any[]) => void) {
+  on(eventName: string, callback: (...args: unknown[]) => void) {
     if (!this.listeners[eventName]) {
       this.listeners[eventName] = [];
     }
     this.listeners[eventName].push(callback);
   }
 
-  off(eventName: string, callback: (...args: any[]) => void) {
+  off(eventName: string, callback: (...args: unknown[]) => void) {
     if (this.listeners[eventName]) {
       this.listeners[eventName] = this.listeners[eventName].filter((cb) => cb !== callback);
     }
   }
 
-  emit(eventName: string, ...args: any[]) {
+  emit(eventName: string, ...args: unknown[]) {
     if (this.listeners[eventName]) {
       this.listeners[eventName].forEach((callback) => callback(...args));
     }

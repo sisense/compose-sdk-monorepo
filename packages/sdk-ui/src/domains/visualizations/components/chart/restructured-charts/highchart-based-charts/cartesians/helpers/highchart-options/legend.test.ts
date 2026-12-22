@@ -34,7 +34,8 @@ describe('legend.ts', () => {
       });
 
       it('should return default settings when legend is null', () => {
-        const result = getBasicCartesianLegend(null as any);
+        // Invalid on purpose: `null` is not a declared legend value.
+        const result = getBasicCartesianLegend(null as unknown as LegendOptions);
 
         expect(result).toEqual(defaultSettings);
       });

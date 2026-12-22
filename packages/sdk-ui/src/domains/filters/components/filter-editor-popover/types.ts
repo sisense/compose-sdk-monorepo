@@ -22,6 +22,7 @@ export type RankingMeasureHost = {
   onWaitingChange?: (waiting: boolean) => void;
 };
 
+/** Configuration of the filter editor: which controls and conditions it offers. */
 export type FilterEditorConfig = {
   multiSelect?: {
     visible?: boolean;

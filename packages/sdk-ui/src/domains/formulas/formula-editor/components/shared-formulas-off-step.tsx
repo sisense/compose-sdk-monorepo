@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
-import { StepActionButton, StepBody, StepColumn, StepFooter } from './step-styles';
+import { StepActionButton, StepBody, StepColumn, StepFooter, ViewRoot } from './step-styles';
 
 /** Props of `SharedFormulasOffStep`. */
 interface SharedFormulasOffStepProps {
@@ -21,18 +21,18 @@ export function SharedFormulasOffStep(props: SharedFormulasOffStepProps) {
   const { onClose } = props;
   const { t } = useEditorTranslation();
   return (
-    <>
+    <ViewRoot data-testid="csdk-formula-editor-off-view">
       <StepBody>
         <MessageColumn>
           <Message>{t('formulaEditor.sharedFormulas.off.message')}</Message>
         </MessageColumn>
       </StepBody>
       <StepFooter>
-        <CloseButton type="button" onClick={onClose}>
+        <CloseButton type="button" onClick={onClose} data-testid="csdk-formula-editor-close-button">
           {t('formulaEditor.common.close')}
         </CloseButton>
       </StepFooter>
-    </>
+    </ViewRoot>
   );
 }
 

@@ -22,7 +22,19 @@ export interface GetDashboardModelsOptions {
   includeWidgets?: boolean;
 }
 
-/** @internal */
+/**
+ * Fetches the dashboards the user can access from the Sisense instance and translates them to
+ * dashboard models. Dashboards without an oid are dropped, co-authoring duplicates are removed
+ * (the first copy of each oid is kept), palettes referenced by id are resolved, and shared
+ * formulas are replaced with their definitions.
+ *
+ * @param http - HTTP client of the Sisense instance.
+ * @param options - Search options: dashboard title to search by and whether to load widgets.
+ * @param themeSettings - Theme settings used to translate the dashboards.
+ * @param appSettings - Application settings used to translate the dashboards.
+ * @returns The dashboard models, or an empty array when the server returns no dashboards.
+ * @internal
+ */
 export async function getDashboardModels(
   http: HttpClient,
   options: GetDashboardModelsOptions = {},
@@ -82,7 +94,7 @@ export async function getDashboardModels(
           }),
         };
       }
-    } catch (e) {
+    } catch {
       console.warn('Loading palettes failed, palettes will not be translated to dashboard models.');
     }
   }

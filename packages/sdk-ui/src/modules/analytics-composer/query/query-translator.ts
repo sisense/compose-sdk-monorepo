@@ -60,6 +60,8 @@ export class QueryTranslator {
 
   /**
    * Concatenates Aggregation Types.
+   *
+   * @returns The JAQL names of all aggregation types, joined with `|` for use in a regex.
    */
   private concatAggTypes(): string {
     const values = Object.values(AggregationTypes);
@@ -139,7 +141,7 @@ export class QueryTranslator {
    * Simplify filter.
    *
    * @param item - The MetadataItem.
-   * @return The MetadataItem with simplified filter.
+   * @returns The MetadataItem with simplified filter.
    */
   simplifyMetadataItemFilter(item: MetadataItem): MetadataItem {
     const simplifiedItem = item;
@@ -160,7 +162,7 @@ export class QueryTranslator {
    * Simplify date and number format.
    *
    * @param item - The MetadataItem.
-   * @return The MetadataItem with simplified format.
+   * @returns The MetadataItem with simplified format.
    */
   simplifyMetadataItemFormat(item: MetadataItem): MetadataItem {
     const {
@@ -291,6 +293,8 @@ export class QueryTranslator {
 
   /**
    * Returns the query template.
+   *
+   * @returns The query template, with the data source title filled in.
    */
   getQueryTemplate(): string {
     return populatePlaceholders(QUERY_TEMPLATE, { dataSourceTitle: this.contextTitle });

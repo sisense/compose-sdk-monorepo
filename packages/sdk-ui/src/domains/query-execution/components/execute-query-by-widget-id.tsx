@@ -2,7 +2,9 @@ import React, { type FunctionComponent, useState } from 'react';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { ExecuteQueryByWidgetIdProps } from '../../../props';
+import type { useExecuteQueryByWidgetId } from '../hooks/use-execute-query-by-widget-id/use-execute-query-by-widget-id';
 import { useExecuteQueryByWidgetIdInternal } from '../hooks/use-execute-query-by-widget-id/use-execute-query-by-widget-id';
+import type { QueryByWidgetIdState } from '../types';
 
 /**
  * Executes a query over the existing widget and renders a function as child component.

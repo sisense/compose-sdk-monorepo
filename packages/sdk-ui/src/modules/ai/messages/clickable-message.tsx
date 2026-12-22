@@ -91,14 +91,15 @@ const MessageButton = styled.button<Themable & Alignable>`
   }}
 `;
 
-export default function ClickableMessage({
-  children,
-  align,
-  onClick,
-  onMouseEnter,
-  onMouseLeave,
-  accessibleName,
-}: Props) {
+/**
+ * Chat message rendered as a button, aligned left or right, with a gradient border when the
+ * theme defines a suggestions border gradient.
+ *
+ * @param props - The content, alignment, accessible name and click and hover handlers.
+ * @returns The clickable message element.
+ */
+export default function ClickableMessage(props: Props) {
+  const { children, align, onClick, onMouseEnter, onMouseLeave, accessibleName } = props;
   const { themeSettings } = useThemeContext();
 
   return (

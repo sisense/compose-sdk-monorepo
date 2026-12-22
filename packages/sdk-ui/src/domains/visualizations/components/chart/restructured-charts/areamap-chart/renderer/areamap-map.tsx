@@ -18,7 +18,7 @@ import type { AreamapType } from '@/types.js';
 import '../../../map-charts.scss';
 import type { GeoDataElement } from '../types.js';
 import type { FeaturesDictionary } from './feature-styles-dictionary.js';
-import { createFeatureStylesDictionary } from './feature-styles-dictionary.js';
+import { createFeatureStylesDictionary, toFeatureKey } from './feature-styles-dictionary.js';
 
 // Using direct import instead of Leaflet.Proj namespace because the library doesn't properly attach to Leaflet in module builds.
 // This is a known Webpack/module issue: https://github.com/kartena/Proj4Leaflet/pull/147
@@ -69,8 +69,14 @@ export const AreamapMap: React.FC<AreamapProps> = (props) => {
     const geoJsonLayer = Leaflet.geoJSON(
       excludeUselessAntarcticaFromGeoJson(geoJson, featureStylesDictionary),
       {
-        style: (geoJsonFeature) => featureStylesDictionary[geoJsonFeature!.id!].style,
+        style: (geoJsonFeature) => {
+          if (!geoJsonFeature) {
+            throw new Error('Areamap style function was called without a GeoJSON feature');
+          }
+          return featureStylesDictionary[toFeatureKey(geoJsonFeature.id)].style;
+        },
         onEachFeature: (feature, layer) => {
+          const featureKey = toFeatureKey(feature.id);
           layer.bindTooltip(
             getTooltipContent(feature, featureStylesDictionary, dataOptions.originalValueTitle),
             { sticky: true },
@@ -78,19 +84,20 @@ export const AreamapMap: React.FC<AreamapProps> = (props) => {
           layer.on({
             mouseover: (e) => {
               const layerPath: Leaflet.Path = e.target;
-              highlightArea(layerPath, feature.id!, featureStylesDictionary);
+              highlightArea(layerPath, featureKey, featureStylesDictionary);
             },
             mouseout: (e) => {
               const layerPath: Leaflet.Path = e.target;
-              revertAreaHighlighting(layerPath, feature.id!, featureStylesDictionary);
+              revertAreaHighlighting(layerPath, featureKey, featureStylesDictionary);
             },
           });
-          if (dataOptions.onAreaClick) {
+          const { onAreaClick } = dataOptions;
+          if (onAreaClick) {
             layer.on({
               click: (e) => {
-                const geoDataElement = featureStylesDictionary[feature.id!].geoDataElement;
+                const geoDataElement = featureStylesDictionary[featureKey].geoDataElement;
                 if (geoDataElement) {
-                  dataOptions.onAreaClick!(geoDataElement, e.originalEvent);
+                  onAreaClick(geoDataElement, e.originalEvent);
                 }
               },
             });
@@ -130,7 +137,10 @@ function highlightArea(
 ) {
   const hasColorInfo = featureStylesDictionary[featureId];
   if (hasColorInfo) {
-    const basicFillColor = featureStylesDictionary[featureId].style.fillColor!;
+    const basicFillColor = featureStylesDictionary[featureId].style.fillColor;
+    if (basicFillColor === undefined) {
+      throw new Error(`Areamap feature "${featureId}" has no fill color`);
+    }
     areaPath.setStyle({
       weight: 2,
       color: scaleBrightness(basicFillColor, -0.2),
@@ -156,7 +166,7 @@ function getTooltipContent(
   featureStylesDictionary: FeaturesDictionary,
   originalValueTitle: string,
 ): string {
-  const featureInfo = featureStylesDictionary[feature.id!];
+  const featureInfo = featureStylesDictionary[toFeatureKey(feature.id)];
   const { formattedOriginalValue } = featureInfo.geoDataElement || {};
   const html = `
   <div>

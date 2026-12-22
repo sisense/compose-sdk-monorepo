@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import type { DragMoveEvent } from '@dnd-kit/core';
 import { DndContext } from '@dnd-kit/core';
@@ -66,17 +66,13 @@ type ResizableRowProps = {
 
 /**
  * Renders a resizable row component that allows for row resizing.
+ *
+ * @param props - {@link ResizableRowProps}.
+ * @returns The row element with a horizontal resize line at its bottom.
  */
-export const ResizableRow = ({
-  children,
-  id,
-  height,
-  minHeight,
-  maxHeight,
-  onHeightChange,
-}: ResizableRowProps) => {
+export const ResizableRow = (props: ResizableRowProps) => {
+  const { children, id, height, minHeight, maxHeight, onHeightChange } = props;
   const [isDragging, setIsDragging] = useState(false);
-  const [shouldCallOnHeightChange, setShouldCallOnHeightChange] = useState(false);
   const [internalHeight, setInternalHeight] = useSyncedState(height + RESIZE_LINE_SIZE);
 
   const minY = useMemo(
@@ -88,13 +84,6 @@ export const ResizableRow = ({
     [maxHeight, height],
   );
 
-  useEffect(() => {
-    if (shouldCallOnHeightChange) {
-      setShouldCallOnHeightChange(false);
-      onHeightChange(internalHeight - RESIZE_LINE_SIZE);
-    }
-  }, [internalHeight, shouldCallOnHeightChange, onHeightChange]);
-
   const onDragMove = useCallback(
     (event: DragMoveEvent) => {
       const { delta } = event;
@@ -104,10 +93,12 @@ export const ResizableRow = ({
     [minY, maxY, height, setInternalHeight],
   );
 
+  // dnd-kit calls the handler of the latest committed render, so this is the height the last drag
+  // move left.
   const onDragEnd = useCallback(() => {
     setIsDragging(false);
-    setShouldCallOnHeightChange(true);
-  }, [setIsDragging, setShouldCallOnHeightChange]);
+    onHeightChange(internalHeight - RESIZE_LINE_SIZE);
+  }, [internalHeight, onHeightChange]);
 
   return (
     <Container height={internalHeight} isDragging={isDragging} data-testid={`resizable-row-${id}`}>

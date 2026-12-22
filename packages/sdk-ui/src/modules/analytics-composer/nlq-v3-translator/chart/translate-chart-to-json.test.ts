@@ -1,5 +1,7 @@
 import { createAttribute, measureFactory } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -43,8 +45,8 @@ describe('translateChartToJSON', () => {
     expect(reverseJSON.dataOptions).toBeDefined();
     const category = (reverseJSON.dataOptions as { category?: unknown[] }).category;
     expect(category).toHaveLength(1);
-    expect(category![0]).toHaveProperty('column', 'DM.Commerce.Date.Months');
-    expect(category![0]).toHaveProperty('dateFormat', 'yy-MM');
+    expect(defined(category, 'category')[0]).toHaveProperty('column', 'DM.Commerce.Date.Months');
+    expect(defined(category, 'category')[0]).toHaveProperty('dateFormat', 'yy-MM');
   });
 
   it('should round-trip breakBy with StyledColumn (sortType)', () => {
@@ -80,8 +82,8 @@ describe('translateChartToJSON', () => {
     expect(reverseJSON.dataOptions).toBeDefined();
     const breakBy = (reverseJSON.dataOptions as { breakBy?: unknown[] }).breakBy;
     expect(breakBy).toHaveLength(1);
-    expect(breakBy![0]).toHaveProperty('column', 'DM.Commerce.Gender');
-    expect(breakBy![0]).toHaveProperty('sortType', 'sortAsc');
+    expect(defined(breakBy, 'breakBy')[0]).toHaveProperty('column', 'DM.Commerce.Gender');
+    expect(defined(breakBy, 'breakBy')[0]).toHaveProperty('sortType', 'sortAsc');
   });
 
   it('should attribute axis item errors to the outer dataOptions index', () => {

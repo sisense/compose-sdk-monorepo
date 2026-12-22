@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
 import { server } from '@/__mocks__/msw';
+import { defined } from '@/__test-helpers__/defined';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
 
 import { AiTestWrapper } from './__mocks__/index.js';
@@ -33,10 +34,11 @@ describe('useGetQueryRecommendations', () => {
       expect(result.current.isSuccess).toBe(true);
       expect(result.current.data?.length).toBe(MOCK_QUERY_REC_PARAMS.count);
 
-      const widget1 = result.current.data![0].widgetProps as ChartWidgetProps;
+      const data = defined(result.current.data, 'recommendations');
+      const widget1 = data[0].widgetProps as ChartWidgetProps;
       expect(widget1.title).toBe('total of Revenue by Brand');
 
-      const widget2 = result.current.data![1].widgetProps as ChartWidgetProps;
+      const widget2 = data[1].widgetProps as ChartWidgetProps;
       expect(widget2.title).toBe('total of Revenue by Category');
     });
   });
@@ -76,10 +78,11 @@ describe('useGetQueryRecommendations', () => {
       expect(result.current.isSuccess).toBe(true);
       expect(result.current.data?.length).toBe(MOCK_QUERY_REC_PARAMS.count);
 
-      const widget1 = result.current.data![0].widgetProps as ChartWidgetProps;
+      const data = defined(result.current.data, 'recommendations');
+      const widget1 = data[0].widgetProps as ChartWidgetProps;
       expect(widget1.title).toBe('total of Revenue by Brand');
 
-      const widget2 = result.current.data![1].widgetProps as ChartWidgetProps;
+      const widget2 = data[1].widgetProps as ChartWidgetProps;
       expect(widget2.title).toBe('total of Revenue by Category');
     });
   });

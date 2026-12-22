@@ -60,7 +60,7 @@ describe('QueryTranslator', () => {
 
       // YAML query does not have datasource id and address
       delete expectedExpandedQueryModel.jaql.datasource.id;
-      delete (expectedExpandedQueryModel.jaql.datasource as any).address;
+      delete (expectedExpandedQueryModel.jaql.datasource as { address?: string }).address;
 
       expect(expandedQueryModel).toEqual(expectedExpandedQueryModel);
     });

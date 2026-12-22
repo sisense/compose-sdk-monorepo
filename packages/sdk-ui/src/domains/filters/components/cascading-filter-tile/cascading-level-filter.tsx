@@ -6,6 +6,7 @@ import {
   isDateRangeFilter,
   isMeasureFilter,
   isMembersFilter,
+  isNumericFilter,
   isRankingFilter,
   isRelativeDateFilter,
   isTextFilter,
@@ -76,18 +77,22 @@ const cascadingLevelTileDesign: CompleteFilterTileDesignOptions = {
 
 /**
  * Filter tile component that renders a level filter based on its type.
+ *
+ * @param props - {@link CascadingLevelFilterTileProps}.
+ * @returns The level's filter tile, with a bottom border unless it is the last level.
  */
-export const CascadingLevelFilterTile = ({
-  filter,
-  dataSource,
-  parentFilters,
-  onChange,
-  isLast,
-  onEdit,
-  menuItems,
-  renderHeaderTitle,
-  config,
-}: CascadingLevelFilterTileProps) => {
+export const CascadingLevelFilterTile = (props: CascadingLevelFilterTileProps) => {
+  const {
+    filter,
+    dataSource,
+    parentFilters,
+    onChange,
+    isLast,
+    onEdit,
+    menuItems,
+    renderHeaderTitle,
+    config,
+  } = props;
   const { themeSettings } = useThemeContext();
   const { backgroundColor: bgColor } = themeSettings.general;
   const triangleColor = getSlightlyDifferentColor(bgColor, TRIANGLE_COLOR_ADJUSTMENT);
@@ -107,7 +112,7 @@ export const CascadingLevelFilterTile = ({
       },
       header: {
         menu: {
-          // Injects the cascadding filter tile menu items
+          // Injects the cascading filter tile menu items
           items: menuItems,
         },
       },
@@ -117,7 +122,7 @@ export const CascadingLevelFilterTile = ({
 
   const attribute = filter.attribute;
   const title = attribute.title;
-  const props = {
+  const tileProps = {
     attribute,
     dataSource,
     title,
@@ -130,18 +135,23 @@ export const CascadingLevelFilterTile = ({
   };
 
   const filterTile = isMembersFilter(filter) ? (
-    <MemberFilterTile {...props} filter={filter} parentFilters={parentFilters} />
+    <MemberFilterTile {...tileProps} filter={filter} parentFilters={parentFilters} />
   ) : isDateRangeFilter(filter) ? (
-    <DateRangeFilterTile {...props} filter={filter} attribute={attribute as LevelAttribute} tiled />
+    <DateRangeFilterTile
+      {...tileProps}
+      filter={filter}
+      attribute={attribute as LevelAttribute}
+      tiled
+    />
   ) : isRelativeDateFilter(filter) ? (
-    <RelativeDateFilterTile {...props} filter={filter} arrangement="vertical" />
+    <RelativeDateFilterTile {...tileProps} filter={filter} arrangement="vertical" />
   ) : isMeasureFilter(filter) ||
-    isMembersFilter(filter) ||
+    isNumericFilter(filter) ||
     isTextFilter(filter) ||
     isRankingFilter(filter) ? (
-    <CriteriaFilterTile {...props} filter={filter} />
+    <CriteriaFilterTile {...tileProps} filter={filter} />
   ) : isCustomFilter(filter) ? (
-    <CustomFilterTile {...props} filter={filter} />
+    <CustomFilterTile {...tileProps} filter={filter} />
   ) : (
     <UnsupportedFilterTile
       filter={filter}

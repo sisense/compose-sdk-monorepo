@@ -10,6 +10,8 @@ import {
 } from '@sisense/sdk-data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   type DateConditionDraft,
   dateConditionToFilter,
@@ -132,7 +134,7 @@ describe('condition-date', () => {
     const raw = sessionStorage.getItem(storageKey);
     expect(raw).toBeTruthy();
     forgetAllIncompleteDateDrafts();
-    sessionStorage.setItem(storageKey, raw!);
+    sessionStorage.setItem(storageKey, defined(raw, 'stored draft'));
     expect(readIncompleteDateDraft(years.expression)?.op).toBe('before');
   });
 

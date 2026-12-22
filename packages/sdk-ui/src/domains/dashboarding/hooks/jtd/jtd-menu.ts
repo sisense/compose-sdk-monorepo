@@ -4,6 +4,19 @@ import type { JtdActions, JtdContext, JtdCoreData } from './jtd-types.js';
 export const jumpToDashboardMenuId = 'jump-to-dashboard-menu';
 
 /**
+ * Translates the default caption of the JTD menu item.
+ *
+ * @param actions - Action functions; `translate` is required when no custom caption is set.
+ * @returns The translated default caption.
+ */
+const getDefaultMenuCaption = (actions: Pick<JtdActions, 'translate'>): string => {
+  if (!actions.translate) {
+    throw new Error('Jump To Dashboard menu needs a translate function for its default caption');
+  }
+  return actions.translate('jumpToDashboard.defaultCaption');
+};
+
+/**
  * Get the JTD menu item for a specific data point of the specific widget.
  *
  * @param coreData - Core data (config, widget props, point).
@@ -23,8 +36,7 @@ export const getJumpToDashboardMenuItem = (
 
   // Use jumpToDashboardRightMenuCaption if provided, otherwise use translated default
   const menuCaption =
-    coreData.jtdConfig.jumpToDashboardRightMenuCaption ||
-    actions.translate!('jumpToDashboard.defaultCaption');
+    coreData.jtdConfig.jumpToDashboardRightMenuCaption || getDefaultMenuCaption(actions);
 
   if (multipleJumpTargets) {
     return {
@@ -85,8 +97,7 @@ export const getJumpToDashboardMenuItemForMultiplePoints = (
 
   // Use jumpToDashboardRightMenuCaption if provided, otherwise use translated default
   const menuCaption =
-    coreData.jtdConfig.jumpToDashboardRightMenuCaption ||
-    actions.translate!('jumpToDashboard.defaultCaption');
+    coreData.jtdConfig.jumpToDashboardRightMenuCaption || getDefaultMenuCaption(actions);
 
   if (multipleJumpTargets) {
     return {

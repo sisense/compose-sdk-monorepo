@@ -1,4 +1,4 @@
-import { type FunctionComponent, useCallback, useEffect, useState } from 'react';
+import { type FunctionComponent, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useThemeContext } from '@/infra/contexts/theme-provider';
@@ -28,13 +28,17 @@ export const GroupedFilterTooltip: FunctionComponent<GroupedFilterTooltipProps> 
   const { themeSettings } = useThemeContext();
   const [expanded, setExpanded] = useState(false);
   const [linkHovered, setLinkHovered] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
 
-  useEffect(() => {
+  // Closing the hosting tooltip resets the expansion and the link hover, during render so the
+  // next open never shows a stale expanded list.
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setExpanded(false);
       setLinkHovered(false);
     }
-  }, [open]);
+  }
 
   const expand = useCallback(() => {
     setExpanded(true);

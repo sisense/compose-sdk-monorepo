@@ -1,4 +1,5 @@
 import {
+  cartesianDataOptions,
   getCartesianAttributes,
   getCartesianMeasures,
   isCartesianChartDataOptions,
@@ -7,33 +8,16 @@ import {
 } from '../../helpers/data-options.js';
 import { dataOptionsTranslators } from './index.js';
 
-// Mock the helper functions
-vi.mock('../../helpers/data-options', () => ({
-  getCartesianAttributes: vi.fn(),
-  getCartesianMeasures: vi.fn(),
-  isCartesianChartDataOptions: vi.fn(),
-  isCartesianChartDataOptionsInternal: vi.fn(),
-  translateCartesianChartDataOptions: vi.fn(),
-}));
-
 describe('polar-chart data-options', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   describe('dataOptionsTranslators', () => {
-    it('should export the correct translator functions', () => {
-      expect(dataOptionsTranslators).toEqual({
-        translateDataOptionsToInternal: translateCartesianChartDataOptions,
-        getAttributes: getCartesianAttributes,
-        getMeasures: getCartesianMeasures,
-        isCorrectDataOptions: isCartesianChartDataOptions,
-        isCorrectDataOptionsInternal: isCartesianChartDataOptionsInternal,
-      });
+    // Polar charts read the same data options as every other cartesian chart type, so they share
+    // the one constant rather than a copy of it: `CHART_DATA_OPTIONS` files that same object under
+    // `polar`, and the polar builder hands it to the chart body through its widget definition.
+    it('is the shared cartesian data-options translation itself', () => {
+      expect(dataOptionsTranslators).toBe(cartesianDataOptions);
     });
 
     it('should use cartesian data options translators for polar charts', () => {
-      // Verify that polar charts reuse cartesian chart logic
       expect(dataOptionsTranslators.translateDataOptionsToInternal).toBe(
         translateCartesianChartDataOptions,
       );
@@ -43,31 +27,6 @@ describe('polar-chart data-options', () => {
       expect(dataOptionsTranslators.isCorrectDataOptionsInternal).toBe(
         isCartesianChartDataOptionsInternal,
       );
-    });
-
-    it('should delegate calls to cartesian helpers', () => {
-      const mockDataOptions = { x: [], y: [], breakBy: [] };
-      const mockInternalDataOptions = { x: [], y: [], breakBy: [] };
-
-      // Test translateDataOptionsToInternal delegation
-      dataOptionsTranslators.translateDataOptionsToInternal(mockDataOptions as any);
-      expect(translateCartesianChartDataOptions).toHaveBeenCalledWith(mockDataOptions);
-
-      // Test getAttributes delegation
-      dataOptionsTranslators.getAttributes(mockInternalDataOptions);
-      expect(getCartesianAttributes).toHaveBeenCalledWith(mockInternalDataOptions);
-
-      // Test getMeasures delegation
-      dataOptionsTranslators.getMeasures(mockInternalDataOptions);
-      expect(getCartesianMeasures).toHaveBeenCalledWith(mockInternalDataOptions);
-
-      // Test isCorrectDataOptions delegation
-      dataOptionsTranslators.isCorrectDataOptions(mockDataOptions as any);
-      expect(isCartesianChartDataOptions).toHaveBeenCalledWith(mockDataOptions);
-
-      // Test isCorrectDataOptionsInternal delegation
-      dataOptionsTranslators.isCorrectDataOptionsInternal(mockInternalDataOptions);
-      expect(isCartesianChartDataOptionsInternal).toHaveBeenCalledWith(mockInternalDataOptions);
     });
   });
 });

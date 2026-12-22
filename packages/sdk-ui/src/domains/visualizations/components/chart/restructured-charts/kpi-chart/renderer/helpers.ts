@@ -892,3 +892,67 @@ export function summarizeComparisonForAria(
     }
   }
 }
+
+/** A sparkline point, as far as {@link resolvePeriodCaption} reads it. */
+type CaptionedPoint = Pick<SparklinePoint, 'x' | 'blur' | 'categoryDisplayValue'>;
+
+/** What {@link resolvePeriodCaption} captions the card from. */
+export type PeriodCaptionInput = {
+  /** Epoch of the headline bucket, when the headline is one date bucket. */
+  valuePeriodMs?: number;
+  /** Label of the headline bucket, when the headline is one bucket of a dateless category. */
+  categoryDisplayValue?: string;
+  /** The sparkline points, carrying their `blur` while a highlight is active. */
+  sparklinePoints?: readonly CaptionedPoint[];
+  /** Whether each point's `x` is an epoch; otherwise a point is named by its own label. */
+  isDateCategory: boolean;
+  /** Formats an epoch the way the caption shows a period. */
+  formatPeriod: (epochMs: number) => string;
+  t: KpiTranslateFn;
+};
+
+/**
+ * Builds the card's period caption: what the headline covers.
+ *
+ * A headline that is one bucket (`valuePeriodMs` or `categoryDisplayValue` set) is captioned with
+ * that bucket, as `'Jul 2024 · latest of 3'` while a highlight selects several buckets. An
+ * aggregate headline (`valueMode: 'total'`) has no caption of its own, but under a highlight it
+ * covers only the highlighted buckets, so it is captioned with them: the bucket itself for one, the
+ * `'Jan 2024 – Mar 2024'` range for an unbroken run, and `'3 selected'` otherwise.
+ *
+ * @param input - The headline bucket, the sparkline points and the formatting the caption needs.
+ * @returns The caption, or `undefined` for an aggregate headline no highlight narrows.
+ */
+export function resolvePeriodCaption(input: PeriodCaptionInput): string | undefined {
+  const { valuePeriodMs, categoryDisplayValue, sparklinePoints = [], isDateCategory, t } = input;
+  const nameOf = (point: CaptionedPoint): string | undefined =>
+    isDateCategory ? input.formatPeriod(point.x) : point.categoryDisplayValue;
+
+  const highlighted = sparklinePoints.flatMap((point, index) =>
+    point.blur === false ? [index] : [],
+  );
+  const count = highlighted.length;
+
+  const headlineBucket =
+    valuePeriodMs !== undefined && !isNaN(valuePeriodMs)
+      ? input.formatPeriod(valuePeriodMs)
+      : categoryDisplayValue;
+  if (headlineBucket !== undefined) {
+    return count > 1
+      ? t('kpi.caption.latestOfSelected', { period: headlineBucket, count })
+      : headlineBucket;
+  }
+
+  if (count === 0) {
+    return undefined;
+  }
+  const first = nameOf(sparklinePoints[highlighted[0]]);
+  if (count === 1) {
+    return first;
+  }
+  const last = nameOf(sparklinePoints[highlighted[count - 1]]);
+  const isUnbrokenRun = highlighted[count - 1] - highlighted[0] === count - 1;
+  return isUnbrokenRun && first !== undefined && last !== undefined
+    ? t('kpi.caption.periodRange', { from: first, to: last })
+    : t('kpi.caption.selectedCount', { count });
+}

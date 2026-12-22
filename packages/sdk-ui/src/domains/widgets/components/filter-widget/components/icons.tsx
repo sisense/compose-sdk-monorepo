@@ -7,6 +7,8 @@
  * limit, and a glyph that resolves to a relative URL renders as nothing once the
  * bundle is loaded from elsewhere.
  */
+import type { CSSProperties } from 'react';
+
 import { spacing } from './design-tokens';
 
 type Glyph = {
@@ -155,5 +157,44 @@ export function Icon(props: IconProps) {
         />
       </svg>
     </span>
+  );
+}
+
+/** Props of {@link LockIcon}. */
+export type LockIconProps = {
+  /** The icon's accessible name. */
+  label: string;
+  style?: CSSProperties;
+  'data-testid'?: string;
+};
+
+/**
+ * The padlock after a locked filter's label: a 12px outline in the current ink colour.
+ * Unlike the control glyphs it is not decoration — it tells that the filter is locked, so
+ * assistive technology reads it as an image with a name. It is never a control.
+ *
+ * @param props - The icon's name, and its style and test id.
+ * @returns The padlock.
+ */
+export function LockIcon(props: LockIconProps) {
+  const { label, style, 'data-testid': testId } = props;
+  return (
+    <svg
+      role="img"
+      aria-label={label}
+      data-testid={testId}
+      width={12}
+      height={12}
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1}
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ display: 'block', flex: '0 0 auto', ...style }}
+    >
+      <path d="M3.5 5.5V3.25a2.5 2.5 0 0 1 5 0V5.5" />
+      <rect x={1.5} y={5.5} width={9} height={6} rx={1} />
+      <path d="M6 7.5v2" />
+    </svg>
   );
 }

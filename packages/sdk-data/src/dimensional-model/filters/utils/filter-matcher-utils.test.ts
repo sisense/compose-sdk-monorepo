@@ -188,6 +188,130 @@ describe('createFilterMatcher', () => {
     expect(filterMatcher('def')).toBe(true);
   });
 
+  describe('text conditions match the value literally', () => {
+    const textMatcher = (filter: Record<string, unknown>) =>
+      createFilterMatcher({ datatype: 'text', filter } as FilterJaql);
+
+    /**
+     * Each case: a value with regex metacharacters, a cell that contains it literally in the
+     * tested position, and a cell that does not. Where the value is a valid pattern, that second
+     * cell is one only a regex reading of the value would accept; an unbalanced `(` used to throw.
+     */
+    const literalCases: Array<{
+      value: string;
+      startsWith: [string, string];
+      endsWith: [string, string];
+      contains: [string, string];
+    }> = [
+      {
+        value: 'a.b',
+        startsWith: ['a.bc', 'axbc'],
+        endsWith: ['ca.b', 'caxb'],
+        contains: ['xa.by', 'axb'],
+      },
+      {
+        value: '(x',
+        startsWith: ['(xy', 'xy'],
+        endsWith: ['y(x', 'yx'],
+        contains: ['y(xy', 'yxy'],
+      },
+      {
+        value: '[1]',
+        startsWith: ['[1]a', '1a'],
+        endsWith: ['a[1]', 'a1'],
+        contains: ['a[1]b', 'a1b'],
+      },
+      {
+        value: 'c++',
+        startsWith: ['c++ code', 'cc code'],
+        endsWith: ['code c++', 'code cc'],
+        contains: ['in c++ code', 'in ccc code'],
+      },
+    ];
+
+    it('folds Greek sigma forms together', () => {
+      expect(textMatcher({ startsWith: 'ΟΣ' })('ΟΣΑ')).toBe(true);
+      expect(textMatcher({ contains: 'σ' })('οδος')).toBe(true);
+    });
+
+    describe.each(literalCases)(
+      'with value "$value"',
+      ({ value, startsWith, endsWith, contains }) => {
+        const conditions = [
+          { key: 'startsWith', negated: false, cells: startsWith },
+          { key: 'endsWith', negated: false, cells: endsWith },
+          { key: 'contains', negated: false, cells: contains },
+          { key: 'doesntStartWith', negated: true, cells: startsWith },
+          { key: 'doesntEndWith', negated: true, cells: endsWith },
+          { key: 'doesntContain', negated: true, cells: contains },
+        ] as const;
+
+        it.each(conditions)(
+          '$key matches literally and does not throw',
+          ({ key, negated, cells }) => {
+            const [literalCell, otherCell] = cells;
+            const filterMatcher = textMatcher({ [key]: value });
+
+            expect(() => filterMatcher(literalCell)).not.toThrow();
+            expect(filterMatcher(literalCell)).toBe(!negated);
+            expect(filterMatcher('zzz')).toBe(negated);
+            expect(filterMatcher(otherCell)).toBe(negated);
+          },
+        );
+      },
+    );
+
+    it.each([
+      { key: 'startsWith', value: 'ABC', match: 'abcdef', noMatch: 'xabc' },
+      { key: 'endsWith', value: 'ABC', match: 'xyzAbC', noMatch: 'abcx' },
+      { key: 'contains', value: 'ABC', match: 'xaBcx', noMatch: 'xabx' },
+      { key: 'doesntStartWith', value: 'ABC', match: 'xabc', noMatch: 'abcdef' },
+      { key: 'doesntEndWith', value: 'ABC', match: 'abcx', noMatch: 'xyzAbC' },
+      { key: 'doesntContain', value: 'ABC', match: 'xabx', noMatch: 'xaBcx' },
+    ])('$key matches case-insensitively', ({ key, value, match, noMatch }) => {
+      const filterMatcher = textMatcher({ [key]: value });
+
+      expect(filterMatcher(match)).toBe(true);
+      expect(filterMatcher(noMatch)).toBe(false);
+    });
+
+    it.each([
+      { key: 'startsWith', negated: false },
+      { key: 'endsWith', negated: false },
+      { key: 'contains', negated: false },
+      { key: 'doesntStartWith', negated: true },
+      { key: 'doesntEndWith', negated: true },
+      { key: 'doesntContain', negated: true },
+    ])('$key compares numbers by their text form', ({ key, negated }) => {
+      // numeric cell value against a text filter value
+      expect(textMatcher({ [key]: '1' })(1)).toBe(!negated);
+      expect(textMatcher({ [key]: '1' })(2)).toBe(negated);
+      // numeric filter value against a text cell value
+      expect(textMatcher({ [key]: 1 })('1')).toBe(!negated);
+      expect(textMatcher({ [key]: 1 })('2')).toBe(negated);
+    });
+
+    it('contains compares a numeric filter value with the text of the cell', () => {
+      expect(textMatcher({ contains: 12 })('123')).toBe(true);
+      expect(textMatcher({ contains: '12' })(312)).toBe(true);
+      expect(textMatcher({ doesntContain: 12 })('123')).toBe(false);
+    });
+
+    it.each([
+      { key: 'startsWith', negated: false },
+      { key: 'endsWith', negated: false },
+      { key: 'contains', negated: false },
+      { key: 'doesntStartWith', negated: true },
+      { key: 'doesntEndWith', negated: true },
+      { key: 'doesntContain', negated: true },
+    ])('$key with an empty value matches every value or none', ({ key, negated }) => {
+      const filterMatcher = textMatcher({ [key]: '' });
+
+      expect(filterMatcher('anything')).toBe(!negated);
+      expect(filterMatcher('')).toBe(!negated);
+    });
+  });
+
   it('should create a filter matcher for EQUALS numeric condition', () => {
     const equalsNumericFilterJaql = {
       datatype: 'numeric',
@@ -242,6 +366,24 @@ describe('createFilterMatcher', () => {
 
     expect(filterMatcher(15)).toBe(true);
     expect(filterMatcher(5)).toBe(false);
+  });
+
+  it('should create a filter matcher for a numeric condition with both bounds exclusive', () => {
+    const betweenNotEqualNumericFilterJaql = {
+      datatype: 'numeric',
+      filter: {
+        fromNotEqual: 1,
+        toNotEqual: 10,
+      },
+    } as FilterJaql;
+
+    const filterMatcher = createFilterMatcher(betweenNotEqualNumericFilterJaql);
+
+    expect(filterMatcher(0)).toBe(false);
+    expect(filterMatcher(1)).toBe(false);
+    expect(filterMatcher(5)).toBe(true);
+    expect(filterMatcher(10)).toBe(false);
+    expect(filterMatcher(20)).toBe(false);
   });
 
   it('should create a filter matcher for BETWEEN numeric condition', () => {

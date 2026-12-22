@@ -6,10 +6,37 @@ import type {
   FitValueMeasure,
   LegacyIndicatorChartOptions,
   NumericSimpleOptions,
+  ResolvedTextStyles,
 } from '../types.js';
 import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();
+
+/**
+ * The numeric simple options as `render` and the draw methods read them: the relative sizes
+ * resolved to px by `Indicator.calculateRelativeSizes`, the fonts and colors resolved by
+ * `Indicator.setTextOptions`, and the sizes and fit measures set by `render`.
+ */
+type NumericSimpleRenderOptions = NumericSimpleOptions &
+  ResolvedTextStyles & {
+    titleSectionHeight: number;
+    titleSectionMarginTop: number;
+    titleSectionMinWidth: number;
+    valueSectionHeight: number;
+    valueSectionMarginRight: number;
+    valueSectionMarginBottom: number;
+    secSectionHeight: number;
+    secSectionMarginTop: number;
+    secDividerWidth: number;
+    secTitleMinWidth: number;
+    width: number;
+    height: number;
+    maxWidth: number;
+    maxHeight?: number;
+    fitValueMeasure: FitValueMeasure;
+    fitTitleMeasure?: FitTitleMeasure;
+    fitSecondaryMeasure?: FitSecondaryMeasure;
+  };
 
 /**
  * Returns a base size scaled by a relative size entry, rounded to the entry's decimals.
@@ -173,41 +200,47 @@ export class NumericSimple {
   render(
     canvas: HTMLCanvasElement,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: LegacyIndicatorChartOptions,
     baseMeasure: BaseMeasure,
   ) {
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('The indicator canvas has no 2D rendering context');
+    }
+    // `Indicator.render` resolved the relative sizes and text styles; the rest is set below
+    const renderOptions = options as NumericSimpleRenderOptions;
     let canvasHeight;
 
-    options.height = baseMeasure.value;
-    options.maxWidth = baseMeasure.maxWidth;
-    options.maxHeight = baseMeasure.maxHeight;
+    renderOptions.height = baseMeasure.value;
+    // `getBaseMeasure` always sets it; NaN keeps the arithmetic a missing one gave
+    renderOptions.maxWidth = baseMeasure.maxWidth ?? NaN;
+    renderOptions.maxHeight = baseMeasure.maxHeight;
 
-    canvasHeight = options.height;
+    canvasHeight = renderOptions.height;
 
-    options.fitValueMeasure = this.getFitValueMeasure(ctx, data, options);
+    renderOptions.fitValueMeasure = this.getFitValueMeasure(ctx, data, renderOptions);
 
     if (data.showTitle) {
-      options.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, options);
-      canvasHeight += data.skin === 'vertical' ? options.titleSectionHeight : 0;
+      renderOptions.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, renderOptions);
+      canvasHeight += data.skin === 'vertical' ? renderOptions.titleSectionHeight : 0;
     }
 
     if (data.showSecondary) {
-      options.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, options);
+      renderOptions.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, renderOptions);
       canvasHeight +=
-        options.valueSectionMarginBottom +
-        options.secSectionHeight +
-        options.secSectionMarginTop +
-        options.borderWidth;
+        renderOptions.valueSectionMarginBottom +
+        renderOptions.secSectionHeight +
+        renderOptions.secSectionMarginTop +
+        renderOptions.borderWidth;
     }
 
-    const canvasWidth = this.getCanvasWidth(data, options);
+    const canvasWidth = this.getCanvasWidth(data, renderOptions);
 
-    options.width = canvasWidth;
-    options.height = canvasHeight;
+    renderOptions.width = canvasWidth;
+    renderOptions.height = canvasHeight;
 
     $indicatorHelper.setCanvasSizes(canvas, ctx, canvasWidth, canvasHeight);
-    this.draw(ctx, data, options);
+    this.draw(ctx, data, renderOptions);
   }
 
   /**
@@ -224,7 +257,7 @@ export class NumericSimple {
   getFitTitleMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ): FitTitleMeasure | undefined {
     const isHorizontal = data.skin === 'horizontal';
     const titleMaxWidth =
@@ -235,17 +268,18 @@ export class NumericSimple {
       return;
     }
 
-    const fitTitleMeasure: Partial<FitTitleMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.title.text,
       titleMaxWidth,
       options.titleFont,
     );
 
-    fitTitleMeasure.width += isHorizontal ? options.valueSectionMarginRight : 0;
-    fitTitleMeasure.key = 'title';
-
-    return fitTitleMeasure as FitTitleMeasure;
+    return {
+      string,
+      width: width + (isHorizontal ? options.valueSectionMarginRight : 0),
+      key: 'title',
+    };
   }
 
   /**
@@ -259,18 +293,16 @@ export class NumericSimple {
   getFitValueMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ): FitValueMeasure {
-    const fitValueMeasure: Partial<FitValueMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.value.text,
       options.maxWidth,
       options.valueFont,
     );
 
-    fitValueMeasure.key = 'value';
-
-    return fitValueMeasure as FitValueMeasure;
+    return { string, width, key: 'value' };
   }
 
   /**
@@ -288,7 +320,7 @@ export class NumericSimple {
   getFitSecondaryMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ): FitSecondaryMeasure {
     const secondaryReservedWidth = options.secDividerWidth;
     const secondaryMaxWidth = options.maxWidth - secondaryReservedWidth;
@@ -328,20 +360,24 @@ export class NumericSimple {
    */
   getCanvasWidth(
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ): number {
     let canvasWidth;
     const titleMeasure = options.fitTitleMeasure;
     const valueMeasure = options.fitValueMeasure;
     const secondaryMeasure = options.fitSecondaryMeasure;
-    const useMaxWidth = options.fitMeasures.some(
-      (item: { key: string; dataKey: string; prop: string }) => {
-        const measure = options[item.key];
-        const dataObj = (data as unknown as Record<string, { text: string }>)[item.dataKey];
+    const optionsByKey: Record<string, unknown> = options;
+    const useMaxWidth = options.fitMeasures.some((item) => {
+      const measure = optionsByKey[item.key];
+      const dataObj = data[item.dataKey];
 
-        return !!(measure && dataObj && measure[item.prop] !== dataObj.text);
-      },
-    );
+      return !!(
+        measure &&
+        dataObj &&
+        // `fitMeasures` names the measure's field only as a string, so it is read by that name
+        (measure as Record<string, unknown>)[item.prop] !== dataObj.text
+      );
+    });
 
     if (useMaxWidth) {
       return options.maxWidth;
@@ -349,7 +385,7 @@ export class NumericSimple {
 
     if (data.skin === 'vertical') {
       const isTitleMeasureActive = titleMeasure && titleMeasure.width > valueMeasure.width;
-      let activeMeasure = isTitleMeasureActive ? titleMeasure : valueMeasure;
+      let activeMeasure: { width: number } = isTitleMeasureActive ? titleMeasure : valueMeasure;
       const isSecondaryMeasureActive =
         secondaryMeasure && secondaryMeasure.width > activeMeasure.width;
 
@@ -381,7 +417,7 @@ export class NumericSimple {
   draw(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ) {
     this.clearCanvas(ctx, options);
     this.drawValue(ctx, data, options);
@@ -402,7 +438,7 @@ export class NumericSimple {
    * @param options - Chart options holding the background color and the canvas `width` / `height`
    *   in px.
    */
-  clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  clearCanvas(ctx: CanvasRenderingContext2D, options: NumericSimpleRenderOptions) {
     ctx.fillStyle = options.backgroundColor;
     ctx.fillRect(0, 0, options.width, options.height);
   }
@@ -419,15 +455,11 @@ export class NumericSimple {
   drawTitle(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ) {
     if (
       !options.fitTitleMeasure ||
-      (data.skin === 'horizontal' &&
-        options.fitValueMeasure.string !==
-          (data as unknown as Record<string, { text: string }>)[
-            options.fitValueMeasure.key as string
-          ].text)
+      (data.skin === 'horizontal' && options.fitValueMeasure.string !== data.value.text)
     ) {
       return;
     }
@@ -466,7 +498,7 @@ export class NumericSimple {
   drawValue(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericSimpleRenderOptions,
   ) {
     const isVertical = data.skin === 'vertical';
 
@@ -490,19 +522,23 @@ export class NumericSimple {
    *   the divider color and width, and the canvas and section sizes in px. A divider line is drawn
    *   above the section.
    */
-  drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawSecondary(ctx: CanvasRenderingContext2D, options: NumericSimpleRenderOptions) {
+    const { fitSecondaryMeasure } = options;
+    if (!fitSecondaryMeasure) {
+      throw new Error('The indicator secondary section is drawn before it is measured');
+    }
     let y = options.height - options.secSectionHeight / 2;
 
     ctx.font = options.secondaryTitleFont;
     ctx.fillStyle = options.secondaryTitleColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(options.fitSecondaryMeasure.titleString, 0, y);
+    ctx.fillText(fitSecondaryMeasure.titleString, 0, y);
 
     ctx.font = options.secondaryValueFont;
     ctx.fillStyle = options.secondaryValueColor;
     ctx.textAlign = 'right';
-    ctx.fillText(options.fitSecondaryMeasure.valueString, options.width, y);
+    ctx.fillText(fitSecondaryMeasure.valueString, options.width, y);
 
     ctx.strokeStyle = options.borderColor;
     ctx.beginPath();

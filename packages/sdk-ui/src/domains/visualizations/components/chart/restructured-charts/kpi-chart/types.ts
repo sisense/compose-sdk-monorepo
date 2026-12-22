@@ -48,7 +48,10 @@ export type KpiChartData = {
   value?: number;
   valueTitle: string;
   valueColor?: string;
-  /** Last date bucket as epoch milliseconds — shown in the header when the headline is the last bucket. */
+  /**
+   * Headline date bucket as epoch milliseconds — shown in the header when the headline is a single
+   * bucket: the last one, or the last highlighted one while a highlight is active.
+   */
   valuePeriodMs?: number;
   /**
    * Raw value of the category cell the headline was read from (e.g. `'2013-01-01T00:00:00'`),
@@ -72,13 +75,16 @@ export type KpiChartData = {
    * ordinal otherwise, in which case `categoryDisplayValue` carries the bucket's own label — see
    * `getKpiChartData`. `categoryValue` is the bucket's unparsed category cell; a zero-filled bucket
    * carries its date in its neighbors' form instead, or nothing when that form can't be reproduced
-   * (see `withMissingDateBucketsAsZeros`).
+   * (see `withMissingDateBucketsAsZeros`). `blur` is set on every point while a highlight is active
+   * (`true` for a bucket the highlight leaves out, and for a zero-filled one even when the
+   * selection names it, since no row backs it) and on none otherwise.
    */
   sparklinePoints?: {
     x: number;
     y: number | null;
     categoryDisplayValue?: string;
     categoryValue?: string | number;
+    blur?: boolean;
   }[];
 };
 

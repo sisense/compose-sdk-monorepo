@@ -102,3 +102,62 @@ export interface SocketQueryOptions {
   authorization?: string;
   initialiser?: string;
 }
+
+/**
+ * The events of one pivot query, as the pivot2 service sends them (`MessageType`).
+ *
+ * @internal
+ */
+export type PivotQueryMessageType =
+  | 'headers'
+  | 'metadata'
+  | 'data'
+  | 'grand'
+  | 'dataBars'
+  | 'rangeMinMax'
+  | 'totalRows'
+  | 'dataFinish'
+  | 'error'
+  | 'finish';
+
+/**
+ * One event of a pivot query. `data` is the event's body as the pivot2 service sent it, parsed from
+ * JSON and otherwise unchanged.
+ *
+ * @internal
+ */
+export type PivotQueryMessage = {
+  type: PivotQueryMessageType;
+  data: unknown;
+};
+
+/**
+ * Delivers the events of pivot queries in place of the WebSocket to the Sisense instance, such as
+ * the HTTP transport (`createHttpPivotQueryTransport`) for an application that cannot open one.
+ *
+ * @internal
+ */
+export interface PivotQueryTransport {
+  /**
+   * Runs one pivot query. Calls `onMessage` for each of its events in order, ending with `finish`,
+   * and resolves when no more will come. Rejects when the query cannot be delivered; an `error`
+   * event the service sent is a message, not a rejection. `signal` aborts when the query is
+   * cancelled: stop then, and never call `onMessage` after it.
+   */
+  runQuery(
+    request: JaqlRequest & { queryGuid: string },
+    options: { onMessage: (message: PivotQueryMessage) => void; signal: AbortSignal },
+  ): Promise<void>;
+}
+
+/**
+ * Options of `PivotQueryClient`.
+ *
+ * @internal
+ */
+export type PivotQueryClientOptions = {
+  /** Pivot data through this transport instead of a WebSocket. */
+  transport?: PivotQueryTransport;
+  /** A mock socket, for tests. */
+  mockSocket?: boolean;
+};

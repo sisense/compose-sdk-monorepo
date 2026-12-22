@@ -6,10 +6,37 @@ import type {
   FitValueMeasure,
   LegacyIndicatorChartOptions,
   NumericBarOptions,
+  ResolvedTextStyles,
 } from '../types.js';
 import { IndicatorHelper } from './indicator-helper.js';
 
 const $indicatorHelper = new IndicatorHelper();
+
+/**
+ * The numeric bar options as `render` and the draw methods read them: the relative sizes resolved
+ * to px by `Indicator.calculateRelativeSizes`, the fonts and colors resolved by
+ * `Indicator.setTextOptions`, and the sizes, offset and fit measures set by `render`.
+ */
+type NumericBarRenderOptions = NumericBarOptions &
+  ResolvedTextStyles & {
+    titleSectionHeight: number;
+    titleHorizontalMargin: number;
+    numericMinWidth: number;
+    valueSectionHeight: number;
+    secSectionHeight: number;
+    secBottomMargin: number;
+    secDividerWidth: number;
+    secTitleMinWidth: number;
+    bracketWidth: number;
+    width: number;
+    height: number;
+    maxWidth: number;
+    maxHeight?: number;
+    offsetY: number;
+    fitValueMeasure: FitValueMeasure;
+    fitTitleMeasure?: FitTitleMeasure;
+    fitSecondaryMeasure?: FitSecondaryMeasure;
+  };
 
 /**
  * Returns a base size scaled by a relative size entry, rounded to the entry's decimals.
@@ -171,38 +198,44 @@ export class NumericBar {
   render(
     canvas: HTMLCanvasElement,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: LegacyIndicatorChartOptions,
     baseMeasure: BaseMeasure,
   ) {
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('The indicator canvas has no 2D rendering context');
+    }
+    // `Indicator.render` resolved the relative sizes and text styles; the rest is set below
+    const renderOptions = options as NumericBarRenderOptions;
     let canvasHeight;
 
-    options.height = baseMeasure.value;
-    options.maxWidth = baseMeasure.maxWidth;
-    options.maxHeight = baseMeasure.maxHeight;
-    options.offsetY = 0;
+    renderOptions.height = baseMeasure.value;
+    // `getBaseMeasure` always sets it; NaN keeps the arithmetic a missing one gave
+    renderOptions.maxWidth = baseMeasure.maxWidth ?? NaN;
+    renderOptions.maxHeight = baseMeasure.maxHeight;
+    renderOptions.offsetY = 0;
 
-    canvasHeight = options.height;
+    canvasHeight = renderOptions.height;
 
     if (data.showTitle) {
-      options.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, options);
-      canvasHeight += options.titleSectionHeight;
+      renderOptions.fitTitleMeasure = this.getFitTitleMeasure(ctx, data, renderOptions);
+      canvasHeight += renderOptions.titleSectionHeight;
     }
 
-    options.fitValueMeasure = this.getFitValueMeasure(ctx, data, options);
+    renderOptions.fitValueMeasure = this.getFitValueMeasure(ctx, data, renderOptions);
 
     if (data.showSecondary) {
-      options.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, options);
-      canvasHeight += options.secSectionHeight;
+      renderOptions.fitSecondaryMeasure = this.getFitSecondaryMeasure(ctx, data, renderOptions);
+      canvasHeight += renderOptions.secSectionHeight;
     }
 
-    const canvasWidth = this.getCanvasWidth(data, options);
+    const canvasWidth = this.getCanvasWidth(data, renderOptions);
 
-    options.width = canvasWidth;
-    options.height = canvasHeight;
+    renderOptions.width = canvasWidth;
+    renderOptions.height = canvasHeight;
 
     $indicatorHelper.setCanvasSizes(canvas, ctx, canvasWidth, canvasHeight);
-    this.draw(ctx, data, options);
+    this.draw(ctx, data, renderOptions);
   }
 
   /**
@@ -218,21 +251,18 @@ export class NumericBar {
   getFitTitleMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ): FitTitleMeasure {
     const titleReservedWidth = options.bracketWidth * 2 + options.titleHorizontalMargin * 2;
     const titleMaxWidth = options.maxWidth - titleReservedWidth;
-    const fitTitleMeasure: Partial<FitTitleMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.title.text,
       titleMaxWidth,
       options.titleFont,
     );
 
-    fitTitleMeasure.width! += titleReservedWidth;
-    fitTitleMeasure.key = 'title';
-
-    return fitTitleMeasure as FitTitleMeasure;
+    return { string, width: width + titleReservedWidth, key: 'title' };
   }
 
   /**
@@ -248,21 +278,18 @@ export class NumericBar {
   getFitValueMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ): FitValueMeasure {
     const valueReservedWidth = options.bracketThickness * 2;
     const valueMaxWidth = options.maxWidth - valueReservedWidth;
-    const fitValueMeasure: Partial<FitValueMeasure> = $indicatorHelper.getFitStringMeasure(
+    const { string, width } = $indicatorHelper.getFitStringMeasure(
       ctx,
       data.value.text,
       valueMaxWidth,
       options.valueFont,
     );
 
-    fitValueMeasure.width! += valueReservedWidth;
-    fitValueMeasure.key = 'value';
-
-    return fitValueMeasure as FitValueMeasure;
+    return { string, width: width + valueReservedWidth, key: 'value' };
   }
 
   /**
@@ -280,7 +307,7 @@ export class NumericBar {
   getFitSecondaryMeasure(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ): FitSecondaryMeasure {
     const secondaryReservedWidth = options.bracketWidth * 2 + options.secDividerWidth;
     const secondaryMaxWidth = options.maxWidth - secondaryReservedWidth;
@@ -316,30 +343,25 @@ export class NumericBar {
    * @returns The canvas width in px: `maxWidth` when the widest section's text was truncated,
    *   otherwise that section's width, but at least the minimum value width plus both brackets.
    */
-  getCanvasWidth(
-    data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
-  ): number {
+  getCanvasWidth(data: IndicatorLegacyChartDataOptions, options: NumericBarRenderOptions): number {
     let canvasWidth = options.numericMinWidth + options.bracketThickness * 2;
     const titleMeasure = options.fitTitleMeasure;
     const valueMeasure = options.fitValueMeasure;
     const isTitleMeasureActive = titleMeasure && titleMeasure.width > valueMeasure.width;
-    let activeMeasure = isTitleMeasureActive ? titleMeasure : valueMeasure;
+    const primaryMeasure = isTitleMeasureActive ? titleMeasure : valueMeasure;
     const secondaryMeasure = options.fitSecondaryMeasure;
     const isSecondaryMeasureActive =
-      secondaryMeasure && secondaryMeasure.width > activeMeasure.width;
+      secondaryMeasure && secondaryMeasure.width > primaryMeasure.width;
     let useMaxWidth;
 
-    activeMeasure = isSecondaryMeasureActive ? secondaryMeasure : activeMeasure;
+    const activeMeasure = isSecondaryMeasureActive ? secondaryMeasure : primaryMeasure;
 
     if (isSecondaryMeasureActive) {
       useMaxWidth =
-        activeMeasure.titleString !== data.secondaryTitle.text ||
-        activeMeasure.valueString !== data.secondary.text;
+        secondaryMeasure.titleString !== data.secondaryTitle.text ||
+        secondaryMeasure.valueString !== data.secondary.text;
     } else {
-      useMaxWidth =
-        activeMeasure.string !==
-        (data as unknown as Record<string, { text: string }>)[activeMeasure.key].text;
+      useMaxWidth = primaryMeasure.string !== (isTitleMeasureActive ? data.title : data.value).text;
     }
 
     if (useMaxWidth) {
@@ -362,7 +384,7 @@ export class NumericBar {
   draw(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ) {
     this.clearCanvas(ctx, options);
 
@@ -388,7 +410,7 @@ export class NumericBar {
    * @param options - Chart options holding the background color and the canvas `width` / `height`
    *   in px.
    */
-  clearCanvas(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  clearCanvas(ctx: CanvasRenderingContext2D, options: NumericBarRenderOptions) {
     ctx.fillStyle = options.backgroundColor;
     ctx.fillRect(0, 0, options.width, options.height);
   }
@@ -400,12 +422,16 @@ export class NumericBar {
    * @param options - Chart options with the title font and color, the fitted title text, and the
    *   title section height in px. Mutated: `offsetY` is moved down past the title section.
    */
-  drawTitle(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawTitle(ctx: CanvasRenderingContext2D, options: NumericBarRenderOptions) {
+    const { fitTitleMeasure } = options;
+    if (!fitTitleMeasure) {
+      throw new Error('The indicator title is drawn before it is measured');
+    }
     ctx.font = options.titleFont;
     ctx.fillStyle = options.titleColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(options.fitTitleMeasure.string, options.width / 2, options.titleSectionHeight / 2);
+    ctx.fillText(fitTitleMeasure.string, options.width / 2, options.titleSectionHeight / 2);
 
     options.offsetY += options.titleSectionHeight;
   }
@@ -421,11 +447,14 @@ export class NumericBar {
   drawValue(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ) {
     const y = options.offsetY;
 
-    ctx.fillStyle = options.valueColor;
+    // a missing color is ignored by the canvas, so the fill style is left as it was
+    if (options.valueColor !== undefined) {
+      ctx.fillStyle = options.valueColor;
+    }
     ctx.fillRect(1, y, options.width - options.bracketThickness * 2, options.valueSectionHeight);
     ctx.font = options.valueFont;
     ctx.fillStyle = 'white';
@@ -445,20 +474,24 @@ export class NumericBar {
    * @param options - Chart options with the secondary fonts and colors, the fitted secondary texts,
    *   and the canvas size, bracket width and bottom margin in px.
    */
-  drawSecondary(ctx: CanvasRenderingContext2D, options: LegacyIndicatorChartOptions | any) {
+  drawSecondary(ctx: CanvasRenderingContext2D, options: NumericBarRenderOptions) {
+    const { fitSecondaryMeasure } = options;
+    if (!fitSecondaryMeasure) {
+      throw new Error('The indicator secondary section is drawn before it is measured');
+    }
     const y = options.height - options.secBottomMargin;
 
     ctx.font = options.secondaryTitleFont;
     ctx.fillStyle = options.secondaryTitleColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(options.fitSecondaryMeasure.titleString, options.bracketWidth, y);
+    ctx.fillText(fitSecondaryMeasure.titleString, options.bracketWidth, y);
 
     ctx.font = options.secondaryValueFont;
     ctx.fillStyle = options.secondaryValueColor;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(options.fitSecondaryMeasure.valueString, options.width - options.bracketWidth, y);
+    ctx.fillText(fitSecondaryMeasure.valueString, options.width - options.bracketWidth, y);
   }
 
   /**
@@ -473,7 +506,7 @@ export class NumericBar {
   drawBrackets(
     ctx: CanvasRenderingContext2D,
     data: IndicatorLegacyChartDataOptions,
-    options: LegacyIndicatorChartOptions | any,
+    options: NumericBarRenderOptions,
   ) {
     ctx.strokeStyle = options.bracketColor;
     ctx.beginPath();

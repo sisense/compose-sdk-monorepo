@@ -14,8 +14,8 @@ import { asRecord, splitClause } from './filter-clause';
 import type { ConversionReasonCode, FollowedFilterType } from './types';
 
 // What the widget cannot hold. Following never rewrites a filter, so a clause that only a reset to
-// include-all would make fit leaves the widget's type alone. `locked` and `primary` are about
-// rewriting the filter too, which following never does, so they do not stop it.
+// include-all would make fit leaves the widget's type alone. `primary` is about rewriting the
+// filter too, which following never does, so it does not stop it.
 const BLOCKING_REASONS: readonly ConversionReasonCode[] = ['isWithin', 'custom', 'unsupported'];
 
 // A clause the translation cannot build is one no widget type can show.

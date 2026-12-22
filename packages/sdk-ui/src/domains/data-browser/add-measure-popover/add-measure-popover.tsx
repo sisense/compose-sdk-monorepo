@@ -32,15 +32,13 @@ const PopoverContent = withErrorBoundary({
 
 /**
  * A popover with "data browser" that allows users to select a data source and an attribute to create a measure.
+ *
+ * @param props - The anchor element, the open state and close callback, the data sources with the
+ *   initially selected one, and the callback that receives the new measure.
+ * @returns The popover with the data browser.
  */
-export const AddMeasurePopover = ({
-  anchorEl,
-  isOpen,
-  onClose,
-  dataSources,
-  initialDataSource,
-  onMeasureCreated,
-}: AddMeasurePopoverProps) => {
+export const AddMeasurePopover = (props: AddMeasurePopoverProps) => {
+  const { anchorEl, isOpen, onClose, dataSources, initialDataSource, onMeasureCreated } = props;
   const { t } = useTranslation();
 
   const { themeSettings } = useThemeContext();

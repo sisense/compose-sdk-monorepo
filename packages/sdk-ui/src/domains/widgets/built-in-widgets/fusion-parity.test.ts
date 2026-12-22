@@ -11,7 +11,6 @@ import {
   FUSION_SANKEY_PANELS,
   type FusionKpiSubtype,
   type FusionPanelFixture,
-  SDK_KPI_DELIBERATE_DIFFERENCES,
 } from './__test-helpers__/fusion-kpi-sankey-panels';
 import { BUILT_IN_WIDGETS } from './index';
 
@@ -101,12 +100,9 @@ describe('parity with the Fusion data panels', () => {
     expect(sdkPanels('kpi', FUSION_KPI_SUBTYPES)).toEqual(FUSION_KPI_PANELS);
   });
 
-  it('kpi selection differs from Fusion on purpose: a KPI emits no selections', () => {
-    const { selection } = BUILT_IN_WIDGETS.kpi.dataPanel.config;
-    expect(selection).toEqual(SDK_KPI_DELIBERATE_DIFFERENCES.selection);
-    expect(selection).not.toEqual(FUSION_KPI_SELECTION);
-    // The same fact as the KPI's abilities: dashboard selections always filter it.
-    expect(BUILT_IN_WIDGETS.kpi.abilities.highlights).toBe(false);
+  it('kpi selects its category, as Fusion does, and is highlighted by selections', () => {
+    expect(BUILT_IN_WIDGETS.kpi.dataPanel.config.selection).toEqual(FUSION_KPI_SELECTION);
+    expect(BUILT_IN_WIDGETS.kpi.abilities.highlights).toBe(true);
   });
 
   it('sankey slots have the same titles, limits, colouring and member colours', () => {

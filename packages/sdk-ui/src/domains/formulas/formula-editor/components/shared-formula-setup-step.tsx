@@ -18,6 +18,7 @@ import {
   StepColumn,
   StepFooter,
   StepLabel,
+  ViewRoot,
 } from './step-styles';
 
 /** What a new formula is: the editor's `outputType`. */
@@ -250,7 +251,7 @@ export function SharedFormulaSetupStep(props: SharedFormulaSetupStepProps) {
   }
 
   return (
-    <>
+    <ViewRoot data-testid="csdk-formula-editor-setup-view">
       <StepBody>
         <CenteredColumn ref={columnRef}>
           <div>
@@ -323,14 +324,23 @@ export function SharedFormulaSetupStep(props: SharedFormulaSetupStepProps) {
       </StepBody>
 
       <StepFooter>
-        <CancelButton type="button" onClick={onCancel}>
+        <CancelButton
+          type="button"
+          onClick={onCancel}
+          data-testid="csdk-formula-editor-cancel-button"
+        >
           {t('formulaEditor.common.cancel')}
         </CancelButton>
-        <StepActionButton type="button" disabled={!ready} onClick={onNext}>
+        <StepActionButton
+          type="button"
+          disabled={!ready}
+          onClick={onNext}
+          data-testid="csdk-formula-editor-next-button"
+        >
           {t('formulaEditor.common.next')}
         </StepActionButton>
       </StepFooter>
-    </>
+    </ViewRoot>
   );
 }
 

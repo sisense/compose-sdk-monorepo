@@ -45,6 +45,7 @@ import type { UseDashboardModelInternalAction, WidgetPatch } from './types.js';
 import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { parseAddWidgetPayload, translateFiltersAndRelationsToDto } from './utils.js';
 import { withFilterWidgetUpdate } from './with-filter-widget-update.js';
+import { withWidgetFilters } from './with-widget-filters.js';
 
 /**
  * Whether a widget is alone in the first row of the first column — where the server puts a new
@@ -229,6 +230,9 @@ async function removeOrphanedWidget(
   }
 }
 
+/**
+ * Parameters of {@link persistDashboardModelMiddleware}.
+ */
 export type PersistDashboardModelMiddlewareParams = {
   /** Dashboard OID, or undefined if not initialized. */
   dashboardOid: string | undefined;
@@ -238,9 +242,15 @@ export type PersistDashboardModelMiddlewareParams = {
   restApi: RestApi;
   /** Whether the dashboard is in shared mode. */
   sharedMode: boolean;
-  /** Application settings forwarded to {@link toWidgetDto} (controls widget design feature flag). */
+  /**
+   * Application settings forwarded to {@link widgetModelTranslator.toWidgetDto} (controls widget
+   * design feature flag).
+   */
   appSettings: AppSettings;
-  /** Theme settings forwarded to {@link toWidgetDto} (used as defaults for widget design). */
+  /**
+   * Theme settings forwarded to {@link widgetModelTranslator.toWidgetDto} (used as defaults for
+   * widget design).
+   */
   themeSettings: CompleteThemeSettingsInternal;
   /**
    * Dashboard-level data source. Used as a fallback data source for widgets
@@ -441,10 +451,16 @@ export async function persistDashboardModelMiddleware(
       const { widgetOid, update } = action.payload;
       const currentWidget = model?.widgets?.find((widget) => widget.oid === widgetOid);
       // A filter widget's dimensions and settings are saved as its whole dimension panel and style,
-      // through the legacy widget API: it writes to the current user's own copy of the dashboard,
-      // as the dashboard filters do, where the v1 widget PATCH is the owner's only.
-      if (update.filterWidget && currentWidget?.widgetType === 'filter') {
-        const updatedWidget = withFilterWidgetUpdate(update.filterWidget)(currentWidget);
+      // and another widget's own filters as its panels (the saved ones overlaid), through the legacy
+      // widget API: it writes to the current user's own copy of the dashboard, as the dashboard
+      // filters do, where the v1 widget PATCH is the owner's only.
+      const isFilterWidgetUpdate = !!update.filterWidget && currentWidget?.widgetType === 'filter';
+      const isWidgetFiltersUpdate =
+        !!update.filters && !!currentWidget && currentWidget.widgetType !== 'filter';
+      if (currentWidget && (isFilterWidgetUpdate || isWidgetFiltersUpdate)) {
+        const updatedWidget = isFilterWidgetUpdate
+          ? withFilterWidgetUpdate(update.filterWidget)(currentWidget)
+          : withWidgetFilters(update.filters)(currentWidget);
         // A widget without a data source of its own is written with the dashboard's, as on add.
         const fallbackDataSource =
           !updatedWidget.dataSource && dashboardDataSource
@@ -466,12 +482,16 @@ export async function persistDashboardModelMiddleware(
           .updateWidgetInDashboardLegacy(
             dashboardOid,
             widgetOid,
-            { metadata: updatedDto.metadata, style: updatedDto.style },
+            isFilterWidgetUpdate
+              ? { metadata: updatedDto.metadata, style: updatedDto.style }
+              : { metadata: updatedDto.metadata },
             sharedMode,
           )
           .catch((error: unknown) => {
             console.error(
-              'Failed to update filter widget in dashboard:',
+              isFilterWidgetUpdate
+                ? 'Failed to update filter widget in dashboard:'
+                : 'Failed to update widget filters in dashboard:',
               error instanceof Error ? error.message : error,
             );
           });

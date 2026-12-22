@@ -320,3 +320,79 @@ describe('Selector — accessible name', () => {
     expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-label');
   });
 });
+
+/* The value is measured against the input's tracked width: these pin when that measurement
+   is redone — on a new value or names, and on a resize — so a box never reports a stale fit. */
+describe('Selector — re-measuring the value', () => {
+  const LONG_VALUE = 'Contains a-very-long-condition-value-that-cannot-fit';
+
+  /** Lets a test resize the box; jsdom reports whatever this returns as the input's width. */
+  const trackWidth = (initial: number) => {
+    let width = initial;
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+    return (next: number) => {
+      width = next;
+      act(() => notifyResize?.());
+    };
+  };
+
+  it('starts flagging a closed value once it changes to one that overflows', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Selector value="empty" />);
+    await user.hover(getSelectorHoverTarget());
+    expect(screen.queryByTestId('filter-widget-select-tooltip')).not.toBeInTheDocument();
+
+    rerender(<Selector value={LONG_VALUE} />);
+
+    expect(screen.getByTestId('filter-widget-select-tooltip')).toHaveTextContent(LONG_VALUE);
+  });
+
+  it('stops flagging a closed value once it changes to one that fits', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Selector value={LONG_VALUE} />);
+    await user.hover(getSelectorHoverTarget());
+    expect(screen.getByTestId('filter-widget-select-tooltip')).toBeInTheDocument();
+
+    rerender(<Selector value="empty" />);
+
+    expect(screen.queryByTestId('filter-widget-select-tooltip')).not.toBeInTheDocument();
+  });
+
+  it('flags a closed value that stops fitting when the box narrows, and drops it on widening', async () => {
+    const user = userEvent.setup();
+    const resize = trackWidth(500);
+    // 30 characters: fits in 500px, not in 200px.
+    render(<Selector value="Contains a fairly long value!!" clearable={false} />);
+    await user.hover(getSelectorHoverTarget());
+    expect(screen.queryByTestId('filter-widget-select-tooltip')).not.toBeInTheDocument();
+
+    resize(200);
+    expect(screen.getByTestId('filter-widget-select-tooltip')).toBeInTheDocument();
+
+    resize(500);
+    expect(screen.queryByTestId('filter-widget-select-tooltip')).not.toBeInTheDocument();
+  });
+
+  it('refits the named values when the box resizes', () => {
+    const resize = trackWidth(VALUE_WIDTH);
+    render(<Selector names={YEARS} clearable={false} />);
+    expect(screen.getByText('+2')).toBeInTheDocument();
+
+    resize(1000);
+    expect(screen.getByRole('combobox')).toHaveValue(YEARS.join(', '));
+    expect(screen.queryByText(/^\+\d$/)).not.toBeInTheDocument();
+
+    resize(VALUE_WIDTH);
+    expect(screen.getByText('+2')).toBeInTheDocument();
+  });
+
+  it('refits when the names change', () => {
+    const { rerender } = render(<Selector names={YEARS} />);
+    expect(screen.getByText('+2')).toBeInTheDocument();
+
+    rerender(<Selector names={YEARS.slice(0, 3)} />);
+
+    expect(screen.getByRole('combobox')).toHaveValue('2019, 2020, 2021');
+    expect(screen.queryByText('+2')).not.toBeInTheDocument();
+  });
+});

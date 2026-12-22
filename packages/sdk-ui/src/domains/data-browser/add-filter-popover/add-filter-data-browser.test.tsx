@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
 import { sampleEcommerceFields } from '@/__mocks__/sample-ecommerce-fields';
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { AddFilterDataBrowser } from '@/domains/data-browser/add-filter-popover/add-filter-data-browser';
 import { useGetDataSourceFields } from '@/domains/data-browser/data-source-dimensional-model/hooks/use-get-data-source-fields';
@@ -55,9 +56,10 @@ describe('AddFilterDataBrowser component', () => {
 
     expect(container.firstChild).toBeTruthy();
     // [DataSource selector, Search input, dimensions list]
-    expect(container.firstChild!.childNodes.length).toBe(3);
+    const dataBrowser = defined(container.firstChild, 'data browser');
+    expect(dataBrowser.childNodes.length).toBe(3);
     // find the data source selector
-    expect(container.firstChild!.childNodes[0].textContent).toBe('Sample ECommerce');
+    expect(dataBrowser.childNodes[0].textContent).toBe('Sample ECommerce');
     // find elements with text of the each field in sampleEcommerceFields
     sampleEcommerceFields.forEach((field) => {
       expect(container.firstChild).toHaveTextContent(field.title);
@@ -83,7 +85,7 @@ describe('AddFilterDataBrowser component', () => {
       />,
     );
 
-    const dataBrowser = container.firstChild!;
+    const dataBrowser = defined(container.firstChild, 'data browser');
     expect(dataBrowser).toBeTruthy();
 
     //[DataSource selector, Search input, loading-spinner]
@@ -95,7 +97,7 @@ describe('AddFilterDataBrowser component', () => {
     // loading spinner is shown (1 container with 4 children - 3 dots and separate <style> element)
     const loadingSpinner = dataBrowser.childNodes[2];
     expect(loadingSpinner.childNodes.length).toBe(1);
-    expect(loadingSpinner.firstChild!.childNodes.length).toBe(4);
+    expect(defined(loadingSpinner.firstChild, 'loading spinner content').childNodes.length).toBe(4);
   });
   it('should render DimensionsBrowser with disabled items for disabled attributes', () => {
     // simulate the hook has returned fields

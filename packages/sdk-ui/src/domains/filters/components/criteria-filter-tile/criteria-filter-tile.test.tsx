@@ -257,7 +257,7 @@ describe('criteria tests', () => {
     expect(screen.getByText('Max BrandID')).toBeInTheDocument();
   });
 
-  it('should not have delete button by default', async () => {
+  it('should not have delete button by default', () => {
     const { queryByTestId } = render(
       <MockedSisenseContextProvider>
         <CriteriaFilterTile {...propsBetween} />
@@ -301,7 +301,7 @@ describe('criteria tests', () => {
     expect(onEditMock).toHaveBeenCalled();
   });
 
-  it('should render filter tile if Exclude filter passed as initial filter', async () => {
+  it('should render filter tile if Exclude filter passed as initial filter', () => {
     const propsExclude = {
       title: 'Test Title',
       filter: filterFactory.exclude(filterFactory.between(mockAttribute, 0, 100)),

@@ -34,6 +34,24 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings';
 
 /**
+ * Configuration for applying JTD functionality to a widget.
+ */
+type JtdApplyConfig = {
+  /** The widget's JTD config, in the internal format. */
+  normalizedJtdConfig: JtdConfig;
+  /** The dashboard filters. */
+  dashboardFilters: Filter[];
+  /** The widget's own filters. */
+  originalWidgetFilters: Filter[];
+  /** Extra filters to apply with highest priority. */
+  extraFilters?: Filter[];
+  /** Functions that open the target dashboard and the menu. */
+  actions: JtdActions;
+  /** The color of pivot cells that link to a dashboard. */
+  hyperlinkColor?: string;
+};
+
+/**
  * Shared function to apply JTD functionality to a widget.
  * Extracted to avoid code duplication between use-jtd.ts and use-jtd-widget.ts.
  *
@@ -44,17 +62,7 @@ import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default
  * @param config - JTD application configuration.
  * @returns Enhanced widget props with JTD functionality.
  */
-export const applyJtdToWidget = (
-  widgetProps: WidgetProps,
-  config: {
-    normalizedJtdConfig: JtdConfig;
-    dashboardFilters: Filter[];
-    originalWidgetFilters: Filter[];
-    extraFilters?: Filter[];
-    actions: JtdActions;
-    hyperlinkColor?: string;
-  },
-): WidgetProps => {
+export const applyJtdToWidget = (widgetProps: WidgetProps, config: JtdApplyConfig): WidgetProps => {
   const {
     normalizedJtdConfig,
     dashboardFilters,
@@ -115,31 +123,37 @@ export const applyJtdToWidget = (
 };
 
 /**
+ * Configuration of {@link useJtdInternal}.
+ */
+type UseJtdInternalConfig = {
+  /** The widget options of the dashboard. */
+  widgetOptions: WidgetsOptions;
+  /** The dashboard filters to use. */
+  dashboardFilters?: Filter[];
+  /** The widget filters to use, by widget id. */
+  widgetFilters?: Map<string, Filter[]>;
+  /** Extra filters to apply with highest priority. */
+  extraFilters?: Filter[];
+  /** The open menu function to use. */
+  openMenu: OpenMenuFn;
+};
+
+/**
  * Internal Jump To Dashboard (JTD) hook.
  * Implements the JTD functionality for each widget with JTD config.
  * Supports both legacy JtdConfig and new JumpToDashboardConfig formats.
  *
  * @param config - The configuration object.
- * @param config.widgetOptions - The widget options of the dashboard.
- * @param config.dashboardFilters - The dashboard filters to use.
- * @param config.widgetFilters - The widget filters to use.
- * @param config.extraFilters - Extra filters to apply with highest priority.
- * @param config.openMenu - The open menu function to use.
  * @returns The connect to widget props function.
  */
-export const useJtdInternal = ({
-  widgetOptions,
-  dashboardFilters = [],
-  widgetFilters = new Map<string, Filter[]>(),
-  openMenu,
-  extraFilters,
-}: {
-  widgetOptions: WidgetsOptions;
-  dashboardFilters?: Filter[];
-  widgetFilters?: Map<string, Filter[]>;
-  extraFilters?: Filter[];
-  openMenu: OpenMenuFn;
-}) => {
+export const useJtdInternal = (config: UseJtdInternalConfig) => {
+  const {
+    widgetOptions,
+    dashboardFilters = [],
+    widgetFilters = new Map<string, Filter[]>(),
+    openMenu,
+    extraFilters,
+  } = config;
   const { openModal } = useModal();
   const translate = useTranslation().t;
   const { app } = useSisenseContext();

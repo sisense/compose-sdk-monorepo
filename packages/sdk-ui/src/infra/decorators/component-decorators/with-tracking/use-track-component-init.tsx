@@ -25,13 +25,23 @@ type TrackingContextValue = {
 const TrackingContext = createContext<TrackingContextValue>({
   skipNested: false,
 });
-export const TrackingContextProvider = ({
-  skipNested = true,
-  children,
-}: {
+
+/** Props of {@link TrackingContextProvider}. */
+type TrackingContextProviderProps = {
+  /** The component tree to provide the tracking context to. */
   children: ReactNode;
+  /** Whether nested components skip their own init event. Defaults to `true`. */
   skipNested?: boolean;
-}) => {
+};
+
+/**
+ * Provides the tracking context, telling nested components whether to skip their init event.
+ *
+ * @param props - The children and whether nested components skip tracking.
+ * @returns The children, inside the tracking context.
+ */
+export const TrackingContextProvider = (props: TrackingContextProviderProps) => {
+  const { skipNested = true, children } = props;
   const contextValue = useMemo(() => ({ skipNested: skipNested }), [skipNested]);
   return <TrackingContext.Provider value={contextValue}>{children}</TrackingContext.Provider>;
 };
@@ -39,9 +49,17 @@ export const TrackingContextProvider = ({
 /**
  * Reads whether the current subtree is already inside a tracking context — i.e. an ancestor
  * component is being tracked, so nested components must not fire their own init event.
+ *
+ * @returns The tracking context value, with `skipNested`.
  */
 export const useTrackingContext = () => useContext(TrackingContext);
 
+/**
+ * Sends the component init tracking event once, unless an ancestor is already tracked.
+ *
+ * @param trackingComponentConfig - The component name and its tracking configuration.
+ * @param props - The component props; the names of the truthy ones are reported as used.
+ */
 export const useTrackComponentInit = <P extends {}>(
   trackingComponentConfig: TrackingComponentConfig,
   props: P,

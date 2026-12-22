@@ -51,21 +51,23 @@ describe('Table with a date measure', () => {
     // Echoes back the dimensions and measures actually requested, so the column names match the
     // aliases `withUniqueMeasureNames` assigns. The date measure arrives typed `datetime`, which
     // is what the query client resolves for a min/max over a date, carrying the raw engine text.
-    executeQueryMock.mockImplementation(async ({ dimensions, measures }: QueryDescription) => ({
-      columns: [
-        { name: dimensions[0].name, type: 'datetime' },
-        { name: measures[0].name, type: 'datetime' },
-        { name: measures[1].name, type: 'number' },
-      ],
-      rows: [
-        [
-          // a different year from the measure, so the two date cells never share a rendered text
-          { data: '2009-01-01T00:00:00', text: '2009' },
-          { data: '2010-12-31T00:00:00', text: '31/12/2010 00:00:00 AM' },
-          { data: 42, text: '42' },
+    executeQueryMock.mockImplementation(({ dimensions, measures }: QueryDescription) =>
+      Promise.resolve({
+        columns: [
+          { name: dimensions[0].name, type: 'datetime' },
+          { name: measures[0].name, type: 'datetime' },
+          { name: measures[1].name, type: 'number' },
         ],
-      ],
-    }));
+        rows: [
+          [
+            // a different year from the measure, so the two date cells never share a rendered text
+            { data: '2009-01-01T00:00:00', text: '2009' },
+            { data: '2010-12-31T00:00:00', text: '31/12/2010 00:00:00 AM' },
+            { data: 42, text: '42' },
+          ],
+        ],
+      }),
+    );
   });
 
   it('renders the max of a date column as a date, not as the leading digits of the engine text', async () => {

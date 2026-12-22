@@ -272,3 +272,72 @@ describe('filters on calculated dimensions', () => {
     });
   });
 });
+
+/** A widget filter on a formula measure, as Fusion saves it: formula + context, no `dim`. */
+const FORMULA_MEASURE_FILTER_JAQL = {
+  type: 'measure',
+  formula: '([8A1B2-C3D], [4E5F6-A7B]) / [8A1B2-C3D]',
+  context: {
+    '[8A1B2-C3D]': {
+      dim: '[Commerce.Visit ID]',
+      datatype: 'numeric',
+      agg: 'count',
+      title: '# of unique Visit ID',
+    },
+    '[4E5F6-A7B]': {
+      dim: '[Commerce.Condition]',
+      datatype: 'text',
+      title: 'Condition',
+      filter: { explicit: true, multiSelection: true, members: ['Used'] },
+    },
+  },
+  title: 'Share of used',
+  datatype: 'numeric',
+  filter: { fromNotEqual: 0, isBetween: false },
+};
+
+describe('filters on formula measures', () => {
+  it('emits a measure filter on a custom formula, not a pass-through filter', () => {
+    const result = translateFiltersToJSON([toFilter(FORMULA_MEASURE_FILTER_JAQL)]);
+
+    expect(result.success).toBe(true);
+    const [filterCall] = getSuccessData(result);
+    expect(filterCall.function).toBe('filterFactory.measureGreaterThan');
+    expect(filterCall.args[0]).toMatchObject({ function: 'measureFactory.customFormula' });
+    expect(filterCall.args[1]).toBe(0);
+  });
+
+  it('round-trips a formula measure filter back to CSDK', () => {
+    const toJson = translateFiltersToJSON([toFilter(FORMULA_MEASURE_FILTER_JAQL)]);
+    const json = stripDelimitersFromJson(getSuccessData(toJson));
+
+    const fromJson = translateFiltersFromJSONFunctionCall({ data: json, context: CONTEXT });
+
+    expect(fromJson.success).toBe(true);
+    const [filter] = getSuccessData(fromJson) as Filter[];
+    const { jaql } = filter.jaql();
+    expect(jaql.formula).toBe(FORMULA_MEASURE_FILTER_JAQL.formula);
+    expect(Object.keys(jaql.context)).toEqual(Object.keys(FORMULA_MEASURE_FILTER_JAQL.context));
+    expect(jaql.context['[4E5F6-A7B]'].filter).toMatchObject({ members: ['Used'] });
+    expect(jaql.filter).toEqual({ fromNotEqual: 0 });
+  });
+
+  it('round-trips a ranking on a formula measure back to CSDK', () => {
+    const rankingJaql = { ...FORMULA_MEASURE_FILTER_JAQL, filter: { top: 5 } };
+    const toJson = translateFiltersToJSON([toFilter(rankingJaql)]);
+    expect(toJson.success).toBe(true);
+    const [filterCall] = getSuccessData(toJson);
+    expect(filterCall.function).toBe('filterFactory.measureTopRanking');
+
+    const fromJson = translateFiltersFromJSONFunctionCall({
+      data: stripDelimitersFromJson(getSuccessData(toJson)),
+      context: CONTEXT,
+    });
+
+    expect(fromJson.success).toBe(true);
+    const [filter] = getSuccessData(fromJson) as Filter[];
+    const { jaql } = filter.jaql();
+    expect(jaql.formula).toBe(rankingJaql.formula);
+    expect(jaql.filter).toEqual({ top: 5 });
+  });
+});

@@ -1,6 +1,7 @@
 import type { Attribute, Measure } from '@sisense/sdk-data';
 import { type Filter } from '@sisense/sdk-data';
 
+import type { DashboardById } from '@/domains/dashboarding/dashboard-by-id';
 import type { DashboardConfig, DashboardProps } from '@/domains/dashboarding/types';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
@@ -136,7 +137,7 @@ export interface JumpToDashboardConfig {
    * Opts a target referenced by `id` into edit mode, which is disabled by default for
    * such targets — see {@link JtdTarget}.
    *
-   * @default {}
+   * @default `{}`
    */
   targetDashboardConfig?: DashboardConfig;
   /** Configuration for filter handling between source and target dashboards. */
@@ -257,6 +258,9 @@ export type JtdTarget =
 
 /**
  * Type guard to check if a jump target contains dashboard props.
+ *
+ * @param target - The jump target to check.
+ * @returns True if the target carries in-code dashboard props.
  */
 export const isJumpTargetWithDashboardProps = (
   target: JtdTarget,
@@ -266,6 +270,9 @@ export const isJumpTargetWithDashboardProps = (
 
 /**
  * Type guard to check if a jump target contains dashboard ID.
+ *
+ * @param target - The jump target to check.
+ * @returns True if the target references a dashboard by its ID.
  */
 export const isJumpTargetWithId = (
   target: JtdTarget,

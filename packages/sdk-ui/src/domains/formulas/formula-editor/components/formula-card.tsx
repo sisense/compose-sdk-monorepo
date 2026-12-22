@@ -204,7 +204,7 @@ export function FormulaCard(props: FormulaCardProps) {
       <Footer>
         {statusKind === 'valid' && (
           <>
-            <StatusPill $color={T.positiveText}>
+            <StatusPill $color={T.positiveText} data-testid="csdk-formula-editor-status-valid">
               <StatusDot $color={T.positive} />
               {t('formulaEditor.formulaCard.status.valid')}
             </StatusPill>
@@ -212,7 +212,7 @@ export function FormulaCard(props: FormulaCardProps) {
         )}
         {statusKind === 'empty' && (
           <>
-            <StatusPill $color={T.textTertiary}>
+            <StatusPill $color={T.textTertiary} data-testid="csdk-formula-editor-status-empty">
               <StatusDot $color={T.borderStrong} />
               {t('formulaEditor.formulaCard.status.empty')}
             </StatusPill>
@@ -221,7 +221,7 @@ export function FormulaCard(props: FormulaCardProps) {
         {statusKind === 'error' && (
           // The message and the count in one line, where a separate band and a second line said
           // the same thing twice.
-          <ErrorPill $color={T.negative}>
+          <ErrorPill $color={T.negative} data-testid="csdk-formula-editor-status-error">
             <StatusDot $color={T.negative} />
             <StatusMessage>
               {errorMessage && errorCount !== undefined && errorCount > 1

@@ -91,6 +91,14 @@ type BasicInputProps = {
   inputStyle?: CSSProperties;
 } & InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Labeled text input that reports every change through `callback`. With `type="number"` it
+ * also shows increment and decrement arrow buttons.
+ *
+ * @param props - Label, change callback, container, label and input styles, plus the native input
+ *   attributes passed through to the input element.
+ * @returns The rendered component.
+ */
 export const BasicInput: FunctionComponent<BasicInputProps> = (props) => {
   const {
     callback,

@@ -1,1 +1,3 @@
-export { default } from '@sisense/sdk-ui/translations/tr-tr';
+import translations from '@sisense/sdk-ui/translations/tr-tr';
+
+export default translations;

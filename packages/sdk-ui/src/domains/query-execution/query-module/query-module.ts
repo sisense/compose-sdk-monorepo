@@ -1,5 +1,11 @@
 import type { Module } from '@/infra/modules/types';
 
+import type { ExecuteQuery } from '../components/execute-query';
+import type { useExecuteCsvQuery } from '../hooks/use-execute-csv-query';
+import type { useExecutePivotQuery } from '../hooks/use-execute-pivot-query';
+import type { useExecuteQuery } from '../hooks/use-execute-query';
+import type { useQueryCache } from '../hooks/use-query-cache';
+
 /**
  * Name of the `query` module.
  *

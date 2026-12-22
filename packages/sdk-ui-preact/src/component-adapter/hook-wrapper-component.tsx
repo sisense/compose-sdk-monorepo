@@ -34,14 +34,14 @@ export function HookWrapperComponent<Hook extends AnyHookFunction>(
   props: HookWrapperComponentProps<Hook>,
 ) {
   const { hook, params, onResult } = props;
-  const prevResult = useRef<ReturnType<Hook> | null>(null);
+  const prevResultRef = useRef<ReturnType<Hook> | null>(null);
   const result = hook(...params);
 
   useEffect(() => {
-    if (prevResult.current !== result) {
+    if (prevResultRef.current !== result) {
       onResult(result);
     }
-    prevResult.current = result;
+    prevResultRef.current = result;
   }, [result, onResult]);
 
   return null;

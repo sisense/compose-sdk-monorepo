@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import type { AssistantTrackingEventType, TrackingEventDetails } from '@sisense/sdk-tracking';
-import { isAssistantTrackingEventType } from '@sisense/sdk-tracking';
+import { isAssistantTrackingEventType, SHARED_TRACKING_ACTIONS } from '@sisense/sdk-tracking';
 import omit from 'lodash-es/omit';
 
 import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
@@ -15,7 +15,9 @@ import { executeTracking } from '@/shared/hooks/use-tracking';
  * Fields in `details` override the defaults of the sent payload (such as `cat` and `eventType`),
  * except `action` and `authType`, which are always set by Compose SDK.
  *
- * @param action - Name of the event; it must start with `assistant`. Other names are not sent.
+ * @param action - Name of the event; it must start with `assistant`, or be one of the shared
+ * actions named in `SHARED_TRACKING_ACTIONS`, such as `callTool`, which is one event shared with
+ * MCP rather than an Assistant-only name. Other names are not sent.
  * @param details - Fields of the event.
  * @returns A promise that resolves at once, without waiting for the request; it never rejects.
  * @sisenseInternal
@@ -35,7 +37,10 @@ export type TrackAssistantEvent = (
  * sends from its layout effect in the commit that brings the application is not sent either, since
  * this component's layout effect, which picks up the new context, runs after the child's.
  *
- * Actions need no registration in Compose SDK as long as their name starts with `assistant`.
+ * Actions need no registration in Compose SDK as long as their name starts with `assistant`, or is
+ * one of the shared actions named in `SHARED_TRACKING_ACTIONS`. A shared action, such as
+ * `callTool`, is one event the Assistant sends from the browser and MCP sends from the server, so
+ * it carries no `assistant` prefix; each one is a named exception, matched exactly.
  *
  * @returns A stable function that sends one event.
  * @sisenseInternal
@@ -58,7 +63,11 @@ export const useTrackAssistantEvent = (): TrackAssistantEvent => {
     try {
       // Inside the try block: the function is handed to untyped code, which may pass a non-string.
       if (!isAssistantTrackingEventType(action)) {
-        console.warn(`Assistant tracking event "${action}" must start with "assistant"`);
+        console.warn(
+          `Assistant tracking event "${action}" must start with "assistant" or be one of: ${SHARED_TRACKING_ACTIONS.join(
+            ', ',
+          )}`,
+        );
         return Promise.resolve();
       }
       return executeTracking(

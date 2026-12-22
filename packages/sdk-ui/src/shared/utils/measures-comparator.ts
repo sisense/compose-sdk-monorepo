@@ -11,6 +11,10 @@ import { areFiltersEqual } from './filters-comparator';
 
 /**
  * Checks if the measures have changed by deep comparison.
+ *
+ * @param prevMeasures - Previous measures.
+ * @param newMeasures - New measures.
+ * @returns Whether the measures have changed.
  */
 export const areMeasuresChanged = (
   prevMeasures: Measure[] | undefined,
@@ -21,20 +25,20 @@ export const areMeasuresChanged = (
     return false;
   }
   // if one of the measures is undefined, and other not - changed
-  if ([prevMeasures, newMeasures].some((measures) => measures === undefined)) {
+  if (prevMeasures === undefined || newMeasures === undefined) {
     return true;
   }
   // if the length of the measures is different - changed
-  if (prevMeasures!.length !== newMeasures!.length) {
+  if (prevMeasures.length !== newMeasures.length) {
     return true;
   }
   // if both measures are empty - nothing has changed
-  if (prevMeasures!.length === 0 && newMeasures!.length === 0) {
+  if (prevMeasures.length === 0 && newMeasures.length === 0) {
     return false;
   }
 
-  const wasChangesDetectedPerMeasure: boolean[] = prevMeasures!.map((prevMeasure, i) => {
-    const newMeasure = newMeasures![i];
+  const wasChangesDetectedPerMeasure: boolean[] = prevMeasures.map((prevMeasure, i) => {
+    const newMeasure = newMeasures[i];
     return !areMeasuresEqual(prevMeasure, newMeasure);
   });
   return wasChangesDetectedPerMeasure.includes(true);
@@ -46,6 +50,10 @@ function isCalculatedMeasure(measure: Measure): measure is CalculatedMeasure {
 
 /**
  * Compares two measures.
+ *
+ * @param measureA - The first measure.
+ * @param measureB - The second measure.
+ * @returns `true` if the measures are equal.
  */
 function areMeasuresEqual(measureA: Measure, measureB: Measure): boolean {
   // calculated measures can contain filters in their contexts so need to be compared separately
@@ -58,6 +66,10 @@ function areMeasuresEqual(measureA: Measure, measureB: Measure): boolean {
 
 /**
  * Compares two calculated measures.
+ *
+ * @param measureA - The first calculated measure.
+ * @param measureB - The second calculated measure.
+ * @returns `true` if the measures are equal, comparing filters in their contexts as filters.
  */
 function areCalculatedMeasuresEqual(
   measureA: CalculatedMeasure,
@@ -71,18 +83,32 @@ function areCalculatedMeasuresEqual(
   return areContextsEqual(contextA, contextB) && isEqual(restA, restB);
 }
 
-/** Checks if the provided entity is a Filter. */
-const isFilter = (maybeFilter: unknown): maybeFilter is Filter => {
-  return isElement(maybeFilter) && maybeFilter.type === 'filter';
-};
-
-/** Checks if the provided entity is an Element. */
+/**
+ * Checks if the provided entity is an Element.
+ *
+ * @param maybeElement - Value to check.
+ * @returns `true` if the value is an element.
+ */
 const isElement = (maybeElement: unknown): maybeElement is Element => {
   return typeof maybeElement === 'object' && !!maybeElement && 'type' in maybeElement;
 };
 
 /**
+ * Checks if the provided entity is a Filter.
+ *
+ * @param maybeFilter - Value to check.
+ * @returns `true` if the value is a filter.
+ */
+const isFilter = (maybeFilter: unknown): maybeFilter is Filter => {
+  return isElement(maybeFilter) && maybeFilter.type === 'filter';
+};
+
+/**
  * Compares two contexts of calculated measures.
+ *
+ * @param contextA - The first context.
+ * @param contextB - The second context.
+ * @returns `true` if the contexts have the same keys, in the same order, and equal values.
  */
 function areContextsEqual(contextA: MeasureContext, contextB: MeasureContext): boolean {
   // compare keys first

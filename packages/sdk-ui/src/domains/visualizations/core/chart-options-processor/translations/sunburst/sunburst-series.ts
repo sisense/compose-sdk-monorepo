@@ -70,6 +70,32 @@ export function prepareSunburstDataItems(
   return [rootDataItem, ...coloredAndSortedDataItems];
 }
 
+/**
+ * Returns the custom values of a sunburst data item, which every item built from the treemap
+ * data items carries.
+ *
+ * @param item - The sunburst data item.
+ * @returns The item's custom values.
+ */
+function getItemCustom(item: SeriesPointStructure): NonNullable<SeriesPointStructure['custom']> {
+  if (!item.custom) {
+    throw new Error('Sunburst data item has no custom values');
+  }
+  return item.custom;
+}
+
+/**
+ * Returns the zero-based ring index of a sunburst data item, or `undefined` when the item has no
+ * level.
+ *
+ * @param item - The sunburst data item.
+ * @returns The ring index.
+ */
+function getItemRingIndex(item: SeriesPointStructure): number | undefined {
+  const { level } = getItemCustom(item);
+  return level === undefined ? undefined : level - 1;
+}
+
 function handleSunburstSeriesColor(
   series: SeriesPointStructure[],
   dataOptions: CategoricalChartDataOptionsInternal,
@@ -78,13 +104,14 @@ function handleSunburstSeriesColor(
   const MAX_BRIGHTNESS_PERCENT = 0.3;
   const seriesColorMapByLevels = prepareColorMapByLevels(dataOptions);
 
-  const levelsMembersTotals = dataOptions.breakBy.map(() => new Map<string, number>());
+  const levelsMembersTotals = dataOptions.breakBy.map(() => new Map<string | undefined, number>());
   series.forEach((item) => {
-    const relatedMap = levelsMembersTotals[item.custom!.level! - 1];
+    const ringIndex = getItemRingIndex(item);
+    const relatedMap = ringIndex === undefined ? undefined : levelsMembersTotals[ringIndex];
     if (relatedMap) {
-      const prevTotal = relatedMap.get(item.name!) ?? 0;
+      const prevTotal = relatedMap.get(item.name) ?? 0;
       const itemValue = item.value ?? (item.custom?.subtotalValue as number) ?? 0;
-      relatedMap.set(item.name!, prevTotal + itemValue);
+      relatedMap.set(item.name, prevTotal + itemValue);
     }
   });
 
@@ -95,7 +122,7 @@ function handleSunburstSeriesColor(
   });
 
   const levelsMembersColorMaps = levelsWithSortedMembers.map((levelSortedMembers, index) => {
-    const map = new Map<string, string>();
+    const map = new Map<string | undefined, string>();
     const paletteColor = getPaletteColor(themeSettings?.palette.variantColors, index);
     const color =
       (dataOptions.breakBy[index]?.color as UniformDataColorOptions)?.color || paletteColor;
@@ -115,7 +142,9 @@ function handleSunburstSeriesColor(
   return series.map((item) => {
     const colorBySeriesName =
       seriesColorMapByLevels[(item.custom?.level || '') as number]?.[item?.name || ''];
-    const colorFromColorMap = levelsMembersColorMaps[item.custom!.level! - 1]?.get(item.name!);
+    const ringIndex = getItemRingIndex(item);
+    const colorFromColorMap =
+      ringIndex === undefined ? undefined : levelsMembersColorMaps[ringIndex]?.get(item.name);
 
     return {
       ...item,
@@ -135,14 +164,16 @@ function prepareColorMapByLevels(dataOptions: CategoricalChartDataOptionsInterna
 
 function sortSunburstDataItems(items: SeriesPointStructure[]): SeriesPointStructure[] {
   const byParentMap = new Map<string, SeriesPointStructure[]>();
-  const parentsTotalMap = new Map<string, number>();
+  const parentsTotalMap = new Map<string | undefined, number>();
 
   items.forEach((item) => {
     if (item.parent) {
-      if (!byParentMap.has(item.parent)) {
-        byParentMap.set(item.parent, []);
+      const siblings = byParentMap.get(item.parent);
+      if (siblings) {
+        siblings.push(item);
+      } else {
+        byParentMap.set(item.parent, [item]);
       }
-      byParentMap.get(item.parent)!.push(item);
     }
   });
 
@@ -152,12 +183,12 @@ function sortSunburstDataItems(items: SeriesPointStructure[]): SeriesPointStruct
     })
     .forEach((items) => {
       items.forEach((item) => {
-        const value = item.value ?? parentsTotalMap.get(item.id!) ?? 0;
-        const currentTotal = parentsTotalMap.get(item.parent!) || 0;
-        parentsTotalMap.set(item.parent!, currentTotal + value);
+        const value = item.value ?? parentsTotalMap.get(item.id) ?? 0;
+        const currentTotal = parentsTotalMap.get(item.parent) || 0;
+        parentsTotalMap.set(item.parent, currentTotal + value);
 
         if (item.id) {
-          item.custom!.subtotalValue = parentsTotalMap.get(item.id);
+          getItemCustom(item).subtotalValue = parentsTotalMap.get(item.id);
         }
       });
     });
@@ -165,8 +196,8 @@ function sortSunburstDataItems(items: SeriesPointStructure[]): SeriesPointStruct
   const result: SeriesPointStructure[] = [];
   byParentMap.forEach((children) => {
     children.sort((itemA, itemB) => {
-      const valueA = itemA.value ?? parentsTotalMap.get(itemA.id!) ?? 0;
-      const valueB = itemB.value ?? parentsTotalMap.get(itemB.id!) ?? 0;
+      const valueA = itemA.value ?? parentsTotalMap.get(itemA.id) ?? 0;
+      const valueB = itemB.value ?? parentsTotalMap.get(itemB.id) ?? 0;
       return valueA - valueB;
     });
     result.push(...children);

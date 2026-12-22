@@ -3,7 +3,10 @@ import { type FunctionComponent } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const queryClient = new QueryClient({
+/**
+ * The query client shared by every Sisense context provider of the page.
+ */
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
@@ -12,6 +15,13 @@ const queryClient = new QueryClient({
   },
 });
 
-export const SisenseQueryClientProvider: FunctionComponent<PropsWithChildren> = ({ children }) => {
+/**
+ * Provides the shared TanStack Query client to the component tree.
+ *
+ * @param props - The children.
+ * @returns The children, inside the query client provider.
+ */
+export const SisenseQueryClientProvider: FunctionComponent<PropsWithChildren> = (props) => {
+  const { children } = props;
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 };

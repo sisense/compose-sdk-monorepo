@@ -4,23 +4,23 @@ import { WidgetHeaderTargets } from '@/domains/widgets/shared/widget-header/widg
 
 import { NarrativeTriggerButton } from './narrative-trigger-button';
 
+type NarrativeToggleItemOptions = {
+  isVisible: boolean;
+  onToggle: () => void;
+};
+
 /**
  * Builds the built-in narrative-toggle header item, which shows or hides the widget's generated
  * narrative on demand.
  *
- * @param options - The narrative's current visibility and how to flip it.
- * @param options.isVisible - Whether the narrative is currently shown; selects icon and tooltip.
- * @param options.onToggle - Called when the button is clicked.
+ * @param options - The narrative's current visibility (`isVisible`, which selects the icon and
+ *   tooltip) and the `onToggle` callback called when the button is clicked.
  * @returns The header item, marked as a built-in so it may claim its reserved id.
  */
-export const createNarrativeToggleItem = ({
-  isVisible,
-  onToggle,
-}: {
-  isVisible: boolean;
-  onToggle: () => void;
-}): HeaderItem =>
-  asBuiltInHeaderItem({
+export const createNarrativeToggleItem = (options: NarrativeToggleItemOptions): HeaderItem => {
+  const { isVisible, onToggle } = options;
+  return asBuiltInHeaderItem({
     id: WidgetHeaderTargets.NarrativeToggle,
     component: () => <NarrativeTriggerButton isVisible={isVisible} onClick={onToggle} />,
   });
+};

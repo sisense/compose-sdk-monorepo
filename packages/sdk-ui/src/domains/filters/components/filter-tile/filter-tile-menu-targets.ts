@@ -1,3 +1,5 @@
+import type { FilterTileMenuItem } from './filter-tile-config.js';
+
 /**
  * Ids of the built-in filter tile menu items.
  *

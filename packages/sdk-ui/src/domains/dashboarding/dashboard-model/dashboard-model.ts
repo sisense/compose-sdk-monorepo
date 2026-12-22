@@ -60,14 +60,14 @@ export interface DashboardModel {
   /**
    * Dashboard style options.
    *
-   * @internal
+   * @sisenseInternal
    */
   styleOptions: DashboardStyleOptions;
 
   /**
    * Dashboard filters.
    *
-   * @internal
+   * @sisenseInternal
    */
   filters: Filter[] | FilterRelations;
 
@@ -95,7 +95,7 @@ export interface DashboardModel {
   /**
    * Dashboard user authorization.
    *
-   * @internal
+   * @sisenseInternal
    */
   userAuth?: DashboardUserAuth;
 }

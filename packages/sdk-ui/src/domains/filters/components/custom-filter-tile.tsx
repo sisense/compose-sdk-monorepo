@@ -31,7 +31,11 @@ export interface CustomFilterTileProps {
   onDelete?: () => void;
   /** Filter edit callback. */
   onEdit?: () => void;
-  /** Design options for the tile. @internal */
+  /**
+   * Design options for the tile.
+   *
+   * @internal
+   */
   tileDesignOptions?: FilterTileDesignOptions;
   /**
    * Configuration for the filter tile.

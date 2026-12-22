@@ -82,11 +82,16 @@ const PopperContent: React.FC<{
   );
 };
 
-const DrillPopper: React.FC<DrilldownBreadcrumbsThemeProps> = ({
-  popperParams,
-  currentDimension,
-  themeProps,
-}) => {
+/**
+ * Popper shown under a hovered drilldown breadcrumb with the table and column of the current
+ * drilldown dimension and the selected filter values.
+ *
+ * @param props - The popper anchor and values, the current drilldown dimension and the theme
+ *   properties.
+ * @returns The popper element, open only while `popperParams` is set.
+ */
+const DrillPopper: React.FC<DrilldownBreadcrumbsThemeProps> = (props) => {
+  const { popperParams, currentDimension, themeProps } = props;
   const match = currentDimension.expression.match(/\[(.*?)]/);
   const [currentTable, currentColumn] = match ? match[1].split('.') : ['', ''];
   const open = !!popperParams;

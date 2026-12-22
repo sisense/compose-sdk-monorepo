@@ -94,6 +94,7 @@ export interface WidgetModel {
    *
    * Contains widget-specific configuration that doesn't fit into standard style or data options.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   customOptions?: Record<string, any>;
 
   /**
@@ -158,14 +159,14 @@ export interface WidgetModel {
      */
     fitHeight?: boolean;
     /**
-     * Every dimension of the widget, in order, each with its own settings — set for a widget
-     * with several dimensions, or one saved with `showTitle`. The top-level fields
-     * above are the first dimension's.
+     * Every dimension of the widget, in order, each with its own settings — set for every widget
+     * that has a dimension, one saved before several dimensions too. The top-level fields above
+     * are the first dimension's.
      */
     dimensions?: FilterWidgetDimensionData[];
     /**
      * Whether the widget's header shows in view mode (`style.showTitle`). `undefined` for a widget
-     * saved before the setting existed, whose header always shows.
+     * saved before the setting existed, which reads as off.
      */
     showTitle?: boolean;
   };
@@ -190,6 +191,9 @@ export type FilterWidgetDimensionData = {
  * @param widget - The value to check.
  * @returns `true` when the value has a non-empty `oid` and `widgetType`.
  */
-export const isWidgetModel = (widget: any): widget is WidgetModel => {
-  return !!(widget?.oid && widget?.widgetType);
+export const isWidgetModel = (widget: unknown): widget is WidgetModel => {
+  if (typeof widget !== 'object' && typeof widget !== 'function') {
+    return false;
+  }
+  return !!(widget && 'oid' in widget && widget.oid && 'widgetType' in widget && widget.widgetType);
 };

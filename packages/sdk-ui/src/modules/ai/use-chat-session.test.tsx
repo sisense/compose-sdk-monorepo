@@ -10,10 +10,10 @@ import { AiTestWrapper } from './__mocks__/index.js';
 import type { Chat, ChatContextDetails, ChatMessage } from './api/types.js';
 import { isNlqMessage, isTextMessage, useChatSession } from './use-chat-session.js';
 
-const getWrapper =
-  (volatile = false) =>
-  ({ children }: { children: ReactNode }) =>
-    <AiTestWrapper volatile={volatile}>{children}</AiTestWrapper>;
+const getWrapper = (volatile = false) =>
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <AiTestWrapper volatile={volatile}>{children}</AiTestWrapper>;
+  };
 
 const renderHookWithWrapper = (
   contextTitle: string,

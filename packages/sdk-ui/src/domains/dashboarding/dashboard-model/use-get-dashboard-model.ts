@@ -103,29 +103,29 @@ export type DashboardModelSuccessState = {
  *
  * @example
  * An example of retrieving an existing dashboard model from the Sisense instance and render its widgets with component `WidgetById`:
- ```tsx
-  const { dashboard, isLoading, isError } = useGetDashboardModel({
-    dashboardOid: '6448665edac1920034bce7a8',
-    includeWidgets: true,
-  });
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-  if (isError) {
-    return <div>Error</div>;
-  }
-  if (dashboard) {
-    return (
-      <div>
-        {`Dashboard Title - ${dashboard.title}`}
-        {dashboard.widgets?.map((widget) => (
-          <WidgetById key={widget.oid} widgetOid={widget.oid} dashboardOid={dashboard.oid} />
-        ))}
-      </div>
-    );
-  }
-  return null;
- ```
+ * ```tsx
+ * const { dashboard, isLoading, isError } = useGetDashboardModel({
+ *   dashboardOid: '6448665edac1920034bce7a8',
+ *   includeWidgets: true,
+ * });
+ * if (isLoading) {
+ *   return <div>Loading...</div>;
+ * }
+ * if (isError) {
+ *   return <div>Error</div>;
+ * }
+ * if (dashboard) {
+ *   return (
+ *     <div>
+ *       {`Dashboard Title - ${dashboard.title}`}
+ *       {dashboard.widgets?.map((widget) => (
+ *         <WidgetById key={widget.oid} widgetOid={widget.oid} dashboardOid={dashboard.oid} />
+ *       ))}
+ *     </div>
+ *   );
+ * }
+ * return null;
+ * ```
  * @returns Dashboard load state that contains the status of the execution, the result dashboard model, or the error if any.
  * @group Fusion Assets
  * @fusionEmbed
@@ -139,6 +139,8 @@ export const useGetDashboardModel = withTracking('useGetDashboardModel')(
  * {@link useGetDashboardModel} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the dashboard to be retrieved.
+ * @returns Dashboard load state that contains the status of the execution, the result dashboard
+ *   model, or the error if any.
  */
 export function useGetDashboardModelInternal(params: GetDashboardModelParams): DashboardModelState {
   const isParamsChanged = useHasChanged(params, ['dashboardOid', 'sharedMode', 'adminAccess']);
@@ -206,8 +208,9 @@ export function useGetDashboardModelInternal(params: GetDashboardModelParams): D
 /**
  * Translates the data state to the dashboard model state.
  *
- * @internal
  * @param dataState - The data state to be translated.
+ * @returns The dashboard model state, with the loaded data under `dashboard`.
+ * @internal
  */
 export function translateToDashboardResponse(dataState: DataState<DashboardModel>) {
   const { data, ...rest } = dataState;

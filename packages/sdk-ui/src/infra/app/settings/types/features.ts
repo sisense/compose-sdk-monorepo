@@ -133,6 +133,7 @@ type AiAssistantFeature = Feature<
     naturalResponseEnabled?: boolean;
     queryDefinition?: boolean;
     sharedFormulasEnabled?: boolean;
+    aiContextEnabled?: boolean;
     aiAccessControl?: string;
     quotaNotification?: boolean;
     featureModelType?: string;
@@ -145,6 +146,10 @@ type NewNavigationBetaFeature = Feature<'newNavigationBeta'>;
 
 type ApiTelemetryFeature = Feature<'apiTelemetry'>;
 
+/**
+ * Server features, as returned by the Sisense instance. Each carries its activation state in
+ * `active`, except `dimensionalModeling`, which carries its own flags instead.
+ */
 export type Features = (
   | AlertingFeature
   | LiveQueryFeature
@@ -206,8 +211,10 @@ export type Features = (
   | ApiTelemetryFeature
 )[];
 
+/** The feature of {@link Features} with the given key. */
 export type FeatureByKey<K extends string> = Extract<Features[number], { key: K }>;
 
+/** Server features keyed by their key. */
 export type FeatureMap = {
   [K in Features[number]['key']]: FeatureByKey<K>;
 };

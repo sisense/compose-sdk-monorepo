@@ -48,7 +48,7 @@ function formatCategoricalDatetimeLabel(
   column: StyledColumn | undefined,
   displayFallback: string,
   raw: string | number | undefined,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ): string {
   if (!dateFormatter || !column || !isDatetime(column.column.type)) {
     return displayFallback;
@@ -168,7 +168,7 @@ export const getCategoriesIndexMapAndPlotBands = (
   dataOptions: CartesianChartDataOptionsInternal,
   designOptions: DesignOptions,
   continuousDatetimeXAxis: boolean,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ): CategoryIndexMapPlotBands => {
   const x2PanelIndex = 0;
   const xAxisIndex = 1;

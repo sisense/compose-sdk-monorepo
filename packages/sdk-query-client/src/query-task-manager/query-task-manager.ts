@@ -1,4 +1,5 @@
 import type { DataSource, PivotQueryResultData, QueryResultData } from '@sisense/sdk-data';
+import { EMPTY_PIVOT_QUERY_RESULT_DATA } from '@sisense/sdk-data';
 import type { JaqlRequest, PivotQueryClient } from '@sisense/sdk-pivot-query-client';
 import type { Task } from '@sisense/task-manager';
 import { AbstractTaskManager, Step } from '@sisense/task-manager';
@@ -19,19 +20,56 @@ import type {
   JaqlQueryPayload,
   JaqlResponse,
   QueryDescription,
+  QueryGuid,
 } from '../types.js';
 import type { PivotQueryTaskPassport, QueryTaskPassport } from './query-task-passport.js';
 
 type QueryTask = Task<QueryTaskPassport>;
 type PivotQueryTask = Task<PivotQueryTaskPassport>;
 
+/** A request that was sent and has not settled yet. */
+type SentRequest = {
+  /** Aborts the HTTP request (or the pivot socket query). */
+  abort: AbortRequestFunction;
+  /**
+   * The `queryGuid` of the payload actually sent, after `onBeforeQuery`; the server cancels by it.
+   * Absent for pivot queries, which aborting cancels, and when `onBeforeQuery` returned a payload
+   * without one.
+   */
+  queryGuid?: QueryGuid;
+};
+
+/**
+ * Tells whether `onBeforeQuery`, which is caller code, returned a payload at all.
+ *
+ * @param jaqlPayload - The value `onBeforeQuery` returned.
+ * @returns `true` when it is an object.
+ */
+const isJaqlPayload = (jaqlPayload: unknown): jaqlPayload is object =>
+  typeof jaqlPayload === 'object' && jaqlPayload !== null;
+
+/**
+ * Reads the `queryGuid` of a payload returned by `onBeforeQuery`, which is caller code and may
+ * return no payload or one without a `queryGuid`.
+ *
+ * @param jaqlPayload - The payload that is sent.
+ * @returns The payload's `queryGuid`, or `undefined` when it has none.
+ */
+const getSentQueryGuid = (jaqlPayload: unknown): QueryGuid | undefined => {
+  if (!isJaqlPayload(jaqlPayload) || !('queryGuid' in jaqlPayload)) {
+    return undefined;
+  }
+  const { queryGuid } = jaqlPayload;
+  return typeof queryGuid === 'string' ? queryGuid : undefined;
+};
+
 /**
  * Runs data, count-rows, CSV and pivot query tasks: builds each JAQL payload (resolving
  * calculated-dimension datatypes), sends it and keeps the aborters to cancel sent requests.
  */
 export class QueryTaskManager extends AbstractTaskManager {
-  /** Map of aborters by task id to be able to cancel sent requests. */
-  private sentRequestsAbortersMap = new Map<string, AbortRequestFunction>();
+  /** Sent, not yet settled requests by task id, to be able to cancel them. */
+  private sentRequestsMap = new Map<string, SentRequest>();
 
   private queryApi: QueryApiDispatcher;
 
@@ -103,9 +141,12 @@ export class QueryTaskManager extends AbstractTaskManager {
       task.passport.queryDescription.dataSource,
       jaqlPayload,
     );
-    this.sentRequestsAbortersMap.set(taskId, abortHttpRequest);
+    this.sentRequestsMap.set(taskId, {
+      abort: abortHttpRequest,
+      queryGuid: getSentQueryGuid(jaqlPayload),
+    });
     const jaqlResponse = await responsePromise.finally(() => {
-      this.sentRequestsAbortersMap.delete(taskId);
+      this.sentRequestsMap.delete(taskId);
     });
 
     validateJaqlResponse(jaqlResponse);
@@ -153,9 +194,12 @@ export class QueryTaskManager extends AbstractTaskManager {
       task.passport.queryDescription.dataSource,
       jaqlPayload,
     );
-    this.sentRequestsAbortersMap.set(taskId, abortHttpRequest);
+    this.sentRequestsMap.set(taskId, {
+      abort: abortHttpRequest,
+      queryGuid: getSentQueryGuid(jaqlPayload),
+    });
     const countRowsResponse = await responsePromise.finally(() => {
-      this.sentRequestsAbortersMap.delete(taskId);
+      this.sentRequestsMap.delete(taskId);
     });
 
     validateCountRowsResponse(countRowsResponse);
@@ -172,21 +216,36 @@ export class QueryTaskManager extends AbstractTaskManager {
       task.passport.queryDescription.dataSource,
       jaqlPayload,
     );
-    this.sentRequestsAbortersMap.set(taskId, abortHttpRequest);
+    this.sentRequestsMap.set(taskId, {
+      abort: abortHttpRequest,
+      queryGuid: getSentQueryGuid(jaqlPayload),
+    });
     return responsePromise.finally(() => {
-      this.sentRequestsAbortersMap.delete(taskId);
+      this.sentRequestsMap.delete(taskId);
     });
   }
 
-  private cancelDataRetrievalQuery(task: QueryTask) {
+  /**
+   * Cancels a sent data, count-rows or CSV query: aborts the HTTP request and asks the server to
+   * cancel the query by the `queryGuid` of the payload that was sent. Nothing is sent to the
+   * server when no request is in flight or the payload sent carried no `queryGuid`.
+   *
+   * @param task - The query task to cancel.
+   * @returns A promise that resolves once the cancel request succeeds.
+   */
+  private async cancelDataRetrievalQuery(task: QueryTask): Promise<void> {
     const taskId = task.passport.taskId;
-    const abortInitialRequest = this.sentRequestsAbortersMap.get(taskId);
-    if (abortInitialRequest) {
-      abortInitialRequest();
-      this.sentRequestsAbortersMap.delete(taskId);
+    const sentRequest = this.sentRequestsMap.get(taskId);
+    if (!sentRequest) {
+      return;
     }
-    return this.queryApi.sendCancelJaqlQueryRequest(
-      taskId,
+    sentRequest.abort();
+    this.sentRequestsMap.delete(taskId);
+    if (sentRequest.queryGuid === undefined) {
+      return;
+    }
+    await this.queryApi.sendCancelJaqlQueryRequest(
+      sentRequest.queryGuid,
       task.passport.queryDescription.dataSource,
     );
   }
@@ -215,7 +274,9 @@ export class QueryTaskManager extends AbstractTaskManager {
   }
 
   /**
-   * Executes the pivot query and returns the result.
+   * Executes the pivot query and returns the result. When `onBeforeQuery` returned no payload
+   * (sdk-ui's pivot table does, to capture the JAQL without running it), nothing is sent and the
+   * result is empty: the pivot client has no query to load and would otherwise wait forever.
    *
    * @param task - The pivot query task, carrying the query description and execution config.
    * @param jaqlPayload - The prepared JAQL payload to send.
@@ -225,9 +286,12 @@ export class QueryTaskManager extends AbstractTaskManager {
     task: PivotQueryTask,
     jaqlPayload: JaqlQueryPayload,
   ): Promise<PivotQueryResultData> {
+    if (!isJaqlPayload(jaqlPayload)) {
+      return Promise.resolve(EMPTY_PIVOT_QUERY_RESULT_DATA);
+    }
     const { pivotQueryDescription, taskId } = task.passport;
     const abortController = new AbortController();
-    this.sentRequestsAbortersMap.set(taskId, () => abortController.abort());
+    this.sentRequestsMap.set(taskId, { abort: () => abortController.abort() });
     return this.pivotQueryClient
       .queryData(
         jaqlPayload as unknown as JaqlRequest,
@@ -237,7 +301,7 @@ export class QueryTaskManager extends AbstractTaskManager {
         abortController.signal,
       )
       .finally(() => {
-        this.sentRequestsAbortersMap.delete(taskId);
+        this.sentRequestsMap.delete(taskId);
       });
   }
 
@@ -250,10 +314,10 @@ export class QueryTaskManager extends AbstractTaskManager {
    */
   private cancelPivotJaqlQuery(task: PivotQueryTask): Promise<void> {
     const taskId = task.passport.taskId;
-    const abortRequest = this.sentRequestsAbortersMap.get(taskId);
-    if (abortRequest) {
-      abortRequest();
-      this.sentRequestsAbortersMap.delete(taskId);
+    const sentRequest = this.sentRequestsMap.get(taskId);
+    if (sentRequest) {
+      sentRequest.abort();
+      this.sentRequestsMap.delete(taskId);
     }
     return Promise.resolve();
   }

@@ -1,4 +1,5 @@
 import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+import type { FilterRelations } from '@sisense/sdk-data';
 import isEqual from 'lodash-es/isEqual';
 
 import { isFiltersChanged, isRelationsChanged } from '@/shared/utils/filters-comparator';
@@ -42,6 +43,26 @@ export function haveQueryParamsChanged(previous: BaseQueryParams, next: BaseQuer
     isFiltersChanged(prevFilterList, nextFilterList) ||
     isRelationsChanged(prevFilterList, nextFilterList, prevRelationsList, nextRelationsList) ||
     isFiltersChanged(previous.highlights, next.highlights)
+  );
+}
+
+/**
+ * Whether two sets of query params differ, by the same comparison as
+ * {@link useQueryParamsChanged}: deep comparison of the simply serializable params, then
+ * {@link haveQueryParamsChanged}. New but equal objects do not differ.
+ *
+ * @param previous - Previous query params.
+ * @param next - Next query params.
+ * @returns Whether the query params differ.
+ */
+export function areQueryParamsDifferent(
+  previous: ExecuteQueryParams,
+  next: ExecuteQueryParams,
+): boolean {
+  return (
+    simplySerializableParamNames.some(
+      (paramName) => !isEqual(previous[paramName], next[paramName]),
+    ) || haveQueryParamsChanged(previous, next)
   );
 }
 

@@ -60,6 +60,7 @@ import type {
   FunnelWidgetStyle,
   KpiWidgetStyle,
   PivotWidgetStyle,
+  PivotWidgetWholeStyle,
   PolarWidgetStyle,
   SankeyWidgetStyle,
   ScattermapWidgetStyle,
@@ -1047,6 +1048,34 @@ function toTableBordersMode(
 }
 
 /**
+ * Builds the `pivotStyle.widget` part of a pivot DTO style from the whole-widget style options.
+ * Inverse of the whole-widget part of `extractPivotTableStyleOptions`.
+ *
+ * @param styleOptions - Pivot table style options from WidgetModel.styleOptions.
+ * @returns `{ pivotStyle: { widget } }` with the fields that are set, or an empty object when
+ * none is set.
+ */
+function withPivotWholeStyle(
+  styleOptions: PivotTableWidgetStyleOptions,
+): Pick<PivotWidgetStyle, 'pivotStyle'> {
+  const widget: PivotWidgetWholeStyle = {
+    ...(styleOptions.fontFamily !== undefined && { fontFamily: styleOptions.fontFamily }),
+    ...(styleOptions.fontSize !== undefined && { fontSize: styleOptions.fontSize }),
+    ...(styleOptions.textColor !== undefined && { textColor: styleOptions.textColor }),
+    ...(styleOptions.tableBackgroundColor !== undefined && {
+      backgroundColor: styleOptions.tableBackgroundColor,
+    }),
+    ...(styleOptions.alternatingRowsFillColor !== undefined && {
+      alternatingRowsColor: styleOptions.alternatingRowsFillColor,
+    }),
+    ...(styleOptions.alternatingColumnsFillColor !== undefined && {
+      alternatingColumnsColor: styleOptions.alternatingColumnsFillColor,
+    }),
+  };
+  return Object.keys(widget).length > 0 ? { pivotStyle: { widget } } : {};
+}
+
+/**
  * Converts pivot table style options to Fusion PivotWidgetStyle DTO.
  * Inverse of `extractPivotTableStyleOptions`.
  *
@@ -1074,5 +1103,6 @@ export function toPivotTableWidgetStyle(
     ...(styleOptions.rowsPerPage !== undefined && { pageSize: styleOptions.rowsPerPage }),
     ...(styleOptions.rowHeight !== undefined && { rowHeight: styleOptions.rowHeight }),
     ...(styleOptions.isAutoHeight !== undefined && { automaticHeight: styleOptions.isAutoHeight }),
+    ...withPivotWholeStyle(styleOptions),
   };
 }

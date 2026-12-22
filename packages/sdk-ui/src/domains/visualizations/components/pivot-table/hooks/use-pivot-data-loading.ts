@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import type { InitPageData, JaqlRequest } from '@sisense/sdk-pivot-query-client';
 import type { PivotBuilder } from '@sisense/sdk-pivot-ui';
 import { EVENT_QUERY_END, EVENT_QUERY_ERROR, EVENT_QUERY_START } from '@sisense/sdk-pivot-ui';
+import { isHttpResponseError } from '@sisense/sdk-rest-client';
 
+import { TranslatableError } from '@/infra/translation/translatable-error';
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 
 interface LoadingState {
@@ -22,9 +24,19 @@ interface LoadingState {
  *
  * @param error - The emitted error: an `Error`, an object with `details` or `message`, or a string.
  * @returns The error itself, or a new `Error` with the extracted message (`details` first), or a
- *   generic "Pivot query failed" error when nothing usable is found.
+ *   generic "Pivot query failed" error when nothing usable is found. An HTTP 404 of the pivot query
+ *   endpoint becomes a translated error that keeps `httpStatus` and `serverMessage`.
  */
 function toError(error: unknown): Error {
+  if (isHttpResponseError(error) && error.httpStatus === 404) {
+    // Over HTTP, a 404 that outlived the retry means the instance has no pivot query endpoint.
+    // The fields stay, so an `onError` callback can tell this case apart.
+    return Object.assign(new TranslatableError('errors.pivotQueryHttpNotSupported'), {
+      httpStatus: error.httpStatus,
+      serverMessage: error.serverMessage,
+      cause: error,
+    });
+  }
   if (error instanceof Error) {
     return error;
   }

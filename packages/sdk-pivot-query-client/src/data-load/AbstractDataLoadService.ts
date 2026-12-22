@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-types */
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 
 import { PanelType } from '../data-handling/constants.js';
 import { cloneObject } from '../utils/index.js';
@@ -87,11 +87,7 @@ export class AbstractDataLoadService implements DataLoadServiceI {
 
   /**
     @private */
-  loadFromCacheInitialTimer?: NodeJS.Timeout = undefined;
-
-  /**
-    @private */
-  loadFromCacheTimer?: NodeJS.Immediate = undefined;
+  loadFromCacheInitialTimer?: ReturnType<typeof setTimeout> = undefined;
 
   /**
    * @private
@@ -333,15 +329,9 @@ export class AbstractDataLoadService implements DataLoadServiceI {
       .then(
         () =>
           new Promise((resolve) => {
-            if (this.loadFromCacheTimer) {
-              clearImmediate(this.loadFromCacheTimer);
-            }
             this.loadFromCacheState = undefined;
             this.loadMessageFromCache(() => {
               this.loadFromCacheState = undefined;
-              if (this.loadFromCacheTimer) {
-                clearImmediate(this.loadFromCacheTimer);
-              }
               resolve();
             });
           }),

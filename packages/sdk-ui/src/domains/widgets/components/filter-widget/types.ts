@@ -129,12 +129,12 @@ export type FilterWidgetStyleOptions = WidgetContainerStyleOptions & {
   /** Styling of the filter control. */
   control?: FilterWidgetControlStyleOptions;
   /**
-   * Sizes the widget to its control — wrapped or stacked chips grow it instead of scrolling.
-   * Inside a dashboard it applies to a row whose widgets all have it on. Set by the dashboard for
-   * a control drawn as chips (a Time Frame shown as chips, or `'chips'`), or by a host for a widget
-   * with several `dimensions`, whose row wraps onto more lines; ignored for every
-   * other filter widget; there is no setting of its own.
+   * Sizes the widget to its filters — a row that wraps, or chips that wrap or stack, grow it
+   * instead of scrolling. Inside a dashboard it applies to a row whose widgets all have it on. Set
+   * by the dashboard for a control drawn as chips (a Time Frame shown as chips, or `'chips'`), or
+   * by a host for a widget whose row wraps onto more lines; there is no setting of its own.
    * @internal
+   * @sisenseInternal
    */
   isAutoHeight?: boolean;
 };
@@ -249,9 +249,16 @@ export type FilterWidgetDimension = {
    * Remounts the dimension's filter when it changes — for a host that must reset a control
    * whose selection changed from outside, as a React `key` does for a one-dimension widget.
    *
-   * @internal
+   * @sisenseInternal
    */
   renderKey?: string;
+  /**
+   * The dimension's `filter` is a placeholder a host shows while it has no filter for the
+   * dimension: drawn as it is, with neither an on/off switch nor a lock.
+   *
+   * @sisenseInternal
+   */
+  isFilterPlaceholder?: boolean;
 };
 
 /**
@@ -278,8 +285,8 @@ export interface FilterWidgetProps {
    */
   dataSource?: DataSource;
   /**
-   * Widget title. Auto-populated from `attribute.name` if not set — unless
-   * {@link FilterWidgetProps.dimensions} is set, which takes no title from its dimensions.
+   * Widget title. None is taken from the attribute's name: the dimension's name is the label
+   * above its filter.
    *
    * @category Widget
    */
@@ -289,8 +296,9 @@ export interface FilterWidgetProps {
    * with a label above it, that wraps to the widget's width.
    *
    * When set, `attribute`, `filter`, `filterType`, `isMultiselect`, `timeFrames`, `showAsChips`,
-   * `rankBy` and `excludedDateLevels` are ignored — every dimension carries its own — and the
-   * widget's title is not taken from a dimension. Change events carry the dimension's `index`.
+   * `rankBy` and `excludedDateLevels` are ignored — every dimension carries its own. Without it,
+   * those props describe the one dimension, drawn the same way: a row of one, under its label.
+   * Change events carry the dimension's `index`.
    * `parentFilters`, `dimensionFilters` and `styleOptions` apply to every dimension.
    *
    * @category Data
@@ -299,11 +307,20 @@ export interface FilterWidgetProps {
   dimensions?: FilterWidgetDimension[];
   /**
    * Whether the widget's header shows while the dashboard is not in edit mode. Off, a dashboard
-   * hides the header in view mode and shows it in edit mode. Omitted, the header always shows.
+   * hides the header in view mode and shows it in edit mode. Omitted reads as off.
    *
    * @internal
    */
   showTitleInViewMode?: boolean;
+  /**
+   * Shows the on/off switch on each filter's label line, which turns the dimension's filter off
+   * or on through `onChange` (`'filterDisabled/changed'`). A filter that is off is drawn off
+   * whatever this says; a locked filter, or a dimension without a filter, has no switch.
+   *
+   * @sisenseInternal
+   * @default false
+   */
+  toggleVisible?: boolean;
   /**
    * How the filter is rendered. Defaults to `'members'` (searchable member-select dropdown).
    * `'condition'` renders a condition control for text, numeric, or datetime attributes,
@@ -359,17 +376,16 @@ export interface FilterWidgetProps {
    * automatic height) reads it, so wrapped or stacked chips grow the widget.
    *
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onContentHeightChange?: (height: number) => void;
   /**
    * Called with how many values the member list holds under the widget's parent filters — the
    * members query's total — whenever it is known or changes. A host's design pane reads it to tell
-   * whether there is anything to show as chips. A widget with several `dimensions` reports each
-   * one's count with its place.
+   * whether there is anything to show as chips. Each dimension's count comes with its place.
    *
    * @category Callbacks
-   * @internal
+   * @sisenseInternal
    */
   onValuesCountChange?: (count: number, index?: number) => void;
   /**
@@ -424,6 +440,7 @@ export interface FilterWidgetProps {
    * - `'filter/changed'` — the user changed the filter selection.
    * - `'dateLevel/changed'` — the user picked a different date granularity.
    * - `'title/changed'` — the widget title was renamed inline.
+   * - `'filterDisabled/changed'` — the reader turned a dimension's filter off or on.
    *
    * Injected automatically when placed inside a Dashboard.
    *
@@ -473,7 +490,7 @@ export interface FilterWidgetProps {
    * When true, renders only the dropdown content without the WidgetContainer chrome.
    * Use when the host application already provides its own widget chrome.
    *
-   * @internal
+   * @sisenseInternal
    */
   containerless?: boolean;
   /**
@@ -483,7 +500,7 @@ export interface FilterWidgetProps {
    * Use this to signal to a host application that the widget content is committed to the DOM.
    *
    * @category Widget
-   * @internal
+   * @sisenseInternal
    */
   onReady?: () => void;
   /**
@@ -502,7 +519,7 @@ export interface FilterWidgetProps {
    *
    * Hosts that pass {@link FilterWidgetProps.onSetup} get the setup button regardless.
    *
-   * @internal
+   * @sisenseInternal
    */
   emptyState?: 'guide' | 'setupButton';
   /**
@@ -510,7 +527,7 @@ export interface FilterWidgetProps {
    * `emptyState` is `'setupButton'`), an unconfigured widget shows the
    * "Set up filter" button instead of the editor illustration.
    *
-   * @internal
+   * @sisenseInternal
    */
   onSetup?: () => void;
 }

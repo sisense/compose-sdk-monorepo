@@ -27,6 +27,13 @@ import {
 import type { NumericConditionFilterData, NumericConditionType } from './types.js';
 import { NumericCondition } from './types.js';
 
+/**
+ * Validates the value typed into the numeric condition input.
+ *
+ * @param value - The typed value.
+ * @param t - The translation function.
+ * @returns The translated "invalid number" error, or `undefined` for a numeric string.
+ */
 export function validateInputValue(value: string, t: TFunction) {
   if (!isNumericString(value)) {
     return t('filterEditor.validationErrors.invalidNumber');
@@ -35,6 +42,15 @@ export function validateInputValue(value: string, t: TFunction) {
   return undefined;
 }
 
+/**
+ * Picks the numeric condition that describes a filter.
+ *
+ * @param filter - The edited filter.
+ * @param initialCondition - The condition to return when the filter is not a supported
+ *   conditional filter, or is a numeric between filter.
+ * @returns The exclude condition for an exclude members filter, the filter's own condition for
+ *   any other conditional filter, or `initialCondition`.
+ */
 export function getNumericFilterCondition(
   filter: Filter,
   initialCondition: NumericConditionType,
@@ -55,6 +71,13 @@ export function getNumericFilterCondition(
   return filterToOption(filter) as NumericConditionType;
 }
 
+/**
+ * Reads the value a numeric conditional filter compares against.
+ *
+ * @param filter - The edited filter.
+ * @returns The first value of the conditional filter as a string, or an empty string for any
+ *   other filter.
+ */
 export function getNumericFilterValue(filter: Filter): string {
   if (!isConditionalFilter(filter)) {
     return '';
@@ -63,6 +86,15 @@ export function getNumericFilterValue(filter: Filter): string {
   return `${value}`;
 }
 
+/**
+ * Builds the filter the numeric condition section describes.
+ *
+ * @param baseFilter - The edited filter, which supplies the attribute and config.
+ * @param data - The selected condition, the typed value, the selected members, whether
+ *   multi-selection is enabled, and the ranking count and measure.
+ * @returns An exclude members filter, a ranking filter or a numeric condition filter, or `null`
+ *   when the condition is incomplete: no member, no ranking measure, or a non-numeric value.
+ */
 export function createConditionalFilter(baseFilter: Filter, data: NumericConditionFilterData) {
   const { attribute } = baseFilter;
   const { condition, value, selectedMembers, multiSelectEnabled, rankingCount, rankingMeasure } =

@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Check mark icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `color` sets the check mark color.
+ * @returns The icon element.
+ */
 export const CheckIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'color'>,
 ) => (

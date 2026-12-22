@@ -14,8 +14,7 @@ import type {
   BoxplotChartDataOptionsInternal,
   ChartDataOptionsInternal,
 } from '../../../core/chart-data-options/types';
-import { getChartBuilder } from '../restructured-charts/chart-builder-factory';
-import { isRestructuredChartType } from '../restructured-charts/utils';
+import type { ChartBuilder } from '../restructured-charts/types';
 
 /**
  * Loads a chart's data from a data source.
@@ -30,29 +29,6 @@ export type LoadDataFunction = (options: {
   queryDescription: QueryDescription;
   executionConfig?: QueryExecutionConfig;
 }) => Promise<QueryResultData>;
-
-/**
- * Get the load data function based on the chart type.
- *
- * @param chartType - The chart type.
- * @param isForecastOrTrendChart - Whether the chart has trend or forecast measures; those charts
- *   always take the legacy path, even when their type has a chart builder.
- * @returns The chart builder's own loader for a restructured chart type, the boxplot query for a
- *   boxplot, else a plain query (cached when the app's query cache is on).
- */
-export function getLoadDataFunction(
-  chartType: ChartType,
-  isForecastOrTrendChart: boolean,
-): LoadDataFunction {
-  if (isRestructuredChartType(chartType) && !isForecastOrTrendChart) {
-    const chartBuilder = getChartBuilder(chartType);
-    return chartBuilder.data.loadData as LoadDataFunction;
-  }
-  if (chartType === 'boxplot') {
-    return loadDataForBoxplotChart;
-  }
-  return loadDataForRegularChart;
-}
 
 const loadDataForRegularChart: LoadDataFunction = async ({
   app,
@@ -87,3 +63,30 @@ const loadDataForBoxplotChart: LoadDataFunction = async ({
     executeQuery,
   );
 };
+
+/**
+ * Gets the function that loads a chart's data: its builder's, when the chart type has one and the
+ * data options ask for no trend or forecast, and the legacy one otherwise.
+ *
+ * The builder is handed in by the caller, which got it from the shared chart body that closes over
+ * it; this helper resolves no builder of its own.
+ *
+ * @param chartBuilder - The builder of the chart type, absent for a chart type that has none.
+ * @param chartType - The chart type, which still picks the legacy loader.
+ * @param isForecastOrTrendChart - Whether the data options carry trend or forecast measures, which
+ * only the legacy path serves.
+ * @returns The function that loads the chart's data.
+ */
+export function getLoadDataFunction(
+  chartBuilder: ChartBuilder | undefined,
+  chartType: ChartType,
+  isForecastOrTrendChart: boolean,
+): LoadDataFunction {
+  if (chartBuilder && !isForecastOrTrendChart) {
+    return chartBuilder.data.loadData as LoadDataFunction;
+  }
+  if (chartType === 'boxplot') {
+    return loadDataForBoxplotChart;
+  }
+  return loadDataForRegularChart;
+}

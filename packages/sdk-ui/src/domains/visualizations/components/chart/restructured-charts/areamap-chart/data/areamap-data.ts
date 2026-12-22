@@ -18,7 +18,7 @@ const defaultAreamapColorOptions = createValueColorOptions({
   type: 'range',
   steps: 5,
   rangeMode: 'auto',
-})!;
+});
 
 /** Options of {@link getAreamapData}. */
 type GetAreamapDataOptions = {
@@ -73,11 +73,11 @@ export const getAreamapData = (
   });
 
   let coloredGeoData;
-  if (dataOptions.color) {
-    coloredGeoData = geoDataColoringFunction(
-      rawGeoData,
-      dataOptions.color.color || defaultAreamapColorOptions,
-    );
+  // the default options are always defined: createValueColorOptions returns undefined only for
+  // an undefined format
+  const colorOptions = dataOptions.color && (dataOptions.color.color || defaultAreamapColorOptions);
+  if (colorOptions) {
+    coloredGeoData = geoDataColoringFunction(rawGeoData, colorOptions);
   }
 
   return {

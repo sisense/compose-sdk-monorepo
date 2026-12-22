@@ -1,8 +1,8 @@
+import { LineChartBody } from '@/domains/widgets/built-in-widgets/line/definition';
 import { line as lineManifest } from '@/domains/widgets/built-in-widgets/line/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { LineChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -97,5 +97,5 @@ export const LineChart = asSisenseComponent({
   loadingSkeleton: lineManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: LineChartProps) => {
-  return <Chart {...props} chartType="line" />;
+  return <LineChartBody {...props} />;
 });

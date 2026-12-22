@@ -22,6 +22,13 @@ import { isSameAttribute } from '@/shared/utils/filters.js';
 
 import type { FiltersIgnoringRules, PureFilter } from './types.js';
 
+/**
+ * Drops the filters the ignoring rules exclude.
+ *
+ * @param filters - The filters to check.
+ * @param ignoreFiltersOptions - The filters ignoring rules.
+ * @returns No filters when all are ignored, otherwise the filters whose guid is not ignored.
+ */
 export function getAllowedFilters(
   filters: PureFilter[],
   ignoreFiltersOptions: FiltersIgnoringRules,
@@ -35,10 +42,26 @@ export function getAllowedFilters(
   });
 }
 
+/**
+ * Finds the first filter on a given attribute.
+ *
+ * @param filters - The filters to search.
+ * @param attribute - The attribute to match.
+ * @returns The first filter on the attribute, or `undefined` when there is none.
+ */
 export function getFilterByAttribute(filters: Filter[], attribute: Attribute) {
   return filters.find((f) => isSameAttribute(f.attribute, attribute));
 }
 
+/**
+ * Creates a members common filter, reusing the guid, attribute, background filter and collapsed
+ * state of an existing filter on the same attribute.
+ *
+ * @param attribute - The attribute to filter.
+ * @param members - The members to include; converted to strings.
+ * @param existingCommonFilters - The existing common filters to look the same attribute up in.
+ * @returns The new members filter.
+ */
 export function createCommonFilter(
   attribute: Attribute,
   members: (string | number)[],
@@ -59,6 +82,14 @@ export function createCommonFilter(
   );
 }
 
+/**
+ * Whether two filters are members filters on the same attribute with equal members.
+ *
+ * @param filterA - The first filter.
+ * @param filterB - The second filter.
+ * @returns `true` when both filters have the same attribute and equal member lists, otherwise
+ *   `false`.
+ */
 export function isEqualMembersFilters(filterA: Filter, filterB: Filter) {
   return (
     haveSameAttribute(filterA, filterB) &&
@@ -68,29 +99,26 @@ export function isEqualMembersFilters(filterA: Filter, filterB: Filter) {
   );
 }
 
+/** Parameters of {@link getWidgetDataOptionsWithDrilldown}. */
 type GetWidgetDataOptionsWithDrilldownParams = {
+  /** The type of the widget. */
   widgetType?: WidgetType;
+  /** The type of the chart. */
   chartType?: ChartType;
+  /** The data options of the widget. */
   dataOptions: ChartDataOptions | PivotTableDataOptions | GenericDataOptions;
+  /** The drilldown options of the widget. */
   drilldownOptions?: DrilldownOptions | PivotTableDrilldownOptions;
 };
 
 /**
  * Applies drilldown to the widget data options.
  *
- * @param params - The parameters for the function.
- * @param params.widgetType - The type of the widget.
- * @param params.chartType - The type of the chart.
- * @param params.dataOptions - The data options of the widget.
- * @param params.drilldownOptions - The drilldown options of the widget.
+ * @param params - The widget type, chart type, data options and drilldown options of the widget.
  * @returns The widget data options with drilldown applied.
  */
-export function getWidgetDataOptionsWithDrilldown({
-  widgetType,
-  chartType,
-  dataOptions,
-  drilldownOptions,
-}: GetWidgetDataOptionsWithDrilldownParams) {
+export function getWidgetDataOptionsWithDrilldown(params: GetWidgetDataOptionsWithDrilldownParams) {
+  const { widgetType, chartType, dataOptions, drilldownOptions } = params;
   if (widgetType === 'pivot') {
     const pivotDrilldownOptions = drilldownOptions as PivotTableDrilldownOptions | undefined;
     const pivotDataOptions = dataOptions as PivotTableDataOptions;

@@ -22,7 +22,14 @@ type DatetimeRangeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for a datetime range. */
+/**
+ * Filter editor section for a datetime range.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, the date `limits` of
+ *   its calendar, and `onChange`, called with the new date range filter, or `null` until both
+ *   ends are set.
+ * @returns The selectable section with the "from" and "to" date fields.
+ */
 export const DatetimeRangeSection = (props: DatetimeRangeSectionProps) => {
   const { filter, selected, limits, onChange } = props;
   const { t } = useTranslation();

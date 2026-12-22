@@ -1,6 +1,7 @@
 import styled from '@emotion/styled';
 
 import { HeaderItemCell } from './header-item-cell.js';
+import type { DEFAULT_HEADER_ITEM_SIZE } from './header-item-size.js';
 import type { ResolvedHeaderItem } from './types.js';
 
 const HeaderItemsRow = styled('div', {
@@ -51,8 +52,12 @@ export interface HeaderItemsRendererProps {
 
 /**
  * Renders a resolved list of header items as a single horizontal flex row.
+ *
+ * @param props - The items, the default item size and the gap between items.
+ * @returns The row of header item cells.
  */
-export const HeaderItemsRenderer = ({ items, defaultSize, gap = 0 }: HeaderItemsRendererProps) => {
+export const HeaderItemsRenderer = (props: HeaderItemsRendererProps) => {
+  const { items, defaultSize, gap = 0 } = props;
   return (
     <HeaderItemsRow data-testid="header-items-row" gap={gap}>
       {items.map((item) => (

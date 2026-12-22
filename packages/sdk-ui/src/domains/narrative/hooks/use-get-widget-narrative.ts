@@ -1,9 +1,15 @@
 import omit from 'lodash-es/omit';
 
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context';
 import { withTracking } from '@/infra/decorators/hook-decorators';
+import type { getNlgInsightsFromWidget } from '@/modules/ai/get-nlg-insights-from-widget.js';
 import type { HookEnableParam } from '@/shared/hooks/types';
 
+import type {
+  getCompleteWidgetNarrativeConfig,
+  WidgetNarrativeConfig,
+} from '../core/widget-narrative-config.js';
 import {
   useWidgetNarrativeState,
   type WidgetNarrativeQueryState,

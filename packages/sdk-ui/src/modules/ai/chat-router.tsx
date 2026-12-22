@@ -12,6 +12,11 @@ import { useChatConfig } from './chat-config';
 import ChatHome from './chat-home';
 import ErrorContainer from './common/error-container';
 
+/**
+ * Shows the chat home screen, or the chat box of the data topic the user picked.
+ *
+ * @returns The current chat screen, or an error.
+ */
 export default function ChatRouter() {
   const [selectedContext, setSelectedContext] = useState<string>();
   const [errorMessage, setErrorMessage] = useState<string>();

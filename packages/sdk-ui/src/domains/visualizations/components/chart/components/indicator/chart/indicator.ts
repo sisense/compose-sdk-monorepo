@@ -160,9 +160,11 @@ export class Indicator {
       const fontVariant = textOptions.fontVariant ? `${textOptions.fontVariant} ` : '';
       const fontWeight = textOptions.fontWeight ? `${textOptions.fontWeight} ` : '';
       const fontSize = `${Number.parseFloat(
-        (textOptions.fontSizes && textOptions.fontSizes[size as string]) ||
-          textOptions.fontSize ||
-          (options as any).fontSize,
+        String(
+          (textOptions.fontSizes && textOptions.fontSizes[size as string]) ||
+            textOptions.fontSize ||
+            ('fontSize' in options ? options.fontSize : undefined),
+        ),
       )}px `;
       const fontFamily = textOptions.fontFamily || options.fontFamily;
       const { color } = textOptions;

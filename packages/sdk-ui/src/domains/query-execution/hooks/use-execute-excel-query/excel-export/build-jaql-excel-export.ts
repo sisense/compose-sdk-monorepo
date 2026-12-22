@@ -37,6 +37,13 @@ function getDecimalsFromNumeralPattern(pattern: string): number | 'auto' {
 /**
  * Builds the `format` object for XLSX export metadata.
  * Compose measures use `{ number: "0,0" }`; the export API expects a Fusion `{ mask: { ... } }`.
+ *
+ * @param metadataItem - JAQL metadata item of the dimension or measure, including its `format`.
+ * @param numberFormatConfig - Number format of the measure in the export; for a numeric or
+ *   aggregated item it takes precedence over the item's own `format`, and a datetime item ignores it.
+ * @returns The `format` object for the export metadata: the item's own `format` for a datetime
+ *   item, a numeric `mask` for a numeric or aggregated item that has a `numberFormatConfig` or a
+ *   numeric item format, and an empty object otherwise.
  */
 function formatMetadataForXlsx(
   metadataItem: MetadataItem,
@@ -117,6 +124,8 @@ type ExcelExportJaqlWidgetContext = {
 
 /**
  * Returns a new unique `queryGuid` for a JAQL export request.
+ *
+ * @returns A new random UUID.
  */
 function createExcelExportQueryGuid(): string {
   return uuid();
@@ -132,6 +141,10 @@ type XlsxExportQueryParams = {
  * Resolves XLSX metadata `panel` for a dimension.
  * When `mergeRows` is `false` (repeat rows), always returns `rows` so column dimensions are flattened into rows.
  * When `mergeRows` is `true`, uses {@link Attribute} `panel` when set (pivot column axes → `columns`), else `rows`.
+ *
+ * @param dimension - Dimension to resolve the panel for.
+ * @param mergeRows - Whether the export merges rows (`true`) or repeats them (`false`).
+ * @returns The metadata panel of the dimension: `rows` or `columns`.
  */
 export function resolveExcelDimensionMetadataPanel(
   dimension: Attribute,
@@ -144,19 +157,7 @@ export function resolveExcelDimensionMetadataPanel(
   return panel === 'columns' ? 'columns' : 'rows';
 }
 
-/**
- * Creates a single metadata item for an XLSX export panel.
- */
-function createPanelMetadataItem({
-  jaqlItem,
-  formatItem,
-  panel,
-  merged,
-  extraJaql = {},
-  id,
-  index,
-  numberFormatConfig,
-}: {
+type PanelMetadataItemParams = {
   jaqlItem: MetadataItem['jaql'];
   formatItem?: MetadataItem;
   panel: ExcelExportDimensionPanel | 'measures';
@@ -165,7 +166,26 @@ function createPanelMetadataItem({
   id: string;
   index: number;
   numberFormatConfig?: NumberFormatConfig;
-}) {
+};
+
+/**
+ * Creates a single metadata item for an XLSX export panel.
+ *
+ * @param params - JAQL of the dimension or measure, its format source, its panel, the
+ *   `merged` flag, extra JAQL fields, and its field id and index.
+ * @returns The metadata item with its `jaql`, `field`, `format` and `panel`.
+ */
+function createPanelMetadataItem(params: PanelMetadataItemParams) {
+  const {
+    jaqlItem,
+    formatItem,
+    panel,
+    merged,
+    extraJaql = {},
+    id,
+    index,
+    numberFormatConfig,
+  } = params;
   return {
     jaql: {
       ...extraJaql,
@@ -187,6 +207,8 @@ function createPanelMetadataItem({
  * Returns export metadata items describing XLSX table panels (rows/measures).
  * `field.index` on each metadata item is sequential across dimensions then measures (0…n−1).
  *
+ * @param dimensions - Dimensions of the query, exported as row (or column) panels.
+ * @param measures - Measures of the query, exported as the `measures` panel.
  * @param mergeRows - When `false`, every dimension metadata item uses panel `rows` (see {@link resolveExcelDimensionMetadataPanel}).
  * @returns Metadata entries for JAQL `metadata` used by the XLSX export endpoint.
  */
@@ -300,6 +322,14 @@ export function createFiltersMetadataForXlsx(
     .filter(hasNonemptyFilterJaql);
 }
 
+/**
+ * Builds the JAQL request body for the XLSX export endpoint of a widget.
+ *
+ * @param params - Dimensions, measures and filters of the widget query.
+ * @param context - Widget id, title and data source, and whether to merge rows.
+ * @returns The export JAQL: data source, widget, a new `queryGuid`, panel and filter metadata,
+ *   and the default export options.
+ */
 export function buildJaqlForExcelExport(
   params: XlsxExportQueryParams,
   context: ExcelExportJaqlWidgetContext,

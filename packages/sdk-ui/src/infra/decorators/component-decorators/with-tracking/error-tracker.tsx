@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Component } from 'react';
 
-import type { HttpClient } from '@sisense/sdk-rest-client';
 import type { ErrorEventOptions } from '@sisense/sdk-tracking';
 
 import type { SisenseContextPayload } from '../../../../infra/contexts/sisense-context/sisense-context';
@@ -12,34 +11,23 @@ type ErrorTrackerProps = {
   handler: (options: ErrorEventOptions) => Promise<void>;
   componentName: string;
 };
+
+/**
+ * Error boundary that sends a tracking event for each error its children throw, and rethrows the
+ * error. The client application and the handler are read from the current context and props, not
+ * at mount: this boundary mounts while the application is still being created. An error caught
+ * before the application is available is sent on a later render.
+ */
 export class ErrorTracker extends Component<ErrorTrackerProps, { error: Error | string | null }> {
-  componentName: string;
-
   context: SisenseContextPayload;
-
-  handler: (options: ErrorEventOptions) => Promise<void>;
-
-  httpClient?: HttpClient;
 
   postponedErrors: Error[] = [];
 
-  constructor(props: ErrorTrackerProps) {
-    super(props);
-    this.handler = props.handler;
-    this.componentName = props.componentName;
-  }
-
   static contextType = SisenseContext;
-
-  componentDidMount() {
-    if (this.context.isInitialized) {
-      this.httpClient = this.context.app?.httpClient;
-    }
-  }
 
   componentDidCatch(error: Error) {
     if (this.context.tracking.enabled) {
-      if (!this.httpClient) {
+      if (!this.context.app) {
         this.postponedErrors.push(error);
       } else {
         this.sendErrorTracking(error);
@@ -50,10 +38,10 @@ export class ErrorTracker extends Component<ErrorTrackerProps, { error: Error | 
 
   private sendErrorTracking(error: Error) {
     try {
-      this.handler({
+      this.props.handler({
         packageName: 'sdk-ui',
         packageVersion: __PACKAGE_VERSION__,
-        component: this.componentName,
+        component: this.props.componentName,
         error,
       });
     } catch (trackingSendingError) {
@@ -62,7 +50,7 @@ export class ErrorTracker extends Component<ErrorTrackerProps, { error: Error | 
   }
 
   render(): ReactNode {
-    if (this.httpClient && this.postponedErrors.length > 0) {
+    if (this.context.app && this.postponedErrors.length > 0) {
       this.postponedErrors.forEach((error) => this.sendErrorTracking(error));
     }
     this.postponedErrors = [];

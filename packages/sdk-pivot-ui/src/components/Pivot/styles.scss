@@ -15,6 +15,9 @@
   }
 }
 
+// Narrow strip for vertical scroll track so it sits inside the pivot with no gap (track ~6px + 2px margin).
+$pivot-scroll-track-zone: 8px;
+
 .sisense-pivot {
   position: relative;
   height: 100%;
@@ -23,6 +26,20 @@
   .table-grid__content {
     overflow: hidden;
     max-width: 100%;
+  }
+
+  // Header: reserve space for vertical track so it stays inside the pivot. Border-box keeps the
+  // strip inside the header's width, so its scroll range grows by the strip as the data's does
+  // and the last column's resize handle and sort button stay left of the track.
+  .table-grid--fixed.table-grid--columns {
+    padding-right: $pivot-scroll-track-zone;
+    box-sizing: border-box;
+  }
+
+  // Data area: same padding so last column aligns with header and track sits in the strip.
+  .pivot-scroller__view > .table-grid--bottom.table-grid--right {
+    padding-right: $pivot-scroll-track-zone;
+    box-sizing: content-box;
   }
 
   & > .scroll-elem__horizontal-track,

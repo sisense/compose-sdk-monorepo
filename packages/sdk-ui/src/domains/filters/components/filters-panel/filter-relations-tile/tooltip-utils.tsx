@@ -10,6 +10,14 @@ import {
   isOperatorDescriptionNode,
 } from '@/shared/utils/filter-relations';
 
+/**
+ * Splits a filter relations description into tooltip lines: each run of operands and brackets is
+ * one line, and each AND/OR operator is a bold line of its own.
+ *
+ * @param filterRelationsDescription - Description nodes of the filter relations.
+ * @param t - Translation function for the operator captions.
+ * @returns The tooltip lines, in order.
+ */
 export function generateTooltipLines(
   filterRelationsDescription: FilterRelationsDescription,
   t: TFunction,
@@ -44,6 +52,9 @@ export function generateTooltipLines(
  *
  * "Unnecessary" means a matching pair of open/close brackets that fully wraps
  * the entire expression, with no leftover operators or attributes outside.
+ *
+ * @param filterRelationsDescription - Description nodes of the filter relations.
+ * @returns The description without its redundant outermost brackets.
  */
 export function trimUnnecessaryBrackets(
   filterRelationsDescription: FilterRelationsDescription,

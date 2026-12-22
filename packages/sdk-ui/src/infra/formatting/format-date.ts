@@ -81,9 +81,10 @@ export function formatDate(
  * Falls back to default `'fullDate'` for unknown or absent granularities.
  *
  * @example
- * getDefaultDateFormat('months'); // 'MM/yyyy'
- * getDefaultDateFormat('years');  // 'yyyy'
- * getDefaultDateFormat('days');   // 'shortDate'
+ * getDefaultDateFormat('Months'); // 'MM/yyyy'
+ * getDefaultDateFormat('Years');  // 'yyyy'
+ * getDefaultDateFormat('Days');   // 'shortDate'
+ * getDefaultDateFormat('months'); // 'fullDate' (granularity values are case-sensitive)
  * @param granularity - Optional granularity string.
  * @returns A date-format mask string.
  * @group Formatting

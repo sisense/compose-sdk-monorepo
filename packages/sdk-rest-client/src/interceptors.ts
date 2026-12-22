@@ -11,7 +11,46 @@ import { isWatAuthenticator } from './wat-authenticator.js';
  * `error.message`, or in a top-level `message`, as `{ statusCode, message, error }` bodies have it.
  * @internal
  */
-type ErrorResponseBody = { error?: { code?: string; message?: string }; message?: unknown } | null;
+type ErrorResponseBody = {
+  error?: { code?: string; message?: string } | string;
+  message?: unknown;
+  error_description?: unknown;
+} | null;
+
+/**
+ * Returns the first non-empty string among the values.
+ * @param values - Candidate values, in order of preference.
+ * @returns The first non-empty string, or `undefined`.
+ */
+function firstText(...values: unknown[]): string | undefined {
+  return values.find((value): value is string => typeof value === 'string' && value !== '');
+}
+
+/**
+ * Reads the reason a server gave in its JSON error body, in any of the shapes Sisense services
+ * and gateways use.
+ * @param data - The parsed body.
+ * @returns The reason, or `undefined` when the body gives none.
+ */
+function getServerMessage(data: ErrorResponseBody): string | undefined {
+  const error = data?.error;
+  return firstText(
+    typeof error === 'object' ? error?.message : undefined,
+    data?.message,
+    data?.error_description,
+    error,
+  );
+}
+
+/**
+ * Reads `Retry-After` given in seconds (an HTTP date is not used by Sisense services).
+ * @param response - The failed response.
+ * @returns The delay in milliseconds, or `undefined` when there is none.
+ */
+function getRetryAfterMs(response: Response): number | undefined {
+  const seconds = Number(response.headers?.get('Retry-After') ?? NaN);
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : undefined;
+}
 
 async function handleErrorResponse(
   response: Response,
@@ -25,17 +64,23 @@ async function handleErrorResponse(
         ? await response.json().catch(() => null)
         : null;
     const kind = asHttpErrorKind(response.status);
+    const errorObject = typeof data?.error === 'object' ? data.error : undefined;
     const interpolation = {
       status: response.status.toString(),
       statusText: response.statusText,
-      errorCode: data?.error?.code ?? '',
-      errorMessage: data?.error?.message ?? (typeof data?.message === 'string' ? data.message : ''),
+      errorCode: errorObject?.code ?? '',
+      errorMessage: errorObject?.message ?? (typeof data?.message === 'string' ? data.message : ''),
       context: response.statusText ? 'withStatusText' : 'onlyStatus',
+    };
+    const details = {
+      httpStatus: response.status,
+      serverMessage: getServerMessage(data),
+      retryAfterMs: getRetryAfterMs(response),
     };
     const error =
       kind === 'forbidden'
-        ? new TranslatableError('errors.forbidden', interpolation)
-        : new TranslatableError('errors.responseError', interpolation);
+        ? new TranslatableError('errors.forbidden', interpolation, details)
+        : new TranslatableError('errors.responseError', interpolation, details);
 
     emitHttpError(context, {
       kind,
@@ -51,13 +96,14 @@ async function handleErrorResponse(
 }
 
 function asUnauthorizedError(auth: Authenticator): TranslatableError {
+  const details = { httpStatus: 401 };
   if (isPasswordAuthenticator(auth)) {
-    return new TranslatableError('errors.passwordAuthFailed');
+    return new TranslatableError('errors.passwordAuthFailed', undefined, details);
   }
   if (isBearerAuthenticator(auth) || isWatAuthenticator(auth)) {
-    return new TranslatableError('errors.tokenAuthFailed');
+    return new TranslatableError('errors.tokenAuthFailed', undefined, details);
   }
-  return new TranslatableError('errors.sessionExpired');
+  return new TranslatableError('errors.sessionExpired', undefined, details);
 }
 
 function handleUnauthorizedResponse(

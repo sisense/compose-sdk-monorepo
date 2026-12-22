@@ -1,30 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import type {
-  Attribute,
-  CompleteMembersFilterConfig,
-  Filter,
-  FilterConfig,
-} from '@sisense/sdk-data';
-import { filterFactory } from '@sisense/sdk-data';
+import type { Filter } from '@sisense/sdk-data';
 
 import { MembersListSelect } from '@/domains/filters/components/filter-editor-popover/common/select/members-list-select';
 import { usePrevious } from '@/shared/hooks/use-previous';
 
 import { SelectableSection } from '../common/selectable-section';
+import { useFilterEditorContext } from '../filter-editor-context';
 import { isIncludeMembersFilter } from '../utils';
 import {
+  createIncludeMembersFilter,
   getConfigWithUpdatedDeactivated,
   getDeactivatedMembers,
   getMembersWithDeactivated,
   getMembersWithoutDeactivated,
+  withMembersLimitedToSelectionMode,
 } from './utils';
-
-function createMembersFilter(attribute: Attribute, members: string[], config?: FilterConfig) {
-  return members.length || (config as CompleteMembersFilterConfig)?.deactivatedMembers?.length
-    ? filterFactory.members(attribute, members, { ...config, excludeMembers: false })
-    : null;
-}
 
 type MembersFilterData = {
   selectedMembers: string[];
@@ -38,9 +29,18 @@ type MembersSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for selecting attribute members. */
+/**
+ * Filter editor section for selecting attribute members.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, whether
+ *   multi-selection is enabled, and `onChange`, called with the new members filter. With no
+ *   member, active or deactivated, selected, it gets `null`, or an "Include all" filter when the
+ *   editor context sets `emptyMembersIncludeAll`.
+ * @returns The selectable section with the members select.
+ */
 export const MembersSection = (props: MembersSectionProps) => {
   const { filter, selected, multiSelectEnabled, onChange } = props;
+  const { emptyMembersIncludeAll } = useFilterEditorContext();
   const [selectedMembers, setSelectedMembers] = useState(
     isIncludeMembersFilter(filter) ? getMembersWithDeactivated(filter) : [],
   );
@@ -55,27 +55,29 @@ export const MembersSection = (props: MembersSectionProps) => {
     ({ selectedMembers, multiSelectEnabled }: MembersFilterData) => {
       const config = getConfigWithUpdatedDeactivated(filter, selectedMembers);
       const members = getMembersWithoutDeactivated(filter, selectedMembers);
-      const newFilter = createMembersFilter(filter.attribute, members, {
-        ...config,
-        enableMultiSelection: multiSelectEnabled,
-      });
+      const newFilter = createIncludeMembersFilter(
+        filter.attribute,
+        members,
+        { ...config, enableMultiSelection: multiSelectEnabled },
+        emptyMembersIncludeAll,
+      );
       onChange(newFilter);
     },
-    [filter, onChange],
+    [filter, onChange, emptyMembersIncludeAll],
   );
+
+  // Turning multiselect off keeps one member, the first in sort order, of the section being edited.
+  const [lastMultiSelectEnabled, setLastMultiSelectEnabled] = useState(multiSelectEnabled);
+  if (lastMultiSelectEnabled !== multiSelectEnabled) {
+    setLastMultiSelectEnabled(multiSelectEnabled);
+    if (selected && !multiSelectEnabled) {
+      setSelectedMembers(withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled));
+    }
+  }
 
   useEffect(() => {
     if (isMultiSelectChanged && selected) {
-      let newSelectedMembers = selectedMembers;
-
-      if (!multiSelectEnabled) {
-        if (selectedMembers.length > 1) {
-          newSelectedMembers = [selectedMembers.sort()[0]];
-        }
-        setSelectedMembers(newSelectedMembers);
-      }
-
-      prepareAndChangeFilter({ selectedMembers: newSelectedMembers, multiSelectEnabled });
+      prepareAndChangeFilter({ selectedMembers, multiSelectEnabled });
     }
   }, [isMultiSelectChanged, multiSelectEnabled, selectedMembers, selected, prepareAndChangeFilter]);
 

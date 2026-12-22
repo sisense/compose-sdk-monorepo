@@ -57,7 +57,7 @@ type BuildContext<CT> = {
   extraConfig: {
     translate: TFunction; // Translation function
     themeSettings: CompleteThemeSettings; // Theme configuration
-    dateFormatter: (date: Date, format: string) => string;
+    dateFormatter: (date: Date, format: string, timeZone?: string) => string;
     accessibilityEnabled: boolean;
   };
 };

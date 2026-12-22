@@ -11,8 +11,8 @@ import type {
   CalendarHeatmapStyleOptions,
   ChartStyleOptions,
   FunnelStyleOptions,
-  IndicatorStyleOptions,
   LineStyleOptions,
+  NumericSimpleIndicatorStyleOptions,
   PieStyleOptions,
   PivotTableStyleOptions,
   PolarStyleOptions,
@@ -24,9 +24,10 @@ import type {
   TreemapStyleOptions,
 } from '@/types.js';
 
+/** Style options of any widget type: chart, table or pivot table. */
 export type WidgetStyleOptions = ChartStyleOptions | PivotTableStyleOptions | TableStyleOptions;
 
-export const INDICATOR_DEFAULT_STYLE_OPTIONS: IndicatorStyleOptions = {
+export const INDICATOR_DEFAULT_STYLE_OPTIONS: NumericSimpleIndicatorStyleOptions = {
   subtype: 'indicator/numeric',
   numericSubtype: 'numericSimple',
   skin: 'vertical',
@@ -429,6 +430,12 @@ export const BOXPLOT_DEFAULT_STYLE_OPTIONS: BoxplotStyleOptions = {
   },
 };
 
+/**
+ * Returns a fresh copy of the default style options for a widget type.
+ *
+ * @param chartType - The chart type, or `'pivot'` / `'pivot2'` for a pivot table.
+ * @returns The default style options for that type.
+ */
 export function getWidgetTypeDefaultStyleOptions(
   chartType: DynamicChartType | 'pivot' | 'pivot2',
 ): WidgetStyleOptions {

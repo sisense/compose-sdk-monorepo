@@ -10,7 +10,7 @@ Property of [PieStyleOptions](../interfaces/interface.PieStyleOptions.md).
 
 Subtype of PieChart.
 
-**Values**
+The possible values are:
 
 - `pie/classic` - a circle divided into a series of segments where each segment represents a particular category.
 - `pie/donut` - a circle divided into a series of segments where each segment represents a particular category with its center cut out to look like a donut.

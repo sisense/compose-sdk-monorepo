@@ -161,6 +161,58 @@ describe('Input Component', () => {
     expect(preventDefaultSpy).toHaveBeenCalled();
   });
 
+  describe('internal value tracking', () => {
+    const getClearIcon = (container: HTMLElement) =>
+      container.querySelector('.app-icon.app-icon--general-x');
+
+    it('shows the value prop, not defaultValue, once mounted', () => {
+      const { container } = render(
+        <Input onChange={vi.fn()} placeholder={'Enter text'} clearable defaultValue={'initial'} />,
+      );
+
+      expect(screen.getByPlaceholderText('Enter text')).toHaveValue('');
+      expect(getClearIcon(container)).toHaveClass(styles.clearIconHidden);
+    });
+
+    it('resets the internal value when the value prop changes', () => {
+      const { container, rerender } = render(
+        <Input onChange={vi.fn()} placeholder={'Enter text'} clearable value={'first'} />,
+      );
+      expect(getClearIcon(container)).not.toHaveClass(styles.clearIconHidden);
+
+      fireEvent.click(getClearIcon(container) as Element);
+      expect(getClearIcon(container)).toHaveClass(styles.clearIconHidden);
+
+      rerender(<Input onChange={vi.fn()} placeholder={'Enter text'} clearable value={'second'} />);
+      expect(getClearIcon(container)).not.toHaveClass(styles.clearIconHidden);
+      expect(screen.getByPlaceholderText('Enter text')).toHaveValue('second');
+    });
+
+    it('keeps the internal value when the value prop is unchanged', () => {
+      const { container, rerender } = render(
+        <Input onChange={vi.fn()} placeholder={'Enter text'} clearable value={'same'} />,
+      );
+
+      fireEvent.click(getClearIcon(container) as Element);
+      rerender(<Input onChange={vi.fn()} placeholder={'Enter text'} clearable value={'same'} />);
+
+      expect(getClearIcon(container)).toHaveClass(styles.clearIconHidden);
+    });
+
+    it('falls back to the internal value, reset to empty, when value becomes undefined', () => {
+      const { rerender } = render(
+        <Input onChange={vi.fn()} placeholder={'Enter text'} value={'controlled'} />,
+      );
+
+      rerender(<Input onChange={vi.fn()} placeholder={'Enter text'} />);
+      const input = screen.getByPlaceholderText('Enter text');
+      expect(input).toHaveValue('');
+
+      fireEvent.change(input, { target: { value: 'typed' } });
+      expect(input).toHaveValue('typed');
+    });
+  });
+
   it('should apply "withLeftIcon" class when icon is present and placement is left', () => {
     render(
       <Input

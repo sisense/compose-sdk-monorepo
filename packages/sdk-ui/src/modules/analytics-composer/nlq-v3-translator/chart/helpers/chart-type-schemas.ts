@@ -24,7 +24,11 @@ const validChartTypesSet = new Set(
   (ALL_CHART_TYPES as readonly string[]).filter((t) => t !== 'image'),
 );
 
-/** Returns a defensive copy of the set of valid chart types. */
+/**
+ * Returns a defensive copy of the set of valid chart types.
+ *
+ * @returns A new set of the chart types valid for NLQ translation.
+ */
 export function getValidChartTypes(): Set<string> {
   return new Set(validChartTypesSet);
 }
@@ -272,6 +276,9 @@ export function getChartTypeMetadata(
 
 /**
  * Type guard: value is a valid ChartType for NLQ translation.
+ *
+ * @param value - The value to check.
+ * @returns True when the value is a chart type valid for NLQ translation (not `'image'`).
  */
 export function isValidChartType(value: unknown): value is ChartType {
   return typeof value === 'string' && validChartTypesSet.has(value);

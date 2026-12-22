@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 /**
  * Track whether an element is being hovered over.
  *
+ * @returns A tuple of a callback ref to attach to the element and whether the element is hovered.
  * @privateRemarks Derived from https://github.com/uidotdev/usehooks/blob/dfa6623fcc2dcad3b466def4e0495b3f38af962b/index.js#L426.
  */
 export const useHover = <T extends HTMLElement>(): [Ref<T>, boolean] => {

@@ -45,6 +45,14 @@ const HeaderBlock = styled.div`
   padding: 0.5rem 10px;
 `;
 
+/**
+ * Calendar header with the current month and year between buttons that move one month or one
+ * year back and forward.
+ *
+ * @param props - Displayed date, navigation callbacks and the disabled state of the previous and
+ *   next buttons, as the date picker passes them to its custom header.
+ * @returns The rendered header.
+ */
 export const CalendarHeader = (props: HeaderProps) => {
   const year = dayjs(props.date).year();
   const { themeSettings: theme } = useThemeContext();

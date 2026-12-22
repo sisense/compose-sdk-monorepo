@@ -1,8 +1,8 @@
+import { StreamgraphChartBody } from '@/domains/widgets/built-in-widgets/streamgraph/definition';
 import { streamgraph as streamgraphManifest } from '@/domains/widgets/built-in-widgets/streamgraph/manifest';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import type { StreamgraphChartProps } from '@/props';
 
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -84,5 +84,5 @@ export const StreamgraphChart = asSisenseComponent({
   loadingSkeleton: streamgraphManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: StreamgraphChartProps) => {
-  return <Chart {...props} chartType="streamgraph" />;
+  return <StreamgraphChartBody {...props} />;
 });

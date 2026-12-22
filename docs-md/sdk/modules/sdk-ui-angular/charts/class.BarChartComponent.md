@@ -31,6 +31,12 @@ export class CodeExample {
 ```
 <img src="../../../img/bar-chart-example-1.png" width="700px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

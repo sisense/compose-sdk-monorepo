@@ -23,7 +23,7 @@ export type ConversionWidgetType = 'members' | 'condition' | 'range' | 'rank';
  *
  * @sisenseInternal
  */
-export type ConversionReasonCode = 'locked' | 'primary' | 'isWithin' | 'custom' | 'unsupported';
+export type ConversionReasonCode = 'primary' | 'isWithin' | 'custom' | 'unsupported';
 
 /**
  * The classification of a dashboard filter for conversion to a filter widget.
@@ -87,7 +87,8 @@ export type PlannedWidget = {
     /** The filter's own id, unchanged. */
     instanceid?: string;
     jaql: DashboardFilterJaql;
-    locked: false;
+    /** The filter's own lock, kept: a widget's filter may be locked. */
+    locked: boolean;
     isPrimary: false;
   };
 };

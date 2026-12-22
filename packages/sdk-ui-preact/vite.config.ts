@@ -39,7 +39,6 @@ export default defineConfig(({ mode }) => ({
         'preact/jsx-runtime': resolve(__dirname, 'src/preact-jsx-runtime.ts'),
         ...getTranslationEntries(),
       },
-      name: '@sisense/sdk-ui-preact',
       formats: ['es', 'cjs'],
     },
     rollupOptions: {

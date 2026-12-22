@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   EVENT_PIVOT_ELEMENT_CHANGE,
   type PivotBuilder,
+  type PivotHeaderFilterOptions,
   type PivotTreeNode,
 } from '@sisense/sdk-pivot-ui';
 
@@ -17,7 +18,12 @@ import { AlertIcon } from '@/shared/icons/alert-icon';
 import type { CompleteThemeSettingsInternal, PivotTableStyleOptions } from '@/types';
 
 import { preparePivotStylingProps } from '../helpers/prepare-pivot-styling-props';
+import { toPixelBorderWidth } from '../helpers/to-pixel-border-width';
+import type { PivotScriptCellEventHandler, PivotScripts } from '../pivot-scripts';
 import { useApplyPivotTableCellEvents } from './use-apply-pivot-table-cell-events';
+
+/** The width of the cell borders, in px, that the pivot draws by default. */
+const DEFAULT_BORDER_WIDTH = 1;
 
 type PivotRenderOptions = {
   /** The pivot builder instance. */
@@ -34,6 +40,8 @@ type PivotRenderOptions = {
   allowHtml?: boolean;
   /** Sanitize html in pivot table cells. */
   sanitizeHtml?: boolean;
+  /** The host's sanitizer for the HTML of pivot cells, used in place of `sanitizeHtml`. */
+  htmlSanitizer?: (html: string) => string;
   /** Whether the pivot table should take the full width of its container. */
   isFullWidth?: boolean;
   /** Callback to handle total height change. */
@@ -42,6 +50,16 @@ type PivotRenderOptions = {
   onDataPointClick?: PivotTableDataPointEventHandler;
   /** Callback to handle data point context menu. */
   onDataPointContextMenu?: PivotTableDataPointEventHandler;
+  /** Header filtering: the filter buttons of the Rows and Columns headers; none when unset. */
+  headerFilter?: PivotHeaderFilterOptions;
+  /** The styles of every cell the host's scripts set; only the borders are read here. */
+  globalStyles?: PivotScripts['globalStyles'];
+  /** Callback to handle a click or right-click on any cell, before the data point callbacks. */
+  onPivotCellClick?: PivotScriptCellEventHandler;
+  /** Callback to handle the pointer resting on a cell. */
+  onPivotCellEnter?: PivotScriptCellEventHandler;
+  /** Callback to handle the pointer leaving a cell it was reported to enter. */
+  onPivotCellLeave?: PivotScriptCellEventHandler;
   /** The page size. */
   pageSize: number;
   /** Callback to handle page size. */
@@ -56,7 +74,7 @@ type PivotRenderOptions = {
  * A hook that renders the pivot table.
  *
  * @param options - The pivot builder, data and style options, theme, container size, HTML,
- *   paging and image-column settings, and the height-change and data point event handlers; see
+ *   paging and image-column settings, and the height-change, data point and cell event handlers; see
  *   `PivotRenderOptions`. Nothing renders while `size` is `null`.
  * @returns The pivot element the builder produced, or `null` until it has rendered.
  */
@@ -71,9 +89,15 @@ export function useRenderPivot(options: PivotRenderOptions): {
     size,
     allowHtml,
     sanitizeHtml,
+    htmlSanitizer,
     onTotalHeightChange,
     onDataPointClick,
     onDataPointContextMenu,
+    headerFilter,
+    globalStyles,
+    onPivotCellClick,
+    onPivotCellEnter,
+    onPivotCellLeave,
     pageSize,
     onPageSizeChange,
     isFullWidth,
@@ -87,6 +111,7 @@ export function useRenderPivot(options: PivotRenderOptions): {
     dataOptions,
     onDataPointClick,
     onDataPointContextMenu,
+    onPivotCellClick,
   });
   const onUpdatePredefinedColumnWidth = useCallback(
     (horizontalLastLevelsNodes: Array<PivotTreeNode>, resizedColumnWidth?: Array<number>) => {
@@ -126,6 +151,10 @@ export function useRenderPivot(options: PivotRenderOptions): {
     [styleOptions, themeSettings],
   );
 
+  // the pivot measures its cells with a number of pixels; scripts may give a CSS length
+  const borderWidth = toPixelBorderWidth(globalStyles?.borderWidth, DEFAULT_BORDER_WIDTH);
+  const borderColor = globalStyles?.borderColor ?? pivotStylingProps.borderColor;
+
   const paginationOptions = useMemo(() => {
     return {
       alertIcon: React.createElement(AlertIcon, {
@@ -157,14 +186,20 @@ export function useRenderPivot(options: PivotRenderOptions): {
         allowHtml,
         isFullWidth,
         sanitizeHtml,
+        htmlSanitizer,
         imageColumns,
         onUpdatePredefinedColumnWidth,
         onItemsPerPageChange: onPageSizeChange,
         onTotalHeightChange,
         onCellClick: handlePivotTableCellClick,
+        onCellEnter: onPivotCellEnter,
+        onCellLeave: onPivotCellLeave,
         paginationOptions,
         isSelectable: styleOptions.highlightClickableCells,
+        headerFilter,
         ...pivotStylingProps,
+        borderWidth,
+        borderColor,
       };
     }
     return null;
@@ -174,15 +209,21 @@ export function useRenderPivot(options: PivotRenderOptions): {
     allowHtml,
     isFullWidth,
     sanitizeHtml,
+    htmlSanitizer,
     onUpdatePredefinedColumnWidth,
     pivotStylingProps,
+    borderWidth,
+    borderColor,
     onTotalHeightChange,
     onPageSizeChange,
     handlePivotTableCellClick,
+    onPivotCellEnter,
+    onPivotCellLeave,
     paginationOptions,
     imageColumns,
     alwaysShowResultsPerPage,
     styleOptions.highlightClickableCells,
+    headerFilter,
   ]);
 
   useEffect(() => {

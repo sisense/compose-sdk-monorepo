@@ -8,7 +8,7 @@ import {
 
 import type { CartesianChartDataOptions, StyledMeasureColumn } from '../../../..';
 import type { SeriesType } from './chart-options-service';
-import type { AxisPlotBand, AxisSettings } from './translations/axis-section';
+import type { AxisSettings } from './translations/axis-section';
 
 /**
  * Checks whether a series is a forecast series, by its name prefix.
@@ -148,7 +148,7 @@ export const formatForecastPlotBands = (
           borderWidth: 0,
           from: forecastStartIndex - 1,
           to: lastTickIndex,
-        } as AxisPlotBand,
+        },
       ]),
   );
 };
@@ -179,11 +179,12 @@ export const formatTrendSeries = (
   let lowestValue = Number.MAX_VALUE;
 
   const trendDataValues: number[] = measure.data
-    .filter((dataPoint) => dataPoint.y)
-    .map((dataPoint) => {
-      highestValue = Math.max(highestValue, dataPoint.y || 0);
-      lowestValue = Math.min(lowestValue, dataPoint.y || 0);
-      return dataPoint.y!;
+    .map((dataPoint) => dataPoint.y)
+    .filter((y): y is number => Boolean(y))
+    .map((y) => {
+      highestValue = Math.max(highestValue, y);
+      lowestValue = Math.min(lowestValue, y);
+      return y;
     });
 
   // if (trendDataValues.length === 0) {

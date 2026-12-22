@@ -90,14 +90,15 @@ export const boxplotData = (
     const row = rows ? rows[0] : [];
     const blur = xColumn && !!isBlurred(row, xColumn);
 
-    seriesValues.push({
+    const seriesValue: BoxplotSeriesValueData = {
       q1: boxMinColumn ? (getValue(row, boxMinColumn) as number) : 0,
       median: boxMedianColumn ? (getValue(row, boxMedianColumn) as number) : 0,
       q3: boxMaxColumn ? (getValue(row, boxMaxColumn) as number) : 0,
       low: whiskerMinColumn ? (getValue(row, whiskerMinColumn) as number) : 0,
       high: whiskerMaxColumn ? (getValue(row, whiskerMaxColumn) as number) : 0,
       blur,
-    } as BoxplotSeriesValueData);
+    };
+    seriesValues.push(seriesValue);
 
     const outliers = outliersColumn
       ? (row[outliersColumn.index].rawValue as string).split(',').map((s) => parseFloat(s))

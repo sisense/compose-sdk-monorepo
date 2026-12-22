@@ -6,10 +6,29 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 
 import type { StyledColumn } from '../../../../chart-data-options/types';
 import { fontStyleDefault, lineColorDefault, xAxisDefaults } from '../../../defaults/cartesian.js';
-import type { Axis, AxisSettings } from '../../../translations/axis-section.js';
+import type {
+  Axis,
+  AxisLabelsFormatterContextObject,
+  AxisSettings,
+} from '../../../translations/axis-section.js';
 import { getDefaultDateFormat } from '../../../translations/axis-section.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Timezone continuous date axes name periods of a day or longer in. Their points sit on UTC
+ * midnight and the axis computes its ticks in UTC, so labels and tooltips name the data's own day.
+ */
+const CONTINUOUS_AXIS_TIME_ZONE = 'UTC';
+
+/** Highcharts' default first day of the week (Thursday). */
+const DEFAULT_START_OF_WEEK = 4;
+
+/**
+ * Formats a date with a format string, optionally in a given IANA timezone instead of the
+ * configured one.
+ */
+type ChartDateFormatter = (date: Date, format: string, timeZone?: string) => string;
 
 /**
  * Nominal tick intervals for granularities whose real length varies between periods.
@@ -72,6 +91,18 @@ export const getInterval = (granularity: string): number => {
   console.warn('Unsupported level');
   return 0;
 };
+
+/**
+ * Gives the timezone a continuous date axis names its points in. A day or a longer period is a
+ * calendar date on UTC midnight, so it is named in UTC: in the app's timezone it could name the
+ * neighbouring day. A shorter period is a time of day, named in the app's configured timezone like
+ * the same date anywhere else; its ticks stay on UTC hours, so each label still names its point.
+ *
+ * @param granularity - The date granularity level.
+ * @returns `UTC` for days and longer periods, else undefined (the configured timezone).
+ */
+const getContinuousAxisTimeZone = (granularity: string): string | undefined =>
+  getInterval(granularity) >= MS_PER_DAY ? CONTINUOUS_AXIS_TIME_ZONE : undefined;
 
 /**
  * Truncates a timestamp to the UTC start of the calendar period that contains it.
@@ -188,22 +219,23 @@ export const getCalendarTickPositions = (
 };
 
 /**
- * Creates a date formatter function for chart axis labels.
+ * Creates a date formatter function for the points of a continuous date axis. Days and longer
+ * periods are formatted in UTC, the timezone the points are placed in; shorter ones in the
+ * configured timezone.
  *
  * @param category - The styled column containing date formatting information.
  * @param dateFormatter - Optional external date formatter function.
- * @returns A function that formats timestamps as strings.
+ * @returns A function that formats timestamps as strings; without a date formatter or a format,
+ *   it returns the timestamp itself as a string.
  */
-export const getDateFormatter = (
-  category: StyledColumn,
-  dateFormatter?: (date: Date, format: string) => string,
-) => {
+export const getDateFormatter = (category: StyledColumn, dateFormatter?: ChartDateFormatter) => {
   const granularity = getDataOptionGranularity(category);
   const format = category?.dateFormat || getDefaultDateFormat(granularity);
   if (!dateFormatter || !format) return (time: number) => `${time}`;
+  const timeZone = getContinuousAxisTimeZone(granularity);
 
   return function (time: number) {
-    return dateFormatter(new Date(time), format);
+    return dateFormatter(new Date(time), format, timeZone);
   };
 };
 
@@ -213,14 +245,15 @@ export const getDateFormatter = (
  * @param axis - Primary axis configuration.
  * @param category - The styled column for date formatting.
  * @param values - Array of numeric timestamp values.
- * @param dateFormatter - Optional date formatter function.
+ * @param dateFormatter - Optional date formatter function. Labels of days and longer periods are
+ *   formatted in UTC, the timezone of the data points; shorter ones in the configured timezone.
  * @returns Array of axis settings for datetime X-axis.
  */
 export const getXAxisDatetimeSettings = (
   axis: Axis,
   category: StyledColumn,
   values: number[],
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: ChartDateFormatter,
 ): AxisSettings[] => {
   const granularity = getDataOptionGranularity(category);
   const calcMinInterval = (
@@ -253,9 +286,9 @@ export const getXAxisDatetimeSettings = (
   let formatter;
   const format = category?.dateFormat || getDefaultDateFormat(granularity);
   if (dateFormatter && format) {
-    formatter = function (this: any) {
-      const that: { value: number } = this as { value: number };
-      return dateFormatter(new Date(that.value), format);
+    const timeZone = getContinuousAxisTimeZone(granularity);
+    formatter = function (this: AxisLabelsFormatterContextObject) {
+      return dateFormatter(new Date(this.value), format, timeZone);
     };
   }
   const dateTimeLabelFormats = {
@@ -273,6 +306,13 @@ export const getXAxisDatetimeSettings = (
     granularity && Number.isFinite(min) && Number.isFinite(max)
       ? getCalendarTickPositions(min, max, granularity)
       : undefined;
+
+  // Week ticks fall on startOfWeek, so take it from the data's own week start (in UTC, like the
+  // ticks) to keep each label on its point.
+  const startOfWeek =
+    granularity === DateLevels.Weeks && Number.isFinite(min)
+      ? new Date(min).getUTCDay()
+      : DEFAULT_START_OF_WEEK;
 
   return [
     merge(xAxisDefaults, {
@@ -305,7 +345,7 @@ export const getXAxisDatetimeSettings = (
       tickmarkPlacement: 'on',
       startOnTick: true,
       endOnTick: true,
-      startOfWeek: 4,
+      startOfWeek,
       showFirstLabel: true,
       showLastLabel: true,
       minRange: interval,

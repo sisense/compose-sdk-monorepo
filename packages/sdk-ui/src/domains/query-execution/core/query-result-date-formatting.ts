@@ -12,13 +12,42 @@ import { formatDateValue } from './date-formats/apply-date-format.js';
 import { defaultDateConfig } from './date-formats/index.js';
 import type { DateConfig, DateFormat } from './date-formats/index.js';
 
+/**
+ * The data options whose columns can carry a date format. Each holds one column or an array of
+ * columns, depending on the chart.
+ */
+type DateFormattableDataOptions = {
+  readonly breakBy?: unknown;
+  readonly x?: unknown;
+  readonly columns?: unknown;
+  readonly value?: unknown;
+  readonly secondary?: unknown;
+  readonly min?: unknown;
+  readonly max?: unknown;
+};
+
 //TODO: refactor this function
+/**
+ * Formats the date cells of the query result with the date formats of the matching data options
+ * (`breakBy`, `x`, `columns`, `value`, `secondary`, `min` and `max`).
+ *
+ * Replaces `data.rows` in place: each formatted cell gets the formatted date as its `text`.
+ *
+ * @param data - The query result data.
+ * @param chartDataOptions - The chart data options that hold the date formats.
+ * @param locale - Locale for formatting; defaults to the base `date-fns` locale.
+ * @param dateConfig - Date configuration (fiscal year, first day of the week, date level and
+ *   time zone).
+ * @returns The same data object, with its date cells formatted.
+ */
 export function applyDateFormats(
   data: QueryResultData | Data,
-  chartDataOptions: any,
+  chartDataOptions: object,
   locale: Locale = getBaseDateFnsLocale(),
   dateConfig: DateConfig = defaultDateConfig,
 ): QueryResultData | Data {
+  const dateFormattableDataOptions: DateFormattableDataOptions = chartDataOptions;
+  /** Index of a column in the query result. */
   type ColumnIndex = number;
   const dateFormats = new Map<ColumnIndex, DateFormat>();
   // the indicator reads its date measures from value, secondary, min and max. Some other options
@@ -27,13 +56,13 @@ export function applyDateFormats(
     option ? (Array.isArray(option) ? option : [option]) : [];
 
   [
-    ...asOptions(chartDataOptions.breakBy),
-    ...asOptions(chartDataOptions.x),
-    ...asOptions(chartDataOptions.columns),
-    ...asOptions(chartDataOptions.value),
-    ...asOptions(chartDataOptions.secondary),
-    ...asOptions(chartDataOptions.min),
-    ...asOptions(chartDataOptions.max),
+    ...asOptions(dateFormattableDataOptions.breakBy),
+    ...asOptions(dateFormattableDataOptions.x),
+    ...asOptions(dateFormattableDataOptions.columns),
+    ...asOptions(dateFormattableDataOptions.value),
+    ...asOptions(dateFormattableDataOptions.secondary),
+    ...asOptions(dateFormattableDataOptions.min),
+    ...asOptions(dateFormattableDataOptions.max),
   ].forEach(function collectDateFormatsFromDataOptions(dataOption: StyledColumn): void {
     if (!dataOption.dateFormat || !data?.columns) {
       return;

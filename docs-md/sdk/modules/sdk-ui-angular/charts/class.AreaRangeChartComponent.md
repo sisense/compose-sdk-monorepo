@@ -57,6 +57,12 @@ dataOptions = {
 
 <img src="../../../img/area-range-chart-example-2.png" width="700px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

@@ -4,7 +4,7 @@ import type { AnyComponentFunction } from './types';
 import type { DataObserver } from './utils/data-observer';
 
 /** @internal */
-export type ContextConnector<P extends CustomContextProviderProps<any>> = {
+export type ContextConnector<P extends CustomContextProviderProps<unknown>> = {
   propsObserver: DataObserver<P>;
   providerComponent: AnyComponentFunction<P>;
 };

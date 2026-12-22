@@ -1,6 +1,8 @@
 import type { JaqlDataSourceForDto } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import type { NormalizedTable } from '../../../types.js';
 import { isDateLevelAttribute } from './attribute-helpers.js';
 import { createAttributeFromName, createSchemaIndex } from './schema-index.js';
@@ -416,9 +418,9 @@ describe('createSchemaIndex', () => {
     const index = createSchemaIndex(tables);
     const sortedColumns = index.tableColumnMap.get('TestTable');
     expect(sortedColumns).toBeDefined();
-    expect(sortedColumns![0].name).toBe('LongColumnName');
-    expect(sortedColumns![1].name).toBe('A');
-    expect(sortedColumns![2].name).toBe('B');
+    expect(defined(sortedColumns, 'sortedColumns')[0].name).toBe('LongColumnName');
+    expect(defined(sortedColumns, 'sortedColumns')[1].name).toBe('A');
+    expect(defined(sortedColumns, 'sortedColumns')[2].name).toBe('B');
   });
 
   it('should create Maps for O(1) lookups', () => {

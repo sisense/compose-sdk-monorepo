@@ -293,7 +293,7 @@ describe('translate data options', () => {
     let isErrorThrew = false;
     try {
       translateChartDataOptions('test' as ChartType, {});
-    } catch (e) {
+    } catch {
       isErrorThrew = true;
     }
 

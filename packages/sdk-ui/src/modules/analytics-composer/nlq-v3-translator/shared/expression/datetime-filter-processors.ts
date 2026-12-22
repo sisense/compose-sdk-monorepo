@@ -22,6 +22,16 @@ function extractLevelAttribute(
   return attribute as LevelAttribute;
 }
 
+/**
+ * Validates the members of a `filterFactory.members` filter on a date level attribute.
+ * Arguments of a filter on a non-date attribute, and an empty members list (include all),
+ * pass through unchecked.
+ *
+ * @param processedArgs - The filter factory arguments: the attribute, then the members.
+ * @param context - Processing context; its `pathPrefix` prefixes error messages.
+ * @returns The arguments unchanged.
+ * @throws Error if the members are not an array or a member is not valid for the level.
+ */
 export function processDatetimeMembersFilter(
   processedArgs: ProcessedArg[],
   context: FunctionContext,
@@ -48,6 +58,15 @@ export function processDatetimeMembersFilter(
   return processedArgs;
 }
 
+/**
+ * Validates the `from` and `to` bounds of a `filterFactory.dateRange` filter and normalizes them
+ * for the attribute's level (period levels drop the time component).
+ *
+ * @param processedArgs - The filter factory arguments, led by the date level attribute.
+ * @param context - Processing context; its `pathPrefix` prefixes error messages.
+ * @returns A copy of the arguments with normalized bounds.
+ * @throws Error if the first argument is not a date level attribute or the bounds are invalid.
+ */
 export function processDatetimeRangeFilter(
   processedArgs: ProcessedArg[],
   context: FunctionContext,
@@ -68,6 +87,15 @@ export function processDatetimeRangeFilter(
   return next;
 }
 
+/**
+ * Validates the `from` bound of a `filterFactory.dateFrom` filter and normalizes it for the
+ * attribute's level.
+ *
+ * @param processedArgs - The filter factory arguments, led by the date level attribute.
+ * @param context - Processing context; its `pathPrefix` prefixes error messages.
+ * @returns A copy of the arguments with the normalized bound.
+ * @throws Error if the first argument is not a date level attribute or the bound is invalid.
+ */
 export function processDatetimeFromFilter(
   processedArgs: ProcessedArg[],
   context: FunctionContext,
@@ -82,6 +110,15 @@ export function processDatetimeFromFilter(
   return next;
 }
 
+/**
+ * Validates the `to` bound of a `filterFactory.dateTo` filter and normalizes it for the
+ * attribute's level.
+ *
+ * @param processedArgs - The filter factory arguments, led by the date level attribute.
+ * @param context - Processing context; its `pathPrefix` prefixes error messages.
+ * @returns A copy of the arguments with the normalized bound.
+ * @throws Error if the first argument is not a date level attribute or the bound is invalid.
+ */
 export function processDatetimeToFilter(
   processedArgs: ProcessedArg[],
   context: FunctionContext,
@@ -96,6 +133,15 @@ export function processDatetimeToFilter(
   return next;
 }
 
+/**
+ * Validates the level, offset, count and optional anchor of a relative date filter
+ * (`filterFactory.dateRelative`, `dateRelativeFrom`, `dateRelativeTo`).
+ *
+ * @param processedArgs - The filter factory arguments, led by the date level attribute.
+ * @param context - Processing context; its `pathPrefix` prefixes error messages.
+ * @returns The arguments unchanged.
+ * @throws Error if the first argument is not a date level attribute or an argument is invalid.
+ */
 export function processDatetimeRelativeFilter(
   processedArgs: ProcessedArg[],
   context: FunctionContext,

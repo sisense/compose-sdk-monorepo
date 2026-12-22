@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import {
   getFilterWidgetDimensions,
   getFilterWidgetRowItemKind,
-  isMultiDimensionFilterWidget,
   withFilterWidgetDimension,
 } from './filter-widget-dimensions.js';
 import type { FilterWidgetProps } from './types.js';
@@ -26,7 +25,6 @@ describe('filter widget dimensions', () => {
       isMultiselect: false,
     };
 
-    expect(isMultiDimensionFilterWidget(props)).toBe(false);
     expect(getFilterWidgetDimensions(props)).toEqual([
       expect.objectContaining({
         attribute: country,
@@ -40,7 +38,6 @@ describe('filter widget dimensions', () => {
     const dimensions = [{ attribute: country }, { attribute: brand }];
     const props = { attribute: country, dimensions };
 
-    expect(isMultiDimensionFilterWidget(props)).toBe(true);
     expect(getFilterWidgetDimensions(props)).toBe(dimensions);
   });
 
@@ -61,9 +58,24 @@ describe('filter widget dimensions', () => {
     expect(withFilterWidgetDimension(props, 5, { filterType: 'chips' })).toBe(props);
   });
 
-  it('changes the top-level props of a widget without dimensions', () => {
-    const props: FilterWidgetProps = { attribute: country };
-    expect(withFilterWidgetDimension(props, 0, { attribute: brand }).attribute).toBe(brand);
+  it('reads an empty dimensions list as a widget without dimensions', () => {
+    const props: FilterWidgetProps = { attribute: country, filterType: 'chips', dimensions: [] };
+
+    expect(getFilterWidgetDimensions(props)).toEqual([
+      expect.objectContaining({ attribute: country, filterType: 'chips' }),
+    ]);
+  });
+
+  it('writes a change to a widget without dimensions as a list of its one dimension', () => {
+    const props: FilterWidgetProps = { attribute: country, filterType: 'members', title: 'Where' };
+
+    const next = withFilterWidgetDimension(props, 0, { attribute: brand });
+
+    expect(next.dimensions).toEqual([
+      expect.objectContaining({ attribute: brand, filterType: 'members' }),
+    ]);
+    expect(next.attribute).toBe(brand);
+    expect(next.title).toBe('Where');
     expect(withFilterWidgetDimension(props, 1, { attribute: brand })).toBe(props);
   });
 

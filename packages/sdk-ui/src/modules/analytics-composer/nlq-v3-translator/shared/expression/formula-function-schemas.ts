@@ -184,6 +184,9 @@ const XDIFF_FORMULA_NAMES = Object.keys(FORMULA_FUNCTION_SCHEMAS).filter(
 
 /**
  * Returns inclusive arg bounds for a known formula function, or undefined if not in the registry.
+ *
+ * @param formulaFunctionName - The formula function name, matched case-insensitively.
+ * @returns The `minArgs` and `maxArgs` of the function, or `undefined` if it is unknown.
  */
 export function getFormulaFunctionArgBounds(
   formulaFunctionName: string,
@@ -195,6 +198,8 @@ export function getFormulaFunctionArgBounds(
 
 /**
  * Returns formula function names that are xdiff (SDIFF, MNDIFF, HDIFF, DDIFF, MDIFF, QDIFF, YDIFF).
+ *
+ * @returns The upper-case names of the xdiff formula functions.
  */
 export function getXDiffFormulaFunctions(): readonly string[] {
   return XDIFF_FORMULA_NAMES;
@@ -202,6 +207,9 @@ export function getXDiffFormulaFunctions(): readonly string[] {
 
 /**
  * Returns the required date level for an xdiff function, or undefined if not an xdiff function.
+ *
+ * @param formulaFunctionName - The formula function name, matched case-insensitively.
+ * @returns The date level the function's argument must have, or `undefined`.
  */
 export function getRequiredDateLevel(formulaFunctionName: string): string | undefined {
   const meta = FORMULA_FUNCTION_SCHEMAS[formulaFunctionName.toUpperCase()];
@@ -210,6 +218,9 @@ export function getRequiredDateLevel(formulaFunctionName: string): string | unde
 
 /**
  * Returns formula function names for a given category.
+ *
+ * @param category - The formula function category.
+ * @returns The upper-case names of the functions in that category.
  */
 export function getFormulaFunctionsByCategory(
   category: FormulaFunctionCategory,
@@ -221,6 +232,10 @@ export function getFormulaFunctionsByCategory(
 
 /**
  * Human-readable arity text for validation errors (e.g. "1 or 2 parameters", "at least 2 parameters").
+ *
+ * @param minArgs - The minimum number of arguments.
+ * @param maxArgs - The maximum number of arguments; `Infinity` for no upper bound.
+ * @returns The arity text.
  */
 export function formatFormulaFunctionArityMessage(minArgs: number, maxArgs: number): string {
   if (minArgs === maxArgs) {

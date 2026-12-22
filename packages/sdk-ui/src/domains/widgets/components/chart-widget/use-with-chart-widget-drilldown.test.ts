@@ -1,13 +1,24 @@
 import { attributeFactory, createAttribute } from '@sisense/sdk-data';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
+import type { useSyncedDrilldownPaths } from '@/domains/drilldown/hooks/use-synced-drilldown-paths.js';
 import type { CartesianChartDataOptions } from '@/index.js';
 import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
+import type { DataPointEventHandler, DataPointsEventHandler } from '@/props';
+import type { DataPoint, MenuItemSection } from '@/types.js';
 
+import type { ChartWidgetProps } from './types';
 import { useWithChartWidgetDrilldown } from './use-with-chart-widget-drilldown.js';
 
-vi.mock('../../../drilldown/hooks/use-synced-drilldown-paths.js', async () => ({
-  useSyncedDrilldownPaths: (params: any) => params.drilldownPaths,
+const { openMenuMock } = vi.hoisted(() => ({ openMenuMock: vi.fn() }));
+
+vi.mock('@/infra/contexts/menu-provider/hooks/use-menu.js', () => ({
+  useMenu: () => ({ openMenu: openMenuMock }),
+}));
+
+vi.mock('../../../drilldown/hooks/use-synced-drilldown-paths.js', () => ({
+  useSyncedDrilldownPaths: (params: Parameters<typeof useSyncedDrilldownPaths>[0]) =>
+    params.drilldownPaths,
 }));
 
 const ageRange = createAttribute({
@@ -33,8 +44,6 @@ const revenue = createAttribute({
   type: 'numeric-attribute',
   expression: '[Commerce.Revenue]',
 });
-
-const openMenuMock = vi.fn();
 
 describe('useWithDrilldown', () => {
   beforeEach(() => {
@@ -115,5 +124,106 @@ describe('useWithDrilldown', () => {
       calcDim,
     );
     expect(isDrilldownEnabled).toBe(false);
+  });
+
+  describe('data point handlers', () => {
+    const dataOptions = { category: [gender], value: [] };
+    const point: DataPoint = { value: 1, categoryValue: 'Male', categoryDisplayValue: 'Male' };
+    // jsdom has no PointerEvent; a mouse event carries everything the handlers read
+    const event = new MouseEvent('click', { clientX: 10, clientY: 20 }) as PointerEvent;
+
+    const renderWithPaths = (propsToExtend: ChartWidgetProps) =>
+      renderHook(
+        (props: { propsToExtend: ChartWidgetProps }) => useWithChartWidgetDrilldown(props),
+        { initialProps: { propsToExtend } },
+      );
+
+    // The handler props are unions over chart types; these tests drive a column chart's.
+    const selectionHandler = (props: ChartWidgetProps) =>
+      props.onDataPointsSelected as DataPointsEventHandler | undefined;
+    const contextMenuHandler = (props: ChartWidgetProps) =>
+      props.onDataPointContextMenu as DataPointEventHandler | undefined;
+
+    const lastMenuCaptions = () =>
+      (openMenuMock.mock.lastCall?.[0] as { itemSections: MenuItemSection[] }).itemSections
+        .flatMap((section) => section.items ?? [])
+        .map((item) => item.caption);
+
+    it("opens the drilldown menu and calls the widget's own handlers with the same arguments", () => {
+      const onDataPointsSelected = vi.fn();
+      const onDataPointContextMenu = vi.fn();
+      const { result } = renderWithPaths({
+        chartType: 'column',
+        dataOptions,
+        drilldownOptions: { drilldownPaths: [ageRange] },
+        onDataPointsSelected,
+        onDataPointContextMenu,
+      });
+
+      act(() => selectionHandler(result.current.propsWithDrilldown)?.([point], event));
+      expect(openMenuMock).toHaveBeenCalledTimes(1);
+      expect(lastMenuCaptions()).toEqual([ageRange.name]);
+      expect(onDataPointsSelected).toHaveBeenCalledWith([point], event);
+
+      act(() => contextMenuHandler(result.current.propsWithDrilldown)?.(point, event));
+      expect(openMenuMock).toHaveBeenCalledTimes(2);
+      expect(onDataPointContextMenu).toHaveBeenCalledWith(point, event);
+    });
+
+    it('opens the drilldown menu when the widget has no handlers of its own', () => {
+      const { result } = renderWithPaths({
+        chartType: 'column',
+        dataOptions,
+        drilldownOptions: { drilldownPaths: [ageRange] },
+      });
+
+      act(() => contextMenuHandler(result.current.propsWithDrilldown)?.(point, event));
+
+      expect(openMenuMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers the latest drilldown paths from a handler created before they updated', () => {
+      const { result, rerender } = renderWithPaths({
+        chartType: 'column',
+        dataOptions,
+        drilldownOptions: { drilldownPaths: [ageRange] },
+      });
+      const onDataPointsSelected = selectionHandler(result.current.propsWithDrilldown);
+      const onDataPointContextMenu = contextMenuHandler(result.current.propsWithDrilldown);
+
+      rerender({
+        propsToExtend: {
+          chartType: 'column',
+          dataOptions,
+          drilldownOptions: { drilldownPaths: [category] },
+        },
+      });
+
+      act(() => onDataPointsSelected?.([point], event));
+      expect(lastMenuCaptions()).toEqual([category.name]);
+      act(() => onDataPointContextMenu?.(point, event));
+      expect(lastMenuCaptions()).toEqual([category.name]);
+    });
+
+    it("changes the handlers when the widget's own handlers change", () => {
+      const { result, rerender } = renderWithPaths({
+        chartType: 'column',
+        dataOptions,
+        drilldownOptions: { drilldownPaths: [ageRange] },
+        onDataPointsSelected: vi.fn(),
+      });
+      const { onDataPointsSelected } = result.current.propsWithDrilldown;
+
+      rerender({
+        propsToExtend: {
+          chartType: 'column',
+          dataOptions,
+          drilldownOptions: { drilldownPaths: [ageRange] },
+          onDataPointsSelected: vi.fn(),
+        },
+      });
+
+      expect(result.current.propsWithDrilldown.onDataPointsSelected).not.toBe(onDataPointsSelected);
+    });
   });
 });

@@ -13,6 +13,15 @@ import { newDateFormat } from './new-date-format.js';
 
 const EARLIEST_TIMEZONE = 'Etc/GMT-14';
 
+/**
+ * Subtracts one year from the date when the fiscal year starts after January, the date level is
+ * neither years nor quarters, and the date's month is on or after the fiscal start month.
+ *
+ * @param date - The date to shift.
+ * @param selectedDateLevel - The selected date level for this particular column of data.
+ * @param fiscalMonth - First month of the fiscal year.
+ * @returns A new date one year earlier, or the same date if no shift applies.
+ */
 export function subtractYearForFiscal(
   date: Date,
   selectedDateLevel: DateLevel,
@@ -57,6 +66,14 @@ function addYearForFiscal(
   return date;
 }
 
+/**
+ * Shifts the month of the date forward by the fiscal start month, wrapping around the year.
+ *
+ * @param date - The date to shift.
+ * @param fiscalMonth - First month of the fiscal year.
+ * @returns A new date with the shifted month, or the same date if the fiscal year starts in
+ *   January.
+ */
 export function shiftMonthForFiscal(date: Date, fiscalMonth: MonthOfYear): Date {
   if (fiscalMonth > 0) {
     const month: number = (date.getMonth() + fiscalMonth) % 12;
@@ -73,12 +90,15 @@ export function shiftMonthForFiscal(date: Date, fiscalMonth: MonthOfYear): Date 
  * - the configured start month of the customer's fiscal year.
  * - the currently selected date level for this particular column of data.
  *
- * @param oldFormat
- * @param date
- * @param timeZone
- * @param selectedDateLevel
- * @param isFiscalOn
- * @param fiscalMonth
+ * @param oldFormat - The date format to expand.
+ * @param date - The date whose year is substituted.
+ * @param timeZone - The IANA time zone; replaced by the earliest time zone when the format has
+ *   years masks, to avoid shifting the year.
+ * @param selectedDateLevel - The selected date level for this particular column of data.
+ * @param isFiscalOn - Whether fiscal year is enabled.
+ * @param fiscalMonth - First month of the fiscal year.
+ * @returns The date format with the years masks replaced by their numeric text, or `oldFormat`
+ *   if it has no `y`.
  */
 export function newDateFormatWithExpandedYearsMasks(
   oldFormat: DateFormat,
@@ -144,10 +164,12 @@ export function newDateFormatWithExpandedYearsMasks(
  * - the currently selected date level for this particular column of data.
  * - avoid timezone shifts.
  *
- * @param oldFormat
- * @param date
- * @param selectedDateLevel
- * @param fiscalMonth
+ * @param oldFormat - The date format to expand.
+ * @param date - The date whose quarter is substituted.
+ * @param selectedDateLevel - The selected date level for this particular column of data.
+ * @param fiscalMonth - First month of the fiscal year.
+ * @returns The date format with the quarter masks replaced by escaped quarter text, or
+ *   `oldFormat` if it has no `Q`.
  */
 export function newDateFormatWithExpandedQuartersMasks(
   oldFormat: DateFormat,

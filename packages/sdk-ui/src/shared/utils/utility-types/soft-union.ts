@@ -5,9 +5,11 @@
  * @returns A union of all keys present in the types in `T`.
  *
  * @example
+ * ```ts
  * type Type1 = { a: number; b: string };
  * type Type2 = { b: string; c?: boolean };
  * type AllKeys = KeysOfUnion<Type1 | Type2>; // Evaluates to "a" | "b" | "c"
+ * ```
  */
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 
@@ -23,12 +25,14 @@ type KeysOfUnion<T> = T extends unknown ? keyof T : never;
  * properties from other types in `T`, typed as optional `undefined`.
  *
  * @example
+ * ```ts
  * type Type1 = { bar: string };
  * type Type2 = { agg: number };
  * type SoftUnionType = SoftUnion<Type1 | Type2>;
  * // Evaluates to:
  * // | { bar: string; agg?: undefined }
  * // | { bar?: undefined; agg: number; }
+ * ```
  *
  * @internal
  */

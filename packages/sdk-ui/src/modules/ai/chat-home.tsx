@@ -28,6 +28,7 @@ const DataTopicsContainer = styled.div<Themable>`
   background-color: ${({ theme }) => theme.aiChat.dataTopics.backgroundColor};
 `;
 
+/** Props of {@link ChatHome}. */
 type ChatHomeProps = {
   dataTopicsList: string[];
   onDataTopicClick: (title: string) => void;
@@ -35,11 +36,14 @@ type ChatHomeProps = {
   getDataTopicLabel?: (title: string) => string;
 };
 
-export default function ChatHome({
-  dataTopicsList,
-  onDataTopicClick,
-  getDataTopicLabel,
-}: ChatHomeProps) {
+/**
+ * Chat home screen that lists the data topics to chat about.
+ *
+ * @param props - The data topics, their labels and the click handler.
+ * @returns The home screen.
+ */
+export default function ChatHome(props: ChatHomeProps) {
+  const { dataTopicsList, onDataTopicClick, getDataTopicLabel } = props;
   const { enableHeader } = useChatConfig();
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();

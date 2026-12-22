@@ -20,7 +20,12 @@ import {
   QUERY_DEFAULT_LIMIT,
   validateQueryDescription,
 } from './query-client.js';
-import type { JaqlQueryPayload, PivotQueryDescription, QueryDescription } from './types.js';
+import type {
+  JaqlQueryPayload,
+  PivotQueryDescription,
+  QueryDescription,
+  QueryExecutionConfig,
+} from './types.js';
 
 describe('DimensionalQueryClient', () => {
   let httpClientMock: Mocked<HttpClient>;
@@ -53,7 +58,7 @@ describe('DimensionalQueryClient', () => {
       // all tests must be added synchronously and can't be added in runtime,
       // so we need to have single 'it' for testing all data-samples
       it('should execute the query and resolve with the result', async () => {
-        for await (const testSample of testDataset) {
+        for (const testSample of testDataset) {
           const queryDescription = testSample.queryInput;
           const expectedJaqlRequestBody: JaqlQueryPayload = {
             ...testSample.testJaqlData?.requestBody,
@@ -76,7 +81,7 @@ describe('DimensionalQueryClient', () => {
       });
     });
     it("should call 'onBeforeQuery' callback if it passed in config", async () => {
-      const onBeforeQuery = vi.fn();
+      const onBeforeQuery = vi.fn((jaql: JaqlQueryPayload) => jaql);
       const queryDescription: QueryDescription = {
         dataSource: 'test',
         attributes: [new DimensionalAttribute('AgeRange', '[Commerce.Age Range]', 'attribute')],
@@ -189,7 +194,7 @@ describe('DimensionalQueryClient', () => {
       // all tests must be added synchronously and can't be added in runtime,
       // so we need to have single 'it' for testing all data-samples
       it('should execute the query and resolve with the result', async () => {
-        for await (const testSample of testDataset) {
+        for (const testSample of testDataset) {
           const queryDescription = testSample.queryInput;
           const expectedCsvQueryResultData = testSample.testJaqlData.expectedCsvQueryResultData;
           const expectedHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
@@ -209,7 +214,7 @@ describe('DimensionalQueryClient', () => {
       });
     });
     it("should call 'onBeforeQuery' callback if it passed in config", async () => {
-      const onBeforeQuery = vi.fn();
+      const onBeforeQuery = vi.fn((jaql: JaqlQueryPayload) => jaql);
       const queryDescription: QueryDescription = {
         dataSource: 'test',
         attributes: [new DimensionalAttribute('AgeRange', '[Commerce.Age Range]', 'attribute')],
@@ -221,6 +226,14 @@ describe('DimensionalQueryClient', () => {
       expect(executionResult.resultPromise).toBeInstanceOf(Promise);
       await executionResult.resultPromise;
       expect(onBeforeQuery).toHaveBeenCalledOnce();
+    });
+
+    it('should reject when the response has no body', async () => {
+      httpClientMock.post.mockResolvedValue(undefined);
+      const queryDescription: QueryDescription = testDataset[0].queryInput;
+      await expect(queryClient.executeCsvQuery(queryDescription).resultPromise).rejects.toThrow(
+        'CSV query succeeded without a result',
+      );
     });
 
     it('should cancel the query execution', async () => {
@@ -244,7 +257,7 @@ describe('DimensionalQueryClient', () => {
       // all tests must be added synchronously and can't be added in runtime,
       // so we need to have single 'it' for testing all data-samples
       it('should execute the pivot query and resolve with the result', async () => {
-        for await (const testSample of testDataset) {
+        for (const testSample of testDataset) {
           const queryDescription = testSample.queryInput;
           const expectedJaqlRequestBody: JaqlQueryPayload = {
             ...testSample.testPivotJaqlData?.requestBody,
@@ -266,7 +279,7 @@ describe('DimensionalQueryClient', () => {
       });
     });
     it("should call 'onBeforeQuery' callback if it passed in config", async () => {
-      const onBeforeQuery = vi.fn();
+      const onBeforeQuery = vi.fn((jaql: JaqlQueryPayload) => jaql);
       const queryDescription: PivotQueryDescription = {
         dataSource: 'test',
         rowsAttributes: [new DimensionalAttribute('AgeRange', '[Commerce.Age Range]', 'attribute')],
@@ -310,6 +323,111 @@ describe('DimensionalQueryClient', () => {
       expect(restCancelCalls).toEqual([]);
       await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
     });
+
+    // e.g. the pivot table captures the JAQL with an 'onBeforeQuery' that returns nothing
+    it("should resolve empty without sending when 'onBeforeQuery' returns no payload", async () => {
+      const onBeforeQuery = vi.fn(() => undefined as unknown as JaqlQueryPayload);
+      const queryDescription: PivotQueryDescription = testDataset[0].queryInput;
+
+      const executionResult = queryClient.executePivotQuery(queryDescription, { onBeforeQuery });
+
+      await expect(executionResult.resultPromise).resolves.toEqual(EMPTY_PIVOT_QUERY_RESULT_DATA);
+      expect(onBeforeQuery).toHaveBeenCalledOnce();
+      expect(pivotClientMock.queryData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('cancelling a sent REST query', () => {
+    const queryDescription: QueryDescription = {
+      dataSource: 'test',
+      attributes: [new DimensionalAttribute('AgeRange', '[Commerce.Age Range]', 'attribute')],
+      measures: [],
+      filters: [],
+      highlights: [],
+    };
+    const isCancelUrl = (url: unknown) => String(url).includes('cancel_queries');
+
+    /** Holds every query request in flight until it is aborted; cancel requests resolve. */
+    const holdQueryRequests = () => {
+      httpClientMock.post.mockImplementation((url, _body, _options, signal) =>
+        isCancelUrl(url)
+          ? Promise.resolve({})
+          : new Promise((_resolve, reject) => {
+              signal?.addEventListener('abort', () => reject(new Error(String(signal.reason))));
+            }),
+      );
+    };
+    const waitForQueryRequest = () =>
+      vi.waitFor(() =>
+        expect(httpClientMock.post.mock.calls.some(([url]) => !isCancelUrl(url))).toBe(true),
+      );
+    const getCancelRequestBodies = () =>
+      httpClientMock.post.mock.calls.filter(([url]) => isCancelUrl(url)).map(([, body]) => body);
+    const getSentJaqlPayload = () =>
+      httpClientMock.post.mock.calls.find(([url]) => !isCancelUrl(url))?.[1] as JaqlQueryPayload;
+
+    beforeEach(holdQueryRequests);
+
+    it('should cancel a data query on the server by the queryGuid it sent', async () => {
+      const executionResult = queryClient.executeQuery(queryDescription);
+      await waitForQueryRequest();
+
+      await executionResult.cancel('superseded');
+
+      const sentQueryGuid = getSentJaqlPayload().queryGuid;
+      expect(sentQueryGuid).toEqual(expect.any(String));
+      expect(getCancelRequestBodies()).toEqual([{ queries: sentQueryGuid }]);
+      await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
+    });
+
+    it('should cancel a count-rows query on the server by the queryGuid it sent', async () => {
+      const executionResult = queryClient.executeCountRowsQuery(queryDescription);
+      await waitForQueryRequest();
+
+      await executionResult.cancel('superseded');
+
+      expect(getCancelRequestBodies()).toEqual([{ queries: getSentJaqlPayload().queryGuid }]);
+      await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
+    });
+
+    it.each([
+      [
+        'data',
+        (config: QueryExecutionConfig) => queryClient.executeQuery(queryDescription, config),
+      ],
+      [
+        'count-rows',
+        (config: QueryExecutionConfig) =>
+          queryClient.executeCountRowsQuery(queryDescription, config),
+      ],
+      [
+        'CSV',
+        (config: QueryExecutionConfig) => queryClient.executeCsvQuery(queryDescription, config),
+      ],
+    ])(
+      "should cancel a %s query by the queryGuid set in 'onBeforeQuery'",
+      async (_kind, execute) => {
+        const onBeforeQuery = (jaql: JaqlQueryPayload) => ({ ...jaql, queryGuid: 'custom-guid' });
+        const executionResult = execute({ onBeforeQuery });
+        await waitForQueryRequest();
+
+        await executionResult.cancel('superseded');
+
+        expect(getCancelRequestBodies()).toEqual([{ queries: 'custom-guid' }]);
+        await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
+      },
+    );
+
+    it("should abort a data query without a server cancel when 'onBeforeQuery' returns no payload", async () => {
+      const onBeforeQuery = () => undefined as unknown as JaqlQueryPayload;
+      const executionResult = queryClient.executeQuery(queryDescription, { onBeforeQuery });
+      await waitForQueryRequest();
+
+      await executionResult.cancel('superseded');
+
+      expect(getCancelRequestBodies()).toEqual([]);
+      await expect(executionResult.resultPromise).rejects.toThrow(/superseded/);
+    });
   });
 
   describe('getDataSourceFields', () => {
@@ -320,7 +438,7 @@ describe('DimensionalQueryClient', () => {
     });
 
     it('should resolve the data source fields', async () => {
-      for await (const testSample of testDataset) {
+      for (const testSample of testDataset) {
         // Legacy fields/search resolves fullname via the viewer-safe list when the caller
         // only passes a title string.
         httpClientMock.get.mockResolvedValue([

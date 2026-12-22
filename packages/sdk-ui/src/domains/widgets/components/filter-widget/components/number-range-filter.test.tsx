@@ -610,3 +610,24 @@ describe('NumberRangeFilter — the host echoing a commit back', () => {
     expect(max.value).toBe('300000');
   });
 });
+
+describe('NumberRangeFilter — disabled (a switched-off filter)', () => {
+  it('keeps the values readable but takes no focus, no key and no drag', async () => {
+    const filter = filterFactory.between(revenue, 200000, 500000);
+    const { onFilterUpdate, min, max, user } = setup({ filter, disabled: true });
+
+    expect(min).toBeDisabled();
+    expect(max).toBeDisabled();
+    expect(min.value).toBe('200000');
+    const handle = screen.getByTestId('filter-widget-number-range-min-handle');
+    expect(handle.getAttribute('aria-disabled')).toBe('true');
+    expect(handle.tabIndex).toBe(-1);
+
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    fireEvent.pointerDown(handle, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientX: 300, pointerId: 1 });
+    expect(onFilterUpdate).not.toHaveBeenCalled();
+  });
+});

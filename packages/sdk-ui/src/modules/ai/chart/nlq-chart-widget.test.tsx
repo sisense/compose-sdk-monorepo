@@ -17,15 +17,11 @@ import { type NlqResponseData } from '../api/types';
 
 vi.mock(
   '@/domains/widgets/components/chart-widget',
-  async (importOriginal): Promise<typeof import('@/domains/widgets/components/chart-widget')> => {
-    const { ChartWidget } = await importOriginal<
-      typeof import('@/domains/widgets/components/chart-widget')
-    >();
+  async (): Promise<typeof import('@/domains/widgets/components/chart-widget')> => {
     const { forwardRef }: typeof import('react') = await import('react');
 
-    const mockChartWidget: typeof ChartWidget = forwardRef((props) => (
-      <div data-testid="chart-widget-mocked">{props.topSlot}</div>
-    ));
+    const mockChartWidget: typeof import('@/domains/widgets/components/chart-widget')['ChartWidget'] =
+      forwardRef((props) => <div data-testid="chart-widget-mocked">{props.topSlot}</div>);
 
     return {
       ChartWidget: mockChartWidget,

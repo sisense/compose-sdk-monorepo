@@ -50,10 +50,11 @@ module.exports = [
     // Measured 99.15 KB once it carried drilldown options, Jump to Dashboard configs and
     // pass-through filters, with their JSON shape checks. Measured 101.03 KB once filter JSON
     // normalization combined one-column AND groups inside logic.or. Measured 105.24 KB once the
-    // English dictionary held the formula editor's function texts (about 4.2 KB).
+    // English dictionary held the formula editor's function texts (about 4.2 KB). Measured
+    // 107.08 KB once the English dictionary held the widget browser's texts.
     name: 'analytics-composer/node',
     path: 'dist/analytics-composer/node.js',
-    limit: '107 KB',
+    limit: '108 KB',
     ignore: ['react', 'react-dom'],
   },
   {

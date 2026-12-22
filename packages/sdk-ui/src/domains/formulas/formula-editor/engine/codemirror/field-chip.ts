@@ -94,6 +94,7 @@ class FieldChipWidget extends WidgetType {
   toDOM(): HTMLElement {
     const chip = document.createElement('span');
     chip.className = `cm-field-chip cm-field-chip-${this.look.kind}`;
+    chip.setAttribute('data-testid', 'csdk-formula-editor-token');
     chip.setAttribute('data-chip', this.name);
     const label = document.createElement('span');
     label.append(bracket('['), this.name, bracket(']'));

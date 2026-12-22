@@ -66,7 +66,7 @@ describe('jtd-menu', () => {
       category: [{ name: 'Category', type: 'text-attribute' }],
       value: [{ name: 'Revenue', aggregation: 'sum' }],
     },
-  } as any;
+  };
 
   const mockDataPoint: DataPoint = {
     value: 100,
@@ -97,7 +97,8 @@ describe('jtd-menu', () => {
     describe('when no JTD config is provided', () => {
       it('should return null', () => {
         const coreData: JtdCoreData = {
-          jtdConfig: undefined as any,
+          // deliberately missing config, which the type does not allow
+          jtdConfig: undefined as unknown as JtdConfig,
           widgetProps: mockWidgetProps,
           point: mockDataPoint,
         };
@@ -230,7 +231,8 @@ describe('jtd-menu', () => {
     describe('when no JTD config is provided', () => {
       it('should return null', () => {
         const coreData: JtdCoreData = {
-          jtdConfig: undefined as any,
+          // deliberately missing config, which the type does not allow
+          jtdConfig: undefined as unknown as JtdConfig,
           widgetProps: mockWidgetProps,
           points: mockMultiplePoints,
         };
@@ -370,10 +372,10 @@ describe('jtd-menu', () => {
       });
 
       it('should handle missing translate function gracefully', () => {
-        const actionsWithoutTranslate = {
+        const actionsWithoutTranslate: Pick<JtdActions, 'openModal' | 'translate'> = {
           openModal: mockOpenModal,
           translate: undefined,
-        } as any;
+        };
 
         const coreData: JtdCoreData = {
           jtdConfig: mockSingleTargetConfig,

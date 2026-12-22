@@ -323,7 +323,8 @@ describe('getDataPerChartInstance', () => {
 
         const result = getDataPerChartInstance(
           'calendar-heatmap/continuous',
-          'unknown' as any,
+          // Invalid on purpose: not a calendar heatmap view type.
+          'unknown' as unknown as Parameters<typeof getDataPerChartInstance>[1],
           monthsToDisplay,
           chartData,
         );

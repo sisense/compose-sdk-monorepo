@@ -16,7 +16,7 @@ See also functions [createDimension](function.createDimension.md) and [createAtt
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `json` | `any` | JSON object representing the Date Dimension. |
+| `json` | `unknown` | JSON object representing the Date Dimension. |
 
 ## Returns
 

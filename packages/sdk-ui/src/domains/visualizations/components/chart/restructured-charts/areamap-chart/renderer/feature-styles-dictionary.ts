@@ -26,6 +26,31 @@ const STROKE_COLOR = '#d6d9dc';
 const NO_FILL_COLOR = '#FBFAFA';
 
 /**
+ * Returns the key a feature's drawing info is stored under: its id as a property key, which is
+ * the id coerced to a string (so a feature without an id is keyed `'undefined'`).
+ *
+ * @param featureId - The GeoJSON feature's id.
+ * @returns The feature's key in a {@link FeaturesDictionary}.
+ */
+export function toFeatureKey(featureId: GeoJsonFeature['id']): FeatureId {
+  return String(featureId);
+}
+
+/**
+ * Returns the `name` property of a GeoJSON feature.
+ *
+ * @param feature - The GeoJSON feature.
+ * @returns The feature's name.
+ * @throws Error when the feature has no properties.
+ */
+function getFeatureName(feature: GeoJsonFeature): string {
+  if (!feature.properties) {
+    throw new Error(`GeoJSON feature "${toFeatureKey(feature.id)}" has no properties`);
+  }
+  return feature.properties.name;
+}
+
+/**
  * Creates a dictionary of feature styles for each feature in geoJson.
  *
  * Each feature is matched to a data element by name, ignoring case and surrounding spaces. On the
@@ -44,7 +69,7 @@ export function createFeatureStylesDictionary(
 ): FeaturesDictionary {
   const featuresDictionary: FeaturesDictionary = geoFeatures.reduce<FeaturesDictionary>(
     (acc, feature) => {
-      const featureId = feature.id! as FeatureId;
+      const featureId = feature.id;
       // GeoDataElement from data which corresponds to this JsonFeature
       let featureGeoDataElement: GeoDataElement | undefined;
       if (mapType === 'world') {
@@ -62,18 +87,18 @@ export function createFeatureStylesDictionary(
           featureGeoDataElement = geoData.find(
             (geoDataElement) =>
               geoDataElement.geoName.trim().toLowerCase() ===
-              feature.properties!.name.trim().toLowerCase(),
+              getFeatureName(feature).trim().toLowerCase(),
           );
         }
       } else {
         featureGeoDataElement = geoData.find(
           (geoDataElement) =>
             geoDataElement.geoName.trim().toLowerCase() ===
-            feature.properties!.name.trim().toLowerCase(),
+            getFeatureName(feature).trim().toLowerCase(),
         );
       }
 
-      acc[featureId] = {
+      acc[toFeatureKey(featureId)] = {
         geoDataElement: featureGeoDataElement,
         style: {
           color: STROKE_COLOR,
@@ -82,7 +107,7 @@ export function createFeatureStylesDictionary(
           fillColor: (featureGeoDataElement && featureGeoDataElement.color) || NO_FILL_COLOR,
           fillOpacity: 1,
         },
-        displayName: featureGeoDataElement?.geoName || (feature.properties!.name as string),
+        displayName: featureGeoDataElement?.geoName || getFeatureName(feature),
       };
       return acc;
     },

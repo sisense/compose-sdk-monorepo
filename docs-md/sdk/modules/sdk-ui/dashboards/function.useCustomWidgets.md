@@ -12,6 +12,8 @@ Hook that provides API for configuring custom widgets.
 
 [`UseCustomWidgetsResult`](../type-aliases/type-alias.UseCustomWidgetsResult.md)
 
+Functions to register, unregister, check and get custom widgets.
+
 ## Example
 
 Example of registering a custom widget in a dashboard:

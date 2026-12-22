@@ -2,11 +2,27 @@ import { useEffect, useMemo, useState } from 'react';
 
 import type { ThemeSettingsFont } from '@/types';
 
-/** Helper to produce a unique string that identifies a font. */
+/**
+ * Helper to produce a unique string that identifies a font.
+ *
+ * @param font - The font to identify.
+ * @returns The font family, weight and style, joined by `|`.
+ */
 function getFontIdentifier(font: ThemeSettingsFont): string {
   return `${font.fontFamily}|${font.fontWeight}|${font.fontStyle}`;
 }
 
+/**
+ * Loads the given fonts that are not loaded yet and adds them to `document.fonts`.
+ *
+ * @param fonts - The fonts to load.
+ * @param prevLoadedFonts - Identifiers of the fonts already loaded, which are skipped.
+ * @returns `loadedFonts`, the identifiers of the fonts this hook loaded, recorded only when every
+ *   font of a batch loads (after a failure, fonts of that batch that did load are added to
+ *   `document.fonts` but not listed); and `areAllFontsLoaded`, which turns `true` when every font
+ *   of the batch has loaded or as soon as one fails (other fonts may still be loading then), and
+ *   stays `true` while a later change of `fonts` loads another batch.
+ */
 export function useFontsLoader(fonts: ThemeSettingsFont[], prevLoadedFonts: string[]) {
   const [loadedFonts, setLoadedFonts] = useState<string[]>([]);
   const [areAllFontsLoaded, setAreAllFontsLoaded] = useState<boolean>(false);

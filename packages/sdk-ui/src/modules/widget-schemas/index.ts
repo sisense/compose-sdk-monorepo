@@ -13,6 +13,10 @@
  * declared settings — so `getDataOptionsJsonSchema` is synchronous and describes a plugin as
  * readily as a built-in type.
  *
+ * `getDataOptionsItemJsonSchema` serves the third thing a host asks for: the schema of one item of
+ * a data options slot — one dimension or one measure — which is the same schema the composed one
+ * embeds in every slot, standalone, for a caller that edits or describes a single item.
+ *
  * `loadStyleOptionsJsonSchema` takes a widget type key, `getDataOptionsJsonSchema` the widget
  * type's metadata; this entry carries neither. A caller reads the metadata from
  * `getWidgetMetadata` on the analytics-composer entries for the built-in types, or from

@@ -1,8 +1,15 @@
-export default function ExclamationMarkBrandIcon({
-  fill = 'rgba(38, 46, 61, 0.67)',
-}: {
+type ExclamationMarkBrandIconProps = {
   fill?: string | '#fa5656' | '#1de4eb';
-}) {
+};
+
+/**
+ * Filled circle icon with an exclamation mark, used to flag warnings and errors.
+ *
+ * @param props - The icon color; defaults to semi-transparent dark gray.
+ * @returns The icon as an SVG element.
+ */
+export default function ExclamationMarkBrandIcon(props: ExclamationMarkBrandIconProps) {
+  const { fill = 'rgba(38, 46, 61, 0.67)' } = props;
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path

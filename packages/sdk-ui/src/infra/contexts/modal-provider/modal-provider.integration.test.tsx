@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import type { ModalOptions } from '@/infra/contexts/modal-provider';
 import { useModal } from '@/infra/contexts/modal-provider/use-modal';
 
 import { ModalProvider } from './modal-provider';
@@ -13,7 +14,7 @@ describe('ModalProvider + useModal Integration', () => {
     modalOptions = {},
     testId = 'test-modal-content',
   }: {
-    modalOptions?: any;
+    modalOptions?: Partial<ModalOptions>;
     testId?: string;
   }) => {
     const { openModal, closeModal, closeAllModals, getModalStack, isModalOpen } = useModal();
@@ -118,7 +119,7 @@ describe('ModalProvider + useModal Integration', () => {
             el.parentNode.removeChild(el);
           }
         });
-      } catch (e) {
+      } catch {
         // Silently ignore cleanup errors - they're expected in test environments
       }
     });
@@ -327,8 +328,8 @@ describe('ModalProvider + useModal Integration', () => {
       });
 
       // Cleanup mocked window properties
-      delete (window as any).innerWidth;
-      delete (window as any).innerHeight;
+      Reflect.deleteProperty(window, 'innerWidth');
+      Reflect.deleteProperty(window, 'innerHeight');
     });
 
     it('should open modal with pixel measurements and validate size', async () => {

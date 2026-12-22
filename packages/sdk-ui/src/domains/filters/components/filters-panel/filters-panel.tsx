@@ -180,7 +180,7 @@ export const FiltersPanel = asSisenseComponent({
     updateOnEveryChange,
   }: FiltersPanelProps) => {
     const filtersPanelRef = useRef<HTMLDivElement>(null);
-    const filterTilesRef = useRef<HTMLElement[]>([]);
+    const filterTilesRef = useRef<(HTMLElement | null)[]>([]);
     const { themeSettings } = useThemeContext();
     const { filters: allFilters, relations } = splitFiltersAndRelations(filtersOrFilterRelations);
     const config = useDefaults(propConfig, DEFAULT_FILTERS_PANEL_CONFIG);
@@ -294,10 +294,12 @@ export const FiltersPanel = asSisenseComponent({
     return (
       <PanelWrapper theme={themeSettings} ref={filtersPanelRef}>
         <FiltersPanelHeader
-          onAddFilterButtonClick={useCallback(
-            () => startFilterCreation(filtersPanelRef.current!),
-            [startFilterCreation],
-          )}
+          onAddFilterButtonClick={useCallback(() => {
+            // The button renders inside the panel, so the panel element is set by the time it is clicked
+            if (filtersPanelRef.current) {
+              startFilterCreation(filtersPanelRef.current);
+            }
+          }, [startFilterCreation])}
           shouldShowAddFilterButton={config?.actions?.addFilter?.enabled}
         />
         <PanelBody>
@@ -332,7 +334,7 @@ export const FiltersPanel = asSisenseComponent({
                   <div
                     className="csdk-mt-[6px]"
                     ref={(el) => {
-                      filterTilesRef.current[index] = el!;
+                      filterTilesRef.current[index] = el;
                     }}
                   >
                     <FilterTile

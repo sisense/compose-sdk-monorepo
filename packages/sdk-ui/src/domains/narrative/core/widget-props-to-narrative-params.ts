@@ -23,6 +23,8 @@ import {
 } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps, WithCommonWidgetProps } from '@/domains/widgets/components/widget/types';
 import type { NarrativeRequest } from '@/infra/api/narrative/narrative-api-types.js';
+import type { getNarrative } from '@/infra/api/narrative/narrative-endpoints.js';
+import type { getNlgInsightsFromWidget } from '@/modules/ai/get-nlg-insights-from-widget.js';
 
 import type { NarrativeQueryParams } from './build-narrative-request.js';
 import { prepareNarrativeRequest } from './build-narrative-request.js';
@@ -35,6 +37,7 @@ import { toNlgApiVerbosity } from './to-nlg-api-verbosity.js';
 import {
   type CompleteWidgetNarrativeConfig,
   getCompleteWidgetNarrativeConfig,
+  type WidgetNarrativeConfig,
 } from './widget-narrative-config.js';
 
 /**
@@ -200,6 +203,10 @@ export function getCompleteWidgetNarrativeConfigFromWidgetProps(
 export const MISSING_DATASOURCE_NLG_ERROR =
   'dataSource is required. Provide it on the widget props, defaultDataSource parameter or via SisenseContextProvider.';
 
+/**
+ * Result of {@link buildWidgetNarrativeRequests}: whether the widget supports a narrative, and the
+ * primary and fallback narrative requests built from its props.
+ */
 export type WidgetNarrativeRequestPair = {
   supported: boolean;
   narrativeRequest: NarrativeRequest | undefined;
@@ -216,7 +223,11 @@ export type WidgetNarrativeRequestPair = {
   missingDataSource?: boolean;
 };
 
-/** Returns a new unsupported pair so callers cannot mutate shared module state. */
+/**
+ * Returns a new unsupported pair so callers cannot mutate shared module state.
+ *
+ * @returns An unsupported pair with no requests.
+ */
 function createUnsupported(): WidgetNarrativeRequestPair {
   return {
     supported: false,
@@ -229,7 +240,12 @@ function unsupportedMissingDataSource(): WidgetNarrativeRequestPair {
   return { ...createUnsupported(), missingDataSource: true };
 }
 
-/** Clones chart/pivot props with `config.narrative.includeTrendAndForecast` forced to `false`. */
+/**
+ * Clones chart/pivot props with `config.narrative.includeTrendAndForecast` forced to `false`.
+ *
+ * @param props - Widget props.
+ * @returns The cloned props, or the input props when they are not chart or pivot widget props.
+ */
 function withNarrativeIncludeTrendForecastDisabled<P extends WidgetProps>(props: P): P {
   if (!isChartWidgetProps(props) && !isPivotTableWidgetProps(props)) {
     return props;

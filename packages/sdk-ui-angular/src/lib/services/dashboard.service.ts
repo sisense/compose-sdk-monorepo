@@ -92,71 +92,71 @@ export class DashboardService {
   }
 
   /**
-   * Сomposes dashboard or separate dashboard elements into a coordinated dashboard
+   * Composes dashboard or separate dashboard elements into a coordinated dashboard
    * with cross filtering, and change detection.
    *
    * @example
    * An example of using the `createComposedDashboard` to construct a composed dashboard and render it:
    * ```html
-    <!--Component HTML template in example.component.html-->
-    <div *ngIf="dashboard$ | async as dashboard">
-      <csdk-filter-tile
-        *ngFor="let filter of getDashboardFilters(dashboard); trackBy: trackByIndex"
-        [filter]="filter"
-      />
-      <csdk-widget
-        *ngFor="let widget of dashboard.widgets; trackBy: trackByIndex"
-        [id]="widget.id"
-        [widgetType]="widget.widgetType"
-        [chartType]="widget.chartType"
-        [customWidgetType]="widget.customWidgetType"
-        [dataSource]="widget.dataSource"
-        [dataOptions]="widget.dataOptions"
-        [filters]="widget.filters"
-        [highlights]="widget.highlights"
-        [styleOptions]="widget.styleOptions"
-        [drilldownOptions]="widget.drilldownOptions"
-        [title]="widget.title"
-        [description]="widget.description"
-        [beforeMenuOpen]="widget.beforeMenuOpen"
-        (dataPointClick)="widget.dataPointClick?.($event)"
-        (dataPointContextMenu)="widget.dataPointContextMenu?.($event)"
-        (dataPointsSelect)="widget.dataPointsSelect?.($event)"
-      />
-    </div>
+   *  <!--Component HTML template in example.component.html-->
+   *  <div *ngIf="dashboard$ | async as dashboard">
+   *    <csdk-filter-tile
+   *      *ngFor="let filter of getDashboardFilters(dashboard); trackBy: trackByIndex"
+   *      [filter]="filter"
+   *    />
+   *    <csdk-widget
+   *      *ngFor="let widget of dashboard.widgets; trackBy: trackByIndex"
+   *      [id]="widget.id"
+   *      [widgetType]="widget.widgetType"
+   *      [chartType]="widget.chartType"
+   *      [customWidgetType]="widget.customWidgetType"
+   *      [dataSource]="widget.dataSource"
+   *      [dataOptions]="widget.dataOptions"
+   *      [filters]="widget.filters"
+   *      [highlights]="widget.highlights"
+   *      [styleOptions]="widget.styleOptions"
+   *      [drilldownOptions]="widget.drilldownOptions"
+   *      [title]="widget.title"
+   *      [description]="widget.description"
+   *      [beforeMenuOpen]="widget.beforeMenuOpen"
+   *      (dataPointClick)="widget.dataPointClick?.($event)"
+   *      (dataPointContextMenu)="widget.dataPointContextMenu?.($event)"
+   *      (dataPointsSelect)="widget.dataPointsSelect?.($event)"
+   *    />
+   *  </div>
    * ```
    *
    * ```ts
-    // Component behavior in example.component.ts
-    import { Component, OnDestroy } from '@angular/core';
-    import { BehaviorSubject } from 'rxjs';
-    import { DashboardService, type DashboardProps } from '@sisense/sdk-ui-angular';
-
-    @Component({
-      selector: 'example',
-      templateUrl: './example.component.html',
-      styleUrls: ['./example.component.scss'],
-    })
-    export class ExampleComponent implements OnDestroy {
-      dashboard$: BehaviorSubject<DashboardProps> | undefined;
-      private composedDashboard: ReturnType<DashboardService['createComposedDashboard']> | undefined;
-
-      constructor(private dashboardService: DashboardService) {}
-
-      ngOnInit() {
-        const initialDashboard: DashboardProps = { ... };
-        this.composedDashboard = this.dashboardService.createComposedDashboard(initialDashboard);
-        this.dashboard$ = this.composedDashboard.dashboard$;
-      }
-
-      ngOnDestroy() {
-        this.composedDashboard?.destroy();
-      }
-
-      trackByIndex = (index: number) => index;
-
-      getDashboardFilters = ({ filters }: DashboardProps) => Array.isArray(filters) ? filters : [];
-    }
+   *  // Component behavior in example.component.ts
+   *  import { Component, OnDestroy } from '@angular/core';
+   *  import { BehaviorSubject } from 'rxjs';
+   *  import { DashboardService, type DashboardProps } from '@sisense/sdk-ui-angular';
+   *
+   *  @Component({
+   *    selector: 'example',
+   *    templateUrl: './example.component.html',
+   *    styleUrls: ['./example.component.scss'],
+   *  })
+   *  export class ExampleComponent implements OnDestroy {
+   *    dashboard$: BehaviorSubject<DashboardProps> | undefined;
+   *    private composedDashboard: ReturnType<DashboardService['createComposedDashboard']> | undefined;
+   *
+   *    constructor(private dashboardService: DashboardService) {}
+   *
+   *    ngOnInit() {
+   *      const initialDashboard: DashboardProps = { ... };
+   *      this.composedDashboard = this.dashboardService.createComposedDashboard(initialDashboard);
+   *      this.dashboard$ = this.composedDashboard.dashboard$;
+   *    }
+   *
+   *    ngOnDestroy() {
+   *      this.composedDashboard?.destroy();
+   *    }
+   *
+   *    trackByIndex = (index: number) => index;
+   *
+   *    getDashboardFilters = ({ filters }: DashboardProps) => Array.isArray(filters) ? filters : [];
+   *  }
    * ```
    * @param initialDashboard - Initial dashboard.
    * @param options - Configuration options.

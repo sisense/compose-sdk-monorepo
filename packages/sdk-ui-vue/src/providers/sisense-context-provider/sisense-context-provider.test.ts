@@ -95,6 +95,21 @@ describe('SisenseContextProvider', () => {
     );
   });
 
+  it('passes how pivot data loads and recreates the app when it changes', async () => {
+    deferAppCreation();
+    const { wrapper } = mountProvider({ pivotQueryTransport: 'http' });
+    expect(createClientApplication).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pivotQueryTransport: 'http' }),
+    );
+
+    await wrapper.setProps({ pivotQueryTransport: 'websocket' });
+
+    expect(createClientApplication).toHaveBeenCalledTimes(2);
+    expect(createClientApplication).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pivotQueryTransport: 'websocket' }),
+    );
+  });
+
   it('ignores an app that resolves after a newer one was requested', async () => {
     const calls = deferAppCreation();
     const { wrapper, context } = mountProvider({ token: 'first' });

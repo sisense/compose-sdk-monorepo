@@ -41,32 +41,36 @@ export interface EditToggleProps {
  * Edit toggle button component for dashboard toolbar.
  * Displays appropriate icon and tooltip based on edit mode state.
  */
-export const EditToggle = memo<EditToggleProps>(
-  ({ isEditMode, isHistoryEnabled, color, size = DASHBOARD_HEADER_ITEM_SIZE, onToggleClick }) => {
-    const { t } = useTranslation();
-    const { themeSettings } = useThemeContext();
+export const EditToggle = memo<EditToggleProps>(function EditToggle({
+  isEditMode,
+  isHistoryEnabled,
+  color,
+  size = DASHBOARD_HEADER_ITEM_SIZE,
+  onToggleClick,
+}) {
+  const { t } = useTranslation();
+  const { themeSettings } = useThemeContext();
 
-    if (isHistoryEnabled && isEditMode) return null;
+  if (isHistoryEnabled && isEditMode) return null;
 
-    return (
-      <IconButton
-        onClick={onToggleClick}
-        aria-label="Toggle edit mode"
-        aria-expanded={isEditMode}
-        title={isEditMode ? t('dashboard.toolbar.viewMode') : t('dashboard.toolbar.editLayout')}
-        sx={{
-          width: size,
-          height: size,
-          padding: 0,
-          color: color ?? themeSettings.typography.primaryTextColor,
-        }}
-      >
-        {isEditMode ? (
-          <EditOffIcon sx={{ fontSize: EDIT_TOGGLE_ICON_FONT_SIZE }} />
-        ) : (
-          <EditIcon sx={{ fontSize: EDIT_TOGGLE_ICON_FONT_SIZE }} />
-        )}
-      </IconButton>
-    );
-  },
-);
+  return (
+    <IconButton
+      onClick={onToggleClick}
+      aria-label="Toggle edit mode"
+      aria-expanded={isEditMode}
+      title={isEditMode ? t('dashboard.toolbar.viewMode') : t('dashboard.toolbar.editLayout')}
+      sx={{
+        width: size,
+        height: size,
+        padding: 0,
+        color: color ?? themeSettings.typography.primaryTextColor,
+      }}
+    >
+      {isEditMode ? (
+        <EditOffIcon sx={{ fontSize: EDIT_TOGGLE_ICON_FONT_SIZE }} />
+      ) : (
+        <EditIcon sx={{ fontSize: EDIT_TOGGLE_ICON_FONT_SIZE }} />
+      )}
+    </IconButton>
+  );
+});

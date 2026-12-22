@@ -6,6 +6,7 @@ import type { TranslationDictionary } from './index.js';
 export const translation: TranslationDictionary = {
   errors: {
     measure: {
+      noAttribute: 'Не вдалося визначити атрибут для measure {{measureName}}',
       unsupportedType: 'Непідтримуваний тип measure: {{measureName}}',
       dimensionalCalculatedMeasure: {
         noContext: "DimensionalCalculatedMeasure {{measureName}} має мати властивість 'context'",
@@ -45,6 +46,8 @@ export const translation: TranslationDictionary = {
       },
       unexpectedFilterRelationsModelNode: 'Неочікуваний вузол моделі зв’язків фільтрів: {{node}}',
     },
+    unknownFilterInFilterRelations:
+      'Зв’язки фільтрів містять фільтр {{filterGuid}}, якого немає серед переданих фільтрів',
     unsupportedDimensionalElement: 'Непідтримуваний тип елемента',
   },
 };

@@ -20,7 +20,10 @@ export const getPlotOptions = (
   ctx: BuildContext<'streamgraph'>,
 ): HighchartsOptionsInternal['plotOptions'] => {
   // temporary inherit plot options from area chart until it will be refactored and decomposed to reuse common parts
-  const areaPlotOptions = getLegacyCartesianChartOptions(ctx, 'area').plotOptions!;
+  const areaPlotOptions = getLegacyCartesianChartOptions(ctx, 'area').plotOptions;
+  if (!areaPlotOptions) {
+    throw new Error('Area chart options have no plot options');
+  }
 
   const lineWidth = ctx.designOptions.line?.width ?? 1;
 

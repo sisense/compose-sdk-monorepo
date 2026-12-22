@@ -70,10 +70,12 @@ export class DimensionalQueryClient implements QueryClient {
       resultPromise: new Promise((resolve, reject) => {
         validateQueryDescription(queryDescription);
         void this.taskManager.executeQuerySending(taskPassport).then((executionResult) => {
-          if (executionResult.status === ExecutionResultStatus.SUCCESS) {
-            resolve(executionResult.result!);
-          } else {
+          if (executionResult.status !== ExecutionResultStatus.SUCCESS) {
             reject(executionResult.error);
+          } else if (executionResult.result === undefined) {
+            reject(new Error('Query succeeded without a result'));
+          } else {
+            resolve(executionResult.result);
           }
         });
       }),
@@ -106,10 +108,12 @@ export class DimensionalQueryClient implements QueryClient {
       resultPromise: new Promise((resolve, reject) => {
         validateQueryDescription(queryDescription);
         void this.taskManager.executeCountRowsSending(taskPassport).then((executionResult) => {
-          if (executionResult.status === ExecutionResultStatus.SUCCESS) {
-            resolve(executionResult.result!);
-          } else {
+          if (executionResult.status !== ExecutionResultStatus.SUCCESS) {
             reject(executionResult.error);
+          } else if (executionResult.result === undefined) {
+            reject(new Error('Count rows query succeeded without a result'));
+          } else {
+            resolve(executionResult.result);
           }
         });
       }),
@@ -130,10 +134,13 @@ export class DimensionalQueryClient implements QueryClient {
       resultPromise: new Promise((resolve, reject) => {
         validateQueryDescription(queryDescription);
         void this.taskManager.executeDownloadCsvSending(taskPassport).then((executionResult) => {
-          if (executionResult.status === ExecutionResultStatus.SUCCESS) {
-            resolve(executionResult.result!);
-          } else {
+          if (executionResult.status !== ExecutionResultStatus.SUCCESS) {
             reject(executionResult.error);
+          } else if (executionResult.result === undefined) {
+            // The HTTP client resolves `undefined` for a 204 or 304 response.
+            reject(new Error('CSV query succeeded without a result'));
+          } else {
+            resolve(executionResult.result);
           }
         });
       }),
@@ -162,10 +169,12 @@ export class DimensionalQueryClient implements QueryClient {
       resultPromise: new Promise((resolve, reject) => {
         validatePivotQueryDescription(pivotQueryDescription);
         void this.taskManager.executePivotQuerySending(taskPassport).then((executionResult) => {
-          if (executionResult.status === ExecutionResultStatus.SUCCESS) {
-            resolve(executionResult.result!);
-          } else {
+          if (executionResult.status !== ExecutionResultStatus.SUCCESS) {
             reject(executionResult.error);
+          } else if (executionResult.result === undefined) {
+            reject(new Error('Pivot query succeeded without a result'));
+          } else {
+            resolve(executionResult.result);
           }
         });
       }),

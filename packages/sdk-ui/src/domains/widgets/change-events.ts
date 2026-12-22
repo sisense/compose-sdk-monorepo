@@ -104,12 +104,30 @@ export interface FilterWidgetFilterChangedEvent {
 }
 
 /**
+ * Event triggered when the reader turns a FilterWidget's filter off or on with the switch on the
+ * filter's label line. The widget keeps no state of its own: whoever owns the filter writes the
+ * flag to it (`config.disabled`), with its clause unchanged.
+ *
+ * @example
+ * ```ts
+ * { type: 'filterDisabled/changed', payload: { disabled: true, index: 0 } }
+ * ```
+ */
+export interface FilterWidgetDisabledChangedEvent {
+  /** Event type. */
+  type: 'filterDisabled/changed';
+  /** Whether the filter is now off, and the dimension's place in the widget's row. */
+  payload: { disabled: boolean; index?: number };
+}
+
+/**
  * Events that can be triggered by the FilterWidget component through its
  * unified `onChange` channel (same pattern as ChartWidget / PivotTableWidget).
  */
 export type FilterWidgetChangeEvent =
   | FilterWidgetFilterChangedEvent
   | FilterWidgetDateLevelChangedEvent
+  | FilterWidgetDisabledChangedEvent
   | WidgetTitleChangedEvent;
 
 /**

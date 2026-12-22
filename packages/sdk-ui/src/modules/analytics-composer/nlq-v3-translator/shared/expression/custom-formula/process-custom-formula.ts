@@ -5,6 +5,15 @@ import { getRequiredDateLevel, getXDiffFormulaFunctions } from '../formula-funct
 import { processNode } from '../process-node.js';
 import { parseXDiffCalls, validateCustomFormula } from './validate-custom-formula.js';
 
+/** Options of {@link processCustomFormula}. */
+type ProcessCustomFormulaOptions = {
+  /**
+   * Whether a formula that references raw attributes must wrap them in an aggregative function.
+   * Defaults to `true`.
+   */
+  requireAggregative?: boolean;
+};
+
 /**
  * Custom processor for measureFactory.customFormula that:
  * - Validates formula bracket references match context keys.
@@ -16,7 +25,8 @@ import { parseXDiffCalls, validateCustomFormula } from './validate-custom-formul
  * - Converts attribute strings to actual attribute objects.
  * - Accepts optional 4th argument (format) and optional 5th argument (description) for LLM context (ignored during processing).
  *
- * @param processedArgs - [title: string, formula: string, context: Record<string, unknown>, format?: string, description?: string].
+ * @param processedArgs - `[title, formula, context, format?, description?]`, where `context` is a
+ *   `Record<string, unknown>` and the other arguments are strings.
  * @param context - Processing context with error prefix and other metadata.
  * @param options - Processing options. `requireAggregative` (default `true`) demands that a formula
  * referencing raw attributes wrap them in an aggregative function; a calculated dimension groups
@@ -27,7 +37,7 @@ import { parseXDiffCalls, validateCustomFormula } from './validate-custom-formul
 export function processCustomFormula(
   processedArgs: ProcessedArg[],
   context: FunctionContext,
-  options: { requireAggregative?: boolean } = {},
+  options: ProcessCustomFormulaOptions = {},
 ): ProcessedArg[] {
   // Ensure we have the expected number of arguments (should be guaranteed by basic validation)
   // Accept 3, 4, or 5 arguments (4th is optional format, 5th is optional description for LLM context)
@@ -112,13 +122,18 @@ export function processCustomFormula(
   }
 
   // 4. Return args with processedContext at index 2 (QueryElements, Measures, Attributes, etc.)
-  return [processedArgs[0]!, processedArgs[1]!, processedContext, ...processedArgs.slice(3)];
+  return [processedArgs[0], formula, processedContext, ...processedArgs.slice(3)];
 }
 
 /**
  * Builds a map from context ref name to required date level for refs used in xdiff calls.
- * Used to infer date level when the dimensional name has no level (e.g. DM.Table.Column -> Days for DDIFF).
+ * Used to infer date level when the dimensional name has no level
+ * (e.g. `DM.Table.Column` → `Days` for DDIFF).
  * Throws if the same ref is used in multiple xdiff calls with different required levels.
+ *
+ * @param formula - The custom formula text.
+ * @returns A map from bracket reference name (without brackets) to its required date level.
+ * @throws Error if a reference is used in xdiff calls with conflicting date levels.
  */
 function buildRefToInferredDateLevel(formula: string): Record<string, string> {
   const xDiffNames = getXDiffFormulaFunctions();

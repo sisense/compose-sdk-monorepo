@@ -24,6 +24,7 @@ import type { AddWidgetPayload } from './types.js';
  * when present; otherwise `''`.
  *
  * @param filtersOrFilterRelations - Flat filters or a filter-relations tree.
+ * @returns The filter DTOs, and the filter relations DTO when there are relations.
  *
  * @sisenseInternal
  */
@@ -47,6 +48,12 @@ export function translateFiltersAndRelationsToDto(
   };
 }
 
+/**
+ * Normalizes an add widget payload, which is a plain widget model or a widget model with its
+ * extras, to the object form.
+ * @param payload - The add widget payload.
+ * @returns The widget model with its optional layout, options and tabber config.
+ */
 export function parseAddWidgetPayload(payload: AddWidgetPayload): {
   widget: WidgetModel;
   widgetsPanelLayout?: WidgetsPanelLayout;
@@ -66,6 +73,9 @@ export function parseAddWidgetPayload(payload: AddWidgetPayload): {
 /**
  * Appends a widget cell to the first column's first row. Creates row/cells if missing.
  * Returns a new layout (immutable) or the original when no columns exist.
+ * @param layout - The widgets panel layout, if any.
+ * @param widgetId - The id of the widget to append.
+ * @returns The new layout, or `layout` itself when it has no columns.
  */
 export function appendWidgetToFirstCell(
   layout: WidgetsPanelLayout | undefined,
@@ -90,6 +100,8 @@ export function appendWidgetToFirstCell(
 
 /**
  * Datasource title from filter: `filter.dataSource` is usually unset; use `attribute.dataSource` (JAQL).
+ * @param filter - The filter to read.
+ * @returns The data source title, or `undefined` when neither source has a non-empty title.
  */
 function getDataSourceTitleFromFilter(filter: Filter): string | undefined {
   const fromFilter = filter.dataSource?.title;
@@ -105,6 +117,9 @@ function getDataSourceTitleFromFilter(filter: Filter): string | undefined {
 
 /**
  * Single unique datasource title from filters, or `undefined` if none of the filters expose a title.
+ * Throws when the filters expose more than one distinct title.
+ * @param filters - The filters to read.
+ * @returns The data source title shared by the filters, or `undefined`.
  */
 function getDataSourceStringFromFilters(filters: Filter[]): string | undefined {
   const titles = filters

@@ -145,4 +145,150 @@ describe('useStateWithHistory', () => {
       { name: 'Jane', age: 31 },
     ]);
   });
+  it('should replace the redo branch when a new state is set after undo', () => {
+    const { result } = renderHook(() => useStateWithHistory(1));
+
+    act(() => {
+      result.current.setState(2);
+      result.current.setState(3);
+      result.current.undo();
+      result.current.undo();
+    });
+    act(() => {
+      result.current.setState(4);
+    });
+
+    expect(result.current.history).toEqual([1, 4]);
+    expect(result.current.state).toBe(4);
+    expect(result.current.currentIndex).toBe(1);
+    expect(result.current.canUndo).toBe(true);
+    expect(result.current.canRedo).toBe(false);
+  });
+
+  it('should keep the newest initial history entries within the capacity', () => {
+    const { result } = renderHook(() =>
+      useStateWithHistory(5, { initialHistory: [1, 2, 3, 4], capacity: 2 }),
+    );
+
+    expect(result.current.history).toEqual([3, 4, 5]);
+    expect(result.current.currentIndex).toBe(2);
+    expect(result.current.canUndo).toBe(true);
+    expect(result.current.canRedo).toBe(false);
+
+    act(() => {
+      result.current.setState(6);
+    });
+    expect(result.current.history).toEqual([5, 6]);
+    expect(result.current.currentIndex).toBe(1);
+  });
+
+  it('should reset to a state with a fresh history when setState is followed by clearHistory', () => {
+    const { result } = renderHook(() => useStateWithHistory('a'));
+
+    act(() => {
+      result.current.setState('b');
+      result.current.setState('c');
+    });
+    act(() => {
+      result.current.setState('initial');
+      result.current.clearHistory();
+    });
+
+    expect(result.current.state).toBe('initial');
+    expect(result.current.history).toEqual(['initial']);
+    expect(result.current.currentIndex).toBe(0);
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.canRedo).toBe(false);
+  });
+
+  it('should keep the state reached by undo when the history is cleared', () => {
+    const { result } = renderHook(() => useStateWithHistory(1));
+
+    act(() => {
+      result.current.setState(2);
+      result.current.setState(3);
+      result.current.undo();
+      result.current.clearHistory();
+    });
+
+    expect(result.current.state).toBe(2);
+    expect(result.current.history).toEqual([2]);
+    expect(result.current.canRedo).toBe(false);
+
+    act(() => {
+      result.current.redo();
+      result.current.undo();
+    });
+    expect(result.current.state).toBe(2);
+  });
+
+  it('should apply functional updates to the state of the render the setter came from', () => {
+    const { result } = renderHook(() => useStateWithHistory(1));
+
+    act(() => {
+      result.current.setState((prev) => prev + 1);
+      result.current.setState((prev) => prev + 1);
+    });
+
+    expect(result.current.state).toBe(2);
+    expect(result.current.history).toEqual([1, 2, 2]);
+
+    act(() => {
+      result.current.setState((prev) => prev * 10);
+    });
+    expect(result.current.state).toBe(20);
+  });
+
+  it('should ignore goTo the current index and out-of-range undo and redo', () => {
+    const { result } = renderHook(() => useStateWithHistory(1));
+
+    act(() => {
+      result.current.undo();
+      result.current.redo();
+      result.current.setState(2);
+      result.current.goTo(1);
+      result.current.redo();
+    });
+
+    expect(result.current.history).toEqual([1, 2]);
+    expect(result.current.state).toBe(2);
+    expect(result.current.currentIndex).toBe(1);
+
+    act(() => {
+      result.current.goTo(0);
+    });
+    expect(result.current.state).toBe(1);
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.canRedo).toBe(true);
+  });
+
+  it('should keep the navigation callbacks stable and renew setState only when the state changes', () => {
+    const { result, rerender } = renderHook(() => useStateWithHistory(1));
+    const first = result.current;
+
+    rerender();
+    expect(result.current.setState).toBe(first.setState);
+    expect(result.current.undo).toBe(first.undo);
+
+    act(() => {
+      result.current.setState(2);
+    });
+    expect(result.current.setState).not.toBe(first.setState);
+    expect(result.current.undo).toBe(first.undo);
+    expect(result.current.redo).toBe(first.redo);
+    expect(result.current.goTo).toBe(first.goTo);
+    expect(result.current.clearHistory).toBe(first.clearHistory);
+  });
+  it('should keep the first initial state when given a new initial object on every render', () => {
+    const { result, rerender } = renderHook(({ count }) => useStateWithHistory({ count }), {
+      initialProps: { count: 1 },
+    });
+    const initial = result.current.state;
+
+    rerender({ count: 1 });
+    rerender({ count: 2 });
+
+    expect(result.current.state).toBe(initial);
+    expect(result.current.history).toEqual([{ count: 1 }]);
+  });
 });

@@ -14,6 +14,10 @@ type EditableDateRangeFilterProps = DateRangeFilterTileProps & {
 
 /**
  * Editable Date Range Filter component for filtering data by date range.
+ *
+ * @param props - Filter, its attribute and change callback, parent filters, date limits, tile
+ *   variant flag and disabled flag.
+ * @returns The rendered date range editor.
  */
 export const EditableDateRangeFilter = (props: EditableDateRangeFilterProps) => {
   const {

@@ -1,5 +1,11 @@
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
+/**
+ * Double downward chevron icon for the scroll-to-bottom button, drawn in the theme AI chat
+ * primary text color.
+ *
+ * @returns The icon as an SVG element.
+ */
 export default function ScrollToBottomIcon() {
   const { themeSettings } = useThemeContext();
   return (

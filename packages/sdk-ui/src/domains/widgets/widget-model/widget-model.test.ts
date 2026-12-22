@@ -9,7 +9,9 @@ describe('WidgetModel', () => {
 
   beforeEach(() => {
     // Create a mock WidgetDto object with necessary properties for testing
-    mockWidgetDto = dashboardMock.widgets![0];
+    const firstWidget = dashboardMock.widgets?.[0];
+    if (!firstWidget) throw new Error('sample dashboard widget is missing');
+    mockWidgetDto = firstWidget;
   });
 
   describe('constructor', () => {

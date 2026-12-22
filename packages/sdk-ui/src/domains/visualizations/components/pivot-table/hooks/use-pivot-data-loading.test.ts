@@ -9,24 +9,24 @@ import { renderHook, waitFor } from '@testing-library/react';
 
 import { usePivotDataLoading } from './use-pivot-data-loading';
 
-type AnyFunction = (...args: any[]) => any;
+type Listener = Parameters<PivotBuilder['on']>[1];
 
 // Mock the PivotBuilder
 class MockPivotBuilder extends PivotBuilder {
-  listeners: Record<string, AnyFunction[]> = {};
+  listeners: Record<string, Listener[]> = {};
 
-  on(event: string, callback: AnyFunction) {
+  on(event: string, callback: Listener) {
     if (!this.listeners[event]) {
       this.listeners[event] = [];
     }
     this.listeners[event].push(callback);
   }
 
-  off(event: string, callback: AnyFunction) {
+  off(event: string, callback: Listener) {
     this.listeners[event] = this.listeners[event].filter((cb) => cb !== callback);
   }
 
-  trigger(event: string, data?: any) {
+  trigger(event: string, data?: unknown) {
     if (this.listeners[event]) {
       this.listeners[event].forEach((callback) => callback(data));
     }
@@ -189,6 +189,51 @@ describe('usePivotDataLoading', () => {
       expect(result.current.error?.message).toBe(
         'Filter on calculated dimension is not supported.',
       );
+    });
+  });
+
+  it('should keep an error of the HTTP transport as it is, with its fields', async () => {
+    const forbidden = Object.assign(new Error('Access denied (403).'), {
+      httpStatus: 403,
+      serverMessage: 'endpoint not permitted',
+    });
+    const { result } = renderHook(() =>
+      usePivotDataLoading({
+        jaql: pivotJaqlMock,
+        pivotBuilder: mockPivotBuilder,
+        isForceReload: false,
+      }),
+    );
+
+    mockPivotBuilder.trigger(EVENT_QUERY_ERROR, forbidden);
+
+    await waitFor(() => expect(result.current.error).toBe(forbidden));
+  });
+
+  it('should explain an HTTP 404 of the pivot query endpoint, keeping its fields', async () => {
+    const notFound = Object.assign(new Error('Request failed with status 404.'), {
+      httpStatus: 404,
+      serverMessage: 'api not found',
+    });
+    const { result } = renderHook(() =>
+      usePivotDataLoading({
+        jaql: pivotJaqlMock,
+        pivotBuilder: mockPivotBuilder,
+        isForceReload: false,
+      }),
+    );
+
+    mockPivotBuilder.trigger(EVENT_QUERY_ERROR, notFound);
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe(
+        'This Sisense version cannot load pivot table data over HTTP',
+      );
+      expect(result.current.error).toMatchObject({
+        httpStatus: 404,
+        serverMessage: 'api not found',
+        cause: notFound,
+      });
     });
   });
 

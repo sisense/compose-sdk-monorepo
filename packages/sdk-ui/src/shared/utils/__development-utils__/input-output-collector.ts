@@ -7,18 +7,17 @@
  *
  * Usage:
  * 1. Wrap your function with the decorator, as shown below.
- *    ```ts
- *    // With configuration:
- *    const myFunction = withInputOutputCollection({ maxSnapshots: 100 })(originalFunction);
  *
- *    // With custom function name:
- *    const myFunction = withInputOutputCollection({
- *      maxSnapshots: 100,
- *      functionName: 'myCustomName'
- *    })(originalFunction);
+ * ```ts
+ * // With configuration:
+ * const myFunction = withInputOutputCollection({ maxSnapshots: 100 })(originalFunction);
  *
- *
- *    ```
+ * // With custom function name:
+ * const myFunction = withInputOutputCollection({
+ *   maxSnapshots: 100,
+ *   functionName: 'myCustomName'
+ * })(originalFunction);
+ * ```
  *
  * 2. Run your application and exercise the function with various inputs.
  *
@@ -46,8 +45,8 @@
 interface CollectedData {
   id: string;
   timestamp: number;
-  args: any[];
-  result: any;
+  args: unknown[];
+  result: unknown;
 }
 
 interface CollectionStore {
@@ -57,14 +56,45 @@ interface CollectionStore {
   duplicateSkips: number;
 }
 
+/** Options of {@link withInputOutputCollection}. */
+type InputOutputCollectionOptions = {
+  /** Maximum number of unique snapshots to collect (default: 100). */
+  maxSnapshots?: number;
+  /** Custom equality function for comparing arguments (default: deep equality). */
+  equalityFn?: (a: unknown[], b: unknown[]) => boolean;
+  /** Optional custom function name (defaults to function.name). */
+  functionName?: string;
+};
+
 // Global store for all collected data
 const globalCollectionStore = new Map<string, CollectionStore>();
 
 // Track if window utilities have been attached
 let windowUtilitiesAttached = false;
 
+/** The window with the collector utilities attached. */
+interface CollectorWindow extends Window {
+  printCollectedInfo?: typeof printCollectedInfo;
+  getCollectedData?: typeof getCollectedData;
+  clearCollectedData?: typeof clearCollectedData;
+  exportCollectedDataAsJson?: typeof exportCollectedDataAsJson;
+  parseCollectedDataFromJson?: typeof parseCollectedDataFromJson;
+  cleanup?: typeof cleanup;
+}
+
+/**
+ * Returns the window typed with the collector utilities. Call it only when `window` is defined.
+ *
+ * @returns The global window.
+ */
+function getCollectorWindow(): CollectorWindow {
+  return window;
+}
+
 /**
  * Checks if we're running in development environment.
+ *
+ * @returns `true` if `NODE_ENV` is `development`.
  */
 function isDevelopmentEnvironment(): boolean {
   return process.env.NODE_ENV === 'development';
@@ -78,12 +108,13 @@ function attachWindowUtilities(): void {
     return;
   }
 
-  (window as any).printCollectedInfo = printCollectedInfo;
-  (window as any).getCollectedData = getCollectedData;
-  (window as any).clearCollectedData = clearCollectedData;
-  (window as any).exportCollectedDataAsJson = exportCollectedDataAsJson;
-  (window as any).parseCollectedDataFromJson = parseCollectedDataFromJson;
-  (window as any).cleanup = cleanup;
+  const collectorWindow = getCollectorWindow();
+  collectorWindow.printCollectedInfo = printCollectedInfo;
+  collectorWindow.getCollectedData = getCollectedData;
+  collectorWindow.clearCollectedData = clearCollectedData;
+  collectorWindow.exportCollectedDataAsJson = exportCollectedDataAsJson;
+  collectorWindow.parseCollectedDataFromJson = parseCollectedDataFromJson;
+  collectorWindow.cleanup = cleanup;
 
   windowUtilitiesAttached = true;
 }
@@ -96,12 +127,13 @@ function detachWindowUtilities(): void {
     return;
   }
 
-  delete (window as any).printCollectedInfo;
-  delete (window as any).getCollectedData;
-  delete (window as any).clearCollectedData;
-  delete (window as any).exportCollectedDataAsJson;
-  delete (window as any).parseCollectedDataFromJson;
-  delete (window as any).cleanup;
+  const collectorWindow = getCollectorWindow();
+  delete collectorWindow.printCollectedInfo;
+  delete collectorWindow.getCollectedData;
+  delete collectorWindow.clearCollectedData;
+  delete collectorWindow.exportCollectedDataAsJson;
+  delete collectorWindow.parseCollectedDataFromJson;
+  delete collectorWindow.cleanup;
 
   windowUtilitiesAttached = false;
 }
@@ -115,15 +147,8 @@ function detachWindowUtilities(): void {
  * @param options - Configuration options for the collector.
  * @returns Function that takes the function to decorate and returns the decorated function.
  */
-export function withInputOutputCollection<TFunction extends (...args: any[]) => any>(
-  options: {
-    /** Maximum number of unique snapshots to collect (default: 100). */
-    maxSnapshots?: number;
-    /** Custom equality function for comparing arguments (default: deep equality). */
-    equalityFn?: (a: any[], b: any[]) => boolean;
-    /** Optional custom function name (defaults to function.name). */
-    functionName?: string;
-  } = {},
+export function withInputOutputCollection<TFunction extends (...args: never[]) => unknown>(
+  options: InputOutputCollectionOptions = {},
 ) {
   const { maxSnapshots = 100, equalityFn = deepEquals, functionName: customFunctionName } = options;
 
@@ -132,22 +157,22 @@ export function withInputOutputCollection<TFunction extends (...args: any[]) => 
     const functionName = customFunctionName || originalFunction.name || 'anonymous';
 
     // Initialize store for this function if it doesn't exist
-    if (!globalCollectionStore.has(functionName)) {
-      globalCollectionStore.set(functionName, {
-        functionName,
-        data: [],
-        totalCalls: 0,
-        duplicateSkips: 0,
-      });
+    const existingStore = globalCollectionStore.get(functionName);
+    const store: CollectionStore = existingStore ?? {
+      functionName,
+      data: [],
+      totalCalls: 0,
+      duplicateSkips: 0,
+    };
+    if (!existingStore) {
+      globalCollectionStore.set(functionName, store);
     }
 
     // Attach window utilities when decorator is first used in development
     attachWindowUtilities();
 
-    const store = globalCollectionStore.get(functionName)!;
-
-    return function (this: any, ...args: any[]) {
-      const result = (originalFunction as any).apply(this, args);
+    return function (this: unknown, ...args: Parameters<TFunction>) {
+      const result = originalFunction.apply(this, args);
 
       // Track total calls
       store.totalCalls++;
@@ -215,6 +240,9 @@ export function printCollectedInfo(): void {
 /**
  * Returns all collected data as a serializable object.
  * Useful for exporting test data programmatically.
+ *
+ * @returns The collected data keyed by function name. Each store and its snapshot list are
+ *   copies, but the snapshots themselves are shared.
  */
 export function getCollectedData(): Record<string, CollectionStore> {
   const result: Record<string, CollectionStore> = {};
@@ -235,6 +263,9 @@ export function getCollectedData(): Record<string, CollectionStore> {
  * Clears all collected data.
  * Useful for resetting the collection state.
  * Removes window utilities if no data remains.
+ *
+ * @param functionName - The function whose data to clear. If omitted, the data of all functions
+ *   is cleared.
  */
 export function clearCollectedData(functionName?: string): void {
   if (functionName) {
@@ -280,6 +311,8 @@ export function cleanup(): void {
  * ```
  *
  * Useful for saving test data to files.
+ *
+ * @returns The collected data as a JSON string.
  */
 export function exportCollectedDataAsJson(): string {
   return JSON.stringify(getCollectedData(), createFunctionReplacer());
@@ -300,7 +333,7 @@ export function parseCollectedDataFromJson(jsonData: string): {
   const functionPlaceholders: string[] = [];
 
   // Recursively find all function placeholders
-  function findFunctionPlaceholders(obj: any): void {
+  function findFunctionPlaceholders(obj: unknown): void {
     if (typeof obj === 'string' && obj.startsWith('[[Function - ') && obj.endsWith(']]')) {
       if (!functionPlaceholders.includes(obj)) {
         functionPlaceholders.push(obj);
@@ -308,7 +341,7 @@ export function parseCollectedDataFromJson(jsonData: string): {
     } else if (typeof obj === 'object' && obj !== null) {
       for (const key in obj) {
         if (Object.prototype.hasOwnProperty.call(obj, key)) {
-          findFunctionPlaceholders(obj[key]);
+          findFunctionPlaceholders(Reflect.get(obj, key));
         }
       }
     } else if (Array.isArray(obj)) {
@@ -330,11 +363,14 @@ export function parseCollectedDataFromJson(jsonData: string): {
  * Creates a JSON.stringify replacer function that handles function serialization and circular references.
  * Functions are converted to `[[Function - {functionName}]]` strings.
  * Circular references are converted to `[[Circular]]` strings.
+ *
+ * @returns A replacer for `JSON.stringify`. It also converts `undefined`, symbols and bigints to
+ *   placeholder strings. Any object seen before (not only a circular one) becomes `[[Circular]]`.
  */
-function createFunctionReplacer(): (key: string, value: any) => any {
+function createFunctionReplacer(): (key: string, value: unknown) => unknown {
   const seen = new WeakSet();
 
-  return function replacer(key: string, value: any): any {
+  return function replacer(key: string, value: unknown): unknown {
     if (typeof value === 'function') {
       const functionName = value.name || 'anonymous';
       return `[[Function - ${functionName}]]`;
@@ -366,7 +402,7 @@ function createFunctionReplacer(): (key: string, value: any) => any {
   };
 }
 
-function deepEquals(a: any, b: any, visited?: WeakMap<object, Set<object>>): boolean {
+function deepEquals(a: unknown, b: unknown, visited?: WeakMap<object, Set<object>>): boolean {
   if (a === b) return true;
 
   if (a == null || b == null) return a === b;
@@ -378,7 +414,8 @@ function deepEquals(a: any, b: any, visited?: WeakMap<object, Set<object>>): boo
     return a.toString() === b.toString() && a.name === b.name;
   }
 
-  if (typeof a !== 'object') return a === b;
+  // `b` has the same type as `a` here; the second check only narrows it
+  if (typeof a !== 'object' || typeof b !== 'object') return a === b;
 
   // Handle Date objects
   if (a instanceof Date && b instanceof Date) {
@@ -396,22 +433,19 @@ function deepEquals(a: any, b: any, visited?: WeakMap<object, Set<object>>): boo
   }
 
   // Check for cycles - if we've seen this pair before, return true to avoid infinite recursion
-  if (visited.has(a)) {
-    const visitedSet = visited.get(a)!;
-    if (visitedSet.has(b)) {
-      return true;
-    }
+  const visitedSet = visited.get(a) ?? new Set<object>();
+  if (visitedSet.has(b)) {
+    return true;
   }
 
   // Mark this pair as visited to prevent cycles
-  if (!visited.has(a)) {
-    visited.set(a, new Set());
-  }
-  visited.get(a)!.add(b);
+  visitedSet.add(b);
+  visited.set(a, visitedSet);
 
   if (Array.isArray(a) !== Array.isArray(b)) return false;
 
-  if (Array.isArray(a)) {
+  // both are arrays or neither is, per the check above
+  if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
     for (let i = 0; i < a.length; i++) {
       if (!deepEquals(a[i], b[i], visited)) return false;
@@ -426,7 +460,7 @@ function deepEquals(a: any, b: any, visited?: WeakMap<object, Set<object>>): boo
 
   for (const key of keysA) {
     if (!keysB.includes(key)) return false;
-    if (!deepEquals(a[key], b[key], visited)) return false;
+    if (!deepEquals(Reflect.get(a, key), Reflect.get(b, key), visited)) return false;
   }
 
   return true;

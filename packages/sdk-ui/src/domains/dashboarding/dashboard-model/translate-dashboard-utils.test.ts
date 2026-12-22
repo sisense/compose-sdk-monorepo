@@ -1,7 +1,9 @@
-import type { Dimension } from '@sisense/sdk-data';
+import type { Dimension, Measure } from '@sisense/sdk-data';
 import { isCascadingFilter, isFilterRelations, isMembersFilter } from '@sisense/sdk-data';
+import type { HttpClient } from '@sisense/sdk-rest-client';
 import isEqual from 'lodash-es/isEqual';
 
+import { defined } from '@/__test-helpers__/defined';
 import { CommonFiltersApplyMode } from '@/domains/dashboarding/common-filters/types';
 import {
   convertDimensionsToDimIndexes,
@@ -15,17 +17,40 @@ import {
   withSharedFormulas,
   withSpecificWidgetOptions,
   withTabberWidgetConfig,
+  withWidgetSharedFormulas,
 } from '@/domains/dashboarding/dashboard-model/translate-dashboard-utils';
 import type { SpecificWidgetOptions } from '@/domains/dashboarding/dashboard-model/types';
-import type { JumpToDashboardConfigForPivot } from '@/domains/dashboarding/hooks/jtd/jtd-types';
-import type { WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
-import type { RestApi } from '@/infra/api/rest-api';
+import type {
+  JtdConfigDto,
+  JtdPivotTargetDto,
+  JumpToDashboardConfigForPivot,
+} from '@/domains/dashboarding/hooks/jtd/jtd-types';
+import { lineChartWidgetDTO } from '@/domains/widgets/components/widget-by-id/__mocks__/line-chart-widget-dto';
+import {
+  CLOSED_CASES_FORMULA_OID,
+  closedCasesFormula,
+  DELETED_FORMULA_OID,
+  widgetWithDeletedSharedFormula,
+  widgetWithLoadableAndDeletedSharedFormulas,
+  widgetWithSharedFormulaInValueAndFilter,
+} from '@/domains/widgets/components/widget-by-id/__mocks__/widget-with-shared-formulas';
+import type {
+  Panel,
+  TabberWidgetDtoStyle,
+  WidgetDto,
+} from '@/domains/widgets/components/widget-by-id/types';
+import { RestApi } from '@/infra/api/rest-api';
 import { getFiltersArray } from '@/shared/utils/filter-relations';
 
 import {
   dashboardWithSharedFormulas,
   sharedFormulasDictionary,
 } from './__mocks__/dashboard-with-shared-formulas';
+
+/** A JTD config DTO as the tests write it: any subset of fields, targets without a caption. */
+type TestJtdConfigDto = Omit<Partial<JtdConfigDto>, 'dashboardIds'> & {
+  dashboardIds?: Partial<JtdPivotTargetDto>[];
+};
 
 describe('translate-dashboard-utils', () => {
   describe('translateLayout', () => {
@@ -798,6 +823,85 @@ describe('translate-dashboard-utils', () => {
     });
   });
 
+  describe('withWidgetSharedFormulas', () => {
+    const formulaUrl = (oid: string) => `api/v1/formulas/${oid}?flat=true`;
+    // the formulas API: one loadable formula, a 404 for the deleted one
+    const httpGet = vi.fn((url: string) =>
+      url === formulaUrl(CLOSED_CASES_FORMULA_OID)
+        ? Promise.resolve(closedCasesFormula)
+        : Promise.reject(new Error('Request failed with status 404 Not Found.')),
+    );
+    const api = new RestApi({ get: httpGet } as unknown as HttpClient);
+
+    const contextsOf = (widget: WidgetDto) =>
+      widget.metadata.panels.flatMap((panel) =>
+        panel.items.flatMap((item) =>
+          'context' in item.jaql ? Object.values(item.jaql.context ?? {}) : [],
+        ),
+      );
+
+    beforeEach(() => {
+      httpGet.mockClear();
+    });
+
+    it('replaces a reference in a value and in a measure filter, fetching it once', async () => {
+      const result = await withWidgetSharedFormulas(widgetWithSharedFormulaInValueAndFilter, api);
+
+      expect(httpGet).toHaveBeenCalledTimes(1);
+      expect(contextsOf(result)).toEqual([closedCasesFormula, closedCasesFormula]);
+    });
+
+    it('keeps a reference to a deleted formula and does not reject', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = await withWidgetSharedFormulas(widgetWithDeletedSharedFormula, api);
+
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(DELETED_FORMULA_OID));
+      warn.mockRestore();
+
+      expect(contextsOf(result)).toEqual([{ formulaRef: DELETED_FORMULA_OID }]);
+      expect(httpGet).toHaveBeenCalledWith(
+        formulaUrl(DELETED_FORMULA_OID),
+        {},
+        { skipErrorNotification: true },
+      );
+    });
+
+    it('replaces a loadable reference and keeps a deleted one in the same widget', async () => {
+      const result = await withWidgetSharedFormulas(
+        widgetWithLoadableAndDeletedSharedFormulas,
+        api,
+      );
+
+      expect(contextsOf(result)).toEqual([closedCasesFormula, { formulaRef: DELETED_FORMULA_OID }]);
+    });
+
+    it('makes no request for a widget without references', async () => {
+      const result = await withWidgetSharedFormulas(lineChartWidgetDTO, api);
+
+      expect(httpGet).not.toHaveBeenCalled();
+      expect(result).toBe(lineChartWidgetDTO);
+    });
+
+    it('resolves a widget the same way the dashboard loader does', async () => {
+      const single = await withWidgetSharedFormulas(widgetWithSharedFormulaInValueAndFilter, api);
+      const dashboard = await withSharedFormulas(
+        { ...dashboardWithSharedFormulas, widgets: [widgetWithSharedFormulaInValueAndFilter] },
+        api,
+      );
+
+      expect(dashboard.widgets?.[0]).toEqual(single);
+    });
+
+    it('keeps the dashboard loader rejecting on a deleted formula, as before', async () => {
+      await expect(
+        withSharedFormulas(
+          { ...dashboardWithSharedFormulas, widgets: [widgetWithDeletedSharedFormula] },
+          api,
+        ),
+      ).rejects.toThrow('404');
+    });
+  });
+
   describe('convertDimensionsToDimIndexes', () => {
     let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
 
@@ -950,7 +1054,8 @@ describe('translate-dashboard-utils', () => {
         const widget = {
           oid: 'test-widget-oid',
           metadata: undefined,
-        } as any;
+          // Invalid on purpose: a widget without a type or metadata.
+        } as unknown as Parameters<typeof convertDimensionsToDimIndexes>[0];
 
         const result = convertDimensionsToDimIndexes(widget, ['some-dim']);
 
@@ -989,7 +1094,8 @@ describe('translate-dashboard-utils', () => {
               { name: 'rows', items: undefined },
             ],
           },
-        } as any;
+          // Invalid on purpose: panels without items.
+        } as unknown as Parameters<typeof convertDimensionsToDimIndexes>[0];
 
         const result = convertDimensionsToDimIndexes(widget, ['some-dim']);
 
@@ -1245,7 +1351,7 @@ describe('translate-dashboard-utils', () => {
       expect(result).toBeDefined();
       expect(result).toHaveProperty('dimension');
       expect(result).toHaveProperty('location', 'row');
-      expect((result as any).dimension.name).toBe('Category');
+      expect((result as { dimension: Dimension }).dimension.name).toBe('Category');
     });
 
     it('should find dimension in columns panel and return with column location', () => {
@@ -1254,7 +1360,7 @@ describe('translate-dashboard-utils', () => {
       expect(result).toBeDefined();
       expect(result).toHaveProperty('dimension');
       expect(result).toHaveProperty('location', 'column');
-      expect((result as any).dimension.name).toBe('Gender');
+      expect((result as { dimension: Dimension }).dimension.name).toBe('Gender');
     });
 
     it('should find datetime dimension with level in rows panel', () => {
@@ -1263,8 +1369,8 @@ describe('translate-dashboard-utils', () => {
       expect(result).toBeDefined();
       expect(result).toHaveProperty('dimension');
       expect(result).toHaveProperty('location', 'row');
-      expect((result as any).dimension.name).toBe('Date');
-      expect((result as any).dimension.title).toBe('Months in Date');
+      expect((result as { dimension: Dimension }).dimension.name).toBe('Date');
+      expect((result as { dimension: Dimension }).dimension.title).toBe('Months in Date');
     });
 
     it('should find measure in values panel and return without location', () => {
@@ -1272,7 +1378,7 @@ describe('translate-dashboard-utils', () => {
 
       expect(result).toBeDefined();
       expect(result).not.toHaveProperty('location');
-      expect((result as any).name).toBe('Total Revenue');
+      expect((result as Measure).name).toBe('Total Revenue');
     });
 
     it('should return undefined for non-existent instanceId', () => {
@@ -1300,11 +1406,11 @@ describe('translate-dashboard-utils', () => {
   });
 
   describe('extractPivotTargetsConfigFromWidgetDto', () => {
-    const createMockWidget = (drillConfig?: any, panels?: any[]) => ({
+    const createMockWidget = (drillConfig?: TestJtdConfigDto, panels?: Panel[]) => ({
       oid: 'test-widget-oid',
       type: 'pivot2' as const,
       subtype: 'pivot2' as const,
-      datasource: { title: 'test' } as any,
+      datasource: { title: 'test' },
       style: {},
       title: 'Test Widget',
       desc: 'Test Description',
@@ -1361,7 +1467,7 @@ describe('translate-dashboard-utils', () => {
           },
         ],
       },
-      drillToDashboardConfig: drillConfig,
+      drillToDashboardConfig: drillConfig as JtdConfigDto | undefined,
     });
 
     it('should return undefined when widget has no drillToDashboardConfig', () => {
@@ -1409,9 +1515,9 @@ describe('translate-dashboard-utils', () => {
 
       expect(result).toBeDefined();
       expect(result).toBeInstanceOf(Map);
-      expect(result!.size).toBe(1);
+      expect(defined(result, 'result').size).toBe(1);
 
-      const entries = Array.from(result!.entries());
+      const entries = Array.from(defined(result, 'result').entries());
       const [dimension, targets] = entries[0];
 
       expect(dimension).toHaveProperty('dimension');
@@ -1439,12 +1545,12 @@ describe('translate-dashboard-utils', () => {
       const result = extractPivotTargetsConfigFromWidgetDto(widget);
 
       expect(result).toBeDefined();
-      expect(result!.size).toBe(3);
+      expect(defined(result, 'result').size).toBe(3);
 
-      const entries = Array.from(result!.entries());
+      const entries = Array.from(defined(result, 'result').entries());
       const dimensionTypes = entries.map(([dim]) => {
         if ('location' in dim) {
-          return `${(dim as any).location}-dimension`;
+          return `${dim.location}-dimension`;
         }
         return 'measure';
       });
@@ -1475,9 +1581,9 @@ describe('translate-dashboard-utils', () => {
       const result = extractPivotTargetsConfigFromWidgetDto(widget);
 
       expect(result).toBeDefined();
-      expect(result!.size).toBe(1);
+      expect(defined(result, 'result').size).toBe(1);
 
-      const entries = Array.from(result!.entries());
+      const entries = Array.from(defined(result, 'result').entries());
       const [, targets] = entries[0];
 
       expect(targets).toHaveLength(2);
@@ -1488,8 +1594,8 @@ describe('translate-dashboard-utils', () => {
     it('should handle mixed found and not found pivot dimensions', () => {
       // Suppress console warnings for this test
       const originalWarn = console.warn;
-      const warnCalls: any[] = [];
-      console.warn = (...args: any[]) => {
+      const warnCalls: unknown[][] = [];
+      console.warn = (...args: unknown[]) => {
         warnCalls.push(args);
       };
 
@@ -1508,7 +1614,7 @@ describe('translate-dashboard-utils', () => {
       const result = extractPivotTargetsConfigFromWidgetDto(widget);
 
       expect(result).toBeDefined();
-      expect(result!.size).toBe(2); // Only found dimensions
+      expect(defined(result, 'result').size).toBe(2); // Only found dimensions
       expect(warnCalls.length).toBeGreaterThan(0);
       expect(warnCalls[0][0]).toContain(
         'Could not find dimension with instanceId: non-existent-dim',
@@ -1520,8 +1626,8 @@ describe('translate-dashboard-utils', () => {
     it('should handle target without pivotDimensions gracefully', () => {
       // Suppress console warnings for this test
       const originalWarn = console.warn;
-      const warnCalls: any[] = [];
-      console.warn = (...args: any[]) => {
+      const warnCalls: unknown[][] = [];
+      console.warn = (...args: unknown[]) => {
         warnCalls.push(args);
       };
 
@@ -1540,7 +1646,7 @@ describe('translate-dashboard-utils', () => {
       const result = extractPivotTargetsConfigFromWidgetDto(widget);
 
       expect(result).toBeDefined();
-      expect(result!.size).toBe(0);
+      expect(defined(result, 'result').size).toBe(0);
       expect(warnCalls.length).toBeGreaterThan(0);
       expect(warnCalls[0][0]).toContain('Pivot widget has drill target without pivotDimensions');
       expect(warnCalls[0][1]).toBeDefined(); // The target object
@@ -1566,10 +1672,10 @@ describe('translate-dashboard-utils', () => {
 
       // Verify that the Map was created correctly
       expect(result).toBeDefined();
-      expect(result!.size).toBe(2);
+      expect(defined(result, 'result').size).toBe(2);
 
       // Verify that dimensions were properly extracted and can be used as Map keys
-      const dimensionKeys = Array.from(result!.keys());
+      const dimensionKeys = Array.from(defined(result, 'result').keys());
       expect(dimensionKeys).toHaveLength(2);
 
       // Check that both dimensions have the correct structure
@@ -1595,7 +1701,7 @@ describe('translate-dashboard-utils', () => {
       });
 
       // Verify targets are properly associated
-      const allTargets = Array.from(result!.values()).flat();
+      const allTargets = Array.from(defined(result, 'result').values()).flat();
       expect(allTargets).toHaveLength(2); // 2 dimensions × 1 target each = 2 total targets
       expect(allTargets.every((target) => target.caption === 'Dashboard 1')).toBe(true);
       expect(
@@ -1681,6 +1787,32 @@ describe('translate-dashboard-utils', () => {
       // filtersOptions-derived value must win over partialDtoOptions
       expect(result.options?.dashboardFiltersMode).toBe('filter');
       expect(result.options?.selector).toBe(true);
+    });
+
+    describe('saved metadata', () => {
+      const savedMetadata = {
+        drillHistory: [{ jaql: { dim: '[Commerce.Gender]', title: 'Gender' } }],
+        usedFormulasMapping: { 'formula-1': ['values'] },
+      } as NonNullable<SpecificWidgetOptions['partialDtoOptions']>['metadata'];
+
+      it('puts the saved metadata keys back under the rebuilt metadata', () => {
+        const result = withSpecificWidgetOptions({
+          partialDtoOptions: { type: 'chart/column', metadata: savedMetadata },
+        })({ ...baseWidgetDto, metadata: { panels: [], usedFormulasMapping: { rebuilt: [] } } });
+
+        expect(result.metadata.drillHistory).toEqual(savedMetadata?.drillHistory);
+        // a key the rebuild writes wins
+        expect(result.metadata.usedFormulasMapping).toEqual({ rebuilt: [] });
+      });
+
+      it('keeps the saved metadata off a widget of another type', () => {
+        const result = withSpecificWidgetOptions({
+          partialDtoOptions: { type: 'pivot2', metadata: savedMetadata },
+        })(baseWidgetDto);
+
+        expect(result.metadata).not.toHaveProperty('drillHistory');
+        expect(result.metadata).not.toHaveProperty('usedFormulasMapping');
+      });
     });
 
     it('should return unchanged widgetDto when widgetOptions is undefined', () => {
@@ -1879,7 +2011,10 @@ describe('translate-dashboard-utils', () => {
 
       // The config is restored (previously the copy lost drillToDashboardConfig entirely).
       expect(result.drillToDashboardConfig?.version).toBe('1');
-      const dashboardIds = result.drillToDashboardConfig!.dashboardIds;
+      const dashboardIds = defined(
+        result.drillToDashboardConfig,
+        'drillToDashboardConfig',
+      ).dashboardIds;
       expect(dashboardIds).toHaveLength(1);
       expect(dashboardIds[0].caption).toBe('tabber-test__drill');
       expect(dashboardIds[0].id).toBe('69ab04c7e9e1e766fc4f9d40');
@@ -1889,15 +2024,18 @@ describe('translate-dashboard-utils', () => {
       expect(pivotDimensions).toHaveLength(1);
 
       // ...and that instanceid is now stamped on the matching rows panel item.
-      const rowsItem = result.metadata.panels.find((p) => p.name === 'rows')!.items[0];
-      expect(rowsItem.instanceid).toBe(pivotDimensions![0]);
+      const rowsItem = defined(
+        result.metadata.panels.find((p) => p.name === 'rows'),
+        'rows panel',
+      ).items[0];
+      expect(rowsItem.instanceid).toBe(defined(pivotDimensions, 'pivotDimensions')[0]);
 
       // Re-reading the produced DTO reconstructs the same per-dimension target.
       const reread = jumpToDashboardConfigFromWidgetDto(result) as
         | JumpToDashboardConfigForPivot
         | undefined;
       expect(reread?.targets instanceof Map).toBe(true);
-      const targetLists = [...reread!.targets.values()];
+      const targetLists = [...defined(reread, 'reread').targets.values()];
       expect(targetLists).toHaveLength(1);
       expect(targetLists[0][0].caption).toBe('tabber-test__drill');
     });
@@ -1936,7 +2074,10 @@ describe('translate-dashboard-utils', () => {
       const result = withSpecificWidgetOptions({})(copyPivotDto());
       expect(result.drillToDashboardConfig).toBeUndefined();
       expect(
-        result.metadata.panels.find((p) => p.name === 'rows')!.items[0].instanceid,
+        defined(
+          result.metadata.panels.find((p) => p.name === 'rows'),
+          'rows panel',
+        ).items[0].instanceid,
       ).toBeUndefined();
     });
   });
@@ -1947,7 +2088,7 @@ describe('translate-dashboard-utils', () => {
         oid: 'tabber-1',
         type: 'WidgetsTabber',
         subtype: 'WidgetsTabber',
-        datasource: { title: 'test' } as any,
+        datasource: { title: 'test' },
         metadata: { panels: [] },
         // mimic toTabberWidgetStyle output: tabs with names but empty displayWidgetIds
         style: {
@@ -1966,7 +2107,7 @@ describe('translate-dashboard-utils', () => {
         tabs: [{ displayWidgetIds: ['a', 'b'] }, { displayWidgetIds: ['c'] }],
       })(baseTabberDto());
 
-      const tabs = (result.style as any).tabs;
+      const tabs = defined((result.style as TabberWidgetDtoStyle).tabs, 'tabs');
       expect(tabs[0].displayWidgetIds).toEqual(['a', 'b']);
       expect(tabs[1].displayWidgetIds).toEqual(['c']);
       // tab names produced by the widget-level translator are preserved
@@ -1997,10 +2138,12 @@ describe('translate-dashboard-utils', () => {
 
     it('keeps existing tab displayWidgetIds when the config has fewer tabs', () => {
       const dto = baseTabberDto();
-      (dto.style as any).tabs[0].displayWidgetIds = ['keep'];
+      defined((dto.style as TabberWidgetDtoStyle).tabs, 'tabs')[0].displayWidgetIds = ['keep'];
       const result = withTabberWidgetConfig({ tabs: [] })(dto);
       // index 0 has no config entry → falls back to the existing value
-      expect((result.style as any).tabs[0].displayWidgetIds).toEqual(['keep']);
+      expect(
+        defined((result.style as TabberWidgetDtoStyle).tabs, 'tabs')[0].displayWidgetIds,
+      ).toEqual(['keep']);
     });
   });
 
@@ -2010,7 +2153,7 @@ describe('translate-dashboard-utils', () => {
         oid: 'tabber-1',
         type: 'WidgetsTabber',
         subtype: 'WidgetsTabber',
-        datasource: { title: 'test' } as any,
+        datasource: { title: 'test' },
         metadata: { panels: [] },
         style: { tabs: [{ title: 'TAB 1', displayWidgetIds: [], hideWidgetIds: [] }] },
         title: 'Tabber',
@@ -2030,7 +2173,9 @@ describe('translate-dashboard-utils', () => {
       // options projection
       expect(result.options?.dashboardFiltersMode).toBe('filter');
       // tabber projection
-      expect((result.style as any).tabs[0].displayWidgetIds).toEqual(['a', 'b']);
+      expect(
+        defined((result.style as TabberWidgetDtoStyle).tabs, 'tabs')[0].displayWidgetIds,
+      ).toEqual(['a', 'b']);
     });
 
     it('is behavior-preserving when only options are provided (no tabber)', () => {
@@ -2056,7 +2201,7 @@ describe('translate-dashboard-utils', () => {
   describe('getJtdNavigateType', () => {
     const createMockWidget = (
       type: string,
-      drillToDashboardConfig?: any,
+      drillToDashboardConfig?: TestJtdConfigDto,
       panels?: Array<{ name: string; items: Array<{ instanceid?: string }> }>,
     ): WidgetDto =>
       ({
@@ -2123,7 +2268,7 @@ describe('translate-dashboard-utils', () => {
           [
             {
               name: 'categories',
-              items: undefined as any, // Undefined items = no categories
+              items: undefined as unknown as Array<{ instanceid?: string }>, // Invalid on purpose: undefined items = no categories
             },
           ],
         );

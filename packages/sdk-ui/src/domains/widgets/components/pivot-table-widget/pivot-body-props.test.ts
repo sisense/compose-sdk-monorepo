@@ -20,6 +20,15 @@ const widgetProps: PivotTableWidgetProps = {
   onDataPointContextMenu: vi.fn(),
   onDataCellFormat: vi.fn(),
   onHeaderCellFormat: vi.fn(),
+  htmlSanitizer: vi.fn((html: string) => html),
+  widgetFilters: [],
+  allowHeaderFilters: true,
+  onFiltersChange: vi.fn(),
+  lockedFilters: [],
+  pivotScripts: { transforms: [], globalStyles: { color: 'red' } },
+  onPivotCellClick: vi.fn(),
+  onPivotCellEnter: vi.fn(),
+  onPivotCellLeave: vi.fn(),
 };
 
 const hostState: PivotBodyHostState = {
@@ -29,6 +38,7 @@ const hostState: PivotBodyHostState = {
   onHeightChange: vi.fn(),
   onDataPointClick: vi.fn(),
   onDataPointContextMenu: vi.fn(),
+  onReady: vi.fn(),
 };
 
 describe('withoutPivotContainerSize', () => {
@@ -51,8 +61,18 @@ describe('toPivotBodyProps', () => {
       onHeightChange: hostState.onHeightChange,
       onDataPointClick: hostState.onDataPointClick,
       onDataPointContextMenu: hostState.onDataPointContextMenu,
+      onReady: hostState.onReady,
       onDataCellFormat: widgetProps.onDataCellFormat,
       onHeaderCellFormat: widgetProps.onHeaderCellFormat,
+      htmlSanitizer: widgetProps.htmlSanitizer,
+      widgetFilters: widgetProps.widgetFilters,
+      allowHeaderFilters: true,
+      onFiltersChange: widgetProps.onFiltersChange,
+      lockedFilters: widgetProps.lockedFilters,
+      pivotScripts: widgetProps.pivotScripts,
+      onPivotCellClick: widgetProps.onPivotCellClick,
+      onPivotCellEnter: widgetProps.onPivotCellEnter,
+      onPivotCellLeave: widgetProps.onPivotCellLeave,
     });
   });
 
@@ -74,6 +94,7 @@ describe('neutralPivotBodyHostState', () => {
       onHeightChange: undefined,
       onDataPointClick: expect.any(Function),
       onDataPointContextMenu: expect.any(Function),
+      onReady: undefined,
     });
   });
 

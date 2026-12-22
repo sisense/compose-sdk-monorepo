@@ -18,11 +18,18 @@ type DaysCalendarPropsOptions = {
   onChange: (members: string[] | string) => void;
 };
 
-export function getDaysCalendarProps({
-  members,
-  multiSelectEnabled,
-  onChange,
-}: DaysCalendarPropsOptions): DaysCalendarModeProps {
+/**
+ * Builds the `type`, `value` and `onChange` props of a days-level calendar select from date
+ * members.
+ *
+ * @param options - The selected date members, whether multi-selection is enabled, and
+ *   `onChange`, called with the picked dates as member strings: an array in multi-select mode,
+ *   a single string otherwise.
+ * @returns Multi-select calendar props with every member, or single-select props with the
+ *   first one.
+ */
+export function getDaysCalendarProps(options: DaysCalendarPropsOptions): DaysCalendarModeProps {
+  const { members, multiSelectEnabled, onChange } = options;
   const selectedDates = members.map((member) => parseISOWithTimezoneCheck(member));
 
   return multiSelectEnabled

@@ -22,7 +22,7 @@ const contextProviderProps: SisenseContextProviderProps = {
 };
 
 describe('UnsupportedFilterTile', () => {
-  it('should render a UnsupportedFilterTile component', async () => {
+  it('should render a UnsupportedFilterTile component', () => {
     const { getByText } = render(
       <MockedSisenseContextProvider {...contextProviderProps}>
         <UnsupportedFilterTile filter={filter} />
@@ -31,7 +31,7 @@ describe('UnsupportedFilterTile', () => {
     expect(getByText('mockAttribute')).toBeInTheDocument();
   });
 
-  it('should not have a delete button by default', async () => {
+  it('should not have a delete button by default', () => {
     const { queryByTestId } = render(
       <MockedSisenseContextProvider {...contextProviderProps}>
         <UnsupportedFilterTile filter={filter} />

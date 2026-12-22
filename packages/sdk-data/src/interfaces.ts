@@ -12,6 +12,7 @@ import type {
  */
 export interface Cell {
   /** Cell data value. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   data: any;
   /** Display text. */
   text?: string;
@@ -35,6 +36,7 @@ export interface DataCell {
   /**
    * Gets the cell's data in its native type (`number`, `string`, `Date` or `boolean`).
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   data: any;
 
   /**
@@ -270,6 +272,7 @@ export type TreeNode = {
   /**
    * Data list for rows nodes.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   data?: Array<any>;
   /**
    * Index in data list for columns nodes.
@@ -336,6 +339,7 @@ export type TreeNode = {
    *
    * @internal
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   store?: { [key: string]: any };
 };
 

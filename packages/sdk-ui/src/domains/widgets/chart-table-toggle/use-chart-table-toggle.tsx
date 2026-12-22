@@ -77,7 +77,7 @@ export function useChartTableToggle(
       disabled,
       labels,
     }),
-    [effectiveTableView, disabled, labels],
+    [effectiveTableView, disabled, labels, setIsTableView],
   );
 
   const toggleButton = useMemo(

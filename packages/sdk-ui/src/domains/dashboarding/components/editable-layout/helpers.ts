@@ -278,12 +278,12 @@ function moveWidgetInNewRow(
 }
 
 /**
- * Removes a widget from a row and redistributes its width to remaining cells.
+ * Removes widgets from a row and redistributes their width evenly to remaining cells.
  *
- * @param row - The row containing the widget.
- * @param widgetId - ID of the widget to remove.
+ * @param row - The row containing the widgets.
+ * @param widgetIds - IDs of the widgets to remove.
  *
- * @returns A new row with the widget removed and widths adjusted.
+ * @returns A new row with the widgets removed and widths adjusted.
  */
 function removeWidgetsFromLayoutRow(row: WidgetsPanelRow, widgetIds: string[]) {
   const widgetsToRemove = row.cells.filter((cell) => widgetIds.includes(cell.widgetId));
@@ -639,6 +639,13 @@ export function getRowHeight(
   }, 0);
 }
 
+/**
+ * Returns the maximum height a row may be resized to.
+ *
+ * @param row - The row to measure.
+ * @returns The smallest `maxHeight` among the row's cells, or `MAX_ROW_HEIGHT` when no cell sets
+ *   one.
+ */
 export function getRowMaxHeight(row: WidgetsPanelRow) {
   let maxHeight = Infinity;
   let someCellHasMaxHeight = false;
@@ -653,6 +660,13 @@ export function getRowMaxHeight(row: WidgetsPanelRow) {
   return someCellHasMaxHeight ? maxHeight : MAX_ROW_HEIGHT;
 }
 
+/**
+ * Returns the minimum height a row may be resized to.
+ *
+ * @param row - The row to measure.
+ * @returns The largest `minHeight` among the row's cells, or `MIN_ROW_HEIGHT` when no cell sets
+ *   one.
+ */
 export function getRowMinHeight(row: WidgetsPanelRow) {
   let minHeight = -Infinity;
   let someCellHasMinHeight = false;
@@ -667,6 +681,12 @@ export function getRowMinHeight(row: WidgetsPanelRow) {
   return someCellHasMinHeight ? minHeight : MIN_ROW_HEIGHT;
 }
 
+/**
+ * Returns the minimum width of each cell of a row.
+ *
+ * @param row - The row to measure.
+ * @returns Each cell's `minWidth`, or `MIN_COLUMN_WIDTH` for a cell that sets none, in cell order.
+ */
 export function getColumnMinWidths(row: WidgetsPanelRow) {
   return row.cells.map((cell) => {
     if ('minWidth' in cell && cell.minWidth !== undefined) {
@@ -676,6 +696,12 @@ export function getColumnMinWidths(row: WidgetsPanelRow) {
   });
 }
 
+/**
+ * Returns the maximum width of each cell of a row.
+ *
+ * @param row - The row to measure.
+ * @returns Each cell's `maxWidth`, or `MAX_COLUMN_WIDTH` for a cell that sets none, in cell order.
+ */
 export function getColumnMaxWidths(row: WidgetsPanelRow) {
   return row.cells.map((cell) => {
     if ('maxWidth' in cell && cell.maxWidth !== undefined) {

@@ -98,9 +98,9 @@ div#idk {
       text-align: right;
     }
 
+    // The text size and line height are set under `body` only (end of this file): with the
+    // `div#idk` id they would outrank the text size a pivot table sets through its style options.
     .table-grid__content {
-      font-size: $pivot-font-size;
-      line-height: normal;
       padding: 3px 8px 4px;
     }
 
@@ -393,5 +393,142 @@ div#idk {
     font-size: $font-size-main;
     margin: 4px 8px;
     line-height: 19px;
+  }
+}
+
+// Default text size and line height of a cell. Under `body` only, not `div#idk`: an id selector
+// would outrank the text size set through the pivot table's style options, while this rule still
+// beats the base `.table-grid__content` size.
+body .sisense-pivot__multi-grid .table-grid__content {
+  font-size: $pivot-font-size;
+  line-height: normal;
+}
+
+// Header filter: a funnel button that opens the host's filter editor, on a Rows field's title and
+// on each member of a Columns field. Its colors come from the host theme through the
+// --pivot-header-filter-* variables; without them it takes the header's text color.
+//
+// A cell with a button keeps the button's room in its right padding, in every copy of the cell:
+// the hidden copy in the scrolling table is the one the column widths are measured on. So the
+// label is never under the button, and a cell narrower than its label (a column the user
+// resized) ends the label with an ellipsis. On a sortable header the icons read label, sort
+// menu, funnel.
+body,
+div#idk {
+  .sisense-pivot__multi-grid {
+    .table-grid__cell--header-filter,
+    .table-grid__cell--header-filter-member {
+      .table-grid__content {
+        padding-right: 25px;
+      }
+
+      .table-grid__content__wrapper {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .table-grid__content__inner {
+        word-wrap: normal;
+      }
+
+      // the padding holds both icons: the label needs no sort margin of its own
+      &.table-grid__cell--sorted {
+        .table-grid__content {
+          padding-right: 48px;
+        }
+
+        .table-grid__content__inner {
+          margin-right: 0;
+        }
+
+        .table-grid__sorting-settings-icon {
+          right: 24px;
+        }
+      }
+    }
+
+    .table-grid__header-filter-icon {
+      position: absolute;
+      z-index: 2;
+      top: 2px;
+      right: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--pivot-header-filter-color, currentColor);
+      cursor: pointer;
+
+      path {
+        fill: none;
+        stroke: currentColor;
+      }
+
+      &:hover,
+      &[aria-expanded='true'] {
+        background-color: color-mix(in srgb, currentColor 14%, transparent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -2px;
+      }
+    }
+
+    // filtered: the same funnel, filled
+    .table-grid__header-filter-icon--active {
+      color: var(--pivot-header-filter-active-stroke, currentColor);
+
+      path {
+        fill: var(--pivot-header-filter-active-fill, currentColor);
+      }
+    }
+
+    // A header cell of the fixed corner and columns tables ends at its own edges: a column's
+    // resize handle (50px tall) otherwise runs past the last header row, so the table is taller
+    // than its pane and focusing a filter button scrolls the header. `clip`, unlike `hidden`,
+    // makes the cell no scroll container of its own.
+    .table-grid--fixed.table-grid--columns,
+    .table-grid--fixed.table-grid--corner {
+      .table-grid__cell {
+        overflow: clip;
+      }
+    }
+
+    // A button, on a Rows title as on a Columns member, shows on hover of its header row, on
+    // keyboard focus in the row, and while the field is filtered or its editor is open; its room
+    // is kept while hidden. Keyboard focus only (`:focus-visible`, not `:focus-within`): the editor
+    // gives the focus back to the button when it closes, and after a close by mouse that focus
+    // must not keep the row's buttons shown.
+    .table-grid__header-filter-icon {
+      opacity: 0;
+
+      &:focus-visible {
+        opacity: 1;
+      }
+    }
+
+    .table-grid__row:hover,
+    .table-grid__cell--header-filter-shown {
+      .table-grid__header-filter-icon {
+        opacity: 1;
+      }
+    }
+
+    // a rule of its own: a browser without `:has` drops only this one, and still shows the
+    // focused button above
+    .table-grid__row:has(.table-grid__header-filter-icon:focus-visible) {
+      .table-grid__header-filter-icon {
+        opacity: 1;
+      }
+    }
   }
 }

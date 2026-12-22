@@ -2,13 +2,14 @@
 import type { CalculatedMeasure } from '@sisense/sdk-data';
 import { HookAdapter } from '@sisense/sdk-ui-preact/internal';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import type { GetSharedFormulaParams } from './formula.service';
 import { FormulaService } from './formula.service';
 import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
@@ -27,6 +28,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
 });
 
 const MockHookAdapter = vi.mocked(HookAdapter);
+
+/**
+ * Types a stub of the `HookAdapter` instance the service constructs. The stub covers only the
+ * public methods; the class's private state cannot be built from a literal, hence the double cast.
+ */
+const asHookAdapter = (double: { subscribe: Mock; run: Mock; destroy: Mock }) =>
+  double as unknown as InstanceType<typeof HookAdapter>;
 
 describe('FormulaService', () => {
   let formulaService: FormulaService;
@@ -67,9 +75,9 @@ describe('FormulaService', () => {
         status: 'success' as const,
       };
 
-      let capturedParams: any;
+      let capturedParams: unknown;
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
@@ -78,7 +86,7 @@ describe('FormulaService', () => {
             capturedParams = params;
           }),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {
@@ -109,7 +117,7 @@ describe('FormulaService', () => {
 
       // Mock HookAdapter behavior
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             // Simulate immediate callback with result
             setTimeout(() => callback(mockResult), 0);
@@ -117,7 +125,7 @@ describe('FormulaService', () => {
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {
@@ -141,14 +149,14 @@ describe('FormulaService', () => {
       };
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {
@@ -173,7 +181,7 @@ describe('FormulaService', () => {
 
       // Mock HookAdapter behavior for error case
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             // Simulate immediate callback with error
             setTimeout(() => callback(mockResult), 0);
@@ -181,7 +189,7 @@ describe('FormulaService', () => {
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {
@@ -208,14 +216,14 @@ describe('FormulaService', () => {
 
       const destroySpy = vi.fn();
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
           }),
           run: vi.fn(),
           destroy: destroySpy,
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {
@@ -240,14 +248,14 @@ describe('FormulaService', () => {
 
       const destroySpy = vi.fn();
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
           }),
           run: vi.fn(),
           destroy: destroySpy,
-        } as any;
+        });
       });
 
       const params: GetSharedFormulaParams = {

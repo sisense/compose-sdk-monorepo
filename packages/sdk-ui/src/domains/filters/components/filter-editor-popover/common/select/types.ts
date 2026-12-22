@@ -1,9 +1,11 @@
 import { type ReactNode } from 'react';
 
+/** Props of a select field that can be shown as focused. */
 export type Focusable = {
   focus?: boolean;
 };
 
+/** Item of a select dropdown: its value, and an optional label and icon. */
 export type SelectItem<Value> = {
   value: Value;
   displayValue?: string;

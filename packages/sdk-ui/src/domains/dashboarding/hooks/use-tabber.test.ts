@@ -1,9 +1,26 @@
 import { act, renderHook } from '@testing-library/react';
 
+import { defined } from '@/__test-helpers__/defined';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { TabberButtonsWidgetProps } from '@/props';
 
 import { isTabberButtonsWidget, useTabber } from './use-tabber.js';
+
+/** Tabbers config as the tests write it: each tab also carries a title. */
+type TestTabbersConfig = Record<string, { tabs: { displayWidgetIds: string[]; title: string }[] }>;
+
+/** Returns the tabber widget with the given id, failing the test when it is missing. */
+function getTabber(widgets: WidgetProps[], id: string): TabberButtonsWidgetProps {
+  return defined(
+    widgets.find((w) => w.id === id),
+    `widget ${id}`,
+  ) as TabberButtonsWidgetProps;
+}
+
+/** Selects a tab through the tabber's onTabSelected callback, failing the test when it is missing. */
+function selectTab(tabber: TabberButtonsWidgetProps, tab: number): void {
+  defined(tabber.customOptions.onTabSelected, `${tabber.id} onTabSelected`)(tab);
+}
 
 describe('isTabberButtonsWidget', () => {
   it('should return true for widget with customWidgetType "tabber-buttons"', () => {
@@ -89,9 +106,7 @@ describe('useTabber hook', () => {
 
     const returnedWidgets = result.current.widgets;
     // Find the tabber widget.
-    const tabberWidget: TabberButtonsWidgetProps = returnedWidgets.find(
-      (w) => w.id === 'tabber1',
-    )! as unknown as TabberButtonsWidgetProps;
+    const tabberWidget: TabberButtonsWidgetProps = getTabber(returnedWidgets, 'tabber1');
     expect(tabberWidget).toBeDefined();
     // Should include a callback and activeTab in customOptions.
     expect(tabberWidget.customOptions.onTabSelected).toBeInstanceOf(Function);
@@ -106,12 +121,12 @@ describe('useTabber hook', () => {
     const { result } = renderHook(() => useTabber({ widgets, config: dashboardTabberConfig }));
 
     // Get the tabber widget and call its onTabSelected to change active tab to 1.
-    let tabberWidget = result.current.widgets.find((w) => w.id === 'tabber1') as any;
+    let tabberWidget = getTabber(result.current.widgets, 'tabber1');
     act(() => {
-      tabberWidget.customOptions.onTabSelected(1);
+      selectTab(tabberWidget, 1);
     });
     // Re-read the hook's result.
-    tabberWidget = result.current.widgets.find((w) => w.id === 'tabber1') as any;
+    tabberWidget = getTabber(result.current.widgets, 'tabber1');
     expect(tabberWidget.customOptions.activeTab).toBe(1);
   });
 
@@ -148,10 +163,10 @@ describe('useTabber hook', () => {
     expect(filteredLayout0.columns[0].rows[0].cells).toHaveLength(5);
 
     // Check hidden properties for each cell
-    const w1Cell = filteredLayout0.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-    const w2Cell = filteredLayout0.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
-    const w3Cell = filteredLayout0.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w3');
-    const wXCell = filteredLayout0.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'wX');
+    const w1Cell = filteredLayout0.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+    const w2Cell = filteredLayout0.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+    const w3Cell = filteredLayout0.columns[0].rows[0].cells.find((c) => c.widgetId === 'w3');
+    const wXCell = filteredLayout0.columns[0].rows[0].cells.find((c) => c.widgetId === 'wX');
 
     expect(w1Cell?.hidden).toBe(false);
     expect(w2Cell?.hidden).toBe(false);
@@ -164,9 +179,9 @@ describe('useTabber hook', () => {
     expect(wXCell?.widthPercentage).toBe(20);
 
     // Now update the tab selection for "tabber1" to 1.
-    const tabberWidget = result.current.widgets.find((w) => w.id === 'tabber1') as any;
+    const tabberWidget = getTabber(result.current.widgets, 'tabber1');
     act(() => {
-      tabberWidget.customOptions.onTabSelected(1);
+      selectTab(tabberWidget, 1);
     });
     // Rerender to update the hook state.
     rerender({ widgets, config: dashboardTabberConfig });
@@ -179,18 +194,10 @@ describe('useTabber hook', () => {
     expect(filteredLayout1.columns[0].rows[0].cells).toHaveLength(5);
 
     // Check hidden properties after tab change
-    const w1CellAfter = filteredLayout1.columns[0].rows[0].cells.find(
-      (c: any) => c.widgetId === 'w1',
-    );
-    const w2CellAfter = filteredLayout1.columns[0].rows[0].cells.find(
-      (c: any) => c.widgetId === 'w2',
-    );
-    const w3CellAfter = filteredLayout1.columns[0].rows[0].cells.find(
-      (c: any) => c.widgetId === 'w3',
-    );
-    const wXCellAfter = filteredLayout1.columns[0].rows[0].cells.find(
-      (c: any) => c.widgetId === 'wX',
-    );
+    const w1CellAfter = filteredLayout1.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+    const w2CellAfter = filteredLayout1.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+    const w3CellAfter = filteredLayout1.columns[0].rows[0].cells.find((c) => c.widgetId === 'w3');
+    const wXCellAfter = filteredLayout1.columns[0].rows[0].cells.find((c) => c.widgetId === 'wX');
 
     expect(w1CellAfter?.hidden).toBe(true); // w1 is not in activeTab 1
     expect(w2CellAfter?.hidden).toBe(true); // w2 is not in activeTab 1
@@ -349,27 +356,27 @@ describe('useTabber hook', () => {
 
     // Check Row 1 hidden properties
     const row1CellsInitial = filteredLayoutInitial.columns[0].rows[0].cells;
-    const w1CellInitial = row1CellsInitial.find((c: any) => c.widgetId === 'w1');
-    const w2CellInitial = row1CellsInitial.find((c: any) => c.widgetId === 'w2');
+    const w1CellInitial = row1CellsInitial.find((c) => c.widgetId === 'w1');
+    const w2CellInitial = row1CellsInitial.find((c) => c.widgetId === 'w2');
 
     expect(w1CellInitial?.hidden).toBe(false);
     expect(w2CellInitial?.hidden).toBe(true);
 
     // Check Row 2 hidden properties
     const row2CellsInitial = filteredLayoutInitial.columns[0].rows[1].cells;
-    const w3CellInitial = row2CellsInitial.find((c: any) => c.widgetId === 'w3');
-    const w4CellInitial = row2CellsInitial.find((c: any) => c.widgetId === 'w4');
+    const w3CellInitial = row2CellsInitial.find((c) => c.widgetId === 'w3');
+    const w4CellInitial = row2CellsInitial.find((c) => c.widgetId === 'w4');
 
     expect(w3CellInitial?.hidden).toBe(false);
     expect(w4CellInitial?.hidden).toBe(true);
 
     // --- Update Tab Selection ---
     // Change tabber1 to tab 1 (which shows "w2") and tabber2 to tab 1 (which shows "w4").
-    const tabberWidget1 = result.current.widgets.find((w) => w.id === 'tabber1') as any;
-    const tabberWidget2 = result.current.widgets.find((w) => w.id === 'tabber2') as any;
+    const tabberWidget1 = getTabber(result.current.widgets, 'tabber1');
+    const tabberWidget2 = getTabber(result.current.widgets, 'tabber2');
     act(() => {
-      tabberWidget1.customOptions.onTabSelected(1);
-      tabberWidget2.customOptions.onTabSelected(1);
+      selectTab(tabberWidget1, 1);
+      selectTab(tabberWidget2, 1);
     });
     // Rerender to update state.
     rerender({ widgets: widgetsWithTwoTabbers, config: dashboardTabberConfig });
@@ -388,8 +395,8 @@ describe('useTabber hook', () => {
     //   - "w1" should be hidden.
     //   - "wX" remains visible.
     const row1CellsUpdated = filteredLayoutUpdated.columns[0].rows[0].cells;
-    const w1CellUpdated = row1CellsUpdated.find((c: any) => c.widgetId === 'w1');
-    const w2CellUpdated = row1CellsUpdated.find((c: any) => c.widgetId === 'w2');
+    const w1CellUpdated = row1CellsUpdated.find((c) => c.widgetId === 'w1');
+    const w2CellUpdated = row1CellsUpdated.find((c) => c.widgetId === 'w2');
 
     expect(w1CellUpdated?.hidden).toBe(true);
     expect(w2CellUpdated?.hidden).toBe(false);
@@ -398,8 +405,8 @@ describe('useTabber hook', () => {
     //   - "w4" should be visible (from tabber2 active tab 1).
     //   - "w3" should be hidden.
     const row2CellsUpdated = filteredLayoutUpdated.columns[0].rows[1].cells;
-    const w3CellUpdated = row2CellsUpdated.find((c: any) => c.widgetId === 'w3');
-    const w4CellUpdated = row2CellsUpdated.find((c: any) => c.widgetId === 'w4');
+    const w3CellUpdated = row2CellsUpdated.find((c) => c.widgetId === 'w3');
+    const w4CellUpdated = row2CellsUpdated.find((c) => c.widgetId === 'w4');
 
     expect(w3CellUpdated?.hidden).toBe(true);
     expect(w4CellUpdated?.hidden).toBe(false);
@@ -416,12 +423,12 @@ describe('useTabber hook', () => {
     };
     const { result } = renderHook(() => useTabber({ widgets: widgets, config: initialConfig }));
 
-    const tabberWidget = result.current.widgets.find((w) => w.id === 'tabber1') as any;
+    const tabberWidget = getTabber(result.current.widgets, 'tabber1');
     expect(tabberWidget.customOptions.activeTab).toBe(0);
   });
 
-  it('should update selectedTabs when tabbersConfigs is updated', async () => {
-    const initialProps: { config: Record<string, any>; widgets: WidgetProps[] } = {
+  it('should update selectedTabs when tabbersConfigs is updated', () => {
+    const initialProps: { config: TestTabbersConfig; widgets: WidgetProps[] } = {
       config: {
         tabber1: {
           tabs: [
@@ -473,10 +480,10 @@ describe('useTabber hook', () => {
       { initialProps },
     );
 
-    let tabberWidget = result.current.widgets.find((w) => w.id === 'tabber1') as any;
+    let tabberWidget = getTabber(result.current.widgets, 'tabber1');
     expect(tabberWidget.customOptions.activeTab).toBe(0);
 
-    const updatedProps: { config: Record<string, any>; widgets: WidgetProps[] } = {
+    const updatedProps: { config: TestTabbersConfig; widgets: WidgetProps[] } = {
       config: {
         tabber2: {
           tabs: [
@@ -525,7 +532,7 @@ describe('useTabber hook', () => {
 
     rerender(updatedProps);
 
-    tabberWidget = result.current.widgets.find((w) => w.id === 'tabber2') as any;
+    tabberWidget = getTabber(result.current.widgets, 'tabber2');
     expect(tabberWidget.customOptions.activeTab).toBe(1);
   });
 
@@ -627,9 +634,9 @@ describe('useTabber hook', () => {
       const filteredLayout = layoutManager.manageLayout(layoutWithoutTabber);
 
       // All widgets controlled by deleted tabber1 should be visible
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
-      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w3');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w3');
 
       expect(w1Cell?.hidden).toBe(false);
       expect(w2Cell?.hidden).toBe(false);
@@ -667,15 +674,15 @@ describe('useTabber hook', () => {
       const filteredLayout = layoutManager.manageLayout(layoutWithOnlyTabber2);
 
       // Widgets controlled by deleted tabber1 should be visible
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
 
       expect(w1Cell?.hidden).toBe(false);
       expect(w2Cell?.hidden).toBe(false);
 
       // Widgets controlled by remaining tabber2 should still respect tabber2's visibility
-      const w4Cell = filteredLayout.columns[0].rows[1].cells.find((c: any) => c.widgetId === 'w4');
-      const w5Cell = filteredLayout.columns[0].rows[1].cells.find((c: any) => c.widgetId === 'w5');
+      const w4Cell = filteredLayout.columns[0].rows[1].cells.find((c) => c.widgetId === 'w4');
+      const w5Cell = filteredLayout.columns[0].rows[1].cells.find((c) => c.widgetId === 'w5');
 
       // w4 is in tabber2's active tab (tab 0), so it should be visible
       expect(w4Cell?.hidden).toBe(false);
@@ -713,10 +720,10 @@ describe('useTabber hook', () => {
       const filteredLayout = layoutManager.manageLayout(layoutWithoutTabbers);
 
       // All widgets controlled by deleted tabbers should be visible
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
-      const w4Cell = filteredLayout.columns[0].rows[1].cells.find((c: any) => c.widgetId === 'w4');
-      const w5Cell = filteredLayout.columns[0].rows[1].cells.find((c: any) => c.widgetId === 'w5');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+      const w4Cell = filteredLayout.columns[0].rows[1].cells.find((c) => c.widgetId === 'w4');
+      const w5Cell = filteredLayout.columns[0].rows[1].cells.find((c) => c.widgetId === 'w5');
 
       expect(w1Cell?.hidden).toBe(false);
       expect(w2Cell?.hidden).toBe(false);
@@ -750,9 +757,9 @@ describe('useTabber hook', () => {
       // When no tabber config exists, layout should be returned unchanged
       expect(filteredLayout).toEqual(layoutWithHiddenWidgets);
 
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
-      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w3');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w3');
 
       // Layout should remain unchanged
       expect(w1Cell?.hidden).toBe(true);
@@ -790,7 +797,7 @@ describe('useTabber hook', () => {
       const layoutManager = result.current.layoutManager;
       const filteredLayout = layoutManager.manageLayout(layoutWithoutTabber);
 
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
 
       expect(w1Cell?.hidden).toBe(false);
       expect(w1Cell?.widthPercentage).toBe(20);
@@ -827,9 +834,9 @@ describe('useTabber hook', () => {
       const filteredLayout = layoutManager.manageLayout(layoutWithoutTabber);
 
       // All widgets from all tabs of deleted tabber1 should be visible
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
-      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w2');
-      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w3');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
+      const w2Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w2');
+      const w3Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w3');
 
       expect(w1Cell?.hidden).toBe(false);
       expect(w2Cell?.hidden).toBe(false);
@@ -879,7 +886,7 @@ describe('useTabber hook', () => {
 
       // Since the tabber doesn't exist in the layout, its config should be ignored
       // and widgets should be visible
-      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c: any) => c.widgetId === 'w1');
+      const w1Cell = filteredLayout.columns[0].rows[0].cells.find((c) => c.widgetId === 'w1');
 
       expect(w1Cell?.hidden).toBe(false);
     });

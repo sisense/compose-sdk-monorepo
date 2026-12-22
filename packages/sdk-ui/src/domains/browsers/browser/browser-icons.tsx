@@ -1,0 +1,188 @@
+/**
+ * The browser's glyphs, from the design system's icon set: each drawn in `currentColor`, so it takes
+ * the ink of the control it sits in and follows the theme.
+ */
+
+const CHECKBOX_FRAME =
+  'M16.667 6C17.4001 6.00018 17.9998 6.59993 18 7.33301V16.667C17.9998 17.4001 17.4001 17.9998 16.667 18H7.33301C6.59993 17.9998 6.00018 17.4001 6 16.667V7.33301C6.00018 6.59993 6.59993 6.00018 7.33301 6H16.667Z';
+const CHECKBOX_EMPTY_INSIDE =
+  'M7.33301 7C7.15221 7.00018 7.00018 7.15221 7 7.33301V16.667C7.00018 16.8478 7.15221 16.9998 7.33301 17H16.667C16.8478 16.9998 16.9998 16.8478 17 16.667V7.33301C16.9998 7.15221 16.8478 7.00018 16.667 7H7.33301Z';
+const CHECKBOX_CHECK =
+  'M15.9746 8.41992C15.6541 8.15774 15.1823 8.20511 14.9199 8.52539L10.8896 13.4502L8.96875 11.9141C8.64541 11.6554 8.17287 11.7081 7.91406 12.0312C7.65563 12.3547 7.70794 12.8273 8.03125 13.0859L10.5312 15.0859C10.8521 15.3426 11.3198 15.2924 11.5801 14.9746L16.0801 9.47461C16.3421 9.15403 16.2951 8.68213 15.9746 8.41992Z';
+
+const CHECKBOX_DASH =
+  'M8.75 11.25H15.25C15.6642 11.25 16 11.5858 16 12C16 12.4142 15.6642 12.75 15.25 12.75H8.75C8.33579 12.75 8 12.4142 8 12C8 11.5858 8.33579 11.25 8.75 11.25Z';
+
+/** What a checkbox shows: clear, ticked, or ticked for only some of what it stands for. */
+export type CheckboxIconState = 'unchecked' | 'checked' | 'mixed';
+
+type CheckboxIconProps = { readonly state: CheckboxIconState };
+
+const CHECKBOX_INSIDE: Record<CheckboxIconState, string> = {
+  unchecked: CHECKBOX_EMPTY_INSIDE,
+  checked: CHECKBOX_CHECK,
+  mixed: CHECKBOX_DASH,
+};
+
+/**
+ * The design-system checkbox: a 12px rounded square in a 24px frame, outlined when clear, and
+ * filled with the check, or a dash for a partial selection, cut out.
+ *
+ * @param props - What the box shows.
+ * @returns The checkbox glyph.
+ */
+export const CheckboxIcon = (props: CheckboxIconProps) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d={`${CHECKBOX_FRAME} ${CHECKBOX_INSIDE[props.state]}`}
+    />
+  </svg>
+);
+
+/** @returns The design-system search glyph, 24px. */
+export const SearchGlyph = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M10 15C7.23858 15 5 12.7614 5 10C5 7.23858 7.23858 5 10 5C12.7614 5 15 7.23858 15 10C15 11.2006 14.5768 12.3024 13.8715 13.1644L18.8536 18.1464C19.0488 18.3417 19.0488 18.6583 18.8536 18.8536C18.6583 19.0488 18.3417 19.0488 18.1464 18.8536L13.1644 13.8715C12.3024 14.5768 11.2006 15 10 15ZM10 14C12.2091 14 14 12.2091 14 10C14 7.79086 12.2091 6 10 6C7.79086 6 6 7.79086 6 10C6 12.2091 7.79086 14 10 14Z"
+    />
+  </svg>
+);
+
+/** @returns The design-system small close glyph, 16px. */
+export const CloseSmallGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      d="M11.1364 4.15691C11.3317 3.96183 11.6482 3.96171 11.8434 4.15691C12.0381 4.35216 12.0383 4.66884 11.8434 4.86394L8.70672 7.99968L11.8434 11.1364C12.038 11.3317 12.0385 11.6484 11.8434 11.8434C11.6484 12.0385 11.3317 12.038 11.1364 11.8434L7.99968 8.70672L4.86394 11.8434C4.66884 12.0383 4.35216 12.0381 4.15691 11.8434C3.96171 11.6482 3.96182 11.3317 4.15691 11.1364L7.29265 7.99968L4.15691 4.86394C3.96165 4.66868 3.96165 4.35217 4.15691 4.15691C4.35217 3.96165 4.66868 3.96165 4.86394 4.15691L7.99968 7.29265L11.1364 4.15691Z"
+    />
+  </svg>
+);
+
+const CHEVRON_DOWN =
+  'M11.9993 12.8408L15.174 10.121C15.3837 9.94137 15.6993 9.96573 15.879 10.1754C16.0586 10.3852 16.0343 10.7008 15.8246 10.8805L12.3246 13.8789C12.1374 14.0393 11.8612 14.0393 11.674 13.8789L8.17398 10.8805C7.96427 10.7008 7.93991 10.3852 8.11956 10.1754C8.29922 9.96573 8.61487 9.94137 8.82457 10.121L11.9993 12.8408Z';
+
+type ChevronGlyphProps = { readonly direction: 'left' | 'right' | 'up' | 'down' };
+
+const CHEVRON_ROTATION: Record<ChevronGlyphProps['direction'], number> = {
+  down: 0,
+  left: 90,
+  up: 180,
+  right: -90,
+};
+
+/**
+ * The design-system chevron, 24px: left and right to the previous and the next page, down on a
+ * closed list and up on an open one.
+ *
+ * @param props - Which way it points.
+ * @returns The chevron glyph.
+ */
+export const ChevronGlyph = (props: ChevronGlyphProps) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      transform={`rotate(${CHEVRON_ROTATION[props.direction]} 12 12)`}
+      d={CHEVRON_DOWN}
+    />
+  </svg>
+);
+
+/** Outline glyphs of the view toggle, 16px, drawn as the design's toggles draw theirs. */
+const OUTLINE_GLYPH_PROPS = {
+  width: 16,
+  height: 16,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.5,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+  focusable: 'false',
+} as const;
+
+/** @returns The grid view glyph: four tiles. */
+export const GridViewGlyph = () => (
+  <svg {...OUTLINE_GLYPH_PROPS}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="14" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+  </svg>
+);
+
+/** @returns The list view glyph: rows with their bullets. */
+export const ListViewGlyph = () => (
+  <svg {...OUTLINE_GLYPH_PROPS}>
+    <path d="M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13" />
+  </svg>
+);
+
+/** @returns The design system's dashboard glyph, 16px: four tiles of a layout. */
+export const DashboardGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      d="M5.77441 11.2891C6.77586 11.391 7.55745 12.2363 7.55762 13.2646L7.54688 13.4678C7.452 14.4027 6.70925 15.1461 5.77441 15.2412L5.57129 15.252H2.73242L2.5293 15.2412C1.52773 15.1393 0.746171 14.2931 0.746094 13.2646C0.746277 12.1677 1.63548 11.2785 2.73242 11.2783H5.57129L5.77441 11.2891ZM13.4453 5.6123C14.4538 5.7146 15.241 6.56615 15.2412 7.60156V13.251L15.2305 13.4561C15.1346 14.3972 14.3866 15.1458 13.4453 15.2412L13.2412 15.251H10.4297L10.2256 15.2412C9.21705 15.1388 8.42969 14.2865 8.42969 13.251V7.60156C8.42993 6.49731 9.32543 5.60175 10.4297 5.60156H13.2412L13.4453 5.6123ZM2.73242 12.2783C2.18777 12.2785 1.74628 12.72 1.74609 13.2646C1.74618 13.8094 2.18771 14.2518 2.73242 14.252H5.57129C6.11596 14.2517 6.55753 13.8094 6.55762 13.2646C6.55743 12.72 6.1159 12.2786 5.57129 12.2783H2.73242ZM10.4297 6.60156C9.87771 6.60175 9.42993 7.0496 9.42969 7.60156V13.251C9.42969 13.8031 9.87756 14.2508 10.4297 14.251H13.2412C13.7935 14.2509 14.2412 13.8032 14.2412 13.251V7.60156C14.241 7.04951 13.7933 6.60161 13.2412 6.60156H10.4297ZM5.76172 0.72168C6.77022 0.824108 7.55762 1.67541 7.55762 2.71094V8.36035L7.54688 8.56543C7.45097 9.50641 6.70281 10.2551 5.76172 10.3506L5.55762 10.3604H2.74609L2.54199 10.3506C1.53335 10.2484 0.746217 9.39592 0.746094 8.36035V2.71094C0.746094 1.60637 1.64152 0.710938 2.74609 0.710938H5.55762L5.76172 0.72168ZM2.74609 1.71094C2.19381 1.71094 1.74609 2.15865 1.74609 2.71094V8.36035C1.74623 8.91252 2.19389 9.36035 2.74609 9.36035H5.55762C6.10967 9.36017 6.55749 8.91241 6.55762 8.36035V2.71094C6.55762 2.15877 6.10975 1.71112 5.55762 1.71094H2.74609ZM13.458 0.72168C14.4595 0.823626 15.241 1.66895 15.2412 2.69727L15.2305 2.90039C15.1356 3.83528 14.3928 4.57868 13.458 4.67383L13.2549 4.68457H10.416L10.2129 4.67383C9.21153 4.57173 8.42977 3.72555 8.42969 2.69727C8.42987 1.60048 9.31929 0.711368 10.416 0.710938H13.2549L13.458 0.72168ZM10.416 1.71094C9.87157 1.71137 9.42987 2.15277 9.42969 2.69727C9.42978 3.24185 9.87152 3.68414 10.416 3.68457H13.2549C13.7995 3.68434 14.2411 3.24197 14.2412 2.69727C14.241 2.15264 13.7995 1.71117 13.2549 1.71094H10.416Z"
+    />
+  </svg>
+);
+
+/** @returns The design system's data source glyph, 16px: the rounded cube. */
+export const DataSourceGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      d="M8.00049 0.662598C8.74898 0.662654 9.43552 0.969664 10.5337 1.44287L11.356 1.79736C12.3528 2.22691 13.1536 2.57107 13.6987 2.89893C14.2195 3.21217 14.7179 3.63249 14.7183 4.28955V11.7104C14.718 12.3676 14.2196 12.7888 13.6987 13.1021C13.1536 13.4298 12.3526 13.7732 11.356 14.2026L10.5337 14.5571C9.43549 15.0304 8.74899 15.3373 8.00049 15.3374C7.2519 15.3374 6.56465 15.0304 5.46631 14.5571L4.64502 14.2026C3.64802 13.773 2.84645 13.4299 2.30127 13.1021C1.78046 12.7888 1.28198 12.3676 1.28174 11.7104V4.28955C1.28206 3.63259 1.78058 3.21215 2.30127 2.89893C2.84646 2.57102 3.64795 2.227 4.64502 1.79736L5.46631 1.44287C6.56468 0.969579 7.25189 0.662608 8.00049 0.662598ZM2.354 11.7104C2.35409 11.7451 2.36431 11.8886 2.854 12.1831C3.32178 12.4644 4.04021 12.776 5.06885 13.2192L5.89111 13.5737C6.64882 13.9002 7.10737 14.0909 7.46436 14.187V7.86475C6.89772 7.75882 6.30046 7.49665 5.46631 7.13721L4.64502 6.78271C3.67903 6.36649 2.8976 6.02917 2.354 5.71045V11.7104ZM13.647 5.71045C13.1034 6.02925 12.3222 6.36639 11.356 6.78271L10.5337 7.13721C9.69936 7.49673 9.10241 7.7589 8.53564 7.86475V14.187C8.89274 14.091 9.35146 13.9005 10.1099 13.5737L10.9321 13.2192C11.9607 12.7761 12.6792 12.4644 13.147 12.1831C13.6364 11.8887 13.6469 11.7451 13.647 11.7104V5.71045ZM8.00049 1.73486C7.52381 1.73487 7.0708 1.91892 5.89111 2.42725L5.06885 2.78174C4.0403 3.22494 3.32177 3.53559 2.854 3.81689C2.36505 4.111 2.35412 4.25462 2.354 4.28955C2.354 4.32333 2.36214 4.46731 2.854 4.76318C3.32176 5.04448 4.04033 5.35517 5.06885 5.79834L5.89111 6.15283C7.07079 6.66117 7.52382 6.8452 8.00049 6.84521C8.47714 6.84516 8.93012 6.6612 10.1099 6.15283L10.9321 5.79834C11.9607 5.35515 12.6793 5.0445 13.147 4.76318C13.6389 4.4673 13.647 4.32334 13.647 4.28955C13.6469 4.25462 13.6358 4.11094 13.147 3.81689C12.6793 3.5356 11.9606 3.22489 10.9321 2.78174L10.1099 2.42725C8.93022 1.91893 8.47712 1.73492 8.00049 1.73486Z"
+    />
+  </svg>
+);
+
+type SortArrowGlyphProps = { readonly direction: 'ascending' | 'descending' };
+
+/**
+ * The arrow beside a sorted column's header, 16px: up while the column sorts ascending, down while
+ * it sorts descending.
+ *
+ * @param props - Which way the column sorts.
+ * @returns The arrow glyph.
+ */
+export const SortArrowGlyph = (props: SortArrowGlyphProps) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      transform={props.direction === 'descending' ? 'rotate(180 8 8)' : undefined}
+      d="M7.646 3.146a.5.5 0 0 1 .708 0l3.5 3.5a.5.5 0 0 1-.708.708L8.5 4.707V12.5a.5.5 0 0 1-1 0V4.707L4.854 7.354a.5.5 0 1 1-.708-.708l3.5-3.5Z"
+    />
+  </svg>
+);
+
+/** @returns The design system's sort glyph, 16px: an arrow down beside an arrow up. */
+export const SortGlyph = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      d="M8.11636 10.9291C7.93973 11.1412 7.96889 11.4564 8.18081 11.6332L11.1808 14.1322C11.3656 14.2858 11.6352 14.2862 11.8205 14.1322L14.8205 11.6332C15.0323 11.4565 15.0614 11.1412 14.8849 10.9291C14.7082 10.7173 14.3929 10.6893 14.1808 10.8656L12.0011 12.6811V2.74746C12.0009 2.47174 11.7768 2.2478 11.5011 2.24746C11.2252 2.24746 11.0014 2.47154 11.0011 2.74746V12.6811L8.82046 10.8656C8.60837 10.6891 8.2931 10.7172 8.11636 10.9291Z"
+    />
+    <path
+      fill="currentColor"
+      d="M1.17984 4.36367C0.968134 4.54031 0.939228 4.85571 1.11538 5.06778C1.29193 5.27978 1.6073 5.30839 1.81948 5.13223L4.00015 3.31582L4.00015 13.7475C4.00015 14.0235 4.22422 14.2472 4.50015 14.2475C4.77623 14.2474 5.00015 14.0236 5.00015 13.7475L5.00015 3.3168L7.17984 5.13223C7.39193 5.30887 7.70718 5.27971 7.88394 5.06778C8.06066 4.85559 8.03167 4.54039 7.81948 4.36367L4.81948 1.86563C4.63411 1.71157 4.36509 1.71135 4.17984 1.86563L1.17984 4.36367Z"
+    />
+  </svg>
+);
+
+/** @returns The design system's approval check, 24px, after the picked entry of a single-pick list. */
+export const CheckGlyph = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden focusable="false">
+    <path
+      fill="currentColor"
+      d="M15.5192 8.40684C15.6797 8.18229 15.9918 8.13017 16.2165 8.29063C16.441 8.4511 16.493 8.76322 16.3327 8.9879L11.2799 16.0611L7.71645 12.4977C7.52119 12.3024 7.52119 11.9859 7.71645 11.7906C7.91172 11.5954 8.22824 11.5954 8.42349 11.7906L11.153 14.5201L15.5192 8.40684Z"
+    />
+  </svg>
+);

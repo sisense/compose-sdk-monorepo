@@ -219,8 +219,8 @@ export function findFilter(
   return filtersArray.find(searchFn);
 }
 
-function isFilter(node: any): node is Filter {
-  return node && typeof node === 'object' && 'attribute' in node && 'config' in node;
+function isFilter(node: unknown): node is Filter {
+  return typeof node === 'object' && node !== null && 'attribute' in node && 'config' in node;
 }
 
 function filterWithoutGuid(filter: Filter) {
@@ -235,6 +235,7 @@ function filtersWithoutGuids(filters: Filter[]) {
 }
 
 function filterRelationsWithoutGuids(filterRelations: FilterRelations) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- return type of the published withoutGuids; typing it is a breaking change
   const traverse = (node: FilterRelations | Filter | Filter[]): any => {
     if (Array.isArray(node)) {
       return node.map(traverse);

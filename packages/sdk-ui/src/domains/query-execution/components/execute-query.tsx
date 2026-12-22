@@ -3,7 +3,9 @@ import { type FunctionComponent } from 'react';
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { ExecuteQueryProps } from '../../../props';
 import { usePrevious } from '../../../shared/hooks/use-previous';
+import type { useExecuteQuery } from '../hooks/use-execute-query';
 import { useExecuteQueryInternal } from '../hooks/use-execute-query';
+import type { QueryState } from '../types';
 
 /**
  * Executes a query and renders a function as child component. The child

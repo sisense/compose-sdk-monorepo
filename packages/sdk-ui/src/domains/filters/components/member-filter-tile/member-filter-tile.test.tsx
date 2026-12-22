@@ -434,5 +434,62 @@ describe('MemberFilterTile', () => {
       expect(await screen.findByText('19-24')).toBeInTheDocument();
       expect(jaqlRequestCount).toBe(1);
     });
+
+    it('shows the background filter icon only when the filter has a background filter', async () => {
+      const { unmount } = renderTile(
+        filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+          backgroundFilter: filterFactory.members(DM.Commerce.Gender, ['Male']),
+        }) as MembersFilter,
+      );
+      expect(await screen.findByTestId('background-filter-icon')).toBeInTheDocument();
+      unmount();
+
+      renderTile(filterFactory.members(DM.Commerce.AgeRange, ['0-18']) as MembersFilter);
+      await screen.findByText('0-18');
+      expect(screen.queryByTestId('background-filter-icon')).not.toBeInTheDocument();
+    });
+
+    it('does not mutate the design options it is given', async () => {
+      const tileDesignOptions = { header: { hasBorder: true } };
+      render(
+        <SisenseContextProvider {...contextProviderProps}>
+          <MemberFilterTile
+            title="Age Range"
+            dataSource={'Some datasource'}
+            attribute={DM.Commerce.AgeRange}
+            filter={
+              filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+                backgroundFilter: filterFactory.members(DM.Commerce.Gender, ['Male']),
+              }) as MembersFilter
+            }
+            onChange={() => {}}
+            tileDesignOptions={tileDesignOptions}
+          />
+        </SisenseContextProvider>,
+      );
+      expect(await screen.findByTestId('background-filter-icon')).toBeInTheDocument();
+      expect(tileDesignOptions).toEqual({ header: { hasBorder: true } });
+    });
+
+    it('lets the caller suppress the background filter icon', async () => {
+      render(
+        <SisenseContextProvider {...contextProviderProps}>
+          <MemberFilterTile
+            title="Age Range"
+            dataSource={'Some datasource'}
+            attribute={DM.Commerce.AgeRange}
+            filter={
+              filterFactory.members(DM.Commerce.AgeRange, ['0-18'], {
+                backgroundFilter: filterFactory.members(DM.Commerce.Gender, ['Male']),
+              }) as MembersFilter
+            }
+            onChange={() => {}}
+            tileDesignOptions={{ header: { hasBackgroundFilterIcon: false } }}
+          />
+        </SisenseContextProvider>,
+      );
+      await screen.findByText('0-18');
+      expect(screen.queryByTestId('background-filter-icon')).not.toBeInTheDocument();
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import styled from '@emotion/styled';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
@@ -54,7 +54,7 @@ export function SingleSelect<Value = unknown>(props: SingleSelectProps<Value>) {
 
   const { themeSettings } = useThemeContext();
   const [open, setOpen] = useState(false);
-  const selectElementRef = useRef<HTMLDivElement | null>(null);
+  const [selectElement, setSelectElement] = useState<HTMLDivElement | null>(null);
   const selectedItem = items.find((item) => item.value === value);
   const textColor = themeSettings.general.popover.input.textColor || DEFAULT_TEXT_COLOR;
 
@@ -73,7 +73,7 @@ export function SingleSelect<Value = unknown>(props: SingleSelectProps<Value>) {
       <SelectContainer className={className}>
         <SelectField
           theme={themeSettings}
-          ref={selectElementRef}
+          ref={setSelectElement}
           focus={open}
           onClick={() => setOpen((isOpen) => !isOpen)}
           {...rest}
@@ -86,13 +86,13 @@ export function SingleSelect<Value = unknown>(props: SingleSelectProps<Value>) {
         </SelectField>
         <Popper
           open={open}
-          anchorEl={selectElementRef.current}
+          anchorEl={selectElement}
           onClose={() => setOpen(false)}
           preventClickPropagation={true}
         >
           <Content
             theme={themeSettings}
-            anchorWidth={selectElementRef.current?.clientWidth}
+            anchorWidth={selectElement?.clientWidth}
             aria-label="Single-select content"
             data-testid="filter-widget-date-level-select-content"
           >

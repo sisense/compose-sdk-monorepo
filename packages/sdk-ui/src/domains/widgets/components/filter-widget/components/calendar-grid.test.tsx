@@ -216,6 +216,28 @@ describe('CalendarGrid — keyboard', () => {
     expect(dayCell(16)).toHaveAttribute('data-tabstop');
   });
 
+  it('moves focus onto the cell the arrows land on', async () => {
+    const user = userEvent.setup();
+    setup();
+
+    dayCell(15).focus();
+    await user.keyboard('{ArrowRight}');
+
+    expect(dayCell(16)).toHaveFocus();
+  });
+
+  it('follows the arrows into the next month and focuses the day there', async () => {
+    const user = userEvent.setup();
+    setup();
+
+    dayCell(15).focus();
+    // The same date a month later, which September's six weeks do not show.
+    await user.keyboard('{PageDown}');
+
+    expect(screen.getByRole('grid')).toHaveAccessibleName('October 2026');
+    expect(dayCell(15, 9)).toHaveFocus();
+  });
+
   it('picks the focused day with Enter', async () => {
     const user = userEvent.setup();
     const { onChange } = setup();

@@ -7,8 +7,11 @@ import Collapsible from '@/modules/ai/common/collapsible';
 import AiIcon from '@/modules/ai/icons/ai-icon';
 import FeedbackWrapper from '@/modules/ai/messages/feedback-wrapper';
 
+/** Props for {@link ChartInsights}. */
 export interface ChartInsightsProps {
+  /** Insights text to display. */
   summary: string;
+  /** NLG request the insights were generated from; sent along with user feedback. */
   nlgRequest: GetNlgInsightsRequest;
 }
 
@@ -27,7 +30,15 @@ const IconDiv = styled.div<Themable>`
   align-self: flex-start;
 `;
 
-export const ChartInsights = ({ summary, nlgRequest }: ChartInsightsProps) => {
+/**
+ * Chart insights summary with an AI icon, shown in a collapsible block with feedback buttons that
+ * are always visible.
+ *
+ * @param props - The insights text and the NLG request it came from.
+ * @returns The chart insights element.
+ */
+export const ChartInsights = (props: ChartInsightsProps) => {
+  const { summary, nlgRequest } = props;
   const { themeSettings } = useThemeContext();
 
   return (

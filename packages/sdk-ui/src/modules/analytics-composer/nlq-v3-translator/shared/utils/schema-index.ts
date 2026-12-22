@@ -116,8 +116,7 @@ export function parseDimensionalName(
   }
 
   // Greedy matching: try longest table names first
-  let matchedTable: NormalizedTable | undefined;
-  let matchedTableAfter: string | undefined;
+  let matched: { table: NormalizedTable; after: string } | undefined;
 
   for (const table of schemaIndex.sortedTables) {
     if (startsWithIgnoreCase(remaining, table.name + '.')) {
@@ -128,14 +127,13 @@ export function parseDimensionalName(
         );
       }
 
-      matchedTable = table;
-      matchedTableAfter = afterTable;
+      matched = { table, after: afterTable };
       break; // Found matching table, now try columns
     }
   }
 
   // If no table matched, try to extract potential table name for better error message
-  if (!matchedTable) {
+  if (!matched) {
     const firstDotIndex = remaining.indexOf('.');
     if (firstDotIndex === -1) {
       // No dots after DM., invalid format
@@ -151,6 +149,7 @@ export function parseDimensionalName(
         : '';
     throw new Error(`Table '${potentialTableName}' not found in the data model.${suggestion}`);
   }
+  const { table: matchedTable, after: matchedTableAfter } = matched;
 
   // Get sorted columns for this table (longest first)
   const sortedColumns = schemaIndex.tableColumnMap.get(matchedTable.name);
@@ -165,16 +164,16 @@ export function parseDimensionalName(
   const validLevels = DateLevels.all;
 
   for (const column of sortedColumns) {
-    if (equalsIgnoreCase(matchedTableAfter!, column.name)) {
+    if (equalsIgnoreCase(matchedTableAfter, column.name)) {
       // Exact match, no level
       return { table: matchedTable, column };
     }
 
-    if (!startsWithIgnoreCase(matchedTableAfter!, column.name + '.')) {
+    if (!startsWithIgnoreCase(matchedTableAfter, column.name + '.')) {
       continue;
     }
 
-    const afterColumn = matchedTableAfter!.slice(column.name.length + 1);
+    const afterColumn = matchedTableAfter.slice(column.name.length + 1);
     if (!afterColumn) {
       // Should not happen (would be exact match above)
       continue;
@@ -231,11 +230,11 @@ export function parseDimensionalName(
 
   // Table matched but no column matched
   // Try to extract potential column name for better error message
-  const firstDotIndex = matchedTableAfter!.indexOf('.');
+  const firstDotIndex = matchedTableAfter.indexOf('.');
   const potentialColumnName =
-    firstDotIndex === -1 ? matchedTableAfter! : matchedTableAfter!.slice(0, firstDotIndex);
+    firstDotIndex === -1 ? matchedTableAfter : matchedTableAfter.slice(0, firstDotIndex);
   // Use full remaining string for fuzzy match to catch typos in dotted column names (e.g. "Quantity.dollr" -> "Quantity.dollars")
-  const columnMatch = findBestMatch(matchedTableAfter!, sortedColumns, (c) => c.name);
+  const columnMatch = findBestMatch(matchedTableAfter, sortedColumns, (c) => c.name);
   const suggestDifferentName =
     columnMatch &&
     columnMatch.distance <= SUGGESTION_THRESHOLD &&
@@ -243,7 +242,7 @@ export function parseDimensionalName(
   const columnSuggestion = suggestDifferentName ? ` Did you mean '${columnMatch.best.name}'?` : '';
   const trailingDotHint =
     !suggestDifferentName &&
-    matchedTableAfter!.endsWith('.') &&
+    matchedTableAfter.endsWith('.') &&
     columnMatch !== undefined &&
     equalsIgnoreCase(columnMatch.best.name, potentialColumnName)
       ? ` Use '${potentialColumnName}' without a trailing dot.`
@@ -324,6 +323,19 @@ function assertExplicitDateLevelWhenRequired(
   );
 }
 
+/**
+ * Creates an attribute from a dimensional name such as `DM.Commerce.Date.Years`, resolving the
+ * table, column and optional date level against the schema index.
+ *
+ * @param attributeName - The dimensional name of the attribute.
+ * @param dataSource - The data source the attribute belongs to.
+ * @param schemaIndex - The schema index to resolve the name against.
+ * @param options - Optional date level handling: an inferred level for datetime columns named
+ *   without one, or a requirement that the level be explicit.
+ * @returns The attribute; a level attribute when the column is a datetime with a level.
+ * @throws Error if the name cannot be resolved, a required date level is missing, or the
+ *   inferred level is invalid for the column.
+ */
 export function createAttributeFromName(
   attributeName: string,
   dataSource: JaqlDataSourceForDto,
@@ -370,6 +382,17 @@ export function createAttributeFromName(
   });
 }
 
+/**
+ * Creates a date dimension from a dimensional name without a date level, such as
+ * `DM.Commerce.Date`.
+ *
+ * @param dateDimensionName - The dimensional name of the datetime column.
+ * @param dataSource - The data source the dimension belongs to.
+ * @param schemaIndex - The schema index to resolve the name against.
+ * @returns The date dimension.
+ * @throws Error if the name cannot be resolved, includes a date level, or names a column that
+ *   is not a datetime column.
+ */
 export function createDateDimensionFromName(
   dateDimensionName: string,
   dataSource: JaqlDataSourceForDto,

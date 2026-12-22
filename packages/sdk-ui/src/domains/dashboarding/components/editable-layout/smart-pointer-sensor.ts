@@ -10,6 +10,10 @@ const NON_DRAGGABLE_SELECTOR =
  * Returns true when the element or any of its ancestors is a non-draggable control
  * (interactive form element, contenteditable, or explicitly marked with `data-no-dnd`).
  * Used to skip DnD activation when the user interacts with these elements.
+ *
+ * @param element - The element the pointer event originated from, or `null`.
+ * @returns `true` when the element or an ancestor matches the non-draggable selector, otherwise
+ *   `false`.
  */
 function isNonDraggableElement(element: Element | null): boolean {
   if (!element) return false;
@@ -26,10 +30,7 @@ export class SmartPointerSensor extends PointerSensor {
   static activators = [
     {
       eventName: 'onPointerDown' as const,
-      handler: (
-        { nativeEvent: event }: PointerEvent,
-        { onActivation }: PointerSensorOptions,
-      ): boolean => {
+      handler: ({ nativeEvent: event }: PointerEvent, options: PointerSensorOptions): boolean => {
         if (!event.isPrimary || event.button !== 0) {
           return false;
         }
@@ -37,7 +38,8 @@ export class SmartPointerSensor extends PointerSensor {
         if (isNonDraggableElement(target)) {
           return false;
         }
-        onActivation?.({ event });
+        // Called detached (no `this`), exactly as dnd-kit's own PointerSensor activator does.
+        options.onActivation?.call(undefined, { event });
         return true;
       },
     },

@@ -27,3 +27,4 @@ The props for the `ChartWidget` component.
 ```
 
 Note: this method is not supported for pivot widgets.
+It throws for a widget without a chart type, such as a custom widget.

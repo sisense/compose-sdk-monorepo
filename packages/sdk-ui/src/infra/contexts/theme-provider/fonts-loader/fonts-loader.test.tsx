@@ -33,7 +33,8 @@ describe('FontsLoader', () => {
       return Promise.resolve(this);
     });
 
-    (document as any).fonts = {
+    // `document.fonts` is read-only in the DOM typings; the test installs its own stub.
+    (document as { fonts: Pick<FontFaceSet, 'add' | 'load'> }).fonts = {
       add: mockDocumentFontsAdd,
       load: vi.fn(),
     };
@@ -111,5 +112,68 @@ describe('FontsLoader', () => {
     // Check each added font
     expect(mockDocumentFontsAdd.mock.calls[0][0].family).toBe('FontTest1');
     expect(mockDocumentFontsAdd.mock.calls[1][0].family).toBe('AnotherFont');
+  });
+  it('renders the children when there is no font to load', () => {
+    render(
+      <FontsLoader fonts={[]}>
+        <div data-testid="child-content">Test</div>
+      </FontsLoader>,
+    );
+
+    expect(screen.getByTestId('child-content')).toBeInTheDocument();
+    expect(FontFaceMock.prototype.load).not.toHaveBeenCalled();
+  });
+
+  it('renders the children when an ancestor already loaded the fonts', async () => {
+    const fonts = [FONT_MOCK];
+    const { rerender } = render(
+      <FontsLoader fonts={fonts}>
+        <div data-testid="outer-content" />
+      </FontsLoader>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('outer-content')).toBeInTheDocument();
+    });
+
+    rerender(
+      <FontsLoader fonts={fonts}>
+        <FontsLoader fonts={fonts}>
+          <div data-testid="child-content">Test</div>
+        </FontsLoader>
+      </FontsLoader>,
+    );
+
+    expect(screen.getByTestId('child-content')).toBeInTheDocument();
+    expect(FontFaceMock.prototype.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the children rendered while a later batch of fonts loads', () => {
+    const { rerender } = render(
+      <FontsLoader fonts={[]}>
+        <div data-testid="child-content">Test</div>
+      </FontsLoader>,
+    );
+    expect(screen.getByTestId('child-content')).toBeInTheDocument();
+
+    vi.mocked(FontFaceMock.prototype.load).mockImplementationOnce(() => new Promise(() => {}));
+    rerender(
+      <FontsLoader fonts={[FONT_MOCK]}>
+        <div data-testid="child-content">Test</div>
+      </FontsLoader>,
+    );
+
+    expect(FontFaceMock.prototype.load).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('child-content')).toBeInTheDocument();
+  });
+
+  it('does not render the children while the fonts load', () => {
+    vi.mocked(FontFaceMock.prototype.load).mockImplementationOnce(() => new Promise(() => {}));
+    render(
+      <FontsLoader fonts={[FONT_MOCK]}>
+        <div data-testid="child-content">Test</div>
+      </FontsLoader>,
+    );
+
+    expect(screen.queryByTestId('child-content')).not.toBeInTheDocument();
   });
 });

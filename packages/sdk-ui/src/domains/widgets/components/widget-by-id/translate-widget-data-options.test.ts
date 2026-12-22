@@ -20,6 +20,8 @@ import {
 import { measureFactory } from '@sisense/sdk-data';
 import isObject from 'lodash-es/isObject';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import { Commerce } from '../../../../__test-helpers__/sample-ecommerce';
 import type {
   AnyColumn,
@@ -124,11 +126,9 @@ export function verifyColumn(column: AnyColumn, panelItem: PanelItem) {
   if (isFormulaJaql) {
     expect(jaql.formula).toEqual(panelJaql.formula);
 
-    Object.keys(panelJaql.context || {}).forEach((jaqlContextKey) =>
-      compareBaseJaqls(
-        panelJaql.context![jaqlContextKey] as BaseJaql,
-        jaql.context[jaqlContextKey],
-      ),
+    const panelContext = panelJaql.context || {};
+    Object.keys(panelContext).forEach((jaqlContextKey) =>
+      compareBaseJaqls(panelContext[jaqlContextKey] as BaseJaql, jaql.context[jaqlContextKey]),
     );
   } else {
     compareBaseJaqls(jaql, panelJaql);
@@ -657,10 +657,10 @@ describe('utils for widget data options translation', () => {
         const dataOptions = extractDataOptions('indicator', panels, styleMock);
         const { value, secondary, min, max } = dataOptions as IndicatorChartDataOptions;
 
-        verifyColumn(value![0], panels[0].items[0]);
-        verifyColumn(secondary![0], panels[1].items[0]);
-        verifyColumn(min![0], panels[2].items[0]);
-        verifyColumn(max![0], panels[3].items[0]);
+        verifyColumn(defined(value, 'value')[0], panels[0].items[0]);
+        verifyColumn(defined(secondary, 'secondary')[0], panels[1].items[0]);
+        verifyColumn(defined(min, 'min')[0], panels[2].items[0]);
+        verifyColumn(defined(max, 'max')[0], panels[3].items[0]);
       });
 
       it('should select the first item of the value and category panels for kpi', () => {
@@ -693,7 +693,7 @@ describe('utils for widget data options translation', () => {
         const { value, category } = dataOptions as KpiChartDataOptions;
 
         verifyColumn(value, panels[0].items[0]);
-        verifyColumn(category!, panels[1].items[0]);
+        verifyColumn(defined(category, 'category'), panels[1].items[0]);
       });
 
       it.each([true, false])(
@@ -982,11 +982,11 @@ describe('utils for widget data options translation', () => {
         const dataOptions = extractDataOptions('chart/scatter', panels, styleMock);
         const { x, y, breakByPoint, breakByColor, size } = dataOptions as ScatterChartDataOptions;
 
-        verifyColumn(x!, panels[0].items[0]);
-        verifyColumn(y!, panels[1].items[0]);
-        verifyColumn(breakByPoint!, panels[2].items[0]);
-        verifyColumn(breakByColor!, panels[3].items[0]);
-        verifyColumn(size!, panels[4].items[0]);
+        verifyColumn(defined(x, 'x'), panels[0].items[0]);
+        verifyColumn(defined(y, 'y'), panels[1].items[0]);
+        verifyColumn(defined(breakByPoint, 'breakByPoint'), panels[2].items[0]);
+        verifyColumn(defined(breakByColor, 'breakByColor'), panels[3].items[0]);
+        verifyColumn(defined(size, 'size'), panels[4].items[0]);
       });
 
       it('should return correct data options for boxplot chart', () => {
@@ -1017,7 +1017,7 @@ describe('utils for widget data options translation', () => {
         const dataOptions = extractDataOptions('chart/boxplot', panels, style);
         const { category, value, boxType } = dataOptions as BoxplotChartDataOptions;
 
-        verifyColumn(category[0]!, panels[0].items[0]);
+        verifyColumn(defined(category[0], 'category column'), panels[0].items[0]);
         verifyColumn(value[0], panels[1].items[0]);
         // `boxType` is required, so a style with no whisker option selected reads as the default.
         expect(boxType).toBe('iqr');
@@ -1206,9 +1206,9 @@ describe('utils for widget data options translation', () => {
         const dataOptions = extractDataOptions('pivot2', panels, style);
         const { rows, columns, values } = dataOptions as PivotTableDataOptions;
 
-        verifyColumn(rows![0], panels[0].items[0]);
-        verifyColumn(columns![0], panels[1].items[0]);
-        verifyColumn(values![0], panels[2].items[0]);
+        verifyColumn(defined(rows, 'rows')[0], panels[0].items[0]);
+        verifyColumn(defined(columns, 'columns')[0], panels[1].items[0]);
+        verifyColumn(defined(values, 'values')[0], panels[2].items[0]);
       });
     });
   });
@@ -1233,7 +1233,7 @@ describe('utils for widget data options translation', () => {
           },
         ] as Panel[];
 
-        const dataOptions: any = createDataOptionsFromPanels(panels, ['red', 'blue', 'green']);
+        const dataOptions = createDataOptionsFromPanels(panels, ['red', 'blue', 'green']);
 
         expect(
           (dataOptions.columns[0] as StyledColumn).column instanceof DimensionalAttribute,
@@ -1271,7 +1271,7 @@ describe('utils for widget data options translation', () => {
           },
         ];
 
-        const dataOptions: any = createDataOptionsFromPanels(panels, ['red', 'blue', 'green']);
+        const dataOptions = createDataOptionsFromPanels(panels, ['red', 'blue', 'green']);
         verifyColumn(dataOptions.categories[0], panels[0].items[0]);
         verifyColumn(dataOptions.values[0], panels[1].items[0]);
         verifyColumn(dataOptions.breakBy[0], panels[2].items[0]);

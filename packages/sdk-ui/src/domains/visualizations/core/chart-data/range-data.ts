@@ -17,11 +17,11 @@ export const rangeData = (
   dataOptions: RangeChartDataOptionsInternal,
   dataTable: DataTable,
 ): RangeChartData => {
-  const getInitialCartesianDataOptions = () =>
-    ({
-      ...dataOptions,
-      y: [],
-    } as CartesianChartDataOptionsInternal);
+  const getInitialCartesianDataOptions = (): CartesianChartDataOptionsInternal => ({
+    x: dataOptions.x,
+    y: [],
+    breakBy: dataOptions.breakBy,
+  });
   const cartesianChartDataOptionsUpper = getInitialCartesianDataOptions();
   const cartesianChartDataOptionsLower = getInitialCartesianDataOptions();
 

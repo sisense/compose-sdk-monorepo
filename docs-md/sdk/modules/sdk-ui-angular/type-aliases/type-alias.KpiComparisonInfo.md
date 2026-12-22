@@ -36,7 +36,8 @@ Every variant carries a `label` — the caption rendered next to the readout. Al
 
 - `previous-period` — `baseline` (the bucket before the last one), `deltaValue` (last bucket
   minus `baseline`), and `deltaPercent`. Always measured between the last two buckets, so a
-  `valueMode: 'total'` headline does not shift it.
+  `valueMode: 'total'` headline does not shift it. While a highlight on the category is active,
+  the last highlighted bucket stands in for the last one.
 - `delta` — the same three figures, with `baseline` read from the comparison measure rather
   than from the preceding bucket.
 - `target` — `target` (the fixed number, or the target measure's value), `percentOfTarget`, and

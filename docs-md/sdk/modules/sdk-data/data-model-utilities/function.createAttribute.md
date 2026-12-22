@@ -17,7 +17,7 @@ See also functions [createDimension](function.createDimension.md) and [createDat
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `json` | `any` | JSON object representing the attribute. |
+| `json` | `unknown` | JSON object representing the attribute. |
 
 ## Returns
 

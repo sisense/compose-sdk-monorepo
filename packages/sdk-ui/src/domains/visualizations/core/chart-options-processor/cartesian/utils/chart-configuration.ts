@@ -1,6 +1,7 @@
 import type { ChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/types';
 
 import type { AxisSettings } from '../../translations/axis-section';
+import type { PolarType } from '../../translations/design-options';
 
 /**
  * Configuration for Y-axis label positioning adjustments.
@@ -136,6 +137,14 @@ export function withXAxisLabelPositioning(
 }
 
 /**
+ * What {@link determineChartState} reports: `polarType` is set exactly when `isPolarChart` is `true`.
+ */
+type ChartState = { treatNullDataAsZeros: boolean } & (
+  | { isPolarChart: true; polarType: PolarType }
+  | { isPolarChart: false; polarType: undefined }
+);
+
+/**
  * Determine chart state information.
  *
  * @param chartType - The Compose SDK chart type.
@@ -148,18 +157,14 @@ export function determineChartState(
   chartType: string,
   chartDesignOptions: ChartDesignOptions,
   stacking?: string,
-): { treatNullDataAsZeros: boolean; isPolarChart: boolean; polarType?: any } {
+): ChartState {
   // Change null data to 0 for area stacked charts
   const treatNullDataAsZeros = chartType === 'area' && stacking !== undefined;
 
   // Determine if it's a polar chart
   const polarType = 'polarType' in chartDesignOptions ? chartDesignOptions.polarType : undefined;
 
-  const isPolarChart = Boolean(polarType);
-
-  return {
-    treatNullDataAsZeros,
-    isPolarChart,
-    polarType,
-  };
+  return polarType
+    ? { treatNullDataAsZeros, isPolarChart: true, polarType }
+    : { treatNullDataAsZeros, isPolarChart: false, polarType: undefined };
 }

@@ -115,8 +115,13 @@ describe('the filter widget title bar', () => {
     expect(headerHidden(withFilterWidgetTitleBar(true)(widget))).toBe(false);
   });
 
-  it('leaves a widget saved before the setting as it is', () => {
-    const widget = filterWidget({});
+  it('reads a widget saved before the setting as off: hidden in view mode, shown in edit mode', () => {
+    expect(headerHidden(withFilterWidgetTitleBar(false)(filterWidget({})))).toBe(true);
+    expect(headerHidden(withFilterWidgetTitleBar(true)(filterWidget({})))).toBeFalsy();
+  });
+
+  it('leaves a widget with the setting on as it is', () => {
+    const widget = filterWidget({ showTitleInViewMode: true });
     expect(withFilterWidgetTitleBar(false)(widget)).toBe(widget);
   });
 });

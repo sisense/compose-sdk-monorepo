@@ -1,4 +1,7 @@
 // Import after mocking
+import type { CartesianChartDataOptions } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type { PolarStyleOptions } from '@/types';
+
 import { isHighchartsBasedChartRendererProps } from '../../highcharts-based-chart-renderer/highcharts-based-chart-renderer.js';
 import { dataOptionsTranslators } from './data-options/index.js';
 import { dataTranslators } from './data/index.js';
@@ -104,11 +107,16 @@ describe('polar-chart-builder', () => {
 
     it('should delegate data options calls to the correct translators', () => {
       const mockDataOptions = { x: [], y: [], breakBy: [] };
+      const mockExternalDataOptions: CartesianChartDataOptions = {
+        category: [],
+        value: [],
+        breakBy: [],
+      };
 
       // Test method delegation
-      polarChartBuilder.dataOptions.translateDataOptionsToInternal(mockDataOptions as any);
+      polarChartBuilder.dataOptions.translateDataOptionsToInternal(mockExternalDataOptions);
       expect(dataOptionsTranslators.translateDataOptionsToInternal).toHaveBeenCalledWith(
-        mockDataOptions,
+        mockExternalDataOptions,
       );
 
       polarChartBuilder.dataOptions.getAttributes(mockDataOptions);
@@ -117,8 +125,10 @@ describe('polar-chart-builder', () => {
       polarChartBuilder.dataOptions.getMeasures(mockDataOptions);
       expect(dataOptionsTranslators.getMeasures).toHaveBeenCalledWith(mockDataOptions);
 
-      polarChartBuilder.dataOptions.isCorrectDataOptions(mockDataOptions as any);
-      expect(dataOptionsTranslators.isCorrectDataOptions).toHaveBeenCalledWith(mockDataOptions);
+      polarChartBuilder.dataOptions.isCorrectDataOptions(mockExternalDataOptions);
+      expect(dataOptionsTranslators.isCorrectDataOptions).toHaveBeenCalledWith(
+        mockExternalDataOptions,
+      );
 
       polarChartBuilder.dataOptions.isCorrectDataOptionsInternal(mockDataOptions);
       expect(dataOptionsTranslators.isCorrectDataOptionsInternal).toHaveBeenCalledWith(
@@ -134,15 +144,23 @@ describe('polar-chart-builder', () => {
     });
 
     it('should delegate data calls to the correct translators', () => {
-      const mockQueryParams = { dataSource: 'test' };
-      const mockQueryResult = { data: [], columns: [] };
-      const mockDataOptions = { x: [], y: [], breakBy: [] };
+      // Shaped unlike the real arguments, and passed in another order, on purpose: only the
+      // delegation is checked.
+      const mockQueryParams = { dataSource: 'test' } as unknown as Parameters<
+        typeof polarChartBuilder.data.loadData
+      >[0];
+      const mockQueryResult = { data: [], columns: [] } as unknown as Parameters<
+        typeof polarChartBuilder.data.getChartData
+      >[0];
+      const mockDataOptions = { x: [], y: [], breakBy: [] } as unknown as Parameters<
+        typeof polarChartBuilder.data.getChartData
+      >[1];
 
       // Test method delegation
-      polarChartBuilder.data.loadData(mockQueryParams as any);
+      polarChartBuilder.data.loadData(mockQueryParams);
       expect(dataTranslators.loadData).toHaveBeenCalledWith(mockQueryParams);
 
-      polarChartBuilder.data.getChartData(mockQueryResult as any, mockDataOptions as any);
+      polarChartBuilder.data.getChartData(mockQueryResult, mockDataOptions);
       expect(dataTranslators.getChartData).toHaveBeenCalledWith(mockQueryResult, mockDataOptions);
     });
   });
@@ -156,12 +174,12 @@ describe('polar-chart-builder', () => {
     });
 
     it('should delegate design options calls to the correct translators', () => {
-      const mockStyleOptions = { subtype: 'polar/column' };
+      const mockStyleOptions: PolarStyleOptions = { subtype: 'polar/column' };
       const mockDataOptions = { x: [], y: [], breakBy: [] };
 
       // Test method delegation
       polarChartBuilder.designOptions.translateStyleOptionsToDesignOptions(
-        mockStyleOptions as any,
+        mockStyleOptions,
         mockDataOptions,
       );
       expect(designOptionsTranslators.translateStyleOptionsToDesignOptions).toHaveBeenCalledWith(
@@ -169,7 +187,7 @@ describe('polar-chart-builder', () => {
         mockDataOptions,
       );
 
-      polarChartBuilder.designOptions.isCorrectStyleOptions(mockStyleOptions as any);
+      polarChartBuilder.designOptions.isCorrectStyleOptions(mockStyleOptions);
       expect(designOptionsTranslators.isCorrectStyleOptions).toHaveBeenCalledWith(mockStyleOptions);
     });
   });

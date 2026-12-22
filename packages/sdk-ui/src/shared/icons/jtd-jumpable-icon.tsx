@@ -1,3 +1,8 @@
+/**
+ * Icon marking a widget as a Jump To Dashboard source: an arrow out of a box (24x24).
+ *
+ * @returns The SVG element.
+ */
 export const JtdJumpableIcon = () => {
   return (
     <svg

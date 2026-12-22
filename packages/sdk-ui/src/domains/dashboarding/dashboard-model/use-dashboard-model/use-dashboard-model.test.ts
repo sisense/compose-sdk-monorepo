@@ -3,6 +3,7 @@ import type { Authenticator, HttpClient } from '@sisense/sdk-rest-client';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { WidgetsPanelColumnLayout } from '@/domains/dashboarding/dashboard-model';
 import {
@@ -45,11 +46,11 @@ const patchDashboardMock = vi.fn().mockImplementation(() => Promise.resolve());
 const NEW_WIDGET_OID = 'widget-123';
 const addWidgetToDashboardMock = vi.fn().mockImplementation(() =>
   Promise.resolve({
-    ...sampleEcommerceDashboard.widgets![0],
+    ...defined(sampleEcommerceDashboard.widgets, 'sample ecommerce widgets')[0],
     oid: NEW_WIDGET_OID,
   }),
 );
-vi.mock('@/infra/api/rest-api', async () => {
+vi.mock('@/infra/api/rest-api', () => {
   return {
     useRestApi: () => ({
       isReady: true,
@@ -59,6 +60,16 @@ vi.mock('@/infra/api/rest-api', async () => {
       },
     }),
   };
+});
+
+const dashboardMock = dashboardModelTranslator.fromDashboardDto({
+  oid: 'dashboard-123',
+  title: 'Test Dashboard',
+  datasource: {
+    title: 'Test Datasource',
+    id: 'Test Datasource',
+  },
+  widgets: [],
 });
 
 vi.mock('../use-get-dashboard-model', () => ({
@@ -72,16 +83,6 @@ vi.mock('../use-get-dashboard-model', () => ({
     };
   },
 }));
-
-const dashboardMock = dashboardModelTranslator.fromDashboardDto({
-  oid: 'dashboard-123',
-  title: 'Test Dashboard',
-  datasource: {
-    title: 'Test Datasource',
-    id: 'Test Datasource',
-  },
-  widgets: [],
-});
 
 const useSisenseContextMock = useSisenseContext as Mock<typeof useSisenseContext>;
 
@@ -101,7 +102,7 @@ describe('useGetDashboardModel', () => {
     } as SisenseContextPayload);
   });
 
-  it('should load and return dashboard model', async () => {
+  it('should load and return dashboard model', () => {
     const { result } = renderHook(
       () =>
         useDashboardModel({
@@ -150,7 +151,9 @@ describe('useGetDashboardModel', () => {
   });
 
   it('should update and persist dashboard widgets', async () => {
-    const newWidget = widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]);
+    const newWidget = widgetModelTranslator.fromWidgetDto(
+      defined(sampleEcommerceDashboard.widgets, 'sample ecommerce widgets')[0],
+    );
     const { result } = renderHook(
       () =>
         useDashboardModel({
@@ -228,7 +231,7 @@ describe('useGetDashboardModel', () => {
     expect(patchDashboardMock).toHaveBeenCalledTimes(0);
   });
 
-  it('should update dashboard filters without persist', async () => {
+  it('should update dashboard filters without persist', () => {
     const newFilters = [filterFactory.members(DM.Commerce.Date, ['03/01/2021'])];
     const { result } = renderHook(
       () =>

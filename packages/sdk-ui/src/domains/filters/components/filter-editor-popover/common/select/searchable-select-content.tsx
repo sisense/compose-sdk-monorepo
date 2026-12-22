@@ -111,27 +111,29 @@ type SearchableSelectContentToolbarButtonWithTooltipProps = ComponentPropsWithou
 /**
  * Toolbar button that explains itself while disabled. A disabled `<button>` fires no mouse
  * events, so the wrapping `span` takes the hover — same shape as `SecondaryButtonWithTooltip`.
+ *
+ * @param props - The button's own props and theme, plus `tooltipTitle` and `disableTooltip`,
+ *   which keeps the tooltip from opening on hover.
+ * @returns The toolbar button wrapped in its tooltip.
  */
-export const SearchableSelectContentToolbarButtonWithTooltip = ({
-  tooltipTitle,
-  disableTooltip = false,
-  disabled,
-  theme,
-  children,
-  ...buttonProps
-}: SearchableSelectContentToolbarButtonWithTooltipProps) => (
-  <SearchableSelectContentToolbarTooltip
-    title={tooltipTitle}
-    disableHoverListener={disableTooltip}
-    theme={theme}
-  >
-    <ToolbarButtonTooltipTarget>
-      <TooltipToolbarButton {...buttonProps} disabled={disabled} theme={theme}>
-        {children}
-      </TooltipToolbarButton>
-    </ToolbarButtonTooltipTarget>
-  </SearchableSelectContentToolbarTooltip>
-);
+export const SearchableSelectContentToolbarButtonWithTooltip = (
+  props: SearchableSelectContentToolbarButtonWithTooltipProps,
+) => {
+  const { tooltipTitle, disableTooltip = false, disabled, theme, children, ...buttonProps } = props;
+  return (
+    <SearchableSelectContentToolbarTooltip
+      title={tooltipTitle}
+      disableHoverListener={disableTooltip}
+      theme={theme}
+    >
+      <ToolbarButtonTooltipTarget>
+        <TooltipToolbarButton {...buttonProps} disabled={disabled} theme={theme}>
+          {children}
+        </TooltipToolbarButton>
+      </ToolbarButtonTooltipTarget>
+    </SearchableSelectContentToolbarTooltip>
+  );
+};
 
 export const SearchableSelectContentList = styled.div<Themable>`
   font-family: ${({ theme }) => theme.typography.fontFamily};

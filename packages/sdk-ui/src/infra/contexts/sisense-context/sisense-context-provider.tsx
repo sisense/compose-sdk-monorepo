@@ -1,30 +1,12 @@
-import {
-  type FunctionComponent,
-  type PropsWithChildren,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { type FunctionComponent, type PropsWithChildren, useEffect, useState } from 'react';
 
 import { isAuthTokenPending } from '@sisense/sdk-rest-client';
-
-import { DashboardModule } from '@/domains/dashboarding/dashboard-module/dashboard-module.js';
-import { QueryModule } from '@/domains/query-execution/query-module/query-module.js';
-import { EmotionCacheProvider } from '@/infra/contexts/emotion-cache-provider';
-import { MenuProvider } from '@/infra/contexts/menu-provider/menu-provider';
-import { ModalProvider } from '@/infra/contexts/modal-provider/modal-provider';
 
 import type { SisenseContextProviderProps } from '../../../props';
 import { createClientApplication } from '../../app/client-application';
 import { type ClientApplication } from '../../app/types';
-import { ErrorBoundary } from '../../error-boundary/error-boundary';
-import { ModuleProvider } from '../../modules';
-import { PluginRegistryMount } from '../../plugins/plugin-registry-mount';
-import { EMPTY_PLUGINS } from '../../plugins/use-validated-plugins';
-import { I18nProvider } from '../../translation/i18n-provider';
-import { ThemeProvider } from '../theme-provider';
-import { SisenseContext } from './sisense-context';
-import { SisenseQueryClientProvider } from './sisense-query-client-provider';
+import { SharedClientSisenseContextProvider } from './shared-client-sisense-context-provider';
+import { SisenseContextTree } from './sisense-context-tree';
 
 /**
  * Sisense Context Provider Component allowing you to connect to
@@ -63,25 +45,42 @@ import { SisenseQueryClientProvider } from './sisense-query-client-provider';
  */
 export const SisenseContextProvider: FunctionComponent<
   PropsWithChildren<SisenseContextProviderProps>
-> = ({
-  defaultDataSource,
-  url,
-  token,
-  wat,
-  ssoEnabled,
-  children,
-  appConfig,
-  showRuntimeErrors = true,
-  enableSilentPreAuth = false,
-  useFusionAuth = false,
-  onError,
-  alternativeSsoHost = '',
-  ssoMaxAuthRedirectAttempts,
-  ssoRedirectAttemptsTtlMs,
-  disableFusionPalette = false,
-  plugins,
-  modules,
-}) => {
+> = (props) =>
+  props.client ? (
+    <SharedClientSisenseContextProvider {...props} client={props.client} />
+  ) : (
+    <StandaloneSisenseContextProvider {...props} />
+  );
+
+/**
+ * The `SisenseContextProvider` of a provider without a `client`: it connects on its own.
+ *
+ * @param props - Sisense context provider props.
+ * @returns The providers around the children.
+ */
+const StandaloneSisenseContextProvider: FunctionComponent<
+  PropsWithChildren<SisenseContextProviderProps>
+> = (props) => {
+  const {
+    defaultDataSource,
+    url,
+    token,
+    wat,
+    ssoEnabled,
+    children,
+    appConfig,
+    showRuntimeErrors = true,
+    enableSilentPreAuth = false,
+    useFusionAuth = false,
+    onError,
+    alternativeSsoHost = '',
+    ssoMaxAuthRedirectAttempts,
+    ssoRedirectAttemptsTtlMs,
+    disableFusionPalette = false,
+    pivotQueryTransport,
+    plugins,
+    modules,
+  } = props;
   const tracking = {
     // if tracking is configured in appConfig, use it
     // if none is set, default to true
@@ -116,6 +115,7 @@ export const SisenseContextProvider: FunctionComponent<
       ssoMaxAuthRedirectAttempts,
       ssoRedirectAttemptsTtlMs,
       disableFusionPalette,
+      pivotQueryTransport,
     })
       .then((newApp) => {
         if (!ignore) {
@@ -123,6 +123,8 @@ export const SisenseContextProvider: FunctionComponent<
         }
       })
       .catch((asyncError: Error) => {
+        // a creation superseded by newer props (a new token, a new transport) reports nothing
+        if (ignore) return;
         onError?.(asyncError);
         console.error(asyncError);
         // set error state to trigger rerender and throw synchronous error
@@ -145,50 +147,21 @@ export const SisenseContextProvider: FunctionComponent<
     ssoMaxAuthRedirectAttempts,
     ssoRedirectAttemptsTtlMs,
     disableFusionPalette,
+    pivotQueryTransport,
   ]);
 
-  const userLanguage = app?.settings.translationConfig.language;
-  const customTranslations = app?.settings.translationConfig.customTranslations;
-
-  // Built-in modules. `CoreModule` is added by the module registry itself;
-  const modulesWithDefaults = useMemo(
-    () => [DashboardModule, QueryModule, ...(modules ?? [])],
-    [modules],
-  );
-
   return (
-    <EmotionCacheProvider>
-      <I18nProvider userLanguage={userLanguage} customTranslations={customTranslations}>
-        <ErrorBoundary
-          showErrorBox={showRuntimeErrors}
-          error={clientApplicationError}
-          onError={onError}
-          isContainerComponent
-          shouldRenderChildrenWithProvidedError={!!(clientApplicationError && !showRuntimeErrors)}
-        >
-          <SisenseContext.Provider
-            value={{
-              isInitialized: true,
-              app,
-              loadingIndicatorConfig: appConfig?.loadingIndicatorConfig,
-              tracking,
-              errorBoundary: { showErrorBox: showRuntimeErrors, onError },
-            }}
-          >
-            <ThemeProvider skipTracking theme={app?.settings.serverThemeSettings}>
-              <SisenseQueryClientProvider>
-                <ModuleProvider modules={modulesWithDefaults}>
-                  <PluginRegistryMount plugins={plugins ?? EMPTY_PLUGINS}>
-                    <MenuProvider>
-                      <ModalProvider>{children}</ModalProvider>
-                    </MenuProvider>
-                  </PluginRegistryMount>
-                </ModuleProvider>
-              </SisenseQueryClientProvider>
-            </ThemeProvider>
-          </SisenseContext.Provider>
-        </ErrorBoundary>
-      </I18nProvider>
-    </EmotionCacheProvider>
+    <SisenseContextTree
+      app={app}
+      error={clientApplicationError}
+      loadingIndicatorConfig={appConfig?.loadingIndicatorConfig}
+      tracking={tracking}
+      showRuntimeErrors={showRuntimeErrors}
+      onError={onError}
+      plugins={plugins}
+      modules={modules}
+    >
+      {children}
+    </SisenseContextTree>
   );
 };

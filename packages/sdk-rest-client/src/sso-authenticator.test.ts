@@ -15,6 +15,18 @@ const mockFetch = (loginUrl: string) =>
     } as Response);
   });
 
+const fakeStorage = (
+  getItem: Storage['getItem'],
+  removeItem: Storage['removeItem'] = vi.fn(),
+): Storage => ({
+  getItem,
+  setItem: vi.fn(),
+  removeItem,
+  clear: vi.fn(),
+  key: vi.fn(),
+  length: 0,
+});
+
 describe('SSOAuthenticator', () => {
   const fakeDeploymentUrl = 'https://random.awesome-app.com/cool-path/';
 
@@ -245,22 +257,15 @@ describe('SSOAuthenticator', () => {
           href: fakeDeploymentUrl,
           replace: replaceSpy,
         } as unknown as Location,
-        localStorage: {
-          getItem: (key: string) => {
-            if (key === countKey) {
-              return String(maxAttempts);
-            }
-            if (key === lastAtKey) {
-              return String(Date.now());
-            }
-            return null;
-          },
-          setItem: vi.fn(),
-          removeItem: vi.fn(),
-          clear: vi.fn(),
-          key: vi.fn(),
-          length: 0,
-        } as Storage,
+        localStorage: fakeStorage((key: string) => {
+          if (key === countKey) {
+            return String(maxAttempts);
+          }
+          if (key === lastAtKey) {
+            return String(Date.now());
+          }
+          return null;
+        }),
       } as Window & typeof globalThis;
 
       const removeItemSpy = vi.fn();
@@ -275,14 +280,7 @@ describe('SSOAuthenticator', () => {
       const removeItemSpy = vi.fn();
       global.window = {
         location: { href: fakeDeploymentUrl, replace: vi.fn() } as unknown as Location,
-        localStorage: {
-          getItem: () => null,
-          setItem: vi.fn(),
-          removeItem: removeItemSpy,
-          clear: vi.fn(),
-          key: vi.fn(),
-          length: 0,
-        } as Storage,
+        localStorage: fakeStorage(() => null, removeItemSpy),
       } as Window & typeof globalThis;
 
       global.fetch = vi.fn().mockImplementation(() =>
@@ -317,22 +315,15 @@ describe('SSOAuthenticator', () => {
           href: fakeDeploymentUrl,
           replace: replaceSpy,
         } as unknown as Location,
-        localStorage: {
-          getItem: (key: string) => {
-            if (key === countKey) {
-              return '5';
-            }
-            if (key === lastAtKey) {
-              return String(expiredLastAt);
-            }
-            return null;
-          },
-          setItem: vi.fn(),
-          removeItem: vi.fn(),
-          clear: vi.fn(),
-          key: vi.fn(),
-          length: 0,
-        } as Storage,
+        localStorage: fakeStorage((key: string) => {
+          if (key === countKey) {
+            return '5';
+          }
+          if (key === lastAtKey) {
+            return String(expiredLastAt);
+          }
+          return null;
+        }),
       } as Window & typeof globalThis;
 
       global.fetch = mockFetch(fakeLoginUrl);

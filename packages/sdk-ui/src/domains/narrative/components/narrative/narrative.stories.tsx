@@ -42,9 +42,8 @@ function Frame({ copyText, children }: { copyText?: string; children: ReactNode 
  * Frames the content in the real widget container. Width stays fluid so resizing the canvas exercises
  * the container query; height is pinned, as a dashboard layout would pin it.
  */
-const framed =
-  (height: number, width: number | string = '100%') =>
-  (Story: StoryFn) => {
+const framed = (height: number, width: number | string = '100%') =>
+  function Framed(Story: StoryFn) {
     const StoryComponent = Story as unknown as React.ComponentType;
     return (
       <ThemeProvider>
@@ -61,18 +60,19 @@ const framed =
 const inRow = framed(240);
 
 /** Frames the content with the copy action in the header, as the mockup draws it. */
-const framedWithHeaderCopy = (height: number) => (Story: StoryFn) => {
-  const StoryComponent = Story as unknown as React.ComponentType;
-  return (
-    <ThemeProvider>
-      <div style={{ width: '100%', height }}>
-        <Frame copyText={mockNarrativeStandard.copyText}>
-          <StoryComponent />
-        </Frame>
-      </div>
-    </ThemeProvider>
-  );
-};
+const framedWithHeaderCopy = (height: number) =>
+  function FramedWithHeaderCopy(Story: StoryFn) {
+    const StoryComponent = Story as unknown as React.ComponentType;
+    return (
+      <ThemeProvider>
+        <div style={{ width: '100%', height }}>
+          <Frame copyText={mockNarrativeStandard.copyText}>
+            <StoryComponent />
+          </Frame>
+        </div>
+      </ThemeProvider>
+    );
+  };
 
 export const Idle: Story = {
   args: { state: { status: 'idle' } },

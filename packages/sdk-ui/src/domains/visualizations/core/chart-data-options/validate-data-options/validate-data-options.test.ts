@@ -208,7 +208,7 @@ describe('isDataOptionsValid', () => {
       let errorThrownForPie = false;
       try {
         validateDataOptions('pie', validDataOptions);
-      } catch (e) {
+      } catch {
         errorThrownForPie = true;
       }
       expect(errorThrownForPie).toBeFalsy();
@@ -218,7 +218,7 @@ describe('isDataOptionsValid', () => {
       let errorThrownForPie = false;
       try {
         validateDataOptions('funnel', validDataOptions);
-      } catch (e) {
+      } catch {
         errorThrownForPie = true;
       }
       expect(errorThrownForPie).toBeFalsy();
@@ -235,7 +235,7 @@ describe('isDataOptionsValid', () => {
       let errorThrownForPie = false;
       try {
         validateDataOptions('pie', emptyDataOptions);
-      } catch (e) {
+      } catch {
         errorThrownForPie = true;
       }
       expect(errorThrownForPie).toBeFalsy();
@@ -245,7 +245,7 @@ describe('isDataOptionsValid', () => {
       let errorThrownForPie = false;
       try {
         validateDataOptions('funnel', emptyDataOptions);
-      } catch (e) {
+      } catch {
         errorThrownForPie = true;
       }
       expect(errorThrownForPie).toBeFalsy();

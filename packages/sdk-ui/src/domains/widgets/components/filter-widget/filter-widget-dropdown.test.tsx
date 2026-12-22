@@ -16,6 +16,7 @@ import { act, fireEvent, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { withMembersFilterSelection } from '@/domains/filters/shared/members-filter-selection';
 import { createLevelAttribute } from '@/shared/utils/create-level-attribute';
@@ -170,9 +171,10 @@ vi.mock('./components', () => ({
     size,
     radius,
     controlStyle,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => (
-    <div>
+    <div data-testid="filter-select-mock" data-disabled={String(Boolean(disabled))}>
       <div data-testid={enableMultiSelection ? 'multi-select' : 'single-select'} />
       <div data-testid="select-design">{JSON.stringify({ size, radius, controlStyle })}</div>
       <div data-testid="select-value">
@@ -219,9 +221,10 @@ vi.mock('./components', () => ({
     size,
     radius,
     controlStyle,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => (
-    <div>
+    <div data-testid="period-filter-mock" data-disabled={String(Boolean(disabled))}>
       <div data-testid="date-select" />
       <div data-testid="date-design">{JSON.stringify({ size, radius, controlStyle })}</div>
       <div data-testid="granularity-value">{level ?? ''}</div>
@@ -261,6 +264,7 @@ vi.mock('./components', () => ({
     filter,
     conditionKind,
     onFilterUpdate,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => {
     conditionFilterStubPayload =
@@ -285,6 +289,7 @@ vi.mock('./components', () => ({
     return (
       <div
         data-testid="condition-filter-mock"
+        data-disabled={String(Boolean(disabled))}
         data-condition-kind={conditionKind ?? 'text'}
         data-filter-guid={filter?.config?.guid ?? ''}
       >
@@ -311,10 +316,12 @@ vi.mock('./components', () => ({
     rankBy,
     filter,
     onFilterUpdate,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => (
     <div
       data-testid="rank-filter-mock"
+      data-disabled={String(Boolean(disabled))}
       data-ranked-by={rankBy?.name ?? ''}
       data-filter-type={filter?.filterType ?? ''}
       data-attribute-level={attribute?.granularity ?? ''}
@@ -342,9 +349,14 @@ vi.mock('./components', () => ({
     earliestData,
     latestData,
     onChange,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => (
-    <div data-testid="date-picker-mock" data-multiselect={String(multiselect)}>
+    <div
+      data-testid="date-picker-mock"
+      data-multiselect={String(multiselect)}
+      data-disabled={String(Boolean(disabled))}
+    >
       <div data-testid="date-picker-value">{(value ?? []).join(',')}</div>
       <div data-testid="date-picker-bounds">
         {[earliestData, latestData].map((date) => (date ? date.toISOString() : '')).join('|')}
@@ -360,14 +372,18 @@ vi.mock('./components', () => ({
   // Range. Stubbed to what it reports back and the bounds it was handed, so the
   // dropdown's own publish path (level move, isRangeMode overwrite guard) is what the
   // tests exercise, not the picker's own draft/Apply mechanics (covered separately).
+  NumberRangeFilter: ({ disabled }: { disabled?: boolean }) => (
+    <div data-testid="number-range-filter-mock" data-disabled={String(Boolean(disabled))} />
+  ),
   DateRangePickerFilter: ({
     filter,
     earliestData,
     latestData,
     onFilterUpdate,
+    disabled,
   }: // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test stub only reads the props it renders
   any) => (
-    <div data-testid="date-range-picker-mock">
+    <div data-testid="date-range-picker-mock" data-disabled={String(Boolean(disabled))}>
       <div data-testid="date-range-picker-filter">{filter ? 'set' : 'none'}</div>
       <div data-testid="date-range-picker-bounds">
         {[earliestData, latestData].map((date) => (date ? date.toISOString() : '')).join('|')}
@@ -1125,7 +1141,9 @@ describe('FilterWidgetDropdown', () => {
   });
 
   it('renders the single-select control for a single-select widget with one member', () => {
-    mockMembersData!.selectedMembers = [{ key: 'France', title: 'France', inactive: false }];
+    defined(mockMembersData, 'mock members data').selectedMembers = [
+      { key: 'France', title: 'France', inactive: false },
+    ];
     const { getByTestId, queryByTestId } = render(
       <FilterWidgetDropdown attribute={textAttribute} isMultiselect={false} />,
     );
@@ -1134,7 +1152,7 @@ describe('FilterWidgetDropdown', () => {
   });
 
   it('reflects the filter: renders multi control even when single-select but filter has >1 member', () => {
-    mockMembersData!.selectedMembers = [
+    defined(mockMembersData, 'mock members data').selectedMembers = [
       { key: 'France', title: 'France', inactive: false },
       { key: 'Italy', title: 'Italy', inactive: false },
     ];
@@ -1179,7 +1197,7 @@ describe('FilterWidgetDropdown', () => {
 
   it('clear-all emits empty inclusions', () => {
     const onFilterUpdate = vi.fn();
-    mockMembersData!.excludeMembers = true;
+    defined(mockMembersData, 'mock members data').excludeMembers = true;
     const { getByTestId } = render(
       <FilterWidgetDropdown
         attribute={textAttribute}
@@ -1195,7 +1213,9 @@ describe('FilterWidgetDropdown', () => {
   });
 
   it('calls onFilterUpdate with a single member on a single change', () => {
-    mockMembersData!.selectedMembers = [{ key: 'France', title: 'France', inactive: false }];
+    defined(mockMembersData, 'mock members data').selectedMembers = [
+      { key: 'France', title: 'France', inactive: false },
+    ];
     const onFilterUpdate = vi.fn();
     const { getByTestId } = render(
       <FilterWidgetDropdown
@@ -1491,7 +1511,10 @@ describe('FilterWidgetDropdown', () => {
     // Commit a level change: the stub drafts Months, Apply publishes it.
     fireEvent.click(getByTestId('granularity-change'));
     fireEvent.click(getByTestId('date-apply'));
-    const committed = onFilterUpdate.mock.calls.at(-1)![0] as MembersFilter;
+    const committed = defined(
+      onFilterUpdate.mock.calls.at(-1),
+      'last onFilterUpdate call',
+    )[0] as MembersFilter;
     expect((committed.attribute as DimensionalLevelAttribute).granularity).toBe(DateLevels.Months);
 
     // The host applies the filter but echoes the widget back at its previous level.
@@ -1544,7 +1567,10 @@ describe('FilterWidgetDropdown', () => {
     // And it keeps publishing at that level rather than dragging the filter back.
     fireEvent.click(getByTestId('date-select-all'));
     fireEvent.click(getByTestId('date-apply'));
-    const published = onFilterUpdate.mock.calls.at(-1)![0] as MembersFilter;
+    const published = defined(
+      onFilterUpdate.mock.calls.at(-1),
+      'last onFilterUpdate call',
+    )[0] as MembersFilter;
     expect((published.attribute as DimensionalLevelAttribute).granularity).toBe(DateLevels.Years);
   });
 
@@ -1565,7 +1591,10 @@ describe('FilterWidgetDropdown', () => {
       />,
     );
 
-    const offered = getByTestId('granularity-options').textContent!.split(',');
+    const offered = defined(
+      getByTestId('granularity-options').textContent,
+      'granularity-options text',
+    ).split(',');
     expect(offered).not.toContain(DateLevels.Years);
     expect(offered).not.toContain(DateLevels.Months);
     // Everything else the widget supports is still on offer, its own level included.
@@ -1589,7 +1618,10 @@ describe('FilterWidgetDropdown', () => {
     );
 
     expect(getByTestId('granularity-value').textContent).toBe(DateLevels.Weeks);
-    const offered = getByTestId('granularity-options').textContent!.split(',');
+    const offered = defined(
+      getByTestId('granularity-options').textContent,
+      'granularity-options text',
+    ).split(',');
     expect(offered[0]).toBe(DateLevels.Weeks);
     expect(offered).not.toContain(DateLevels.Years);
   });
@@ -1658,7 +1690,11 @@ describe('FilterWidgetDropdown', () => {
       />,
     );
 
-    expect(getByTestId('granularity-options').textContent!.split(',')).toEqual([
+    expect(
+      defined(getByTestId('granularity-options').textContent, 'granularity-options text').split(
+        ',',
+      ),
+    ).toEqual([
       DateLevels.Years,
       DateLevels.Quarters,
       DateLevels.Months,
@@ -1693,7 +1729,7 @@ describe('FilterWidgetDropdown', () => {
    */
   it('publishes at once when the closed date trigger is cleared', () => {
     const onFilterUpdate = vi.fn();
-    mockMembersData!.selectedMembers = [
+    defined(mockMembersData, 'mock members data').selectedMembers = [
       { key: '2010-04-01T00:00:00', title: 'Q2 2010', inactive: false },
     ];
 
@@ -1715,7 +1751,9 @@ describe('FilterWidgetDropdown', () => {
 
   it('clears the date filter the same way the flat control does', () => {
     const dateUpdate = vi.fn();
-    mockMembersData!.selectedMembers = [{ key: 'France', title: 'France', inactive: false }];
+    defined(mockMembersData, 'mock members data').selectedMembers = [
+      { key: 'France', title: 'France', inactive: false },
+    ];
 
     const dateRender = render(
       <FilterWidgetDropdown
@@ -1857,7 +1895,7 @@ describe('FilterWidgetDropdown', () => {
 
     // What the members query reports back for that seeded filter: the deactivated member
     // arrives as an inactive selection, which is how it survives a round trip.
-    mockMembersData!.selectedMembers = [
+    defined(mockMembersData, 'mock members data').selectedMembers = [
       { key: '2010-01-01T00:00:00', title: '2010', inactive: false },
       { key: '2011-01-01T00:00:00', title: '2011', inactive: true },
     ];
@@ -1910,7 +1948,7 @@ describe('FilterWidgetDropdown', () => {
   // inactive member has to move out of `members` and into `deactivatedMembers` on its own.
   it('re-derives deactivated members from the selection on a date Apply', () => {
     const onFilterUpdate = vi.fn();
-    mockMembersData!.selectedMembers = [
+    defined(mockMembersData, 'mock members data').selectedMembers = [
       { key: '2010-01-01T00:00:00', title: '2010', inactive: false },
       { key: '2011-01-01T00:00:00', title: '2011', inactive: true },
     ];
@@ -1935,7 +1973,7 @@ describe('FilterWidgetDropdown', () => {
   // what a filter is.
   it('emits the same payload as the flat control for the same selection', () => {
     const dateUpdate = vi.fn();
-    mockMembersData!.selectedMembers = [
+    defined(mockMembersData, 'mock members data').selectedMembers = [
       { key: '2010-01-01T00:00:00', title: '2010', inactive: false },
     ];
 
@@ -1970,7 +2008,9 @@ describe('FilterWidgetDropdown', () => {
 
   it('seeds the dropdown from the provided filter', () => {
     const filter = filterFactory.members(textAttribute, ['Italy']);
-    mockMembersData!.selectedMembers = [{ key: 'Italy', title: 'Italy', inactive: false }];
+    defined(mockMembersData, 'mock members data').selectedMembers = [
+      { key: 'Italy', title: 'Italy', inactive: false },
+    ];
     const { getByTestId } = render(
       <FilterWidgetDropdown attribute={textAttribute} isMultiselect={false} filter={filter} />,
     );
@@ -2146,7 +2186,7 @@ describe('FilterWidgetDropdown', () => {
       expect(params.filter.attribute.expression).toBe('[Brand.Brand]');
     });
     expect(onFilterUpdate).toHaveBeenCalled();
-    const emitted = onFilterUpdate.mock.calls.at(-1)![0];
+    const emitted = defined(onFilterUpdate.mock.calls.at(-1), 'last onFilterUpdate call')[0];
     expect(emitted.members).toEqual([]);
     expect(emitted.attribute.expression).toBe('[Brand.Brand]');
   });
@@ -2212,7 +2252,9 @@ describe('FilterWidgetDropdown control styling', () => {
       <FilterWidgetDropdown attribute={textAttribute} controlStyleOptions={control} />,
     );
 
-    expect(JSON.parse(getByTestId('select-design').textContent!)).toEqual({
+    expect(
+      JSON.parse(defined(getByTestId('select-design').textContent, 'select-design text')),
+    ).toEqual({
       size: 'xl',
       radius: 'xl',
       controlStyle: control,
@@ -2224,17 +2266,21 @@ describe('FilterWidgetDropdown control styling', () => {
       <FilterWidgetDropdown attribute={DM.Commerce.Date.Years} controlStyleOptions={control} />,
     );
 
-    expect(JSON.parse(getByTestId('date-design').textContent!)).toEqual({
-      size: 'xl',
-      radius: 'xl',
-      controlStyle: control,
-    });
+    expect(JSON.parse(defined(getByTestId('date-design').textContent, 'date-design text'))).toEqual(
+      {
+        size: 'xl',
+        radius: 'xl',
+        controlStyle: control,
+      },
+    );
   });
 
   it('leaves the control on its own defaults when no Filter Style is set', () => {
     const { getByTestId } = render(<FilterWidgetDropdown attribute={textAttribute} />);
 
-    expect(JSON.parse(getByTestId('select-design').textContent!)).toEqual({
+    expect(
+      JSON.parse(defined(getByTestId('select-design').textContent, 'select-design text')),
+    ).toEqual({
       size: 's',
       radius: 's',
     });
@@ -3452,6 +3498,91 @@ describe('FilterWidgetDropdown — Chips (value chips)', () => {
     });
   });
 
+  /* A filter that is off stays off, and a locked one locked, when the widget rebuilds it by
+     itself: the host stores the rebuilt filter as it is given, and a rebuild nobody asked for
+     must not turn the filter on or unlock it. */
+  describe('keeps a switched-off filter off, and a locked one locked, when it rebuilds it', () => {
+    it('when the host moves it to another attribute', () => {
+      const brand = createAttribute({ name: 'Brand', expression: '[Brand.Brand]', type: 'text' });
+      const onFilterUpdate = vi.fn();
+      const filter = filterFactory.members(textAttribute, ['Italy'], {
+        disabled: true,
+        locked: true,
+      }) as MembersFilter;
+      const { rerender } = render(
+        <FilterWidgetDropdown
+          attribute={textAttribute}
+          filter={filter}
+          onFilterUpdate={onFilterUpdate}
+        />,
+      );
+      onFilterUpdate.mockClear();
+
+      rerender(
+        <FilterWidgetDropdown attribute={brand} filter={filter} onFilterUpdate={onFilterUpdate} />,
+      );
+
+      const rebuilt = onFilterUpdate.mock.calls.at(-1)?.[0] as MembersFilter;
+      expect(rebuilt.attribute.expression).toBe('[Brand.Brand]');
+      expect(rebuilt.config.disabled).toBe(true);
+      expect(rebuilt.config.locked).toBe(true);
+    });
+
+    it('when Multi-select is turned off', () => {
+      const onFilterUpdate = vi.fn();
+      const filter = filterFactory.members(textAttribute, ['France', 'Italy'], {
+        enableMultiSelection: true,
+        disabled: true,
+        locked: true,
+      });
+      const { rerender } = render(
+        <FilterWidgetDropdown
+          attribute={textAttribute}
+          isMultiselect={true}
+          filter={filter}
+          onFilterUpdate={onFilterUpdate}
+        />,
+      );
+      onFilterUpdate.mockClear();
+
+      rerender(
+        <FilterWidgetDropdown
+          attribute={textAttribute}
+          isMultiselect={false}
+          filter={filter}
+          onFilterUpdate={onFilterUpdate}
+        />,
+      );
+
+      const reduced = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+      expect(reduced.members).toHaveLength(1);
+      expect(reduced.config.disabled).toBe(true);
+      expect(reduced.config.locked).toBe(true);
+    });
+
+    it('when its chips drop a value no longer offered', () => {
+      const onFilterUpdate = vi.fn();
+      render(
+        <FilterWidgetDropdown
+          attribute={textAttribute}
+          filterType="chips"
+          filter={
+            filterFactory.members(textAttribute, ['Wyoming', 'Italy'], {
+              disabled: true,
+              locked: true,
+            }) as MembersFilter
+          }
+          onFilterUpdate={onFilterUpdate}
+        />,
+      );
+
+      const kept = onFilterUpdate.mock.calls[0][0] as MembersFilter;
+      expect(kept.members).toEqual(['Italy']);
+      expect(kept.config.disabled).toBe(true);
+      expect(kept.config.locked).toBe(true);
+    });
+  });
+
   it('keeps the selection when isMultiselect is toggled (AC-8)', () => {
     membersData().selectedMembers = [
       { key: 'France', title: 'France', inactive: false },
@@ -3594,5 +3725,98 @@ describe('FilterWidgetDropdown — Chips (value chips)', () => {
       />,
     );
     expect(getByTestId('filter-widget-dropdown')).toHaveAttribute('data-multiselect', 'false');
+  });
+});
+
+/* A switched-off filter: every control takes the disabled look, its value still readable. */
+describe('FilterWidgetDropdown — a switched-off filter', () => {
+  beforeEach(() => {
+    mockMembersData = {
+      selectedMembers: [{ key: 'France', title: 'France', inactive: false }],
+      allMembers: [
+        { key: 'France', title: 'France' },
+        { key: 'Italy', title: 'Italy' },
+      ],
+      excludeMembers: false,
+      enableMultiSelection: false,
+    };
+    mockMembersLoading = false;
+    mockAllItemsLoaded = true;
+    mockTotalMembersCount = undefined;
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ['the List', 'filter-select-mock', { attribute: textAttribute }],
+    ['the date List', 'period-filter-mock', { attribute: DM.Commerce.Date.Years }],
+    [
+      'the Calendar',
+      'date-picker-mock',
+      { attribute: DM.Commerce.Date.Days, filterType: 'calendar' as const },
+    ],
+    [
+      'a Condition',
+      'condition-filter-mock',
+      { attribute: textAttribute, filterType: 'condition' as const },
+    ],
+    ['a Rank', 'rank-filter-mock', { attribute: textAttribute, filterType: 'rank' as const }],
+    [
+      'a date Range',
+      'date-range-picker-mock',
+      { attribute: DM.Commerce.Date.Days, filterType: 'range' as const },
+    ],
+    [
+      'a numeric Range',
+      'number-range-filter-mock',
+      { attribute: DM.Commerce.Revenue, filterType: 'range' as const },
+    ],
+  ])('draws %s disabled', (_name, testId, props) => {
+    const { getByTestId, rerender } = render(<FilterWidgetDropdown {...props} disabled />);
+    expect(getByTestId(testId)).toHaveAttribute('data-disabled', 'true');
+
+    rerender(<FilterWidgetDropdown {...props} />);
+    expect(getByTestId(testId)).toHaveAttribute('data-disabled', 'false');
+  });
+
+  it('keeps value chips readable but inert: no chip takes focus or a click', () => {
+    const onFilterUpdate = vi.fn();
+    const { getByTestId } = render(
+      <FilterWidgetDropdown
+        attribute={textAttribute}
+        filterType="chips"
+        onFilterUpdate={onFilterUpdate}
+        disabled
+      />,
+    );
+
+    const italy = getByTestId('filter-widget-value-chip-Italy');
+    expect(italy).toBeDisabled();
+    expect(getByTestId('filter-widget-value-chips')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(italy);
+    expect(onFilterUpdate).not.toHaveBeenCalled();
+  });
+
+  /* Drawn for real here: every field and button of the control is disabled. */
+  it.each([
+    [
+      'the Time Frame dropdown',
+      { attribute: DM.Commerce.Date.Days, filterType: 'period' as const },
+    ],
+    [
+      'Time Frame chips',
+      { attribute: DM.Commerce.Date.Days, filterType: 'period' as const, showAsChips: true },
+    ],
+  ])('makes %s inert', (_name, props) => {
+    const { container } = render(<FilterWidgetDropdown {...props} disabled />);
+
+    // What a reader can reach — not the chips' out-of-sight measuring row.
+    const controls = [...container.querySelectorAll('input, button')].filter(
+      (control) => !control.closest('[aria-hidden="true"]'),
+    );
+    expect(controls.length).toBeGreaterThan(0);
+    controls.forEach((control) => expect(control).toBeDisabled());
   });
 });

@@ -17,12 +17,13 @@ type DataSchemaBrowserProps = {
 /**
  * A component that displays a list of dimensions and attributes for a given data source.
  *
- * @param params - DataSchemaBrowserProps.
+ * @param props - The dimensions to browse, and whether every dimension starts collapsed.
  * @returns ReactElement.
  *
  * @sisenseInternal
  */
-export const DataSchemaBrowser = ({ dimensions, collapseAll }: DataSchemaBrowserProps) => {
+export const DataSchemaBrowser = (props: DataSchemaBrowserProps) => {
+  const { dimensions, collapseAll } = props;
   const [searchValue, setSearchValue] = useState<string>('');
   const [collapsed, setCollapsed] = useState<boolean>(!!collapseAll);
 

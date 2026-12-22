@@ -214,9 +214,7 @@ such targets — see [JtdTarget](../type-aliases/type-alias.JtdTarget.md).
 
 #### Default
 
-```ts
-{}
-```
+`{}`
 
 ***
 

@@ -87,7 +87,7 @@ Configuration for series labels - titles/names identifying data series in a char
 For step charts: defines where the step occurs (before, between, or after points).
 Only used when subtype is 'line/step'.
 
-**Values**
+The possible values are:
 
 - `left` - step occurs before the point (default).
 - `center` - step occurs between points.

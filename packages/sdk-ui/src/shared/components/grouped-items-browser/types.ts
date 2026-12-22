@@ -1,3 +1,7 @@
+/**
+ * Props of the grouped items browser: the groups to show, actions on groups and items, a callback
+ * for when the list is scrolled to the bottom, and `collapseAll` to collapse every group.
+ */
 export type GroupedItemsBrowserProps = {
   groupedItems: ItemsGroup[];
   groupSecondaryActionConfig?: GroupSecondaryActionConfig;
@@ -34,6 +38,10 @@ export type Item = {
   selectedLabel?: string;
 };
 
+/**
+ * Secondary action shown on a group header while it is hovered: the icon to render and the click
+ * handler.
+ */
 export type GroupSecondaryActionConfig = {
   SecondaryActionButtonIcon: React.ComponentType<{
     group: ItemsGroup;
@@ -41,11 +49,18 @@ export type GroupSecondaryActionConfig = {
   onClick(this: void, group: ItemsGroup): void;
 };
 
+/**
+ * Primary action of an item row: the click handler and an optional label shown on the row while it
+ * is hovered or focused.
+ */
 export type ItemActionConfig = {
   onClick(this: void, item: Item): void;
   getLabel?: (this: void, item: Item) => string;
 };
 
+/**
+ * Secondary action shown on an item row: the icon to render and the click handler.
+ */
 export type ItemSecondaryActionConfig = {
   SecondaryActionButtonIcon: React.ComponentType<{ item: Item }>;
   /**

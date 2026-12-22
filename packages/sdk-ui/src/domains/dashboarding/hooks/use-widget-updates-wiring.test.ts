@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
 import type { CustomWidgetChangeEvent } from '@/domains/widgets/change-events';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import type { VisualizationStateUpdate } from '@/infra/plugins/widget-plugins/types';
@@ -69,17 +70,11 @@ const getOnColumnsResize = (widget: WidgetProps | undefined) =>
 const getOnChange = (widget: WidgetProps | undefined) =>
   (widget as { onChange?: (event: CustomWidgetChangeEvent) => void } | undefined)?.onChange;
 
-/** Fails loudly when a handler the test expects was not injected. */
-function defined<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Expected an injected handler');
-  return value;
-}
-
 /**
  * Emits plugin state updates as `visualizationState/changed` events, as CustomWidget does.
  */
 const visualizationUpdater = (widget: WidgetProps | undefined) => {
-  const onChange = defined(getOnChange(widget));
+  const onChange = defined(getOnChange(widget), 'injected onChange handler');
   return (update: VisualizationStateUpdate) =>
     onChange({ type: 'visualizationState/changed', payload: update });
 };
@@ -90,7 +85,10 @@ describe('useWidgetUpdatesWiring', () => {
     const widgets = [makeWidget('w-a', { enabled: true })];
 
     const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
-    const onScrollerChange = defined(getOnScrollerChange(result.current.widgets[0]));
+    const onScrollerChange = defined(
+      getOnScrollerChange(result.current.widgets[0]),
+      'injected onScrollerChange handler',
+    );
 
     act(() => onScrollerChange(10, 90));
 
@@ -106,7 +104,12 @@ describe('useWidgetUpdatesWiring', () => {
 
     const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-    act(() => defined(getOnScrollerChange(result.current.widgets[1]))(0, 50));
+    act(() =>
+      defined(getOnScrollerChange(result.current.widgets[1]), 'injected onScrollerChange handler')(
+        0,
+        50,
+      ),
+    );
 
     expect(emit).toHaveBeenCalledWith('w-b', {
       styleOptions: { navigator: { scrollerLocation: { min: 0, max: 50 } } },
@@ -130,7 +133,12 @@ describe('useWidgetUpdatesWiring', () => {
 
     const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-    act(() => defined(getOnColumnsResize(result.current.widgets[0]))([120, 200]));
+    act(() =>
+      defined(
+        getOnColumnsResize(result.current.widgets[0]),
+        'injected onColumnsResize handler',
+      )([120, 200]),
+    );
 
     expect(emit).toHaveBeenCalledWith('table-a', {
       styleOptions: { columns: { widths: [120, 200] } },
@@ -163,7 +171,9 @@ describe('useWidgetUpdatesWiring', () => {
 
       const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-      act(() => defined(getOnChange(result.current.widgets[0]))(event));
+      act(() =>
+        defined(getOnChange(result.current.widgets[0]), 'injected onChange handler')(event),
+      );
 
       expect(upstreamOnChange).toHaveBeenCalledWith(event);
       expect(emit).not.toHaveBeenCalled();
@@ -247,7 +257,9 @@ describe('useWidgetUpdatesWiring', () => {
 
       const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-      act(() => defined(getOnChange(result.current.widgets[0]))(event));
+      act(() =>
+        defined(getOnChange(result.current.widgets[0]), 'injected onChange handler')(event),
+      );
 
       expect(emit).not.toHaveBeenCalled();
       expect(upstreamOnChange).toHaveBeenCalledWith(event);
@@ -263,7 +275,12 @@ describe('useWidgetUpdatesWiring', () => {
 
       const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-      act(() => defined(getOnScrollerChange(result.current.widgets[0]))(10, 90));
+      act(() =>
+        defined(
+          getOnScrollerChange(result.current.widgets[0]),
+          'injected onScrollerChange handler',
+        )(10, 90),
+      );
 
       expect(original).toHaveBeenCalledTimes(1);
       expect(original).toHaveBeenCalledWith(10, 90);
@@ -278,7 +295,12 @@ describe('useWidgetUpdatesWiring', () => {
 
       const { result } = renderHook(() => useWidgetUpdatesWiring(widgets, emit));
 
-      act(() => defined(getOnColumnsResize(result.current.widgets[0]))([120, 200]));
+      act(() =>
+        defined(
+          getOnColumnsResize(result.current.widgets[0]),
+          'injected onColumnsResize handler',
+        )([120, 200]),
+      );
 
       expect(original).toHaveBeenCalledTimes(1);
       expect(original).toHaveBeenCalledWith([120, 200]);
@@ -323,7 +345,7 @@ describe('useWidgetUpdatesWiring', () => {
 
       const { result } = renderHook(() => useWidgetUpdatesWiring([widget], emit));
       const wired = result.current.widgets[0] as { customOptions?: typeof customOptions };
-      const onChange = defined(getOnChange(result.current.widgets[0]));
+      const onChange = defined(getOnChange(result.current.widgets[0]), 'injected onChange handler');
       const event: CustomWidgetChangeEvent = { type: 'title/changed', payload: { title: 'T' } };
 
       expect(wired.customOptions).toBe(customOptions);
@@ -367,7 +389,7 @@ describe('useWidgetUpdatesWiring', () => {
     const { result } = renderHook(() => useWidgetUpdatesWiring([widget], emit));
     const [wired] = result.current.widgets;
 
-    act(() => defined(getOnColumnsResize(wired))([100, 150]));
+    act(() => defined(getOnColumnsResize(wired), 'injected onColumnsResize handler')([100, 150]));
 
     expect(originalResize).toHaveBeenCalledWith([100, 150]);
     expect(emit).toHaveBeenCalledWith('table-nav', {

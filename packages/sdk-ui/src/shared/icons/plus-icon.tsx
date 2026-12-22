@@ -1,3 +1,8 @@
+/**
+ * Plus icon (24x24).
+ *
+ * @returns The SVG element.
+ */
 export const PlusIcon = () => {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24">

@@ -64,4 +64,7 @@ interface ColorConstructor {
   ): PlainColor[];
 }
 
+/**
+ * The colorjs.io `Color` class, typed with the part of its API that sdk-ui uses.
+ */
 export class Color extends (ColorRuntime as unknown as ColorConstructor) {}

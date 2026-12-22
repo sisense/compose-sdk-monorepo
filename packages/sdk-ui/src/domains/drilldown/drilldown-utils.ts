@@ -33,6 +33,15 @@ import type { ChartDataOptions, ChartType, DataPoint, ScatterChartDataOptions } 
 import type { AnyColumn } from '../visualizations/core/chart-data-options/types';
 import type { Hierarchy } from './hierarchy-model';
 
+/**
+ * Returns the attribute a drilldown starts from: the first selectable attribute of the chart's
+ * data options.
+ *
+ * @param chartType - The chart type.
+ * @param dataOptions - The chart data options.
+ * @returns The initial drilldown dimension, or `undefined` when the chart has no selectable
+ *   attribute.
+ */
 export function getDrilldownInitialDimension(
   chartType: ChartType,
   dataOptions: ChartDataOptions,
@@ -60,6 +69,14 @@ function isValidChartConfigurationForDrilldown(
   return getSelectableWidgetAttributes(widgetSelectionOfKey(chartType), dataOptions).length >= 1;
 }
 
+/**
+ * Checks whether drilldown can be applied to a chart: its type supports drilldown and its data
+ * options have at least one selectable attribute.
+ *
+ * @param chartType - The chart type.
+ * @param dataOptions - The chart data options.
+ * @returns True when drilldown is applicable to the chart.
+ */
 export function isDrilldownApplicableToChart(chartType: ChartType, dataOptions: ChartDataOptions) {
   return (
     isValidChartConfigurationForDrilldown(chartType, dataOptions) &&
@@ -67,6 +84,18 @@ export function isDrilldownApplicableToChart(chartType: ChartType, dataOptions: 
   );
 }
 
+/**
+ * Replaces the drilldown target of the chart data options with the drilldown dimension: the
+ * first non-calculated category (cartesian, categorical, boxplot and range charts replace the
+ * whole `category` array; sankey replaces only that stage), or the first drillable scatter data
+ * option among `x`, `y`, `breakByPoint` and `breakByColor`.
+ *
+ * @param chartType - The chart type.
+ * @param dataOptions - The chart data options.
+ * @param drilldownDimension - The dimension to drill into.
+ * @returns The data options with the drilldown dimension applied, or the input data options when
+ *   there is no target or it already holds that dimension.
+ */
 export function applyDrilldownDimension(
   chartType: ChartType,
   dataOptions: ChartDataOptions,
@@ -142,6 +171,9 @@ export function applyDrilldownDimension(
 
 /**
  * Returns true when a scatter data-option is eligible as a drilldown target.
+ *
+ * @param dataOption - The scatter data option.
+ * @returns True when the data option is set, is not a measure and is not a calculated attribute.
  */
 function isScatterDataOptionDrillable(dataOption: AnyColumn | undefined): boolean {
   return (
@@ -151,6 +183,16 @@ function isScatterDataOptionDrillable(dataOption: AnyColumn | undefined): boolea
   );
 }
 
+/**
+ * Normalizes the selected data points for drilldown: a scatter point is turned into a data point
+ * whose category value is the value of the scatter drilldown target; other points are returned as
+ * they are.
+ *
+ * @param points - The selected data points.
+ * @param nativeEvent - The native event of the selection.
+ * @param dataOptions - The chart data options.
+ * @returns The data points to use as drilldown selection points.
+ */
 export function prepareDrilldownSelectionPoints(
   points: (DataPoint | ScatterDataPoint)[],
   nativeEvent: MouseEvent,
@@ -167,7 +209,7 @@ export function prepareDrilldownSelectionPoints(
           key as 'x' | 'y' | 'breakByPoint' | 'breakByColor'
         ],
       ),
-    )!;
+    );
     if (isScatterPoint) {
       const event = nativeEvent as PointClickEventObject;
       const isMultiSelectionEvent = event.type === 'mouseup';
@@ -175,11 +217,14 @@ export function prepareDrilldownSelectionPoints(
       if (isMultiSelectionEvent) {
         console.warn('No drilldown support for multi-selection in scatter chart');
       }
-      const value = isMultiSelectionEvent
-        ? (point as Record<string, unknown>)[drilldownTargetDataOptionsKey]
-        : (event.point.options.custom as Record<string, unknown>)[
-            camelCase(`{masked ${drilldownTargetDataOptionsKey}`)
-          ];
+      // Without a drillable scatter data option there is no target value to read
+      const value =
+        drilldownTargetDataOptionsKey &&
+        (isMultiSelectionEvent
+          ? (point as Record<string, unknown>)[drilldownTargetDataOptionsKey]
+          : (event.point.options.custom as Record<string, unknown>)[
+              camelCase(`{masked ${drilldownTargetDataOptionsKey}`)
+            ]);
       return {
         categoryValue: value,
         categoryDisplayValue: value,

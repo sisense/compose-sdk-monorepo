@@ -5,6 +5,9 @@ import type { ChartProps, PivotTableProps } from '@/props.js';
 
 import type { DataSourceJSON, WidgetConfigJSON } from '../../types.js';
 
+/**
+ * Widget-level fields of a widget JSON that the chart or pivot props do not carry.
+ */
 export type WidgetMeta = {
   readonly id: string;
   readonly title?: string;
@@ -16,6 +19,11 @@ export type WidgetMeta = {
 
 /**
  * Maps chart component props (with `dataSet`) to chart widget props (with `dataSource`).
+ *
+ * @param chartProps - The translated chart props.
+ * @param meta - The widget-level fields; its `dataSource`, when present, wins over a data source
+ *   `dataSet`.
+ * @returns The chart widget props.
  */
 export const toChartWidgetProps = (
   chartProps: ChartProps,
@@ -40,6 +48,11 @@ export const toChartWidgetProps = (
 
 /**
  * Maps pivot table component props (with `dataSet`) to pivot widget props (with `dataSource`).
+ *
+ * @param pivotProps - The translated pivot table props.
+ * @param meta - The widget-level fields; its `dataSource`, when present, wins over a data source
+ *   `dataSet`.
+ * @returns The pivot widget props.
  */
 export const toPivotTableWidgetProps = (
   pivotProps: PivotTableProps,

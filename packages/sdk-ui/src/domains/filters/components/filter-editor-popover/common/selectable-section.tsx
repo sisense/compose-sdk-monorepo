@@ -20,14 +20,16 @@ const Section = styled.div`
   margin-bottom: 24px;
 `;
 
-/** Filter editor section that can be selected to become the active one. */
-export const SelectableSection = ({
-  selected,
-  children,
-  onSelect,
-  disabled,
-  ...rest
-}: SelectableSectionProps) => {
+/**
+ * Filter editor section that can be selected to become the active one.
+ *
+ * @param props - Whether the section is selected or disabled, `onSelect`, called by its radio
+ *   button, and the children: a node, or a function that gets a callback selecting the section.
+ *   Any other prop is passed to the section container.
+ * @returns The section, with its radio button before the children.
+ */
+export const SelectableSection = (props: SelectableSectionProps) => {
+  const { selected, children, onSelect, disabled, ...rest } = props;
   const select = () => {
     onSelect(true);
   };

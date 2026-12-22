@@ -54,7 +54,7 @@ Modules this one ships as part of its own feature.
 
 Declarative contributions to other modules, keyed by target module name.
 
-Every target must be declared in [requires](interface.Module.md#requires); contributions to
+Every target must be declared in [Module.requires](interface.Module.md#requires); contributions to
 undeclared modules throw at startup.
 
 ***

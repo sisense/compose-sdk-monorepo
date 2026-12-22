@@ -14,6 +14,8 @@ import type { FiltersPanelConfig } from '@/domains/filters/components/filters-pa
 import type { HeaderItem } from '@/domains/shared/header';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
+import type { DashboardById } from './dashboard-by-id.js';
+import type { useGetDashboardModel } from './dashboard-model/use-get-dashboard-model.js';
 import type { DashboardPersistenceManager } from './persistence/types.js';
 import type { DashboardController } from './state/controller.js';
 
@@ -519,7 +521,7 @@ export interface EditModeConfig {
   /**
    * Configuration for the widget deletion feature.
    *
-   * @internal
+   * @sisenseInternal
    */
   deleteWidget?: {
     /**
@@ -527,10 +529,36 @@ export interface EditModeConfig {
      * On click, removes the widget from the layout.
      * Only has effect when edit mode is also enabled (`editMode.enabled`).
      *
-     * @internal
+     * @sisenseInternal
      * @default `true`, or the user's permission to delete widgets on a Fusion dashboard
      */
     enabled?: boolean;
+  };
+  /**
+   * Configuration for locking a filter widget's filters from its menu.
+   *
+   * @sisenseInternal
+   */
+  lockFilterWidget?: {
+    /**
+     * When `true`, adds "Lock filter" or "Unlock filter" to the menu of each filter widget that
+     * shows a filter. Only takes effect while the dashboard is being edited (`editMode.enabled` and
+     * `editMode.isEditing`) and the filters panel may lock filters
+     * (`filtersPanel.actions.lockFilter.enabled`).
+     *
+     * @sisenseInternal
+     * @default `true`
+     */
+    enabled?: boolean;
+    /**
+     * Ids of header items (`config.header.items`) a host adds to its widgets that a locked filter
+     * widget does not show — for example the host's own Edit control. The lock is read as the
+     * widget is drawn, pending changes included, whatever `enabled` says and for every user.
+     *
+     * @sisenseInternal
+     * @default `[]`
+     */
+    hiddenHeaderItemIds?: readonly string[];
   };
   /**
    * Configuration for the widget duplication feature.

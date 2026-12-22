@@ -1,8 +1,8 @@
+import { PieChartBody } from '@/domains/widgets/built-in-widgets/pie/definition';
 import { pie as pieManifest } from '@/domains/widgets/built-in-widgets/pie/manifest';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import type { PieChartProps } from '@/props';
 
-import { Chart } from '../chart';
 import { shouldSkipSisenseContextWaiting } from '../chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -73,5 +73,5 @@ export const PieChart = asSisenseComponent({
   loadingSkeleton: pieManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: PieChartProps) => {
-  return <Chart {...props} chartType="pie" />;
+  return <PieChartBody {...props} />;
 });

@@ -2,7 +2,14 @@ type Colorable = {
   color: string;
 };
 
-export default function ArrowLeftIcon({ color }: Colorable) {
+/**
+ * Left-pointing arrow icon used for back navigation.
+ *
+ * @param props - The color to draw the arrow in.
+ * @returns The icon as an SVG element.
+ */
+export default function ArrowLeftIcon(props: Colorable) {
+  const { color } = props;
   return (
     <svg
       width="100%"

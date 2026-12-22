@@ -98,7 +98,15 @@ export const prepareQueryParams = (
   };
 };
 
-/** @internal */
+/**
+ * Executes a data query.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @returns A promise that resolves to the query result data.
+ * @internal
+ */
 export function executeQuery(
   queryDescription: QueryDescription,
   app: ClientApplication,
@@ -153,6 +161,11 @@ export type QueryResultWithRowCount = {
  * undefined when the total cannot be retrieved (e.g. a Sisense instance
  * without the row count API).
  *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @param baseExecuteQuery - Function that executes the data query; defaults to {@link executeQuery}.
+ * @returns A promise that resolves to the result data and the total row count.
  * @internal
  */
 export async function executeQueryWithRowCount(
@@ -168,7 +181,15 @@ export async function executeQueryWithRowCount(
   return { data, rowCount };
 }
 
-/** @internal */
+/**
+ * Executes a query that returns the result as CSV.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @returns A promise that resolves to the CSV data.
+ * @internal
+ */
 export const executeCsvQuery = (
   queryDescription: QueryDescription,
   app: ClientApplication,
@@ -239,7 +260,15 @@ export const startPivotQuery = (
   );
 };
 
-/** @internal */
+/**
+ * Executes a pivot query.
+ *
+ * @param queryDescription - Pivot query description.
+ * @param app - Client application.
+ * @param executionConfig - Query execution configuration.
+ * @returns A promise that resolves to the pivot query result data.
+ * @internal
+ */
 export const executePivotQuery = (
   queryDescription: PivotQueryDescription,
   app: ClientApplication,
@@ -288,6 +317,9 @@ let nextOnBeforeQueryDiscriminator = 0;
  * mutators must not share a cached row count. Functions are discriminated by
  * reference: a memoized mutator (as the hook docs require) keeps the row count
  * reusable across pages of the same query.
+ *
+ * @param executionConfig - Optional query execution configuration that holds the mutator.
+ * @returns The discriminator to append to the cache key; an empty string without a mutator.
  */
 function getOnBeforeQueryDiscriminator(executionConfig?: QueryExecutionConfig): string {
   const onBeforeQuery = executionConfig?.onBeforeQuery;
@@ -306,6 +338,11 @@ function getOnBeforeQueryDiscriminator(executionConfig?: QueryExecutionConfig): 
  *
  * The key is page-independent: `count` and `offset` are excluded so the total
  * row count is reused across pages of the same query.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @returns The cache key for the row count query.
  */
 export const createRowCountQueryCacheKey: CreateCacheKeyFn<typeof executeRowCountQuery> = (
   queryDescription,
@@ -373,6 +410,11 @@ function warnRowCountFailureOnce(cacheKey: CacheKey, error: unknown): void {
  *
  * A failed request is evicted from the cache (the cache keeps rejected
  * promises otherwise), so the next query retries the row count.
+ *
+ * @param queryDescription - The query description.
+ * @param app - The client application.
+ * @param executionConfig - Optional query execution configuration.
+ * @returns A promise that resolves to the total row count, or `undefined` on failure.
  */
 async function executeRowCountQuerySoft(
   queryDescription: QueryDescription,

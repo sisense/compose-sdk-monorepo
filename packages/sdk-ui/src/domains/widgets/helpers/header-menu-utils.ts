@@ -4,7 +4,16 @@ import type { WidgetProps } from '../components/widget/types';
 import type { WidgetHeaderConfig } from '../shared/widget-header/types';
 import { WidgetHeaderMenuTargets } from '../shared/widget-header/widget-header-menu-targets';
 
-const BUILT_IN_MENU_ITEM_IDS: ReadonlySet<string> = new Set(Object.values(WidgetHeaderMenuTargets));
+/**
+ * The id of the filter widget's lock item — built in like {@link WidgetHeaderMenuTargets}, but not
+ * one of the public targets.
+ */
+export const FILTER_WIDGET_LOCK_MENU_ITEM_ID = 'widget-header-menu-lock-filter-widget';
+
+const BUILT_IN_MENU_ITEM_IDS: ReadonlySet<string> = new Set([
+  ...Object.values(WidgetHeaderMenuTargets),
+  FILTER_WIDGET_LOCK_MENU_ITEM_ID,
+]);
 
 const isBuiltInMenuItem = (item: MenuItem): boolean => BUILT_IN_MENU_ITEM_IDS.has(item.id);
 

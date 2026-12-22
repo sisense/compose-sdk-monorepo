@@ -81,18 +81,16 @@ describe('FilterTile', () => {
     expect(container).toMatchSnapshot();
   });
 
-  // throws 'Cannot convert object to primitive value'
-  // TODO: investigate the error and fix the test
-  it.skip('renders CriteriaFilterTile for MeasureFilter', async () => {
+  it('renders UnsupportedFilterTile for MeasureFilter instead of throwing', async () => {
     const mockFilter = filterFactory.measureEquals(measureFactory.sum(mockAttribute), 100);
     const { container } = render(
       <MockedSisenseContextProvider>
         <FilterTile filter={mockFilter} onChange={mockOnChange} />
       </MockedSisenseContextProvider>,
     );
-    const tile = await findByLabelText(container, mockAttribute.title);
-    expect(tile).toBeTruthy();
-    expect(container).toMatchSnapshot();
+    expect(
+      await findByText(container, 'Unsupported Filter (applied to the data query)'),
+    ).toBeTruthy();
   });
 
   it('renders CriteriaFilterTile for NumericFilter', async () => {

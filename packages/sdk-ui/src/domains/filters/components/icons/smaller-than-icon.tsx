@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Less-than sign icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `color` sets the sign color.
+ * @returns The icon element.
+ */
 export const SmallerThanIcon = (
   props: Pick<SVGProps<SVGElement>, 'width' | 'height' | 'color'>,
 ) => (

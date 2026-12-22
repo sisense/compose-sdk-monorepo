@@ -1,5 +1,5 @@
 {
-  "version": "2.42.0",
+  "version": "2.43.0",
   "name": "@sisense/root",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -106,6 +106,7 @@
     "lint:fix": "yarn workspaces foreach -p --verbose run lint:fix",
     "lint:prune": "yarn workspaces foreach -p --verbose run lint:prune",
     "lint:changed": "yarn workspaces foreach --since run lint",
+    "lint:root": "eslint --quiet scripts ci",
     "lint:debt": "node scripts/eslint-debt-report.mjs",
     "lint:fix-rule": "node scripts/eslint-fix-rule.mjs",
     "format": "yarn workspaces foreach -p run format",

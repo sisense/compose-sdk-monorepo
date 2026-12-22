@@ -117,6 +117,7 @@ export function CatalogSidePanel(props: CatalogSidePanelProps) {
             role="tab"
             aria-selected={tab === key}
             data-label={label}
+            data-testid={`csdk-formula-editor-tab-${key}`}
             $active={tab === key}
             onClick={() => setTab(key)}
           >

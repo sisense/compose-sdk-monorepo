@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -63,7 +63,14 @@ export const StyledSearchInput = styled(SearchInput)<Themable>`
   }
 `;
 
-/** Single-select dropdown with search. */
+/**
+ * Single-select dropdown with search.
+ *
+ * @param props - The items and selected value, `onChange` with the picked value, the field's
+ *   width, placeholder and `className`, the search toggle and its `onSearchUpdate`, and the
+ *   list's scroll callback and loader.
+ * @returns The select field, with its search input and the dropdown of items.
+ */
 export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleSelectProps<Value>) {
   const {
     value,
@@ -80,7 +87,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const [open, setOpen] = useState(false);
-  const selectElementRef = useRef<HTMLDivElement | null>(null);
+  const [selectElement, setSelectElement] = useState<HTMLDivElement | null>(null);
 
   const handleItemSelect = useCallback(
     (newValue: Value) => {
@@ -113,7 +120,7 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
       <SelectRoot width={width} className={className}>
         <SelectAnchor>
           <SelectField
-            ref={selectElementRef}
+            ref={setSelectElement}
             focus={open}
             onClick={onContainerClick}
             theme={themeSettings}
@@ -147,14 +154,14 @@ export function SearchableSingleSelect<Value = unknown>(props: SearchableSingleS
         </SelectAnchor>
         <Popper
           open={open}
-          anchorEl={selectElementRef.current}
+          anchorEl={selectElement}
           onClose={onClose}
           preventClickPropagation={true}
         >
           <ScrollWrapper onScroll={onListScroll}>
             <Content
               theme={themeSettings}
-              anchorWidth={selectElementRef.current?.clientWidth}
+              anchorWidth={selectElement?.clientWidth}
               aria-label="Searchable single-select content"
             >
               {items.map((item, index) => (

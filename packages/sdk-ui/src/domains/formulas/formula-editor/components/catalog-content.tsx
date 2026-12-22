@@ -68,6 +68,7 @@ export function SearchBox(props: SearchBoxProps) {
     <SearchFrame>
       <SearchIcon color={T.textTertiary} />
       <SearchInput
+        data-testid="csdk-formula-editor-search-input"
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
@@ -183,6 +184,8 @@ export function FunctionsList(props: FunctionsListProps) {
                 <FunctionRow
                   key={entry.name}
                   type="button"
+                  data-testid="csdk-formula-editor-function-row"
+                  data-name={entry.name}
                   onClick={() => onInsert(entry)}
                   onMouseEnter={(e) =>
                     open({ entry, anchor: e.currentTarget.getBoundingClientRect() })
@@ -406,7 +409,11 @@ export function ColumnsList(props: ColumnsListProps) {
         {groups.map((group) => {
           const open = isGroupOpen(group.table, query, collapsed);
           return (
-            <div key={group.table}>
+            <div
+              key={group.table}
+              data-testid="csdk-formula-editor-column-group"
+              data-name={group.table}
+            >
               <TableHeader
                 role="button"
                 tabIndex={0}
@@ -439,6 +446,8 @@ export function ColumnsList(props: ColumnsListProps) {
                       key={key}
                       role="button"
                       tabIndex={0}
+                      data-testid="csdk-formula-editor-column-row"
+                      data-name={column.name}
                       $revealed={revealed}
                       onClick={() => onInsertAggregated(column, fallback)}
                       onKeyDown={(event) => {
@@ -594,6 +603,8 @@ export function SharedList(props: SharedListProps) {
             key={key}
             $active={isActive}
             $hovered={isHovered}
+            data-testid="csdk-formula-editor-shared-formula-row"
+            data-name={f.name}
             // A pointer convenience: the whole row inserts and opens the card, as a column or
             // function row does, its icon and edges included. The name's button is the control for
             // the keyboard and screen readers, so Manage stays its sibling, not inside a button.

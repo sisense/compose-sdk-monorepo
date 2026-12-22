@@ -45,6 +45,13 @@ export class SisenseSocket implements SocketI {
     this.socket.on('listen', () => {
       this.isListening = true;
     });
+
+    // A dropped connection (for example a load balancer's idle timeout) must not read as ready:
+    // the server accepts queries again only after it emits `listen` and `register` once more.
+    this.socket.on('disconnect', () => {
+      this.isRegistered = false;
+      this.isListening = false;
+    });
   }
 
   /**

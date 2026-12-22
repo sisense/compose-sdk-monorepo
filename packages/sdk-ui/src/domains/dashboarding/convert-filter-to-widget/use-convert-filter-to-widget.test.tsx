@@ -54,6 +54,12 @@ const stored = (id: string, flags: { locked?: boolean; disabled?: boolean } = {}
   instanceid: id,
 });
 
+/** A primary filter, which the conversion has to confirm: it becomes a regular one. */
+const storedPrimary = (id: string, flags: { locked?: boolean } = {}) => ({
+  ...stored(id, flags),
+  jaql: { ...stored(id).jaql, isPrimary: true },
+});
+
 const layoutWith = (...widgetIds: string[]): WidgetsPanelColumnLayout => ({
   columns: [
     {
@@ -282,39 +288,64 @@ describe('useConvertFilterToWidget — a filter that needs no confirmation', () 
   });
 });
 
+describe('useConvertFilterToWidget — a locked filter', () => {
+  it('converts with no dialog and keeps the filter locked', () => {
+    const hook = setup({ filters: dashboardFilters(stored('first', { locked: true })) });
+
+    click(hook, 'first');
+
+    expect(hook.result.current.dialogProps.open).toBe(false);
+    expect(hook.addWidget).toHaveBeenCalledTimes(1);
+    // Written collapsed, as every converted filter is, and still locked.
+    const [written] = hook.setFilters.mock.calls[0][0] as Filter[];
+    expect(written.config.guid).toBe('first');
+    expect(written.config.locked).toBe(true);
+  });
+
+  it('asks about primary alone for a locked primary filter, and keeps the lock on Add', () => {
+    const hook = setup({ filters: dashboardFilters(storedPrimary('p', { locked: true })) });
+
+    click(hook, 'p');
+    expect(hook.result.current.dialogProps).toMatchObject({ open: true, reasons: ['primary'] });
+    act(() => hook.result.current.dialogProps.onConfirm());
+
+    const [written] = hook.setFilters.mock.calls[0][0] as Filter[];
+    expect(written.config.locked).toBe(true);
+    expect((written.config.originalFilterJaql as { isPrimary?: boolean }).isPrimary).toBeFalsy();
+  });
+});
+
 describe('useConvertFilterToWidget — a filter that needs confirmation', () => {
-  const lockedHook = () =>
-    setup({ filters: dashboardFilters(stored('first'), stored('second', { locked: true })) });
+  const primaryHook = () =>
+    setup({ filters: dashboardFilters(stored('first'), storedPrimary('second')) });
 
   it('asks first and applies nothing yet', () => {
-    const hook = lockedHook();
+    const hook = primaryHook();
 
     click(hook, 'second');
 
-    expect(hook.result.current.dialogProps).toMatchObject({ open: true, reasons: ['locked'] });
+    expect(hook.result.current.dialogProps).toMatchObject({ open: true, reasons: ['primary'] });
     expect(hook.setFilters).not.toHaveBeenCalled();
     expect(hook.addWidget).not.toHaveBeenCalled();
   });
 
-  it('applies the conversion when confirmed: unlocked in place, then the widget', () => {
-    const hook = lockedHook();
+  it('applies the conversion when confirmed: made regular in place, then the widget', () => {
+    const hook = primaryHook();
     click(hook, 'second');
 
     act(() => hook.result.current.dialogProps.onConfirm());
 
     expect(hook.result.current.dialogProps.open).toBe(false);
     const written = hook.setFilters.mock.calls[0][0] as Filter[];
-    expect(written.map((filter) => [filter.config.guid, filter.config.locked])).toEqual([
-      ['first', false],
-      ['second', false],
-    ]);
+    expect(written.map((filter) => filter.config.guid)).toEqual(['first', 'second']);
+    expect((written[1].config.originalFilterJaql as { isPrimary?: boolean }).isPrimary).toBeFalsy();
     expect(hook.setFilters.mock.invocationCallOrder[0]).toBeLessThan(
       hook.addWidget.mock.invocationCallOrder[0],
     );
   });
 
   it('changes nothing when cancelled', () => {
-    const hook = lockedHook();
+    const hook = primaryHook();
     click(hook, 'second');
 
     act(() => hook.result.current.dialogProps.onCancel());
@@ -325,7 +356,7 @@ describe('useConvertFilterToWidget — a filter that needs confirmation', () => 
   });
 
   it('applies nothing when the filter is gone by the time it is confirmed', () => {
-    const hook = lockedHook();
+    const hook = primaryHook();
     click(hook, 'second');
     hook.rerender({ ...hook.initial, filters: dashboardFilters(stored('first')) });
 
@@ -358,13 +389,13 @@ describe('useConvertFilterToWidget — a filter that needs confirmation', () => 
 });
 
 describe('useConvertFilterToWidget — what changed while the dialog was open', () => {
-  const withMembers = (id: string, list: string[], flags: { locked?: boolean } = {}) => ({
-    ...stored(id, flags),
-    jaql: { ...stored(id).jaql, filter: members(list) },
+  const withMembers = (id: string, list: string[]) => ({
+    ...storedPrimary(id),
+    jaql: { ...storedPrimary(id).jaql, filter: members(list) },
   });
-  const lockedWith = (list: string[]) => dashboardFilters(withMembers('f', list, { locked: true }));
+  const primaryWith = (list: string[]) => dashboardFilters(withMembers('f', list));
   const openDialog = () => {
-    const hook = setup({ filters: lockedWith(['Cell Phones']) });
+    const hook = setup({ filters: primaryWith(['Cell Phones']) });
     click(hook, 'f');
     expect(hook.result.current.dialogProps.open).toBe(true);
     return hook;
@@ -372,7 +403,7 @@ describe('useConvertFilterToWidget — what changed while the dialog was open', 
 
   it('converts the filter as it is now, not as it was when the dialog opened', () => {
     const hook = openDialog();
-    hook.rerender({ ...hook.initial, filters: lockedWith(['Calculators']) });
+    hook.rerender({ ...hook.initial, filters: primaryWith(['Calculators']) });
 
     act(() => hook.result.current.dialogProps.onConfirm());
 
@@ -384,17 +415,20 @@ describe('useConvertFilterToWidget — what changed while the dialog was open', 
 
   it('asks again when the changes the dialog listed are no longer the ones that apply', () => {
     const hook = openDialog();
-    const lockedAndPrimary = {
-      ...withMembers('f', ['Cell Phones'], { locked: true }),
-      jaql: { ...withMembers('f', ['Cell Phones']).jaql, isPrimary: true },
+    const primaryAndCustom = {
+      ...withMembers('f', ['Cell Phones']),
+      jaql: {
+        ...withMembers('f', ['Cell Phones']).jaql,
+        filter: { custom: true, isAdvanced: true, members: ['a'] },
+      },
     };
-    hook.rerender({ ...hook.initial, filters: dashboardFilters(lockedAndPrimary) });
+    hook.rerender({ ...hook.initial, filters: dashboardFilters(primaryAndCustom) });
 
     act(() => hook.result.current.dialogProps.onConfirm());
 
     expect(hook.result.current.dialogProps).toMatchObject({
       open: true,
-      reasons: ['locked', 'primary'],
+      reasons: ['primary', 'custom'],
     });
     expect(hook.setFilters).not.toHaveBeenCalled();
     expect(hook.addWidget).not.toHaveBeenCalled();
@@ -461,7 +495,7 @@ describe('useConvertFilterToWidget — when building the conversion fails', () =
     vi.mocked(plannedWidgetToPropsModule.plannedWidgetToProps).mockImplementationOnce(() => {
       throw new Error('boom');
     });
-    const hook = setup({ filters: dashboardFilters(stored('first', { locked: true })) });
+    const hook = setup({ filters: dashboardFilters(storedPrimary('first')) });
     click(hook, 'first');
 
     act(() => hook.result.current.dialogProps.onConfirm());
@@ -478,7 +512,7 @@ describe('useConvertFilterToWidget — when building the conversion fails', () =
 
 describe('useConvertFilterToWidget — relations', () => {
   it('writes filter relations back as relations', () => {
-    const [a, b] = dashboardFilters(stored('a', { locked: true }), stored('b'));
+    const [a, b] = dashboardFilters(storedPrimary('a'), stored('b'));
     const relations = filterFactory.logic.or(a, b);
     const hook = setup({ filters: relations });
     expect(getFiltersArray(hook.initial.filters)).toHaveLength(2);

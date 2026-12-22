@@ -1,5 +1,12 @@
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Lint-only: nothing in the build reads this file. Angular emits each constructor parameter
+    // type as a runtime DI token, so those imports must stay value imports. With this option,
+    // @typescript-eslint/consistent-type-imports skips every file that contains a decorator
+    // (typescript-eslint issue 5468), an accepted blind spot.
+    "emitDecoratorMetadata": true
+  },
   "include": ["src/**/*.ts"],
   "exclude": []
 }

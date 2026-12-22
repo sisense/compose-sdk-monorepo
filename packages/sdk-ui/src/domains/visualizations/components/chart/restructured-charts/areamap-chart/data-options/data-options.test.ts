@@ -1,7 +1,10 @@
 import { measureFactory } from '@sisense/sdk-data';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
-import type { AreamapChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types.js';
+import type {
+  AreamapChartDataOptionsInternal,
+  ChartDataOptions,
+} from '@/domains/visualizations/core/chart-data-options/types.js';
 import type { AreamapChartDataOptions } from '@/index';
 
 import { dataOptionsTranslators } from './data-options.js';
@@ -72,7 +75,7 @@ describe('areamap - data options translators', () => {
     });
 
     it('should return an empty array if color is undefined', () => {
-      const internalDataOptions = { geo: { column: {} } } as any;
+      const internalDataOptions = { geo: { column: {} } } as AreamapChartDataOptionsInternal;
       const result = dataOptionsTranslators.getMeasures(internalDataOptions);
       expect(result).toEqual([]);
     });
@@ -86,13 +89,15 @@ describe('areamap - data options translators', () => {
     });
 
     it('should return false if geo property is missing', () => {
-      const dataOptions = { notGeo: [] } as any;
+      // Invalid on purpose: data options without `geo`.
+      const dataOptions = { notGeo: [] } as unknown as ChartDataOptions;
       const result = dataOptionsTranslators.isCorrectDataOptions(dataOptions);
       expect(result).toBe(false);
     });
 
     it('should return false if geo is not an array', () => {
-      const dataOptions = { geo: 'not an array' } as any;
+      // Invalid on purpose: `geo` is not an array.
+      const dataOptions = { geo: 'not an array' } as unknown as ChartDataOptions;
       const result = dataOptionsTranslators.isCorrectDataOptions(dataOptions);
       expect(result).toBe(false);
     });

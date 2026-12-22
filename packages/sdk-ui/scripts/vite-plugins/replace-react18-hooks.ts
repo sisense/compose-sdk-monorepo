@@ -1,5 +1,6 @@
 function toGlobalRegExp(str: string): RegExp {
   const escapedStr = str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // eslint-disable-next-line security/detect-non-literal-regexp -- the input is a hook name from this build script, escaped on the line above.
   return new RegExp(escapedStr, 'g');
 }
 

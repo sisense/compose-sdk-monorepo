@@ -8,6 +8,7 @@ import type {
   CalendarHeatmapStyleOptions,
   FunnelStyleOptions,
   LineStyleOptions,
+  PieStyleOptions,
   StackableStyleOptions,
   TableStyleOptions,
 } from '@/types.js';
@@ -19,6 +20,7 @@ import type {
   FunnelWidgetStyle,
   IndicatorWidgetStyle,
   PanelItem,
+  PieWidgetStyle,
   PolarWidgetStyle,
   ScatterWidgetStyle,
   TreemapWidgetStyle,
@@ -50,7 +52,11 @@ function generateWidgetAxisOptions(options = {}) {
   return merge(cloneDeep(defaultOptions), options);
 }
 
-const mockWidgetDto = (subtype: WidgetSubtype | string, style: any, panels: any): WidgetDto => {
+const mockWidgetDto = (
+  subtype: WidgetSubtype | string,
+  style: Partial<WidgetDto['style']>,
+  panels: WidgetDto['metadata']['panels'],
+): WidgetDto => {
   return {
     subtype,
     style,
@@ -1435,5 +1441,81 @@ describe('translate widget style options', () => {
       expect(result.pagination?.startMonth?.getFullYear()).toBe(2023);
       expect(result.pagination?.startMonth?.getMonth()).toBe(5); // June (0-based)
     });
+  });
+});
+
+describe('pie convolution', () => {
+  it('reads a convolution without `enabled` as disabled', () => {
+    const widgetStyle = {
+      convolution: {
+        selectedConvolutionType: 'byPercentage',
+        minimalIndependentSlicePercentage: 3,
+      },
+    } as PieWidgetStyle;
+
+    const styleOptions = extractStyleOptions(
+      'chart/pie',
+      mockWidgetDto('pie/classic', widgetStyle, []),
+    ) as PieStyleOptions;
+
+    expect(styleOptions.convolution).toEqual({
+      enabled: false,
+      independentSlicesCount: undefined,
+      minimalIndependentSlicePercentage: 3,
+      selectedConvolutionType: 'byPercentage',
+    });
+  });
+});
+
+describe('extractPivotTableStyleOptions whole-widget style', () => {
+  const pivotWidget = (style: Record<string, unknown>) =>
+    ({ type: 'pivot2', style, options: {}, metadata: { panels: [] } } as unknown as WidgetDto);
+
+  it('adds no whole-widget field when the widget has no pivotStyle', () => {
+    const result = extractStyleOptions('pivot2', pivotWidget({ colors: { rows: true } }));
+    expect(result).not.toHaveProperty('fontFamily');
+    expect(result).not.toHaveProperty('fontSize');
+    expect(result).not.toHaveProperty('textColor');
+    expect(result).not.toHaveProperty('tableBackgroundColor');
+    expect(result).not.toHaveProperty('alternatingRowsFillColor');
+    expect(result).not.toHaveProperty('alternatingColumnsFillColor');
+  });
+
+  it('reads the whole-widget style from style.pivotStyle.widget', () => {
+    const result = extractStyleOptions(
+      'pivot2',
+      pivotWidget({
+        rowHeight: 40,
+        pivotStyle: {
+          widget: {
+            fontFamily: 'Open Sans',
+            fontSize: 18,
+            textColor: '#111111',
+            backgroundColor: '#fafafa',
+            alternatingRowsColor: '#eeeeee',
+            alternatingColumnsColor: '#dddddd',
+          },
+        },
+      }),
+    );
+    expect(result).toMatchObject({
+      rowHeight: 40,
+      fontFamily: 'Open Sans',
+      fontSize: 18,
+      textColor: '#111111',
+      tableBackgroundColor: '#fafafa',
+      alternatingRowsFillColor: '#eeeeee',
+      alternatingColumnsFillColor: '#dddddd',
+    });
+  });
+
+  it('adds only the fields the whole-widget style sets', () => {
+    const result = extractStyleOptions(
+      'pivot2',
+      pivotWidget({ pivotStyle: { widget: { textColor: '#111111' } } }),
+    );
+    expect(result).toHaveProperty('textColor', '#111111');
+    expect(result).not.toHaveProperty('fontFamily');
+    expect(result).not.toHaveProperty('tableBackgroundColor');
   });
 });

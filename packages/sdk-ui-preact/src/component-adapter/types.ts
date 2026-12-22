@@ -17,6 +17,7 @@ export type PreactNode = ReactNode;
  * Props a context connector supplies to its context provider component. Untyped, because each
  * connector feeds a different provider.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 export type ContextData = any;
 
 /**
@@ -37,7 +38,9 @@ export type Context = {
 /**
  * Any hook function, whatever its parameters and result.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 export type AnyHookFunction = (...args: any[]) => any;
 
 /** @internal */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 export type AnyComponentFunction<P = any> = (props: P) => any;

@@ -114,20 +114,20 @@ describe('Sunburst Chart', () => {
         }}
         onBeforeRender={(options: HighchartsOptions) => {
           const items2009 = (options.series?.[0] as HighchartsSeriesValues).data.filter(
-            (item: any) => item.name === '2009',
+            (item) => item.name === '2009',
           );
           const itemsB = (options.series?.[0] as HighchartsSeriesValues).data.filter(
-            (item: any) => item.name === 'B',
+            (item) => item.name === 'B',
           );
 
           expect(items2009.length > 0).toBeTruthy();
           expect(itemsB.length > 0).toBeTruthy();
 
-          items2009.forEach((item2009: any) => {
+          items2009.forEach((item2009) => {
             expect(item2009.color).toBe('red');
           });
 
-          itemsB.forEach((itemB: any) => {
+          itemsB.forEach((itemB) => {
             expect(itemB.color).toBe('green');
           });
 

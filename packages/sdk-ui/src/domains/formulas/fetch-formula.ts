@@ -9,6 +9,7 @@ import { TranslatableError } from '../../infra/translation/translatable-error';
  *
  * @param oid - Formula identifier in Sisense instance.
  * @param app - Client application.
+ * @returns The formula as a calculated measure, or `null` when the response is empty.
  */
 export async function fetchFormulaByOid(
   oid: string,
@@ -25,7 +26,7 @@ export async function fetchFormulaByOid(
     }
     // For formula jaql this function will create DimensionalCalculatedMeasure
     return createDimensionalElementFromJaql(formula) as DimensionalCalculatedMeasure;
-  } catch (err) {
+  } catch {
     throw new TranslatableError('errors.sharedFormula.failedToFetchByOid', { oid });
   }
 }
@@ -35,6 +36,9 @@ export async function fetchFormulaByOid(
  *
  * @param name - Formula name/title in Sisense instance.
  * @param dataSource - Data source in Sisense instance.
+ * @param app - Client application.
+ * @returns The first formula of the data source with the given title as a calculated measure, or
+ *   `null` when none matches.
  */
 export async function fetchFormula(
   name: string,
@@ -53,7 +57,7 @@ export async function fetchFormula(
     }
     // For formula jaql this function will create DimensionalCalculatedMeasure
     return createDimensionalElementFromJaql(formula) as DimensionalCalculatedMeasure;
-  } catch (err) {
+  } catch {
     throw new TranslatableError('errors.sharedFormula.failedToFetchByName', {
       name,
       dataSource: dataSource.toString(),

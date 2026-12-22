@@ -29,7 +29,7 @@ import { ThemeService } from '../../services/theme.service';
 import type { Arguments } from '../../types/utility-types';
 
 /** @public */
-export type CustomDrilldownResult = CustomDrilldownResultBase & {
+export type CustomDrilldownResult = Omit<CustomDrilldownResultBase, 'breadcrumbsComponent'> & {
   breadcrumbsComponent?: {
     render: ComponentRenderer;
   };
@@ -140,12 +140,19 @@ export class DrilldownWidgetComponent implements AfterViewInit, OnChanges, OnDes
   initialDimension!: DrilldownWidgetProps['initialDimension'];
 
   /**
-   * {@inheritDoc @sisense/sdk-ui!DrilldownWidgetProps.config}
+   * Advanced configuration options for the drilldown widget.
+   *
+   * With `isBreadcrumbsDetached: true`, the widget does not render the breadcrumbs itself. It passes them
+   * as `breadcrumbsComponent` in the `drilldownResultChange` event, and `breadcrumbsComponent.render(element)`
+   * draws them into an element of your choice.
    *
    * @category Widget
    */
   @Input()
-  config?: Omit<DrilldownWidgetProps['config'], 'breadcrumbsComponent | contextMenuComponent'> & {
+  config?: Omit<
+    NonNullable<DrilldownWidgetProps['config']>,
+    'breadcrumbsComponent' | 'contextMenuComponent'
+  > & {
     breadcrumbsComponent?: (drilldownBreadcrumbsProps: DrilldownBreadcrumbsProps) => HTMLDivElement;
     contextMenuComponent?: (contextMenuProps: ContextMenuProps) => HTMLDivElement;
   };
@@ -213,14 +220,19 @@ export class DrilldownWidgetComponent implements AfterViewInit, OnChanges, OnDes
           breadcrumbsComponent: createWrapperElementHandler(this.config.breadcrumbsComponent),
         }),
         ...(this.config?.contextMenuComponent && {
-          contextMenuComponent: (contextMenuProps: ContextMenuProps) =>
-            createWrapperElement(this.config!.contextMenuComponent!(contextMenuProps)),
+          contextMenuComponent: (contextMenuProps: ContextMenuProps) => {
+            const contextMenuComponent = this.config?.contextMenuComponent;
+            if (!contextMenuComponent) {
+              throw new Error('DrilldownWidget: config.contextMenuComponent is not set');
+            }
+            return createWrapperElement(contextMenuComponent(contextMenuProps));
+          },
         }),
       },
       children: (customDrilldownResult: Arguments<DrilldownWidgetProps['children']>[0]) => {
-        const { breadcrumbsComponent } = customDrilldownResult;
+        const { breadcrumbsComponent, ...result } = customDrilldownResult;
         this.drilldownResultChange.emit({
-          ...customDrilldownResult,
+          ...result,
           ...(breadcrumbsComponent && {
             breadcrumbsComponent: { render: createComponentRenderer(breadcrumbsComponent) },
           }),

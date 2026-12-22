@@ -803,10 +803,12 @@ export const measureItemSchema: JsonSchema = {
       "type": "object",
       "properties": {
         "lineWidth": {
-          "$ref": "#/definitions/LineWidth"
+          "$ref": "#/definitions/LineWidth",
+          "description": "Configuration that defines the line width of the series."
         },
         "markers": {
-          "$ref": "#/definitions/Markers"
+          "$ref": "#/definitions/Markers",
+          "description": "Options that define the series markers – symbols or data points that highlight specific values."
         }
       },
       "additionalProperties": false,
@@ -884,7 +886,7 @@ export const measureItemSchema: JsonSchema = {
         },
         "column": {
           "$ref": "#/definitions/FunctionCall",
-          "description": "Measure definition (function/args), e.g. { function: \"measureFactory.sum\", args: [...] }."
+          "description": "Measure definition (function/args), e.g. `{ function: \"measureFactory.sum\", args: [...] }`."
         },
         "color": {
           "$ref": "#/definitions/DataColorOptionsJSON",
@@ -1396,10 +1398,12 @@ export const kpiComparisonSchema: JsonSchema = {
       "type": "object",
       "properties": {
         "lineWidth": {
-          "$ref": "#/definitions/LineWidth"
+          "$ref": "#/definitions/LineWidth",
+          "description": "Configuration that defines the line width of the series."
         },
         "markers": {
-          "$ref": "#/definitions/Markers"
+          "$ref": "#/definitions/Markers",
+          "description": "Options that define the series markers – symbols or data points that highlight specific values."
         }
       },
       "additionalProperties": false,
@@ -1477,7 +1481,7 @@ export const kpiComparisonSchema: JsonSchema = {
         },
         "column": {
           "$ref": "#/definitions/FunctionCall",
-          "description": "Measure definition (function/args), e.g. { function: \"measureFactory.sum\", args: [...] }."
+          "description": "Measure definition (function/args), e.g. `{ function: \"measureFactory.sum\", args: [...] }`."
         },
         "color": {
           "$ref": "#/definitions/DataColorOptionsJSON",

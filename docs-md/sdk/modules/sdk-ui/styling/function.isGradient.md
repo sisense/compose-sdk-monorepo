@@ -12,7 +12,7 @@ Utility type to check if a value is any gradient.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value` | `any` | The value to check. |
+| `value` | `unknown` | The value to check. |
 
 ## Returns
 

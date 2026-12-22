@@ -52,7 +52,7 @@ export type BoxplotSeriesValueData = {
   high: number;
   q1: number;
   q3: number;
-  outliers: number[];
+  outliers?: number[];
   blur?: boolean;
 };
 

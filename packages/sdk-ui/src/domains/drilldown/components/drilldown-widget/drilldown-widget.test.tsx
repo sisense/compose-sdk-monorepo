@@ -47,7 +47,9 @@ describe('DrilldownWidget', () => {
         {({ onDataPointsSelected }) => (
           <div>
             Child content
-            <button onClick={() => onDataPointsSelected([], { clientX: 100, clientY: 200 } as any)}>
+            <button
+              onClick={() => onDataPointsSelected([], { clientX: 100, clientY: 200 } as MouseEvent)}
+            >
               Trigger
             </button>
           </div>
@@ -73,7 +75,7 @@ describe('DrilldownWidget', () => {
           return (
             <button
               onClick={() => {
-                onDataPointsSelected([], { clientX: 50, clientY: 60 } as any);
+                onDataPointsSelected([], { clientX: 50, clientY: 60 } as MouseEvent);
                 onContextMenu({ top: 60, left: 50 });
               }}
             >

@@ -86,13 +86,14 @@ function getDatetimeIsWithinConditionFilterData(
     ),
   };
 
-  if (isRelativeDateFilterWithAnchor(filter)) {
+  // The guard already requires an anchor; the second check lets TypeScript see it
+  if (isRelativeDateFilterWithAnchor(filter) && filter.anchor) {
     return {
       ...defaultData,
       count: filter.count,
       position:
         filter.operator === DateOperators.Last ? DatetimePosition.BEFORE : DatetimePosition.AFTER,
-      baseDate: asUtcDate(filter.anchor!),
+      baseDate: asUtcDate(filter.anchor),
       attribute: filter.attribute as DimensionalLevelAttribute,
     };
   }
@@ -106,12 +107,15 @@ type DatetimeConditionSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Form for the datetime is-within condition. */
-export const DatetimeIsWithinConditionForm = ({
-  filter,
-  limits,
-  onChange,
-}: DatetimeConditionSectionProps) => {
+/**
+ * Form for the datetime is-within condition.
+ *
+ * @param props - The edited `filter`, the date `limits` of the anchor date calendar, and
+ *   `onChange`, called with the new relative date filter, or `null` while no anchor date is set.
+ * @returns The count input, granularity and position selects, and the anchor date calendar.
+ */
+export const DatetimeIsWithinConditionForm = (props: DatetimeConditionSectionProps) => {
+  const { filter, limits, onChange } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
   const initialFilterData = getDatetimeIsWithinConditionFilterData(filter, t);

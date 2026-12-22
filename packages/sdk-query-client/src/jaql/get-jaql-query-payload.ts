@@ -261,13 +261,12 @@ function jaqlPivotAttribute(
   metadataStats: PivotMetadataStats,
 ): MetadataItem {
   if (isPivotAttribute(a)) {
-    const isSortedRowAttribute = panel === 'rows' && a.sort && a.sort.direction !== 'sortNone';
+    const { sort } = a;
+    const isSortedRowAttribute = panel === 'rows' && sort && sort.direction !== 'sortNone';
 
     const jaql = {
       ...a.attribute.jaql(true),
-      ...(isSortedRowAttribute
-        ? preparePivotRowJaqlSortOptions(a.sort!, index, metadataStats)
-        : {}),
+      ...(isSortedRowAttribute ? preparePivotRowJaqlSortOptions(sort, index, metadataStats) : {}),
     };
 
     if (a.name) {

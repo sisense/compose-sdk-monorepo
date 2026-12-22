@@ -89,15 +89,17 @@ type DatetimeConditionSectionFormProps = {
   onSilentChange: (filter: Filter | null) => void;
 };
 
-/** Form for the datetime exclude condition. */
-export const DatetimeExcludeConditionForm = ({
-  filter,
-  selected,
-  multiSelectEnabled,
-  limits,
-  onChange,
-  onSilentChange,
-}: DatetimeConditionSectionFormProps) => {
+/**
+ * Form for the datetime exclude condition.
+ *
+ * @param props - The edited `filter`, whether the condition section is `selected`, whether
+ *   multi-selection is enabled, the date `limits` of the days calendar, and the `onChange` and
+ *   `onSilentChange` callbacks, called with the new exclude filter, or `null` when no member is
+ *   selected.
+ * @returns A granularity select, then a members select, or a calendar at the days level.
+ */
+export const DatetimeExcludeConditionForm = (props: DatetimeConditionSectionFormProps) => {
+  const { filter, selected, multiSelectEnabled, limits, onChange, onSilentChange } = props;
   const { t } = useTranslation();
   const { parentFilters } = useFilterEditorContext();
   const initialFilterData = useMemo(
@@ -137,17 +139,19 @@ export const DatetimeExcludeConditionForm = ({
     [filter, onChange],
   );
 
+  // Turning multiselect off keeps one member, the first in sort order, of the form.
+  const [lastMultiSelectEnabled, setLastMultiSelectEnabled] = useState(multiSelectEnabled);
+  if (lastMultiSelectEnabled !== multiSelectEnabled) {
+    setLastMultiSelectEnabled(multiSelectEnabled);
+    if (!multiSelectEnabled) {
+      setSelectedMembers(withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled));
+    }
+  }
+
   useEffect(() => {
     if (multiSelectChanged) {
-      let newSelectedMembers = selectedMembers;
-
-      if (!multiSelectEnabled) {
-        newSelectedMembers = withMembersLimitedToSelectionMode(selectedMembers, multiSelectEnabled);
-        setSelectedMembers(newSelectedMembers);
-      }
-
       const newFilter = createExcludeConditionFilter(filter, {
-        selectedMembers: newSelectedMembers,
+        selectedMembers,
         multiSelectEnabled,
         attribute,
       });

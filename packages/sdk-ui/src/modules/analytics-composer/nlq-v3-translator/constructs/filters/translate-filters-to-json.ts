@@ -40,7 +40,8 @@ const missingComposeCodeMessage = (filter: Filter, label: string, index: number)
  * around names that need normalization, which are stripped at the final step in translateQueryToJSON.
  *
  * @param filters - Filter array or FilterRelations object.
- * @returns NlqTranslationResult<FunctionCall[]> with array of FunctionCall objects or structured errors.
+ * @returns `NlqTranslationResult<FunctionCall[]>` with array of FunctionCall objects or
+ *   structured errors.
  * @sisenseInternal
  */
 export function translateFiltersToJSON(
@@ -129,7 +130,8 @@ export function translateFiltersToJSON(
  * Same as translateFiltersToJSON but specifically for highlights array.
  *
  * @param highlights - Array of CSDK Filter objects.
- * @returns NlqTranslationResult<FunctionCall[]> with array of FunctionCall objects or structured errors.
+ * @returns `NlqTranslationResult<FunctionCall[]>` with array of FunctionCall objects or
+ *   structured errors.
  */
 export function translateHighlightsToJSON(
   highlights: Filter[] | undefined,

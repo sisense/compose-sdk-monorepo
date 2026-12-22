@@ -1199,7 +1199,8 @@ describe('getRowHeight', () => {
         {
           widgetId: 'chart-widget-1',
           widthPercentage: 50,
-          height: null as any,
+          // Invalid on purpose: null instead of a number.
+          height: null as unknown as number,
         },
         {
           widgetId: 'pivot-widget-1',
@@ -1439,7 +1440,8 @@ describe('getRowMaxHeight', () => {
         {
           widgetId: 'widget2',
           widthPercentage: 50,
-          maxHeight: null as any,
+          // Invalid on purpose: null instead of a number.
+          maxHeight: null as unknown as number,
         },
         {
           widgetId: 'widget3',
@@ -1617,7 +1619,8 @@ describe('getRowMinHeight', () => {
         {
           widgetId: 'widget2',
           widthPercentage: 50,
-          minHeight: null as any,
+          // Invalid on purpose: null instead of a number.
+          minHeight: null as unknown as number,
         },
         {
           widgetId: 'widget3',
@@ -1794,7 +1797,8 @@ describe('getColumnMinWidths', () => {
         {
           widgetId: 'widget2',
           widthPercentage: 50,
-          minWidth: null as any,
+          // Invalid on purpose: null instead of a number.
+          minWidth: null as unknown as number,
         },
         {
           widgetId: 'widget3',
@@ -1981,7 +1985,8 @@ describe('getColumnMaxWidths', () => {
         {
           widgetId: 'widget2',
           widthPercentage: 50,
-          maxWidth: null as any,
+          // Invalid on purpose: null instead of a number.
+          maxWidth: null as unknown as number,
         },
         {
           widgetId: 'widget3',

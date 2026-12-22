@@ -75,7 +75,7 @@ describe('useCustomWidgetCsvDownload', () => {
     );
   });
 
-  it('gives a date measure its display format and passes other measures through by identity', async () => {
+  it('gives a date measure its display format and passes other measures through by identity', () => {
     const dateMeasure = measureFactory.max(DM.Commerce.Date.Days, 'Max Date');
     const numeric = measureFactory.sum(DM.Commerce.Revenue, 'Total Revenue');
     vi.mocked(extractDimensionsAndMeasures).mockReturnValue({
@@ -84,7 +84,7 @@ describe('useCustomWidgetCsvDownload', () => {
     });
 
     const { result } = renderHook(() => useCustomWidgetCsvDownload(baseParams));
-    await act(async () => {
+    act(() => {
       findCsvOnClick(result.current.headerConfig)?.();
     });
 

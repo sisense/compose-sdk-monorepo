@@ -115,6 +115,8 @@ $icon-top-space: 4px;
   .table-grid__content__inner {
     display: inline;
     margin-right: 0;
+    // A word longer than the column breaks onto the next line instead of being cut off.
+    word-wrap: break-word;
   }
 }
 
@@ -145,6 +147,47 @@ $icon-top-space: 4px;
   position: relative;
   margin-right: 1px;
   z-index: 1;
+
+  // HTML cell content (allowHtml) is injected as-is. A host app's CSS reset may strip list
+  // markers and padding, so restore them: an outside marker with no padding is clipped
+  // by .table-grid__content and the items read as plain lines.
+  ul,
+  ol {
+    display: block;
+    margin: 0;
+    padding-left: 1.5em;
+  }
+
+  ul {
+    list-style-type: disc;
+  }
+
+  // Room for two-digit numbers ("99.")
+  ol {
+    padding-left: 2.5em;
+    list-style-type: decimal;
+  }
+
+  ul ul,
+  ol ul {
+    list-style-type: circle;
+  }
+
+  // A reset beats the type attribute (<ol type="a">), so fall back to the marker it asks for.
+  // Behind @supports: a browser without revert-layer reads it as an unknown counter-style name
+  // and shows numbers, even for <ul>; `color` takes no custom names, so the check is real.
+  ul[type],
+  ol[type] {
+    @supports (color: revert-layer) {
+      list-style-type: revert-layer;
+    }
+  }
+
+  // A reset may also target the items (li { list-style: none }): take the list's marker back.
+  li {
+    display: list-item;
+    list-style-type: inherit;
+  }
 }
 
 .table-grid__cell-corner {

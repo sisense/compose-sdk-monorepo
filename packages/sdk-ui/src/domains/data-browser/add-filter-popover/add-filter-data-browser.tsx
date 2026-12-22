@@ -40,14 +40,13 @@ const useInfiniteGetDataSourceFields = withLazyLoading({
  *
  * Used by Fusion via the FilterWidget dimension picker.
  *
+ * @param props - The data sources to choose from, the initially selected data source, the
+ *   attributes to disable, and the callback invoked when an attribute is clicked.
+ * @returns The data source selector, the search input and the attributes browser.
  * @sisenseInternal
  */
-export const AddFilterDataBrowser = ({
-  initialDataSource,
-  dataSources,
-  disabledAttributes,
-  onAttributeClick,
-}: AddFilterDataBrowserProps) => {
+export const AddFilterDataBrowser = (props: AddFilterDataBrowserProps) => {
+  const { initialDataSource, dataSources, disabledAttributes, onAttributeClick } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
 
@@ -89,6 +88,13 @@ export const AddFilterDataBrowser = ({
   );
 };
 
+/**
+ * Builds the dimensions of a data source from its fields, memoized on both inputs.
+ *
+ * @param dataSourceFields - The fields of the data source, or `undefined` while they are loading.
+ * @param dataSource - The data source the fields belong to.
+ * @returns The dimensions built from the fields, or an empty array when there are no fields.
+ */
 export const useGetDimensionsFromDataSourceFields = (
   dataSourceFields: DataSourceField[] | undefined,
   dataSource: DataSource,

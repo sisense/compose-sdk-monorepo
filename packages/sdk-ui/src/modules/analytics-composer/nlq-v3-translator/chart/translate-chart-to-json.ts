@@ -24,6 +24,8 @@ import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-optio
  *
  * @example
  * Input:
+ *
+ * ```ts
  * {
  *   chartType: 'column',
  *   dataOptions: {
@@ -33,8 +35,11 @@ import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-optio
  *   },
  *   filters: [Filter(...)]
  * }
+ * ```
  *
  * Output:
+ *
+ * ```ts
  * {
  *   chartType: 'column',
  *   dataOptions: {
@@ -48,6 +53,7 @@ import { translateKpiComparisonToJSON } from './helpers/translate-kpi-data-optio
  *     { function: 'filterFactory.members', args: ['DM.Commerce.Date.Years', ['2024-01-01T00:00:00']] }
  *   ]
  * }
+ * ```
  *
  * @param chartProps - Partial chart props with chartType and dataOptions.
  * @returns NlqTranslationResult with ChartJSON or errors.
@@ -139,6 +145,9 @@ export const translateChartToJSON = (
  * Translates CSDK dataOptions to JSON format.
  * Delegates to dimension/measure translators for each axis.
  * Returns structured result with data or collected errors (never throws).
+ *
+ * @param dataOptions - The CSDK chart data options, keyed by axis.
+ * @returns The data options JSON, or the errors collected over every axis.
  */
 function translateDataOptionsToJSON(dataOptions: object): NlqTranslationResult<DataOptionsJSON> {
   const result: Record<string, unknown> = {};

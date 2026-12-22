@@ -31,6 +31,11 @@ type FilterEditorProps = {
   config?: FilterEditorConfig;
   /** Picks what a ranking ranks by in place of the Add Measure popover (see {@link RankingMeasureHost}). */
   rankingMeasureHost?: RankingMeasureHost;
+  /**
+   * Makes an empty member selection, as after Clear all, an "Include all" filter that keeps the
+   * edited filter's config, rather than no filter. Off by default.
+   */
+  emptyMembersIncludeAll?: boolean;
 };
 
 /**
@@ -48,6 +53,7 @@ export const FilterEditor = (props: FilterEditorProps) => {
     defaultDataSource,
     dataSources,
     rankingMeasureHost,
+    emptyMembersIncludeAll,
   } = props;
   const showMultiselectToggle = config?.multiSelect?.visible;
   const valueType = getFilterAttributeValueType(filter.attribute);
@@ -73,6 +79,7 @@ export const FilterEditor = (props: FilterEditorProps) => {
         parentFilters: parentFiltersInternal,
         membersOnlyMode: config?.membersOnlyMode ?? false,
         rankingVisible: config?.ranking?.visible ?? true,
+        emptyMembersIncludeAll,
         rankingMeasureHost,
       }}
     >

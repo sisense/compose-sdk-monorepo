@@ -1,5 +1,5 @@
 import type { Attribute, CalculatedMeasureColumn, Column, MeasureColumn } from '@sisense/sdk-data';
-import { analyticsFactory } from '@sisense/sdk-data';
+import { analyticsFactory, isSortDirection } from '@sisense/sdk-data';
 
 import type {
   BoxplotChartCustomDataOptions,
@@ -53,19 +53,19 @@ export const generateBoxplotValues = (
   outliersEnabled: boolean,
 ) => {
   const { column: targetColumn, style: valueStyle } = splitColumn(targetValue);
-  let values: (MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn)[] = boxWhiskerValues(
-    targetColumn as Attribute,
-    boxType,
-  );
+  const measures = boxWhiskerValues(targetColumn as Attribute, boxType);
+  let values: (MeasureColumn | CalculatedMeasureColumn | StyledMeasureColumn)[] = measures;
   let outliers: Column | StyledColumn | undefined;
 
   if (valueStyle) {
-    values = values.map(
-      (value) =>
-        ({
-          column: value,
-          ...valueStyle,
-        } as StyledMeasureColumn),
+    // A measure sorts only by a sort direction; a pivot rows sort of the target doesn't apply to it.
+    const { sortType, ...measureStyle } = valueStyle;
+    values = measures.map(
+      (value): StyledMeasureColumn => ({
+        column: value,
+        ...measureStyle,
+        ...(isSortDirection(sortType) && { sortType }),
+      }),
     );
   }
 

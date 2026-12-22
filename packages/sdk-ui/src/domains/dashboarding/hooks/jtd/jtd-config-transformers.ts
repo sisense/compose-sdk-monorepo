@@ -62,6 +62,13 @@ export const transformJtdConfigToJumpToDashboardConfig = (
   };
 };
 
+/**
+ * Type guard to check if a config is a pivot Jump To Dashboard configuration: its targets are a
+ * `Map` keyed by pivot dimension rather than an array.
+ *
+ * @param config - The configuration to check.
+ * @returns True if the config is a JumpToDashboardConfigForPivot.
+ */
 export const isPivotJumpToDashboardConfig = (
   config: JumpToDashboardConfig | JumpToDashboardConfigForPivot,
 ): config is JumpToDashboardConfigForPivot => {
@@ -115,6 +122,14 @@ const transformJumpToDashboardConfigToJtdConfig = (
   };
 };
 
+/**
+ * Transform a public pivot Jump To Dashboard configuration to inner JtdConfig format, resolving
+ * each target's dimension to its place in the pivot's rows, columns or values.
+ *
+ * @param jumpConfig - The public Jump To Dashboard configuration for a pivot table.
+ * @param dataOptions - The pivot table data options the targets' dimensions are found in.
+ * @returns Transformed legacy JTD configuration.
+ */
 export const transformJumpToDashboardConfigToJtdConfigForPivot = (
   jumpConfig: JumpToDashboardConfigForPivot,
   dataOptions: PivotTableDataOptions,
@@ -182,7 +197,9 @@ export const normalizeToJumpToDashboardConfig = (
  * Accepts both legacy JtdConfig and new JumpToDashboardConfig.
  *
  * @param config - Either JtdConfig or JumpToDashboardConfig.
- * @returns Normalized JtdConfig.
+ * @param widgetProps - The props of the widget the config belongs to; a pivot table needs a pivot
+ *   config and every other widget a non-pivot one.
+ * @returns Normalized JtdConfig, disabled when the config does not fit the widget.
  */
 export const normalizeToJtdConfig = (
   config: JtdConfig | JumpToDashboardConfig | JumpToDashboardConfigForPivot,
@@ -243,12 +260,17 @@ export const dimensionToPivotDimId = (
 
 /**
  * Find dimension in a specific panel based on location.
+ *
+ * @param dimension - The dimension or measure to find.
+ * @param location - The pivot location whose panel to search.
+ * @param panels - Constructed panels with PanelItems.
+ * @returns PivotDimId of the matching item, or null if not found.
  */
-const findDimensionInPanel = (
+function findDimensionInPanel(
   dimension: Attribute | Measure,
   location: 'row' | 'column' | 'value',
   panels: Panel[],
-): PivotDimId | null => {
+): PivotDimId | null {
   const panelName = location === 'row' ? 'rows' : location === 'column' ? 'columns' : 'values';
   const targetPanel = panels.find((p) => p.name === panelName);
 
@@ -256,16 +278,20 @@ const findDimensionInPanel = (
 
   const itemIndex = findDimensionInItems(dimension, targetPanel.items);
   return itemIndex !== -1 ? (`${panelName}.${itemIndex}` as PivotDimId) : null;
-};
+}
 
 /**
  * Search for dimension across all panels. An enabled item in any panel wins over a disabled one
  * in an earlier panel; a disabled item matches only when no panel has an enabled match.
+ *
+ * @param dimension - The dimension or measure to find.
+ * @param panels - Constructed panels with PanelItems.
+ * @returns PivotDimId of the matching item, or null if not found.
  */
-const findDimensionInAllPanels = (
+function findDimensionInAllPanels(
   dimension: Attribute | Measure,
   panels: Panel[],
-): PivotDimId | null => {
+): PivotDimId | null {
   const findInPanels = (enabledOnly: boolean): PivotDimId | null => {
     for (const panel of panels) {
       const itemIndex = findDimensionInItems(dimension, panel.items, enabledOnly);
@@ -276,7 +302,7 @@ const findDimensionInAllPanels = (
     return null;
   };
   return findInPanels(true) ?? findInPanels(false);
-};
+}
 
 /**
  * Find the panel item that corresponds to a dimension, preferring an enabled item: a disabled
@@ -290,20 +316,24 @@ const findDimensionInAllPanels = (
  * @param enabledOnly - Skip the fallback to disabled items.
  * @returns The item's index among all items, or -1 if not found.
  */
-const findDimensionInItems = (
+function findDimensionInItems(
   dimension: Attribute | Measure,
   items: PanelItem[],
   enabledOnly = false,
-): number => {
+): number {
   const matches = (item: PanelItem) => isDimensionForPanelItem(dimension, item);
   const enabledIndex = items.findIndex((item) => !item.disabled && matches(item));
   return enabledIndex !== -1 || enabledOnly ? enabledIndex : items.findIndex(matches);
-};
+}
 
 /**
  * Check if a dimension corresponds to a specific panel item.
+ *
+ * @param dimension - The dimension or measure to check.
+ * @param panelItem - The panel item whose JAQL to compare with.
+ * @returns True if the panel item holds the dimension.
  */
-const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: PanelItem): boolean => {
+function isDimensionForPanelItem(dimension: Attribute | Measure, panelItem: PanelItem): boolean {
   const dim = dimension as (Attribute | Measure) & {
     type?: string;
     expression?: string;
@@ -362,6 +392,15 @@ const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: Pane
   }
 
   return false;
+}
+
+/**
+ * The rows, columns and values of a pivot widget, in panel order.
+ */
+type PivotWidgetStructure = {
+  rows?: Array<Dimension | Measure>;
+  columns?: Array<Dimension | Measure>;
+  values?: Array<Dimension | Measure>;
 };
 
 /**
@@ -372,11 +411,7 @@ const isDimensionForPanelItem = (dimension: Attribute | Measure, panelItem: Pane
  */
 export const pivotDimIdToDimension = (
   pivotDimId: PivotDimId,
-  widgetStructure: {
-    rows?: Array<Dimension | Measure>;
-    columns?: Array<Dimension | Measure>;
-    values?: Array<Dimension | Measure>;
-  },
+  widgetStructure: PivotWidgetStructure,
 ): Dimension | Measure | null => {
   const [arrayName, indexStr] = pivotDimId.split('.') as [PivotDimType, string];
   const index = parseInt(indexStr, 10);
@@ -395,13 +430,13 @@ export const pivotDimIdToDimension = (
  * @param panels - Widget metadata panels (source of truth for dimension positions).
  * @returns Array of targets with pivotDimensions.
  */
-export const mapTargetsToArrayTargets = (
+export function mapTargetsToArrayTargets(
   targetsMap: Map<
     Attribute | { dimension: Attribute; location: 'row' | 'column' | 'value' } | Measure,
     JtdTarget[]
   >,
   panels: Panel[],
-): Array<JtdTarget & { pivotDimensions?: PivotDimId[] }> => {
+): Array<JtdTarget & { pivotDimensions?: PivotDimId[] }> {
   // Accumulate final targets
   const out: Array<JtdTarget & { pivotDimensions?: PivotDimId[] }> = [];
 
@@ -433,4 +468,4 @@ export const mapTargetsToArrayTargets = (
   }
 
   return out;
-};
+}

@@ -97,6 +97,51 @@ describe('DatePickerFilter — single select', () => {
     expect(onChange).toHaveBeenCalledWith(['09/10/2026']);
   });
 
+  /* The first keystroke into a closed field both seeds the draft and opens the panel; the
+     open must not then re-seed the draft from the committed value and wipe that digit. */
+  it('opens on the first keystroke into a closed field and keeps what was typed', async () => {
+    const user = userEvent.setup();
+    setup();
+    const entry = screen.getByTestId('filter-widget-date-input');
+    entry.focus();
+    expect(screen.queryByTestId('filter-widget-panel-apply')).not.toBeInTheDocument();
+
+    await user.keyboard('0915');
+
+    expect(screen.getByTestId('filter-widget-panel-apply')).toBeInTheDocument();
+    expect(entry).toHaveValue('09/15/YYYY');
+  });
+
+  it('re-seeds from the committed value when reopened by a click after a cancelled edit', async () => {
+    const user = userEvent.setup();
+    setup({ value: ['09/10/2026'] });
+    await openPanel(user);
+    await user.keyboard('{Backspace>4/}');
+    expect(screen.getByTestId('filter-widget-date-input')).not.toHaveValue('09/10/2026');
+
+    await user.click(screen.getByTestId('filter-widget-panel-cancel'));
+    await openPanel(user);
+
+    expect(screen.getByTestId('filter-widget-date-input')).toHaveValue('09/10/2026');
+  });
+
+  /* The typing marker lives only for the open it caused: a later click-open must re-seed,
+     or the draft cancelled after a typing-open would come back. */
+  it('re-seeds on a click reopen after a typing-open edit was cancelled', async () => {
+    const user = userEvent.setup();
+    setup();
+    const entry = screen.getByTestId('filter-widget-date-input');
+    entry.focus();
+    await user.keyboard('0915');
+    expect(entry).toHaveValue('09/15/YYYY');
+
+    await user.click(screen.getByTestId('filter-widget-panel-cancel'));
+    expect(screen.queryByTestId('filter-widget-panel-apply')).not.toBeInTheDocument();
+    await openPanel(user);
+
+    expect(screen.getByTestId('filter-widget-date-input')).toHaveValue('MM/DD/YYYY');
+  });
+
   it('publishes a typed date on Apply', async () => {
     const user = userEvent.setup();
     const { onChange } = setup();

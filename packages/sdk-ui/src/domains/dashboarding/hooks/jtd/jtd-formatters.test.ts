@@ -60,7 +60,7 @@ describe('jtd-formatters', () => {
     },
     jaql: {
       dim: '[Category]',
-    } as any,
+    } as JaqlPanel['jaql'],
   };
 
   const mockMeasureJaqlPanel: JaqlPanel = {
@@ -70,7 +70,7 @@ describe('jtd-formatters', () => {
     },
     jaql: {
       agg: 'sum',
-    } as any,
+    } as JaqlPanel['jaql'],
   };
 
   const mockPivotDataNode: PivotDataNode = {
@@ -128,7 +128,13 @@ describe('jtd-formatters', () => {
     it('should return undefined when no data option provided', () => {
       const formatter = createJtdHyperlinkDataCellFormatter(customHyperlinkColor, mockJtdConfig);
 
-      const result = formatter(mockPivotDataNode, mockJaqlPanel, undefined as any, 'columns.0');
+      const result = formatter(
+        mockPivotDataNode,
+        mockJaqlPanel,
+        // deliberately missing data option, which the type does not allow
+        undefined as unknown as AnyColumn,
+        'columns.0',
+      );
 
       expect(result).toBeUndefined();
     });
@@ -382,19 +388,21 @@ describe('jtd-formatters', () => {
     // Helper function to create mock pivot points
     // Note: Since id is no longer part of DataPointEntry, the dimension ID is generated
     // from the array position (e.g., values.0, values.1, etc.)
+    type MockPivotEntry = { dataOption: object; value: string | number };
     const createMockPivotPoint = (
-      rows: Array<{ dataOption: any; value: any }> = [],
-      columns: Array<{ dataOption: any; value: any }> = [],
-      values: Array<{ dataOption: any; value: any }> = [],
+      rows: MockPivotEntry[] = [],
+      columns: MockPivotEntry[] = [],
+      values: MockPivotEntry[] = [],
     ): PivotTableDataPoint => ({
       isDataCell: values.length > 0,
       isCaptionCell: values.length === 0,
       isTotalCell: false,
-      entries: { rows, columns, values },
+      // the stub entries carry empty data options, which DataPointEntry does not allow
+      entries: { rows, columns, values } as unknown as PivotTableDataPoint['entries'],
     });
 
     // Helper function to safely get target id
-    const getTargetId = (target: any): string | undefined => {
+    const getTargetId = (target: JtdTarget | undefined): string | undefined => {
       return target && isJumpTargetWithId(target) ? target.id : undefined;
     };
 

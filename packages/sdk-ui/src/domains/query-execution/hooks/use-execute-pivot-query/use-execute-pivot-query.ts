@@ -71,6 +71,8 @@ export const useExecutePivotQuery = withTracking('useExecutePivotQuery')(
  * {@link useExecutePivotQuery} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the query.
+ * @returns Query state that contains the status of the query execution, the result data, or the
+ *   error if any occurred.
  * @internal
  */
 export function useExecutePivotQueryInternal(params: ExecutePivotQueryParams): PivotQueryState {
@@ -180,6 +182,7 @@ const simplySerializableParamNames: (keyof ExecutePivotQueryParams)[] = [
  * Checks if the query parameters have changed by deep comparison.
  *
  * @param params - New query parameters.
+ * @returns Whether the query parameters have changed since the previous render.
  */
 export function usePivotQueryParamsChanged(params: ExecutePivotQueryParams) {
   return useHasChanged(params, simplySerializableParamNames, (params, prev) => {

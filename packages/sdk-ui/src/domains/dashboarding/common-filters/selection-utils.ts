@@ -188,8 +188,9 @@ function getSelectionsFromPoints(
 
 /**
  * Whether a data point can select at all, whatever its widget type: a point outside a data grid
- * (`isDataCell: false`) and a total cell (`isTotalCell: true`) contribute nothing. A point builder
- * that sets neither flag is always selectable.
+ * (`isDataCell: false`), a total cell (`isTotalCell: true`) and a point standing for a whole card
+ * rather than one of its data points (`origin: 'card'`, a KPI card clicked outside its sparkline)
+ * contribute nothing. A point builder that sets none of these is always selectable.
  *
  * @param point - The data point.
  * @returns `true` when the point can contribute selections.
@@ -197,7 +198,8 @@ function getSelectionsFromPoints(
 function isSelectablePoint(point: AnyDataPoint): boolean {
   const isOutsideGrid = 'isDataCell' in point && !point.isDataCell;
   const isTotal = 'isTotalCell' in point && !!point.isTotalCell;
-  return !isOutsideGrid && !isTotal;
+  const isWholeCard = 'origin' in point && point.origin === 'card';
+  return !isOutsideGrid && !isTotal && !isWholeCard;
 }
 
 /**
@@ -310,7 +312,12 @@ function getHierarchyLevelSelections(
     .filter((selection): selection is DataSelection => selection !== undefined);
 }
 
-/** Whether any entry of a point carries a measure. */
+/**
+ * Whether any entry of a point carries a measure.
+ *
+ * @param point - The data point to inspect.
+ * @returns `true` when at least one of the point's entries has a measure, otherwise `false`.
+ */
 function hasMeasureEntry(point: AnyDataPoint): boolean {
   const entries: Record<string, DataPointEntry | DataPointEntry[]> =
     ('entries' in point && point.entries) || {};
@@ -425,6 +432,13 @@ export function getSelectableWidgetAttributes(
  * Applies unselection rules to a given filter based on the existing filters.
  * If the filter matches or partially matches the existing filter, it will apply
  * unselection logic and return a modified filter. Otherwise, it returns `null`.
+ *
+ * @param selectionFilter - The filter the new selection creates.
+ * @param existingFilters - The existing (enabled) common filters.
+ * @param allowPartialUnselection - Whether selecting a subset of an existing members filter's
+ *   members removes just those members.
+ * @returns A cleared filter when the selection equals the existing filter, a filter with the
+ *   remaining members on a partial unselection, otherwise `null`.
  */
 function applyUnselectionRulesToFilter(
   selectionFilter: Filter,
@@ -466,6 +480,13 @@ type FiltersWithSelectionFlag = {
 /**
  * Applies unselection rules to a set of filters based on existing filters and selection options.
  * This function maps over the selected filters, applying the unselection logic when appropriate.
+ *
+ * @param selectionFilters - The filters the new selections create.
+ * @param existingFilters - The existing common filters; disabled ones are ignored.
+ * @param allowPartialUnselection - Whether selecting a subset of an existing members filter's
+ *   members removes just those members.
+ * @returns The unselection filters with `isSelection: false` when every selection filter unselects,
+ *   otherwise the selection filters unchanged with `isSelection: true`.
  */
 function applyUnselectionRulesToFilters(
   selectionFilters: Filter[],
@@ -493,6 +514,12 @@ function applyUnselectionRulesToFilters(
 /**
  * Creates a set of common filters based on the current selections, considering existing filters and
  * the common filters unselection rules.
+ *
+ * @param selections - The selections made on the widget.
+ * @param existingCommonFilters - The existing common filters; locked ones are never replaced.
+ * @param allowPartialUnselection - Whether selecting a subset of an existing members filter's
+ *   members removes just those members. Defaults to `false`.
+ * @returns The filters to apply, and whether they are a selection (`true`) or an unselection.
  */
 export function createCommonFiltersOverSelections(
   selections: DataSelection[],
@@ -515,6 +542,10 @@ export function createCommonFiltersOverSelections(
 
 /**
  * Removes filters, that are present in `existingFilters` and are locked, from `filtersToRemoveFrom`.
+ *
+ * @param existingFilters - The existing filters whose locked ones are matched by attribute.
+ * @param filtersToRemoveFrom - The filters to drop locked attributes from.
+ * @returns `filtersToRemoveFrom` without the filters on the attribute of a locked existing filter.
  */
 function removeLockedFilters(existingFilters: Filter[], filtersToRemoveFrom: Filter[]): Filter[] {
   const lockedExistingFilters = existingFilters.filter((filter) => filter.config.locked);
@@ -555,6 +586,15 @@ function getWidgetSelectionsTitle(
   return hasExcessValues ? firstSelection.attribute.title : firstSelection.displayValues.join(', ');
 }
 
+/**
+ * Builds the context menu section that titles the selected data points of a widget.
+ *
+ * @param selection - The selection configuration of the widget type.
+ * @param dataOptions - The widget's data options.
+ * @param points - The selected data points.
+ * @returns A section whose title lists the selected values, or `null` when there is nothing to
+ *   show.
+ */
 export function getWidgetSelectionsTitleMenuItem(
   selection: WidgetSelection,
   dataOptions: ChartDataOptions | PivotTableDataOptions,
@@ -570,6 +610,13 @@ export function getWidgetSelectionsTitleMenuItem(
   };
 }
 
+/**
+ * Builds a context menu section with a single item that applies a selection.
+ *
+ * @param title - The caption of the item.
+ * @param selectHandler - Called when the item is clicked.
+ * @returns The menu section.
+ */
 export function getSelectMenuItem(title: string, selectHandler: () => void): MenuItemSection {
   return {
     items: [

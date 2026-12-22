@@ -13,6 +13,11 @@ import type {
 
 import type { DataLoadAction } from '../../shared/hooks/data-load-state-reducer';
 import type { FiltersMergeStrategy } from '../widgets/components/widget-by-id/types';
+import type { useExecuteCsvQuery } from './hooks/use-execute-csv-query';
+import type { useExecuteExcelQueryInternal } from './hooks/use-execute-excel-query/use-execute-excel-query';
+import type { useExecutePivotQuery } from './hooks/use-execute-pivot-query';
+import type { useExecuteQuery } from './hooks/use-execute-query';
+import type { useExecuteQueryByWidgetId } from './hooks/use-execute-query-by-widget-id';
 
 /**
  * State of a query execution.
@@ -81,6 +86,7 @@ export type CsvQuerySuccessState = {
   status: 'success';
 };
 
+/** Action that updates the state of a CSV query execution. */
 export type CsvQueryAction = DataLoadAction<Blob | string>;
 
 /**
@@ -145,6 +151,7 @@ export type ExcelQuerySuccessState = {
   status: 'success';
 };
 
+/** Action that updates the state of an Excel export. */
 export type ExcelQueryAction = DataLoadAction<Blob>;
 
 /**
@@ -214,6 +221,10 @@ export type QuerySuccessState = {
   status: 'success';
 };
 
+/**
+ * Action that updates the state of a query execution; `success-load-more` appends the loaded rows
+ * to the existing data.
+ */
 export type QueryAction =
   | DataLoadAction<QueryResultData>
   | {
@@ -291,6 +302,7 @@ export interface ExecuteQueryByWidgetIdParams {
   includeDashboardFilters?: boolean;
 
   /** {@inheritDoc ExecuteQueryParams.onBeforeQuery} */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   onBeforeQuery?: (jaql: any) => any | Promise<any>;
 
   /** {@inheritDoc ExecuteQueryParams.enabled} */
@@ -443,6 +455,7 @@ export interface ExecuteQueryParams extends BaseQueryParams {
    * }, []);
    * ```
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   onBeforeQuery?: (jaql: any) => any | Promise<any>;
 }
 
@@ -461,12 +474,14 @@ export type ExecuteQueryResult = QueryState & {
    * Function to load more data rows.
    *
    * @internal
+   * @sisenseInternal
    */
   loadMore: (count: number) => void;
   /**
    * Flag indicating whether all items have been loaded.
    *
    * @internal
+   * @sisenseInternal
    */
   isAllItemsLoaded: boolean;
   /**
@@ -523,8 +538,9 @@ export interface ExecuteExcelQueryParams extends Omit<ExecuteQueryParams, 'inclu
    */
   widgetTitle?: string;
   /**
-   * Monotonic id assigned by {@link useExcelQueryFileLoader} on each `execute` so each click starts
-   * a distinct export even when query fields and `mergeRows` match the previous run.
+   * Optional run id that callers of {@link useExecuteExcelQueryInternal} can change to start a
+   * distinct export even when query fields and `mergeRows` match the previous run. The Excel file
+   * loader runs exports imperatively and no longer sets it.
    */
   exportRunId?: number;
 }
@@ -599,6 +615,7 @@ export type PivotQuerySuccessState = {
   status: 'success';
 };
 
+/** Action that updates the state of a pivot query execution. */
 export type PivotQueryAction = DataLoadAction<PivotQueryResultData>;
 
 /**
@@ -688,5 +705,6 @@ export interface ExecutePivotQueryParams {
   enabled?: boolean;
 
   /** {@inheritDoc ExecuteQueryProps.onBeforeQuery} */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   onBeforeQuery?: (jaql: any) => any | Promise<any>;
 }

@@ -143,8 +143,12 @@ export function useGetDataSourceDimensionsInternal(
   }
   switch (status) {
     case 'success':
+      // Fields are loaded and the data source is known here, so the dimensions are derived
+      if (dimensions === undefined) {
+        throw new Error('Data source dimensions are missing after the fields loaded');
+      }
       return {
-        dimensions: dimensions!,
+        dimensions,
         isLoading: false,
         isError: false,
         isSuccess: true,

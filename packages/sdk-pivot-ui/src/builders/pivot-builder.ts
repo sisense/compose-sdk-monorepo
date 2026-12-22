@@ -21,11 +21,12 @@ import {
   TreeNodeMetadata,
   TreeServiceI,
 } from '@sisense/sdk-pivot-query-client';
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 import isEqual from 'lodash-es/isEqual.js';
 
 import { PaginationOptions } from '../components/PaginationPanel';
 import { Pivot } from '../components/Pivot';
+import type { PivotHeaderFilterOptions } from '../components/Pivot/HeaderFilterButton.js';
 import { PivotCell } from '../components/Pivot/PivotCell.js';
 import { PivotI } from '../components/Pivot/types.js';
 import {
@@ -97,6 +98,8 @@ export type Props = {
   rangeMinMax?: Array<[string, string]>;
   getSortingPopupMessages: () => TranslatedMessages;
   getSortingPopupContainer?: () => HTMLElement;
+  /** Header filtering: draws a filter button on Rows and Columns field headers when set. */
+  headerFilter?: PivotHeaderFilterOptions;
   isMobile?: boolean;
   paginationOptions?: PaginationOptions;
   onGetInitialData?: () => void;
@@ -627,7 +630,6 @@ export class PivotBuilder {
     this.isLoadPageInProgress = true;
     this.showLoading();
     this.events.emit(EVENT_QUERY_START);
-    // eslint-disable-next-line promise/catch-or-return
     dataService
       .getSelectedPageData(page, this.props.itemsPerPage)
       .then((initPageData: InitPageData) => {
@@ -650,6 +652,17 @@ export class PivotBuilder {
         this.updateProps({
           activePage: page,
         });
+      })
+      .catch((err) => {
+        // Let a later page load: the flag would otherwise block every page from now on.
+        this.isLoadPageInProgress = false;
+        if (err instanceof LoadingCanceledError) {
+          return;
+        }
+        // As for the initial load: end the loading and report the failure, so the pivot does
+        // not stay loading and the host gets a terminal signal.
+        this.hideLoading();
+        this.events.emit(EVENT_QUERY_ERROR, err);
       });
   }
 

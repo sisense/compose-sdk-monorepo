@@ -46,6 +46,9 @@ import {
   CELL_DEFAULT_SORTED_DESC,
   CELL_DRILLED,
   CELL_FIXED_WIDTH,
+  CELL_HEADER_FILTER,
+  CELL_HEADER_FILTER_MEMBER,
+  CELL_HEADER_FILTER_SHOWN,
   CELL_SELECTED,
   CELL_SORTED,
   CELL_SORTED_ASC,
@@ -60,6 +63,12 @@ import {
 import { tableType as typeOfTable } from '../PivotTable/constants.js';
 import { ResizeColumnControl } from '../ResizeColumnControl';
 import { EmbedImage } from './EmbedImage.js';
+import {
+  getHeaderFilterJaqlIndex,
+  HeaderFilterButton,
+  isHeaderFilterMember,
+  type PivotHeaderFilterOptions,
+} from './HeaderFilterButton.js';
 import { SortingSettingsIcon } from './SortingSettingsIcon.js';
 
 const MIN_RESIZE_WIDTH = 50;
@@ -95,6 +104,12 @@ export type PivotCellProps = {
   allowHtml?: boolean;
   /** Sanitize html in pivot table cells */
   sanitizeHtml?: boolean;
+  /**
+   * Sanitizes cell HTML in place of DOMPurify, so the host app owns the policy (and `sanitizeHtml`
+   * is not used). Pass the same function on every render: a new one sanitizes every HTML cell
+   * on screen again.
+   */
+  htmlSanitizer?: (html: string) => string;
   /** reference to PivotTable component */
   parent?: Record<any, any>;
   /** on cell click event */
@@ -134,6 +149,13 @@ export type PivotCellProps = {
     cell: PivotCell,
   ) => void;
   getSortingPopupContainer?: () => HTMLElement;
+  /** Header filtering: draws a filter button on Rows and Columns field headers when set. */
+  headerFilter?: PivotHeaderFilterOptions;
+  /**
+   * Whether this copy of the header cell draws its filter button (default `true`). A copy that
+   * does not still keeps the button's room, so the column is measured with it.
+   */
+  drawsHeaderFilterButton?: boolean;
   // for Data cell
   /** header tree node  */
   dataNode?: PivotDataNode;
@@ -170,6 +192,27 @@ type State = {
   cellPadding: number;
 };
 
+/**
+ * Sanitizes the HTML of a cell: with the host's sanitizer when there is one, else with DOMPurify
+ * when `sanitizeHtml` is on.
+ *
+ * @param html - The cell HTML.
+ * @param sanitizeHtml - Whether DOMPurify sanitizes the HTML when the host passes no sanitizer.
+ * @param htmlSanitizer - The host's sanitizer, used in place of DOMPurify.
+ * @returns The HTML to render.
+ * @internal
+ */
+export const sanitizeCellHtml = (
+  html: string,
+  sanitizeHtml?: boolean,
+  htmlSanitizer?: (html: string) => string,
+): string => {
+  if (htmlSanitizer) {
+    return htmlSanitizer(html);
+  }
+  return sanitizeHtml ? DOMPurify.sanitize(html) : html;
+};
+
 export class PivotCell extends React.PureComponent<PivotCellProps, State> {
   cellEl: HTMLDivElement | undefined;
 
@@ -185,9 +228,14 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
 
   databarStyle?: Styles;
 
-  cachedHtml?: { data: string; html: any };
+  cachedHtml?: {
+    data: string;
+    sanitizeHtml?: boolean;
+    htmlSanitizer?: (html: string) => string;
+    html: any;
+  };
 
-  timeoutId?: NodeJS.Timeout | number;
+  timeoutId?: ReturnType<typeof setTimeout>;
 
   isMouseInCell?: boolean;
 
@@ -752,7 +800,7 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
     }
 
     if (this.timeoutId) {
-      clearTimeout(this.timeoutId as NodeJS.Timeout);
+      clearTimeout(this.timeoutId);
       this.timeoutId = undefined;
     }
 
@@ -775,13 +823,17 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
     };
 
     if (this.timeoutId) {
-      clearTimeout(this.timeoutId as NodeJS.Timeout);
+      clearTimeout(this.timeoutId);
       this.timeoutId = undefined;
     }
 
     event.persist();
-    if (onCellLeave && this.isMouseInCell) {
-      onCellLeave(cell);
+    // the flag is cleared on every leave, so the next entry is reported with or without a
+    // leave handler
+    if (this.isMouseInCell) {
+      if (onCellLeave) {
+        onCellLeave(cell);
+      }
       this.isMouseInCell = false;
     }
   };
@@ -860,11 +912,59 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
     this.props.onSortingSettingsChanged(this.props.treeNode, this.props.metadata, this);
   };
 
+  /**
+   * Returns the cell's header filter button and the classes that keep its room in the cell, or
+   * `null` when the cell has none. The button is `null` in a copy that does not draw it.
+   *
+   * @returns The button and the cell classes.
+   */
+  getHeaderFilter(): { button: React.JSX.Element | null; className: string } | null {
+    const { headerFilter, treeNode, isDataCell, drawsHeaderFilterButton = true } = this.props;
+    if (!headerFilter || isDataCell) {
+      return null;
+    }
+    const jaqlIndex = getHeaderFilterJaqlIndex(treeNode);
+    if (jaqlIndex === undefined) {
+      return null;
+    }
+    const state = headerFilter.getState(jaqlIndex);
+    if (!state) {
+      return null;
+    }
+    const isMember = isHeaderFilterMember(treeNode);
+    const button = drawsHeaderFilterButton ? (
+      <HeaderFilterButton
+        jaqlIndex={jaqlIndex}
+        state={state}
+        onOpen={headerFilter.onOpen}
+        colors={headerFilter.colors}
+        isMember={isMember}
+      />
+    ) : null;
+    return {
+      button,
+      className: cn(
+        isMember ? CELL_HEADER_FILTER_MEMBER : CELL_HEADER_FILTER,
+        (state.isFiltered || state.isOpen) && CELL_HEADER_FILTER_SHOWN,
+      ),
+    };
+  }
+
   createMarkup = (data: any, sanitizeHtml?: boolean) => {
-    if (!this.cachedHtml || data !== this.cachedHtml.data) {
-      const html = sanitizeHtml ? DOMPurify.sanitize(data) : data;
+    const { htmlSanitizer } = this.props;
+    // keyed by the raw value and how it is sanitized: a sanitize setting or a sanitizer given
+    // later must not reuse markup built without it
+    if (
+      !this.cachedHtml ||
+      data !== this.cachedHtml.data ||
+      sanitizeHtml !== this.cachedHtml.sanitizeHtml ||
+      htmlSanitizer !== this.cachedHtml.htmlSanitizer
+    ) {
+      const html = sanitizeCellHtml(data, sanitizeHtml, htmlSanitizer);
       this.cachedHtml = {
-        data: html,
+        data,
+        sanitizeHtml,
+        htmlSanitizer,
         html: { __html: html },
       };
     }
@@ -923,6 +1023,11 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
 
     const contentNode = this.getContentNode();
 
+    const headerFilter = this.getHeaderFilter();
+    if (headerFilter) {
+      className = `${className} ${headerFilter.className}`;
+    }
+
     let sortingIcon = null;
     if (isCellSorted) {
       sortingIcon = (
@@ -975,6 +1080,8 @@ export class PivotCell extends React.PureComponent<PivotCellProps, State> {
               {contentNode}
             </div>
           </Tooltip>
+          {/* after the label, so it reads label then button; laid over the padding kept for it */}
+          {headerFilter?.button}
         </div>,
       ],
     );

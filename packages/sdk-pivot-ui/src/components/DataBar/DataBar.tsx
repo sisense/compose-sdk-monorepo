@@ -199,13 +199,20 @@ export class DataBar extends React.Component<Props, State> {
 
     const style = this.getStyle();
 
-    const innerStyle = this.getInnerStyle();
+    // `calcDataDar` gives no position when there is nothing to draw (min equals max, as in a
+    // single-row result, or a zero value). The root then stays transparent, but the track and
+    // the bar would still be laid out (the bar at its 8px min-width) and read as visible, so
+    // neither is rendered.
+    const { left, size } = this.state;
+    const hasBar = typeof left !== 'undefined' && typeof size !== 'undefined';
 
     return (
       <div className={DATABAR} style={style} ref={this.rootRef}>
-        <div className={DATABAR_INNER}>
-          <div className={DATABAR_BAR} style={innerStyle} />
-        </div>
+        {hasBar && (
+          <div className={DATABAR_INNER}>
+            <div className={DATABAR_BAR} style={this.getInnerStyle()} />
+          </div>
+        )}
       </div>
     );
   }

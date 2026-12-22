@@ -52,14 +52,18 @@ export const RankingSortTypes = {
   Descending: 'DESC',
 };
 
-function addToFormula(builder: string[], context: MeasureContext, o: any) {
+function addToFormula(
+  builder: string[],
+  context: MeasureContext,
+  o: Measure | Attribute | Filter | number,
+) {
   if (typeof o === 'number') {
     builder.push(o.toString());
   } else if (o && MetadataTypes.isMeasureTemplate(o.type)) {
     // default to sum
     o = (o as MeasureTemplate).sum();
 
-    const name = `[${normalizeName((o as Measure).name)}]`;
+    const name = `[${normalizeName(o.name)}]`;
     builder.push(name);
     context[name] = o;
   } else if (o && MetadataTypes.isMeasure(o.type)) {

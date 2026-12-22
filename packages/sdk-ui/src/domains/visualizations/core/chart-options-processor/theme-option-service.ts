@@ -2,7 +2,6 @@ import { merge } from 'ts-deepmerge';
 
 import type { CompleteThemeSettingsInternal } from '../../../../types';
 import type { HighchartsOptionsInternal } from './chart-options-service';
-import type { AxisPlotBand } from './translations/axis-section';
 import type { LegendSettings } from './translations/legend-section';
 
 /**
@@ -33,12 +32,12 @@ export const applyThemeToChart = (
     },
   };
 
-  const legend = {
+  const legend: Pick<LegendSettings, 'itemStyle'> = {
     itemStyle: {
       color: themeSettings.chart.textColor,
       fontFamily: themeSettings.typography.fontFamily,
     },
-  } as LegendSettings;
+  };
 
   const seriesDataLabelsStyle = {
     style: {
@@ -113,7 +112,7 @@ export const applyThemeToChart = (
       return merge(plotBand, {
         ...plotBandOptions,
         color: themeSettings?.chart.backgroundColor,
-      } as AxisPlotBand);
+      });
     });
     const mergedAxis = merge(axis, axisOptions);
     if (mergedAxis.stackLabels) {
@@ -132,7 +131,7 @@ export const applyThemeToChart = (
         return merge(plotBand, {
           ...plotBandOptions,
           color: plotBand.color || themeSettings?.chart.backgroundColor,
-        }) as AxisPlotBand;
+        });
       });
       const mergedAxis = merge(axis, axisOptions);
       if (mergedAxis.stackLabels) {

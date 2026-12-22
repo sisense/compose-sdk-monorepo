@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -144,6 +144,13 @@ export function Selector(props: SelectorProps) {
   } = props;
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  /* The same input, held in state for the text measurements below: they run during render,
+     where a ref must not be read. */
+  const [inputElement, setInputElement] = useState<HTMLInputElement | null>(null);
+  const attachInput = useCallback((element: HTMLInputElement | null) => {
+    inputRef.current = element;
+    setInputElement(element);
+  }, []);
   const fieldId = useFieldId(id);
   const { hovered, handlers } = useHover(disabled);
   const [focused, setFocused] = useState(false);
@@ -181,19 +188,22 @@ export function Selector(props: SelectorProps) {
   const showClear =
     clearable && hasValue && !disabled && !locked && (pointerOver || focused || state === 'active');
 
-  /* How much of the box the ✕ is taking right now. Assigned during render rather than from an
-     effect because the observer can be told about the narrower input before an effect would
-     have run, and the measurement has to discount the ✕ in the same pass that mounts it.
+  /* How much of the box the ✕ is taking right now. Assigned in a layout effect, which runs in
+     the same commit that mounts or unmounts the ✕ — before the browser lays the narrower input
+     out, so before the observer can report it — and the measurement discounts the ✕ in that
+     same pass. A passive effect could run after the observer had already been told.
 
      Discounted at all, because how many values are named must not depend on where the pointer
      is: the ✕ appears on hover and would otherwise take its slot out of the value, drop a name
      and bump the count — one selection reading `+2` and then `+3`. Measuring the box as though
      the ✕ were away instead lets the last name run under it and take the input's ellipsis,
      which is what the design does. */
-  clearSlotRef.current = showClear ? CLEAR_SLOT_WIDTH : 0;
+  useLayoutEffect(() => {
+    clearSlotRef.current = showClear ? CLEAR_SLOT_WIDTH : 0;
+  }, [showClear]);
 
   const fitted = useMemo(() => {
-    const input = inputRef.current;
+    const input = inputElement;
     if (!names?.length || !valueWidth || !input) {
       return null;
     }
@@ -202,14 +212,14 @@ export function Selector(props: SelectorProps) {
       style.font || `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
     );
     return measure ? fitNames(names, valueWidth, measure) : null;
-  }, [names, valueWidth]);
+  }, [names, valueWidth, inputElement]);
 
   /* Before measurement — the first paint, or jsdom — name them all rather than none: too much
      text is clipped by the box, where too little would silently hide a selection. */
   const shownValue = names?.length ? fitted?.text ?? names.join(', ') : value;
   const hiddenCount = fitted?.hidden ?? 0;
   const valueOverflows = useMemo(() => {
-    const input = inputRef.current;
+    const input = inputElement;
     if (names?.length || !value || !valueWidth || !input) {
       return false;
     }
@@ -218,7 +228,7 @@ export function Selector(props: SelectorProps) {
       style.font || `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
     );
     return measure ? measure(value) > valueWidth : false;
-  }, [names, value, valueWidth]);
+  }, [names, value, valueWidth, inputElement]);
 
   /* The hover undoes every abbreviation — names the box counted, or a sentence it
      truncated. It stays away when the box already said everything, including a
@@ -337,7 +347,7 @@ export function Selector(props: SelectorProps) {
       )}
 
       <FieldInput
-        ref={inputRef}
+        ref={attachInput}
         id={fieldId}
         type="text"
         role="combobox"

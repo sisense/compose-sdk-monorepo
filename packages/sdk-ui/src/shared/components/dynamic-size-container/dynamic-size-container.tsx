@@ -2,11 +2,15 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 
 import isEqual from 'lodash-es/isEqual';
 
+/** Size in pixels. */
 export type ContainerSize = {
   width: number;
   height: number;
 };
 
+/**
+ * Props of {@link DynamicSizeContainer}.
+ */
 export type DynamicSizeContainerProps = {
   children: React.ReactNode | ((size: ContainerSize) => React.ReactNode);
   defaultSize: ContainerSize;
@@ -23,7 +27,7 @@ export type DynamicSizeContainerProps = {
 /**
  * Calculates the content size based on provided sizes or by container element size.
  *
- * @param container - The container element.
+ * @param containerSize - Size measured from the container element, if known.
  * @param size - Target size.
  * @param defaultSize - Default size.
  * @returns The calculated content size.
@@ -59,18 +63,19 @@ const calculateContentSize = (
  * - It is not possible to determine if a parent element has no size to inherit or if its size has been explicitly set to "0px".
  *   Therefore, the default size will be applied when the parent element's size is set to "0px".
  *
- * @param {DynamicSizeContainerProps} props - DynamicSizeContainer properties.
+ * @param props - DynamicSizeContainer properties.
  * @returns The DynamicSizeContainer component.
  */
-export const DynamicSizeContainer = ({
-  children,
-  defaultSize,
-  size,
-  rerenderOnResize = false,
-  useContentSize,
-  onSizeChange,
-  debounceMs = 300,
-}: DynamicSizeContainerProps) => {
+export const DynamicSizeContainer = (props: DynamicSizeContainerProps) => {
+  const {
+    children,
+    defaultSize,
+    size,
+    rerenderOnResize = false,
+    useContentSize,
+    onSizeChange,
+    debounceMs = 300,
+  } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerSize, setContainerSize] = useState<Partial<ContainerSize> | undefined>();
   const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);

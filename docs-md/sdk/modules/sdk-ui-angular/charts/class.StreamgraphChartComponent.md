@@ -79,6 +79,12 @@ export class CodeExample {
 ```
 <img src="../../../img/streamgraph-chart-example-2.png" width="700px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

@@ -75,8 +75,9 @@ describe('useApplyPivotTableFormatting', () => {
     const [, dateFormatter] = vi.mocked(createDataCellValueFormatter).mock.calls[0];
 
     expect(typeof dateFormatter).toBe('function');
+    if (!dateFormatter) throw new Error('dateFormatter is missing');
     // proves it is the real closure rather than any function that happened to be passed
-    expect(dateFormatter!(new Date('2012-07-11T00:00:00.000Z'), 'yyyy-MM-dd')).toBe('2012-07-11');
+    expect(dateFormatter(new Date('2012-07-11T00:00:00.000Z'), 'yyyy-MM-dd')).toBe('2012-07-11');
   });
 
   it('should run header cell value formatter', () => {

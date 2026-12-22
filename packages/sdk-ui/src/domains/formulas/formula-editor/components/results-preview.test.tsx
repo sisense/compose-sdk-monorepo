@@ -75,6 +75,8 @@ describe('ResultsPreview', () => {
     render(<ResultsPreview dataSource={dataSource} measure={measure} hasErrors isEmpty={false} />);
 
     expect(screen.getByText(PLACEHOLDER)).toBeInTheDocument();
+    // Nothing runs, so it is not the loading state.
+    expect(screen.queryByTestId('csdk-formula-editor-preview-loading')).toBeNull();
     expect(screen.queryByText(/can.t preview/i)).toBeNull();
     expect(useFormulaResult).not.toHaveBeenCalled();
   });
@@ -102,13 +104,16 @@ describe('ResultsPreview', () => {
     );
     const { rerender } = render(preview());
 
-    expect(screen.getByText(PLACEHOLDER)).toBeInTheDocument();
+    expect(screen.getByText(PLACEHOLDER)).toHaveAttribute(
+      'data-testid',
+      'csdk-formula-editor-preview-loading',
+    );
     expect(screen.queryByText(/recalculating/i)).toBeNull();
 
     query.state = { value: 42, isLoading: false, isError: false, error: undefined };
     rerender(preview());
 
-    expect(screen.getByText('42')).toBeInTheDocument();
+    expect(screen.getByTestId('csdk-formula-editor-preview-value')).toHaveTextContent(/^42$/);
     expect(screen.queryByText(PLACEHOLDER)).toBeNull();
   });
 
@@ -140,9 +145,9 @@ describe('ResultsPreview', () => {
       />,
     );
 
-    expect(
-      screen.getByText("Couldn't run the formula: COVAR is not supported"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('csdk-formula-editor-preview-error')).toHaveTextContent(
+      /^Couldn't run the formula: COVAR is not supported$/,
+    );
   });
 
   it('reads the reason an HTTP error carries beside its status', () => {
@@ -201,7 +206,9 @@ describe('ResultsPreview for a calculated dimension', () => {
     />
   );
   const shown = () =>
-    [...screen.getByTestId('formula-values').children].map((row) => row.textContent);
+    [...screen.getByTestId('csdk-formula-editor-preview-values').children].map(
+      (row) => row.textContent,
+    );
 
   beforeEach(() => {
     values.state = {
@@ -262,15 +269,26 @@ describe('ResultsPreview for a calculated dimension', () => {
 
     values.state = { ...values.state, error: refused };
     rerender(preview());
-    expect(
-      screen.getByText("Couldn't run the formula: COVAR is not supported"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('csdk-formula-editor-preview-error')).toHaveTextContent(
+      /^Couldn't run the formula: COVAR is not supported$/,
+    );
+  });
+
+  it('shows the placeholder while its first values load', () => {
+    values.state = { ...values.state, values: [], total: undefined, complete: false };
+    render(preview());
+
+    expect(screen.getByText(PLACEHOLDER)).toHaveAttribute(
+      'data-testid',
+      'csdk-formula-editor-preview-loading',
+    );
   });
 
   it('keeps the placeholder for a broken formula, and queries nothing', () => {
     render(preview({ hasErrors: true }));
 
     expect(screen.getByText(PLACEHOLDER)).toBeInTheDocument();
+    expect(screen.queryByTestId('csdk-formula-editor-preview-loading')).toBeNull();
     expect(useFormulaValues).not.toHaveBeenCalled();
   });
 
@@ -293,7 +311,9 @@ describe('ResultsPreview for a calculated dimension', () => {
 
     expect(loadMore).toHaveBeenCalled();
     expect(shown()).toEqual(['Value 46', 'Value 47', 'Value 48']);
-    expect(screen.getByTestId('formula-values')).toHaveStyle({ opacity: '0.4' });
+    expect(screen.getByTestId('csdk-formula-editor-preview-values')).toHaveStyle({
+      opacity: '0.4',
+    });
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 

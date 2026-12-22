@@ -7,6 +7,8 @@ import type { ComponentDecorator } from './as-sisense-component';
 /**
  * Adds default translations provider to the component
  * if it is not wrapped in Sisense context.
+ *
+ * @returns A function that wraps a component in the default translations provider when needed.
  */
 export const withDefaultTranslations: ComponentDecorator<void> = () => {
   return (Component) => {

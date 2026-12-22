@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import styled from '@emotion/styled';
 
+import type { DEFAULT_HEADER_ITEM_SIZE } from './header-item-size.js';
 import { getHeaderItemStyle, resolveHeaderItemSize } from './header-item-size.js';
 import type { ResolvedHeaderItem } from './types.js';
 
@@ -25,6 +26,9 @@ const CellBox = styled.div``;
  * that currently renders `null` is the same thing. Such a cell still occupies width (a spacer
  * absorbs all of it), so it must never become a pointer target: a header laid over the component's
  * body would otherwise swallow clicks meant for the content underneath.
+ *
+ * @param content - What the item's component returned.
+ * @returns `true` for `null`, `undefined`, `false` or an empty string.
  */
 const isEmptyContent = (content: ReactNode): boolean =>
   content === null || content === undefined || content === false || content === '';
@@ -64,8 +68,12 @@ export interface HeaderItemCellProps {
  * The cell also declares whether it is a pointer target: cells that drew content take pointer events,
  * empty ones (spacers) do not. Both are explicit so that a host rendering its header as an overlay
  * can turn off pointer events for the whole strip and have the interactive items opt back in.
+ *
+ * @param props - The resolved item and the default size for its unspecified dimensions.
+ * @returns The item's cell wrapping the content its component rendered.
  */
-export const HeaderItemCell = ({ item, defaultSize }: HeaderItemCellProps) => {
+export const HeaderItemCell = (props: HeaderItemCellProps) => {
+  const { item, defaultSize } = props;
   const size = resolveHeaderItemSize(item.size, defaultSize);
   const content = item.component({ size });
   return (

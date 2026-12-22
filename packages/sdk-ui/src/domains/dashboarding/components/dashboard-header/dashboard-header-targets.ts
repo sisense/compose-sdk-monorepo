@@ -1,3 +1,5 @@
+import type { DashboardHeaderItem } from './dashboard-header-config';
+
 /**
  * Ids of the built-in dashboard header items.
  *

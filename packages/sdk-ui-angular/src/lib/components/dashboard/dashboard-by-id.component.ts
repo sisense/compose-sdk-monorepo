@@ -1,5 +1,5 @@
 import type { AfterViewInit, ElementRef, OnChanges, OnDestroy } from '@angular/core';
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, inject, Input, ViewChild } from '@angular/core';
 import {
   type DashboardByIdConfig as DashboardByIdConfigPreact,
   DashboardById as DashboardByIdPreact,
@@ -99,6 +99,20 @@ export class DashboardByIdComponent implements AfterViewInit, OnChanges, OnDestr
   @Input()
   config: DashboardByIdProps['config'];
 
+  /**
+   * Custom widgets service.
+   *
+   * @internal
+   */
+  public readonly customWidgetsService: CustomWidgetsService = inject(CustomWidgetsService);
+
+  /**
+   * Translator between Angular and preact components.
+   *
+   * @internal
+   */
+  private readonly componentTranslator: ComponentTranslator = inject(ComponentTranslator);
+
   private componentAdapter: ComponentAdapter<typeof DashboardByIdPreact>;
 
   /**
@@ -120,20 +134,6 @@ export class DashboardByIdComponent implements AfterViewInit, OnChanges, OnDestr
      * @category Constructor
      */
     public themeService: ThemeService,
-    /**
-     * Custom widgets service.
-     *
-     * @internal
-     * @category Constructor
-     */
-    public customWidgetsService: CustomWidgetsService,
-    /**
-     * Translator between Angular and preact components.
-     *
-     * @internal
-     * @category Constructor
-     */
-    private componentTranslator: ComponentTranslator,
   ) {
     this.componentAdapter = new ComponentAdapter(DashboardByIdPreact, [
       createPluginContextConnector(this.sisenseContextService),

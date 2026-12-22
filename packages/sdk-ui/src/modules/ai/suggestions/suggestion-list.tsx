@@ -20,7 +20,15 @@ type Props = {
   onSelection: (question: string) => void;
 };
 
-export default function SuggestionList({ questions, onSelection }: Props) {
+/**
+ * List of suggested question buttons. When there are more than five questions, only the first four
+ * show, followed by a "see more" button that reveals the rest.
+ *
+ * @param props - The questions and the handler called with the selected question.
+ * @returns The suggestion list element.
+ */
+export default function SuggestionList(props: Props) {
+  const { questions, onSelection } = props;
   const { t } = useTranslation();
   const [showLess, setShowLess] = useState(true);
 

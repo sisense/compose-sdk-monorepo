@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 
+import type { AnyObject } from '../types.js';
 import { DateLevels, Sort } from '../types.js';
 import {
   createAttribute,
@@ -1040,8 +1041,9 @@ describe('attributes', () => {
       });
 
       it('should return false for null and undefined', () => {
-        expect(isDimensionalAttribute(null as any)).toBe(false);
-        expect(isDimensionalAttribute(undefined as any)).toBe(false);
+        // invalid input on purpose: the guard must tolerate null and undefined at runtime
+        expect(isDimensionalAttribute(null as unknown as AnyObject)).toBe(false);
+        expect(isDimensionalAttribute(undefined as unknown as AnyObject)).toBe(false);
       });
 
       it('should return false for plain objects', () => {
@@ -1117,8 +1119,9 @@ describe('attributes', () => {
       });
 
       it('should return false for null and undefined', () => {
-        expect(isDimensionalLevelAttribute(null as any)).toBe(false);
-        expect(isDimensionalLevelAttribute(undefined as any)).toBe(false);
+        // invalid input on purpose: the guard must tolerate null and undefined at runtime
+        expect(isDimensionalLevelAttribute(null as unknown as AnyObject)).toBe(false);
+        expect(isDimensionalLevelAttribute(undefined as unknown as AnyObject)).toBe(false);
       });
 
       it('should return false for plain objects', () => {

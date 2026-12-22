@@ -2,6 +2,13 @@ import type { SVGProps } from 'react';
 
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
+/**
+ * Double chevron icon pointing left or right, made transparent when disabled.
+ *
+ * @param props - SVG props passed through to the root `svg`, plus the chevron `direction`, the
+ *   `disabled` flag and the theme that supplies the default fill.
+ * @returns The icon element.
+ */
 export const DoubleArrowIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'fill' | 'onClick'> & {
     direction: 'left' | 'right';

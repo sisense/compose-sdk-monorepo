@@ -434,21 +434,32 @@ const COLUMN_EXPRESSION = /^\[([^.\]]+)\.([^\]]+)\]$/;
  * which is exactly the case where there is no single source column to name.
  *
  * @param element - A loaded token's element: a measure, whose `attribute` is read, or an attribute.
- * @returns The source attribute, its column name with any calendar qualifier dropped, its table and
- * its `merged` flag, or an empty object when the element is not a table-column reference.
+ * @param columns - The columns the editor lists. The one on the element's expression gives the
+ * column's display name and table title, as a token inserted from the list carries them.
+ * @returns The source attribute, its column name (the listed column's, else the expression's with
+ * any calendar qualifier dropped), its table and its `merged` flag, or an empty object when the
+ * element is not a table-column reference.
  */
 export function describeElement(
   element: unknown,
+  columns: readonly FormulaColumn[] = [],
 ): Pick<FormulaColumn, 'sourceElement' | 'originalName' | 'table' | 'merged'> {
   const holder = element as { attribute?: unknown } | undefined;
   const attribute = (holder?.attribute ?? element) as Attribute | undefined;
   const expression = (attribute as { expression?: unknown } | undefined)?.expression;
   const parsed = typeof expression === 'string' ? COLUMN_EXPRESSION.exec(expression) : null;
   if (!attribute || !parsed) return {};
+  // The expression names the source column; the column listed on it carries its display name.
+  const listed = columns.find(
+    (column) =>
+      !column.aggregation &&
+      'expression' in column.element &&
+      column.element.expression === expression,
+  );
   return {
     sourceElement: attribute,
-    originalName: parsed[2].replace(/\s*\([^)]*\)$/, ''),
-    table: parsed[1],
+    originalName: listed?.name ?? parsed[2].replace(/\s*\([^)]*\)$/, ''),
+    table: listed?.table ?? parsed[1],
     // A token loaded with a formula must offer the same menu as one added here.
     merged: attribute.merged,
   };

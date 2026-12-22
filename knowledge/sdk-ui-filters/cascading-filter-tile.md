@@ -12,16 +12,16 @@ tags: [sdk-ui, filters, component, cascading, tile]
 
 ## Entry point
 
-| What                                                                                 | Where                                                                                                                                                    | API level                                                              |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `CascadingFilterTile` (`asSisenseComponent`, `componentName: 'CascadingFilterTile'`) | `components/cascading-filter-tile/cascading-filter-tile.tsx#CascadingFilterTile`                                                                         | @alpha (`packages/sdk-ui/src/public-api/alpha.ts#CascadingFilterTile`) |
-| `CascadingFilterTileProps`                                                           | `cascading-filter-tile.tsx#CascadingFilterTileProps`                                                                                                     | @alpha (`alpha.ts#CascadingFilterTileProps`)                           |
-| `CascadingLevelFilterTile`, `CascadingLevelFilterTileProps`                          | `components/cascading-filter-tile/cascading-level-filter.tsx#CascadingLevelFilterTile`, `#CascadingLevelFilterTileProps`                                 | not exported                                                           |
-| `useCascadingFilterTileMenuItems`                                                    | `components/cascading-filter-tile/use-cascadding-filter-tile-menu-items/use-cascadding-filter-tile-menu-items.ts#useCascadingFilterTileMenuItems`        | not exported                                                           |
-| `useCascadingFilterTileLockMenuItem`                                                 | `components/cascading-filter-tile/use-cascadding-filter-tile-menu-items/use-cascadding-filter-tile-lock-menu-item.ts#useCascadingFilterTileLockMenuItem` | not exported                                                           |
-| `withLevelsBelowCleared`                                                             | `shared/cascading-levels.ts#withLevelsBelowCleared`                                                                                                      | not exported                                                           |
+| What                                                                                 | Where                                                                                                                                                  | API level                                                              |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `CascadingFilterTile` (`asSisenseComponent`, `componentName: 'CascadingFilterTile'`) | `components/cascading-filter-tile/cascading-filter-tile.tsx#CascadingFilterTile`                                                                       | @alpha (`packages/sdk-ui/src/public-api/alpha.ts#CascadingFilterTile`) |
+| `CascadingFilterTileProps`                                                           | `cascading-filter-tile.tsx#CascadingFilterTileProps`                                                                                                   | @alpha (`alpha.ts#CascadingFilterTileProps`)                           |
+| `CascadingLevelFilterTile`, `CascadingLevelFilterTileProps`                          | `components/cascading-filter-tile/cascading-level-filter.tsx#CascadingLevelFilterTile`, `#CascadingLevelFilterTileProps`                               | not exported                                                           |
+| `useCascadingFilterTileMenuItems`                                                    | `components/cascading-filter-tile/use-cascading-filter-tile-menu-items/use-cascading-filter-tile-menu-items.ts#useCascadingFilterTileMenuItems`        | not exported                                                           |
+| `useCascadingFilterTileLockMenuItem`                                                 | `components/cascading-filter-tile/use-cascading-filter-tile-menu-items/use-cascading-filter-tile-lock-menu-item.ts#useCascadingFilterTileLockMenuItem` | not exported                                                           |
+| `withLevelsBelowCleared`                                                             | `shared/cascading-levels.ts#withLevelsBelowCleared`                                                                                                    | not exported                                                           |
 
-The directory `use-cascadding-filter-tile-menu-items` is spelled with a double `d` in source; the hooks inside it are spelled `Cascading`. No Angular or Vue wrapper exists for this tile.
+No Angular or Vue wrapper exists for this tile.
 
 ## Contract
 
@@ -60,7 +60,7 @@ const cascadingLevelTileDesign: CompleteFilterTileDesignOptions = {
 } as const;
 ```
 
-Menu item id and captions (`F/components/filter-tile/filter-tile-menu-targets.ts#Lock`, `use-cascadding-filter-tile-lock-menu-item.ts#lockCaption`):
+Menu item id and captions (`F/components/filter-tile/filter-tile-menu-targets.ts#Lock`, `use-cascading-filter-tile-lock-menu-item.ts#lockCaption`):
 
 ```text
 id:    filter-tile-menu-lock
@@ -74,7 +74,7 @@ Level dispatch order (`cascading-level-filter.tsx#filterTile`):
 | `isMembersFilter`                                                             | `MemberFilterTile` with `parentFilters`                |
 | `isDateRangeFilter`                                                           | `DateRangeFilterTile` with `tiled`                     |
 | `isRelativeDateFilter`                                                        | `RelativeDateFilterTile` with `arrangement="vertical"` |
-| `isMeasureFilter \|\| isMembersFilter \|\| isTextFilter \|\| isRankingFilter` | `CriteriaFilterTile`                                   |
+| `isMeasureFilter \|\| isNumericFilter \|\| isTextFilter \|\| isRankingFilter` | `CriteriaFilterTile`                                   |
 | `isCustomFilter`                                                              | `CustomFilterTile`                                     |
 | otherwise                                                                     | `UnsupportedFilterTile`                                |
 
@@ -89,7 +89,7 @@ Level dispatch order (`cascading-level-filter.tsx#filterTile`):
 
 - Rendered by `FilterTile` for `isCascadingFilter`, the last branch before the unsupported tile (`F/components/filter-tile/filter-tile.tsx#FilterTile`). See [FilterTile](./filter-tile.md).
 - Calls `useSynchronizedFilter<CascadingFilter>` (`F/hooks/use-synchronized-filter.ts#useSynchronizedFilter`), `cloneFilterAndToggleDisabled`, and renders [FilterTileContainer](./filter-tile-container.md) (`cascading-filter-tile.tsx#CascadingFilterTile`).
-- Menu: `useCascadingFilterTileMenuItems` builds `[lock-group item, ...config.header.menu.items]` through `resolveHeaderMenuItems` (`use-cascadding-filter-tile-menu-items.ts#useCascadingFilterTileMenuItems`); the lock item calls `cloneFilterAndToggleLocked` on the whole cascading filter (`#onLockToggle`, `F/shared/clone-filter-and-toggle-locked.ts#cloneFilterAndToggleLocked`). The list is injected into every level through a level config with `lockFilter.enabled: false` (`cascading-level-filter.tsx#filterTileConfig`).
+- Menu: `useCascadingFilterTileMenuItems` builds `[lock-group item, ...config.header.menu.items]` through `resolveHeaderMenuItems` (`use-cascading-filter-tile-menu-items.ts#useCascadingFilterTileMenuItems`); the lock item calls `cloneFilterAndToggleLocked` on the whole cascading filter (`#onLockToggle`, `F/shared/clone-filter-and-toggle-locked.ts#cloneFilterAndToggleLocked`). The list is injected into every level through a level config with `lockFilter.enabled: false` (`cascading-level-filter.tsx#filterTileConfig`).
 - Editing a level: `onEdit(levelIndex)` (`cascading-filter-tile.tsx#renderContent`) reaches the filters panel, whose `useExistingFilterEditing` applies the same `withLevelsBelowCleared` when the popover returns a changed level (`F/components/filters-panel/hooks/use-existing-filter-editing.tsx#levels`). See [FiltersPanel](./filters-panel.md), [Filter editor popover](./filter-editor-popover.md).
 - Theme: the separator between levels is `getSlightlyDifferentColor(themeSettings.general.backgroundColor, TRIANGLE_COLOR_ADJUSTMENT)` (`cascading-level-filter.tsx#CascadingLevelFilterTile`, `#style`).
 - Dashboards split a cascading filter into its levels for cross-filtering and reassemble it afterwards: [Common filters](../sdk-ui-dashboarding/common-filters.md). Factory and class: [sdk-data filters](../sdk-data/filters.md).
@@ -100,12 +100,12 @@ Level dispatch order (`cascading-level-filter.tsx#filterTile`):
 2. Expanding or collapsing a level must not clear the levels below. The guard is `areFiltersEqual`, which ignores `name`, `guid` and `config.collapsed` (`filters-comparator.ts#areFiltersEqual`); a new config field that changes on a UI-only action must be excluded there too.
 3. `withLevelsBelowCleared` empties members levels only; a date or criteria level below a changed level keeps its value (`shared/cascading-levels.ts#withLevelsBelowCleared`).
 4. Only `MemberFilterTile` receives `parentFilters`. A `DateRangeFilterTile` level gets none (`cascading-level-filter.tsx#filterTile`), so its date limits are not scoped by the levels above.
-5. The fourth dispatch guard repeats `isMembersFilter` where `FilterTile` has `isNumericFilter` (`cascading-level-filter.tsx#CascadingLevelFilterTile` against `filter-tile.tsx#FilterTile`). A numeric level therefore renders `UnsupportedFilterTile`. Non-conforming; do not copy.
+5. The level dispatch mirrors `FilterTile`'s criteria guard, so a numeric level renders `CriteriaFilterTile` like a standalone numeric filter (`cascading-level-filter.tsx#CascadingLevelFilterTile`, `filter-tile.tsx#FilterTile`). Keep the two guards in step.
 6. `linked` and `defaultDataSource` are not part of this tile: `FilterTile` spreads `linked` into it, and the props destructuring ignores it (`filter-tile.tsx#FilterTile`, `cascading-filter-tile.tsx#CascadingFilterTile`). A cascading tile is never rendered read-only as linked.
 7. The `filters` getter, and `jaql()`, never change the level filters the cascading filter was built with (`packages/sdk-data/src/dimensional-model/filters/filters.ts#filters`, `#jaql`): a level whose `disabled`/`locked` differs from the root comes back as a copy, so it is a new object on every read, while a level that already matches comes back as the same object. Compare levels through the helpers, not by identity.
 8. `handleLevelFilterChange` updates only when `filterFactory.cascading` returns a `CascadingFilter` (`cascading-filter-tile.tsx#newCascadingFilter`); a `null` from a level tile is dropped (`#onChange`).
 9. `config.actions.expandFilter.visible` is carried to each level, not to the group container, because the expand control lives in the level headers (`cascading-filter-tile.tsx#toggleVisible`, `cascading-level-filter.tsx#toggleVisible`).
-10. Two near-identical menu hook pairs exist: `F/shared/use-filter-tile-menu-items/` and `use-cascadding-filter-tile-menu-items/`. They differ only in the caption keys and the filter type; change both together.
+10. Two near-identical menu hook pairs exist: `F/shared/use-filter-tile-menu-items/` and `use-cascading-filter-tile-menu-items/`. They differ only in the caption keys and the filter type; change both together.
 
 ## Related
 

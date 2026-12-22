@@ -43,6 +43,9 @@ const versionSatisfies = (version: string, range: string): boolean => {
  * Recursively expands a module's `includes`, returning every module reachable
  * from the given roots.
  * Deduplicates by `name`; on a name conflict with a different `version`, throws.
+ *
+ * @param modules - The root modules.
+ * @returns The reachable modules, and the same modules keyed by name.
  */
 const flattenModules = (modules: ReadonlyArray<Module>) => {
   const modulesByName = new Map<string, Module>();
@@ -154,6 +157,10 @@ const validateIntegrations = (
 
 /**
  * Topologically sorts modules so that every module appears after its `requires` targets.
+ * Throws on a circular dependency.
+ *
+ * @param resolvedModules - The resolved modules to sort.
+ * @returns The modules in dependency order.
  */
 const topologicallySort = (resolvedModules: ReadonlyArray<ResolvedModule>): ResolvedModule[] => {
   const byName = new Map<string, ResolvedModule>();
@@ -202,6 +209,9 @@ const topologicallySort = (resolvedModules: ReadonlyArray<ResolvedModule>): Reso
  * - Validates each integration targets a declared requirement and a known field
  *   on the target's `api`.
  * - Returns modules sorted so each appears after its requirements.
+ *
+ * @param modules - The root modules.
+ * @returns The resolved modules, each after its requirements.
  */
 export const buildModuleGraph = (modules: ReadonlyArray<Module>): ResolvedModule[] => {
   const { modules: flattenedModules, modulesByName } = flattenModules(modules);

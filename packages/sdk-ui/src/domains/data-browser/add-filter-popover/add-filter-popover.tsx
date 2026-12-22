@@ -42,17 +42,22 @@ const PopoverContent = withErrorBoundary({
  *
  * Used by Fusion as the FilterWidget dimension picker.
  *
+ * @param props - The anchor element, the open state and close callback, the data sources with the
+ *   initially selected one, the attributes to disable, and the callback that receives the new
+ *   filter.
+ * @returns The popover with the data browser.
  * @sisenseInternal
  */
-export const AddFilterPopover = ({
-  anchorEl,
-  isOpen,
-  onClose,
-  dataSources,
-  initialDataSource,
-  onFilterCreated,
-  disabledAttributes,
-}: AddFilterPopoverProps) => {
+export const AddFilterPopover = (props: AddFilterPopoverProps) => {
+  const {
+    anchorEl,
+    isOpen,
+    onClose,
+    dataSources,
+    initialDataSource,
+    onFilterCreated,
+    disabledAttributes,
+  } = props;
   const { t } = useTranslation();
 
   const handleAttributeClick = useCallback(
@@ -110,6 +115,10 @@ function isDateDimension(element: AttributiveElement): element is DateDimension 
 
 /**
  * Creates a filter based on the selected attribute.
+ *
+ * @param attributiveElement - The selected attribute or date dimension.
+ * @returns A members filter with no members selected; for a date dimension it filters the
+ *   `Years` level.
  */
 const createFilter = (attributiveElement: AttributiveElement) => {
   const attribute = isDateDimension(attributiveElement)

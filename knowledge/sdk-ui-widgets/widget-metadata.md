@@ -14,20 +14,20 @@ tags: [sdk-ui, widgets, metadata, data-panel]
 
 Paths are relative to `packages/sdk-ui/src/domains/widgets/widget-metadata`. "sisense-internal" = `packages/sdk-ui/src/modules/sisense-internal/public-api/sisense-internal.ts`.
 
-| What                                | Where                                                                                                                                                                                                             |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Metadata (@sisenseInternal)         | `WidgetMetadata<K>` — `types.ts#WidgetMetadata`; sisense-internal `#DataPanelItemCapability`                                                                                                                      |
-| Behaviour (not exported)            | `#WidgetBehavior`, `#WidgetDataOptionsMapping`, `#WidgetSlotItems` — `types.ts`                                                                                                                                   |
-| Slot (@beta)                        | `DataPanelInput` — `widget-metadata/types.ts#DataPanelInput`; re-exported by `packages/sdk-ui/src/infra/plugins/widget-plugins/types.ts#DataPanelInput` → `packages/sdk-ui/src/public-api/beta.ts#DataPanelInput` |
-| Data panel (@sisenseInternal)       | `DataPanelConfig` `types.ts#DataPanelConfig`, `#DataPanelColoringMode`, `#DataPanelItemCapability`, `#JsonSchema`, `#VisualizationSkeletonVariant` — `types.ts`                                                   |
-| Field lists (not exported)          | `#METADATA_FIELDS`, `#BEHAVIOR_FIELDS` — `types.ts`                                                                                                                                                               |
-| Manifest (not exported)             | `BuiltInWidget` `built-in-widget.ts#BuiltInWidget`, `#defineBuiltInWidget` — `built-in-widget.ts`                                                                                                                 |
-| Conditions (@sisenseInternal)       | `Condition` `condition.ts#Condition`, `#ConditionContext`, `#isValidCondition`, `#evaluateCondition`, `#WithVisibleWhen`, `#isDataPanelInputVisible` — `condition.ts`; sisense-internal `#ConditionContext`       |
-| Data options mapping (not exported) | `settingKeysOf` `data-options-mapping.ts#settingKeysOf`, `#slotDataOptionsKey`, `#slotDataOptionsMapping`, `#getDataOptionsMapping` — `data-options-mapping.ts`                                                   |
-| Data options keys (not exported)    | `dataOptionsKeysOf` `data-options-keys.ts#dataOptionsKeysOf`, `#DataOptionsKey`, `#KEY_EXCEPTIONS`, `#MEMBER_COLORS_KEY` — `data-options-keys.ts`                                                                 |
-| Settings (not exported)             | `WidgetSetting` `settings.ts#WidgetSetting`, `#settingsOf`, `#settingDefaultsOf`, `#propertiesObjectOf` — `settings.ts`                                                                                           |
-| Slot presets (not exported)         | `defineSlots` `slot-presets.ts#defineSlots`, `#NEVER_VISIBLE`, `#CARTESIAN_SLOTS`, `#PIE_SLOTS`, `#FUNNEL_SLOTS` — `slot-presets.ts`                                                                              |
-| Skeleton (not exported)             | `loadingSkeletonOf` — `loading-skeleton.ts#loadingSkeletonOf`                                                                                                                                                     |
+| What                                 | Where                                                                                                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Metadata (@sisenseInternal)          | `WidgetMetadata<K>` — `types.ts#WidgetMetadata`; sisense-internal `#DataPanelItemCapability`                                                                                                                        |
+| Behaviour (not exported)             | `#WidgetBehavior`, `#WidgetDataOptionsMapping`, `#WidgetSlotItems` — `types.ts`                                                                                                                                     |
+| Slot (@beta)                         | `DataPanelInput` — `widget-metadata/types.ts#DataPanelInput`; re-exported by `packages/sdk-ui/src/infra/plugins/widget-plugins/types.ts#DataPanelInput` → `packages/sdk-ui/src/public-api/beta.ts#DataPanelInput`   |
+| Data panel (@sisenseInternal)        | `DataPanelConfig` `types.ts#DataPanelConfig`, `#DataPanelColoringMode`, `#DataPanelItemCapability`, `#JsonSchema`, `#VisualizationSkeletonVariant` — `types.ts`                                                     |
+| Field lists (not exported)           | `#METADATA_FIELDS`, `#BEHAVIOR_FIELDS` — `types.ts`                                                                                                                                                                 |
+| Manifest (not exported)              | `BuiltInWidget` `built-in-widget.ts#BuiltInWidget`, `#defineBuiltInWidget` — `built-in-widget.ts`                                                                                                                   |
+| Conditions (@sisenseInternal)        | `Condition` `condition.ts#Condition`, `#ConditionContext`, `#isValidCondition`, `#evaluateCondition`, `#WithVisibleWhen`, `#isDataPanelInputVisible` — `condition.ts`; sisense-internal `#ConditionContext`         |
+| Data options mapping (not exported)  | `settingKeysOf` `data-options-mapping.ts#settingKeysOf`, `#slotDataOptionsKey`, `#slotDataOptionsMapping`, `#getDataOptionsMapping` — `data-options-mapping.ts`                                                     |
+| Data options keys (@sisenseInternal) | `dataOptionsKeysOf` `data-options-keys.ts#dataOptionsKeysOf`, `#DataOptionsKey`, `#DataOptionsKeyKind`, `#DataOptionsKeyCardinality`; not exported `#KEY_EXCEPTIONS`, `#MEMBER_COLORS_KEY` — `data-options-keys.ts` |
+| Settings (not exported)              | `WidgetSetting` `settings.ts#WidgetSetting`, `#settingsOf`, `#settingDefaultsOf`, `#propertiesObjectOf` — `settings.ts`                                                                                             |
+| Slot presets (not exported)          | `defineSlots` `slot-presets.ts#defineSlots`, `#NEVER_VISIBLE`, `#CARTESIAN_SLOTS`, `#PIE_SLOTS`, `#FUNNEL_SLOTS` — `slot-presets.ts`                                                                                |
+| Skeleton (not exported)              | `loadingSkeletonOf` — `loading-skeleton.ts#loadingSkeletonOf`                                                                                                                                                       |
 
 The @sisenseInternal types, `Condition` among them, and the three condition functions are also re-exported from both `analytics-composer` entries — the React-dependent one (`packages/sdk-ui/src/modules/analytics-composer/index.ts#Condition`) and the React-free `analytics-composer/node` (`packages/sdk-ui/src/modules/analytics-composer/index-node.ts#Condition`), so a Node-side consumer evaluates `visibleWhen` without the React-dependent in-company entry. The `widget-schemas` entry re-exports the types its two schema functions reach, `Condition` among them, but none of the three functions and neither `ConditionContext` nor `WithVisibleWhen` (`packages/sdk-ui/src/modules/widget-schemas/public-api/widget-schemas.ts#Condition`): the evaluator would bring its lodash imports into an entry sized for schemas alone, so its module TSDoc points a host at the analytics-composer entries instead.
 
@@ -120,14 +120,35 @@ export type Condition =
 
 `dataOptionsKeysOf(widget)` (`data-options-keys.ts#dataOptionsKeysOf`) projects, in one place, which keys a
 widget type's `dataOptions` holds and what each holds: its slots in slot order (key, `slotName`,
-`kind`, `cardinality`, `required`, the item limits), then the keys its `settings` declares — each
+`kind`, `cardinality`, `required`, the item limits, and the slot's `dataTypes` (`types.ts#dataTypes`) when it
+restricts them, copied the way the item limits are), then the keys its `settings` declares — each
 `required` exactly when `settings.required` names it — then `seriesToColorMap` when any slot has
 `canColorMembers` (`#canColorMembers`), then the named exceptions.
 
-`KEY_EXCEPTIONS` (`#KEY_EXCEPTIONS`) is the closed list where a type's keys differ from its declarations:
+A key's `dataTypes` names the attribute data types its slot accepts, so a host that fills the key by
+itself picks a column of the right type; it is absent when the slot accepts every type, and so on
+every measure key. Of the built-in catalogue only `boxplot`'s `value` (numeric, a dimension because
+the box metrics come from raw values) and `calendar-heatmap`'s `date` (datetime) declare one. `data-options-keys.test.ts` pins that set exactly
+(`data-options-keys.test.ts#restricted`). Each slot name carries one kind across the catalogue, with
+`boxplot.value` the single recorded exception, which the same file's slot-name survey pins
+(`#ambiguousNames`).
+
+`KEY_EXCEPTIONS` (`data-options-keys.ts#KEY_EXCEPTIONS`) is the closed list where a type's keys differ from its declarations:
 `kpi` drops the `target` and `comparisonValue` slots (its own mapping maps them elsewhere), and
 `boxplot` adds `outliers` for its precomputed shape. Both are recorded exceptions of the metadata
 contract, not drift.
+
+The function and its three types (`DataOptionsKey`, `DataOptionsKeyKind`, `DataOptionsKeyCardinality`)
+are `@sisenseInternal` and exported from the same three entries as `getWidgetMetadata`: sisense-internal
+(`packages/sdk-ui/src/modules/sisense-internal/public-api/sisense-internal.ts#dataOptionsKeysOf`) and
+both analytics-composer entries (`packages/sdk-ui/src/modules/analytics-composer/index.ts#dataOptionsKeysOf`,
+`packages/sdk-ui/src/modules/analytics-composer/index-node.ts#dataOptionsKeysOf`). A host that asks a model
+for a widget type's data options key by key (an assistant's create-chart tool) builds its per-key schema
+from this projection rather than from the slots, so it keeps the exceptions; `widget-metadata-types.test.ts`
+(`packages/sdk-ui/src/modules/analytics-composer/widget-metadata-types.test.ts#dataOptionsKeysOf`) checks
+that every such entry exports all four. Its TSDoc tells a host to read the schema of the two setting keys
+`SETTING_SCHEMA_OVERRIDES` narrows (`kpi.comparison`, `pivot.grandTotals`) from `getDataOptionsJsonSchema`
+rather than from `settings.properties`; see [widget-schemas](./widget-schemas.md).
 
 The NLQ translator's `toChartTypeAxes` and the composed data options schema both read it, so chart
 JSON validation and the published schema cannot disagree about a type's keys. The `kind` of a key
@@ -182,7 +203,9 @@ calendar table pivot areamap scattermap narrative generic
   - _Deliberate differences._ The whole-object pass-through applies when no view is given, or when no entry of the view declares slots for the widget's key — with a matching entry, declared slots are translated and only the UNDECLARED keys are copied unchanged. The two shapes are not interchangeable where they differ: data options written without a view hold the serialized props, whose item shape a view-aware read rejects, so such an export has to be re-exported before it can be read with a view. That is a property of the VALUES, not of opting in — a widget whose written data options carry no item the two shapes disagree on (every declared slot optional and left empty, no constraints) reads back with a view without error, though not unchanged: the reader supplies `[]` for each omitted slot, so a slot the props left out comes back as `[]`. A reader that passes no view still reads any of them exactly as before. And a `custom:` key never enters `chartTypeAxesMetadata` (`chart-type-schemas.ts#projected`, filtered by `widgetType === 'chart'`) — a difference in the table, not in the code.
 
 - **Widget schemas**: `getDataOptionsJsonSchema` composes a type's data options JSON Schema from the same keys, and the generated style schemas sit beside the manifests; see [widget-schemas](./widget-schemas.md).
-- **Skeletons**: `loadingSkeletonOf(widgetMetadataOf*Key(...))` in `packages/sdk-ui/src/domains/visualizations/components/chart/chart.tsx#loadingSkeletonOf`, `../components/chart-widget/chart-widget.tsx#loadingSkeletonOf`, `../components/pivot-table-widget/pivot-table-widget.tsx#loadingSkeleton` and `../components/widget-by-id/widget-by-id.tsx#variant`.
+- **Skeletons**: `loadingSkeletonOf(widgetMetadataOf*Key(...))` in `packages/sdk-ui/src/domains/visualizations/components/chart/chart.tsx#loadingSkeletonOf`, `../components/chart-widget/chart-widget.tsx#loadingSkeletonOf`, `../components/pivot-table-widget/pivot-table-widget.tsx#loadingSkeleton` and `../components/widget-by-id/widget-by-id.tsx#variant`. The shared chart body takes the same
+  shape from the manifest it is built with, without a key lookup: `loadingSkeletonOf(manifest)`
+  (`packages/sdk-ui/src/domains/visualizations/components/chart/chart-body.tsx#loadingSkeletonOf`).
 - **Host editors** outside this repo consume `evaluateCondition`, `isDataPanelInputVisible` and the types through the `sisense-internal` entry; Node-side consumers take the same three functions from `analytics-composer/node`, which carries serialization, the chart JSON translation and the widget metadata besides; the three functions themselves import only `lodash-es/get` and `lodash-es/isEqual` (`condition.ts#get`), so they bring nothing React-bound into that entry. In-repo, `evaluateCondition`, `isDataPanelInputVisible`, `getDataOptionsMapping`, `settingsOf` and `settingDefaultsOf` are called only by tests and the demo page `packages/sdk-ui/src/__demo__/pages/widgets/widget-metadata-inspector-demo`.
 - **Definitions** intersect the metadata with React parts; see [widget-definitions](./widget-definitions.md).
 

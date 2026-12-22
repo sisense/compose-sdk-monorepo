@@ -15,6 +15,9 @@ export const ModulesContext = createContext<ModulesApiRegistry | null>(null);
  * ```ts
  * const chartBuilders = useModuleApiRegistry(VisualizationsModule, 'chartBuilders');
  * ```
+ * @param module - The module that declares the API field.
+ * @param field - The name of the API field.
+ * @returns The registry of the API field.
  * @throws If used outside a `ModuleProvider`.
  * @throws If `module` was not registered in the enclosing provider.
  *

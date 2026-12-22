@@ -50,6 +50,12 @@ type Props = {
   onClick?: () => void;
 };
 
+/**
+ * Card button for one data topic, showing its label and optional description.
+ *
+ * @param props - The topic title, label, description and click handler.
+ * @returns The data topic card element.
+ */
 export default function DataTopicItem(props: Props) {
   const { title, label = title, description, onClick } = props;
 

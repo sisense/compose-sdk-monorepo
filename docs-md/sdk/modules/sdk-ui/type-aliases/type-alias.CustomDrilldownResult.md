@@ -15,7 +15,7 @@ and receives set of filters to apply and new category to display.
 
 ### `breadcrumbsComponent`
 
-**breadcrumbsComponent**?: `JSX.Element`
+**breadcrumbsComponent**?: `ReactElement`\< `any`, `any` \>
 
 Breadcrumbs that only allow for selection slicing, clearing, & navigation.
 

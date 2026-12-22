@@ -15,6 +15,44 @@ import { getViewGridInfo } from './helpers/sizing-helpers.js';
 import type { MonthData, MonthInfo } from './helpers/view-helpers.js';
 import { getDisplayMonths, shouldUseShortMonthNames } from './helpers/view-helpers.js';
 
+type CssPointerEvents = NonNullable<CSSProperties['pointerEvents']>;
+
+const CSS_POINTER_EVENTS: readonly CssPointerEvents[] = [
+  'auto',
+  'none',
+  'visiblePainted',
+  'visibleFill',
+  'visibleStroke',
+  'visible',
+  'painted',
+  'fill',
+  'stroke',
+  'all',
+  'inherit',
+  'initial',
+  'revert',
+  'revert-layer',
+  'unset',
+  '-moz-initial',
+];
+
+/**
+ * Checks whether a `pointerEvents` text style value is a CSS `pointer-events` value. A browser
+ * ignores any other value, so leaving it out of the style changes nothing on screen.
+ *
+ * @param value - The `pointerEvents` value of a text style.
+ * @returns `true` for a CSS `pointer-events` value.
+ */
+const isCssPointerEvents = (value: string): value is CssPointerEvents => {
+  const normalized = value.trim().toLowerCase();
+  // CSS keywords are case-insensitive, and any property value may be a `var()` or `env()` reference.
+  return (
+    normalized.startsWith('var(') ||
+    normalized.startsWith('env(') ||
+    CSS_POINTER_EVENTS.some((cssValue) => cssValue.toLowerCase() === normalized)
+  );
+};
+
 export const ChartsContainer = styled.div<{
   viewType: CalendarHeatmapViewType;
   gridCols: number;
@@ -112,21 +150,21 @@ export const CalendarHeatmapChartsGrid: React.FC<CalendarHeatmapChartsGridProps>
         // Attach render→onReady to the first rendered month chart only.
         const chartOnReady = index === firstRenderableIndex ? onReady : undefined;
 
+        const { pointerEvents, ...monthLabelsStyle } = monthLabels?.style ?? {};
+        const monthTitleStyle: CSSProperties = {
+          ...monthLabelsStyle,
+          ...(pointerEvents !== undefined &&
+            isCssPointerEvents(pointerEvents) && { pointerEvents }),
+          color: monthLabels?.style?.color || themeSettings?.chart.textColor,
+          fontFamily: monthLabels?.style?.fontFamily || themeSettings?.typography.fontFamily,
+        };
+
         return (
           <ChartWrapper key={`${month.year}-${month.month}`}>
             {monthLabels?.enabled &&
               viewType !== ViewType.MONTH &&
               subtype === 'calendar-heatmap/split' && (
-                <ChartTitle
-                  style={
-                    {
-                      ...monthLabels.style,
-                      color: monthLabels.style?.color || themeSettings?.chart.textColor,
-                      fontFamily:
-                        monthLabels.style?.fontFamily || themeSettings?.typography.fontFamily,
-                    } as CSSProperties
-                  }
-                >
+                <ChartTitle style={monthTitleStyle}>
                   {shouldUseShortMonthName ? month.shortMonthName : month.monthName}
                 </ChartTitle>
               )}

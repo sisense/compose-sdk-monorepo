@@ -4,6 +4,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import { ConditionFilter } from './condition-filter.js';
 import { numericConditionToFilter } from './condition-numeric.js';
 import { textConditionToFilter } from './condition-text.js';
@@ -13,15 +15,25 @@ vi.mock('react-i18next', async (importOriginal) => {
   return { ...actual, useTranslation: () => ({ t: (key: string) => key }) };
 });
 
+/** The members the mocked hook offers. Mutable so a test can swap them without typing. */
+const membersMock = vi.hoisted(() => {
+  const defaults: ReadonlyArray<{ key: string; title: string }> = [
+    { key: 'Cardiology', title: 'Cardiology' },
+    { key: 'Radiology', title: 'Radiology' },
+    { key: 'Neurology', title: 'Neurology' },
+    { key: 'Ukraine', title: 'Ukraine' },
+  ];
+  return { defaults, current: defaults };
+});
+
+afterEach(() => {
+  membersMock.current = membersMock.defaults;
+});
+
 vi.mock('@/domains/filters/hooks/use-get-filter-members', () => ({
   useGetFilterMembersInternal: () => ({
     data: {
-      allMembers: [
-        { key: 'Cardiology', title: 'Cardiology' },
-        { key: 'Radiology', title: 'Radiology' },
-        { key: 'Neurology', title: 'Neurology' },
-        { key: 'Ukraine', title: 'Ukraine' },
-      ],
+      allMembers: membersMock.current,
       selectedMembers: [],
       excludeMembers: false,
       enableMultiSelection: true,
@@ -144,7 +156,7 @@ describe('ConditionFilter (text)', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent?.includes('filterEditor.conditions.endsWith'));
     expect(endsWith).toBeDefined();
-    await user.click(endsWith!);
+    await user.click(defined(endsWith, 'endsWith option'));
 
     await user.type(screen.getByTestId('filter-widget-condition-value'), 'logy');
     await user.click(screen.getByTestId('filter-widget-panel-apply'));
@@ -260,6 +272,83 @@ describe('ConditionFilter (text)', () => {
     expect(screen.queryByTestId('filter-widget-condition-hints')).not.toBeInTheDocument();
   });
 
+  /* Each render rebuilds the hint list; a highlight still on offer must survive that, so a
+     second arrow press moves on from it rather than starting over. */
+  it('keeps the highlight across re-renders while its member is still offered', async () => {
+    const user = userEvent.setup();
+    renderConditionFilter();
+    await openPanel(user);
+
+    const value = screen.getByTestId('filter-widget-condition-value');
+    await user.type(value, 'd');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+
+    expect(value).toHaveAttribute(
+      'aria-activedescendant',
+      'filter-widget-condition-hints-primary-Radiology',
+    );
+  });
+
+  it('drops the highlight once the narrowed list no longer offers its member', async () => {
+    const user = userEvent.setup();
+    renderConditionFilter();
+    await openPanel(user);
+
+    const value = screen.getByTestId('filter-widget-condition-value');
+    await user.type(value, 'r');
+    await user.keyboard('{ArrowDown}');
+    expect(value).toHaveAttribute(
+      'aria-activedescendant',
+      'filter-widget-condition-hints-primary-Cardiology',
+    );
+
+    // `ra` still offers Radiology and Ukraine, but no longer Cardiology.
+    await user.type(value, 'a');
+    expect(screen.getByTestId('filter-widget-condition-hints')).toHaveTextContent('Radiology');
+    expect(value).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  /* Typing clears the highlight on its own, so only a list that changes under an unchanged
+     needle — members arriving from the data source — shows the highlight is dropped because
+     its row is gone, and Enter can never pick a row the reader no longer sees. */
+  it('drops the highlight when the offered members change without typing', async () => {
+    const user = userEvent.setup();
+    const { rerender, onFilterUpdate } = renderConditionFilter();
+    await openPanel(user);
+
+    const value = screen.getByTestId('filter-widget-condition-value');
+    await user.type(value, 'r');
+    await user.keyboard('{ArrowDown}');
+    expect(value).toHaveAttribute(
+      'aria-activedescendant',
+      'filter-widget-condition-hints-primary-Cardiology',
+    );
+
+    membersMock.current = membersMock.defaults.filter((member) => member.key !== 'Cardiology');
+    rerender(<ConditionFilter attribute={attribute} onFilterUpdate={onFilterUpdate} />);
+
+    expect(value).toHaveValue('r');
+    expect(screen.getByTestId('filter-widget-condition-hints')).toHaveTextContent('Radiology');
+    expect(screen.queryByText('Cardiology')).not.toBeInTheDocument();
+    expect(value).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  /* Closing unmounts the field without a blur, so the panel itself has to forget which
+     field was being typed in — or the list would be back the moment it reopens. */
+  it('does not bring the hints back when the panel reopens after closing mid-typing', async () => {
+    const user = userEvent.setup();
+    renderConditionFilter({ filter: filterFactory.contains(attribute, 'cardio') });
+    await openPanel(user);
+    await user.click(screen.getByTestId('filter-widget-condition-value'));
+    expect(screen.getByTestId('filter-widget-condition-hints')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('filter-widget-condition-panel')).not.toBeInTheDocument();
+
+    await openPanel(user);
+    expect(screen.queryByTestId('filter-widget-condition-hints')).not.toBeInTheDocument();
+  });
+
   it('opens a saved condition without hinting until the value is being typed', async () => {
     const user = userEvent.setup();
     renderConditionFilter({ filter: filterFactory.contains(attribute, 'cardio') });
@@ -337,7 +426,7 @@ describe('ConditionFilter (numeric)', () => {
       .find((node) => node.textContent?.includes('filterEditor.conditions.greaterThan'));
     expect(gt).toBeDefined();
     expect(gt).toHaveTextContent('>');
-    await user.click(gt!);
+    await user.click(defined(gt, 'greater-than option'));
 
     await user.type(screen.getByTestId('filter-widget-condition-value'), '100');
     await user.click(screen.getByTestId('filter-widget-panel-apply'));
@@ -365,7 +454,7 @@ describe('ConditionFilter (numeric)', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent?.includes('filterEditor.conditions.between'));
     expect(between).toBeDefined();
-    await user.click(between!);
+    await user.click(defined(between, 'between option'));
 
     await user.type(screen.getByTestId('filter-widget-condition-between-min'), '10');
     await user.type(screen.getByTestId('filter-widget-condition-between-max'), '20');
@@ -385,7 +474,7 @@ describe('ConditionFilter (numeric)', () => {
       .getAllByTestId('filter-widget-select-option')
       .find((node) => node.textContent?.includes('filterEditor.conditions.between'));
     expect(between).toBeDefined();
-    await user.click(between!);
+    await user.click(defined(between, 'between option'));
 
     await user.type(screen.getByTestId('filter-widget-condition-between-min'), '20');
     await user.type(screen.getByTestId('filter-widget-condition-between-max'), '10');

@@ -1,5 +1,10 @@
 import type { BackgroundFilterJaql, BaseJaql, IncludeAllFilterJaql } from '@sisense/sdk-data';
-import { createFilterFromJaql, getJaqlElementCompareId, MetadataTypes } from '@sisense/sdk-data';
+import {
+  createFilterFromJaql,
+  getJaqlElementCompareId,
+  isMembersFilter,
+  MetadataTypes,
+} from '@sisense/sdk-data';
 
 import type {
   CascadingFilterDto,
@@ -89,7 +94,7 @@ function splitCascadingDashboardFilters(dashboardFilters: Array<FilterDto | Casc
 export function getDashboardFilters(
   dashboardFilters: Array<FilterDto | CascadingFilterDto>,
   filtersIgnoringRules?: FiltersIgnoringRules,
-) {
+): FilterDto[] {
   return splitCascadingDashboardFilters(dashboardFilters)
     .filter(({ instanceid = '', disabled }) => {
       return (
@@ -167,7 +172,8 @@ function groupDashboardFilters(
   dashboardFilters.forEach((dashboardFilter) => {
     if (
       isWidgetAllowHighlightFilters &&
-      isHighlightFilterApplicableToWidget(dashboardFilter, widget)
+      isHighlightFilterApplicableToWidget(dashboardFilter, widget) &&
+      isHighlightKindAcceptedByWidget(dashboardFilter, widget)
     ) {
       highlights.push(dashboardFilter);
     } else {
@@ -178,6 +184,23 @@ function groupDashboardFilters(
   filters = [...filters, ...dashboardBackgroundFilters];
 
   return { filters, highlights };
+}
+
+/**
+ * Checks whether a widget takes this kind of filter as a highlight. A KPI takes only member
+ * selections (a members filter, what a click on a chart point creates), the rule the KPI chart's own
+ * loader applies (`withNonMemberHighlightsAsFilters`). A range, relative-date or condition filter on
+ * its category is meant to slice the card, as it did before the KPI took highlights, so it stays a
+ * filter here, with its own instance id and in its own place among the dashboard filters. Callers
+ * that query the widget's data themselves, such as `useExecuteQueryByWidgetId`, then get the rows
+ * the card shows. Every other widget type takes any kind of filter.
+ *
+ * @param filter - The dashboard filter a highlight panel of the widget holds the element of.
+ * @param widget - The widget that filters are applied to.
+ * @returns `true` if the widget takes the filter as a highlight; otherwise, `false`.
+ */
+function isHighlightKindAcceptedByWidget(filter: FilterDto, widget: WidgetDto): boolean {
+  return widget.type !== 'kpi' || isMembersFilter(createFilterFromJaql(filter.jaql));
 }
 
 /**
@@ -249,6 +272,7 @@ function getHighlightsAllowedPanelNames(widgetType: FusionWidgetType) {
     case 'chart/boxplot':
       return ['category'];
     case 'sankey':
+    case 'kpi':
       return ['category'];
     case 'map/scatter':
       return ['geo'];
@@ -256,7 +280,7 @@ function getHighlightsAllowedPanelNames(widgetType: FusionWidgetType) {
     case 'pivot2':
       return ['rows', 'columns'];
     default:
-      // Note: all other widgets are not support highlight filters. For example: funnel, table, indicator, kpi
+      // Note: all other widgets are not support highlight filters. For example: funnel, table, indicator
       return [];
   }
 }

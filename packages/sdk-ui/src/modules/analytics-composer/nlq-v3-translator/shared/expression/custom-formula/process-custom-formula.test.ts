@@ -1,7 +1,10 @@
 /**
  * Integration tests for the factory function processing registry system
  */
+import type { Element } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
+
+import { defined } from '@/__test-helpers__/defined';
 
 import { type FunctionContext } from '../../../types.js';
 import {
@@ -103,7 +106,7 @@ describe('processCustomFormula', () => {
     const out = processCustomFormula(processedArgs, mockProcessingContext);
 
     // Verify that context transformation occurred
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext.revenue).toBeDefined();
     expect(transformedContext.cost).toBeDefined();
     // The context should now contain processed SDK objects, not the raw strings/function calls
@@ -127,7 +130,7 @@ describe('processCustomFormula', () => {
     const out = processCustomFormula(processedArgs, mockProcessingContext);
 
     // Verify that context transformation occurred - both function call and attribute string were processed
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext.totalRevenue).toBeDefined();
     expect(transformedContext.totalRevenue.__serializable).toBe('DimensionalBaseMeasure');
     expect(transformedContext.cost).toBeDefined();
@@ -172,7 +175,7 @@ describe('processCustomFormula', () => {
     const out = processCustomFormula(processedArgs, mockProcessingContext);
 
     // Verify that empty context is preserved
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext).toEqual({});
   });
 
@@ -207,7 +210,7 @@ describe('processCustomFormula', () => {
 
     // Format is metadata only - doesn't affect processing
     // Verify that context processing still works correctly
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext.revenue).toBeDefined();
     expect(transformedContext.cost).toBeDefined();
   });
@@ -228,7 +231,7 @@ describe('processCustomFormula', () => {
 
     // Format and description are metadata only - don't affect processing
     // Verify that context processing still works correctly
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext.revenue).toBeDefined();
     expect(transformedContext.cost).toBeDefined();
   });
@@ -264,7 +267,7 @@ describe('processCustomFormula', () => {
     const out = processCustomFormula(processedArgs, mockProcessingContext);
 
     // Verify processing works correctly with 3 args
-    const transformedContext = out[2] as Record<string, any>;
+    const transformedContext = out[2] as Record<string, Element>;
     expect(transformedContext.revenue).toBeDefined();
     expect(transformedContext.cost).toBeDefined();
   });
@@ -340,10 +343,10 @@ describe('processCustomFormula', () => {
       const dischargeCall = calls.find((c) => c[0] === 'DM.Commerce.Date');
       const admissionCall = calls.find((c) => c[0] === 'DM.Commerce.Date.Days');
       expect(dischargeCall).toBeDefined();
-      expect(dischargeCall![3]).toEqual({ inferredDateLevel: 'Days' });
+      expect(defined(dischargeCall, 'dischargeCall')[3]).toEqual({ inferredDateLevel: 'Days' });
       expect(admissionCall).toBeDefined();
       // admission has level in name (.Days); we still pass inferredDateLevel for refs in xdiff, createAttributeFromName uses name's level when present
-      expect(admissionCall![3]).toEqual({ inferredDateLevel: 'Days' });
+      expect(defined(admissionCall, 'admissionCall')[3]).toEqual({ inferredDateLevel: 'Days' });
     });
 
     it('should throw when same ref is used in xdiff calls with conflicting date levels', () => {

@@ -1,6 +1,9 @@
 /** @vitest-environment jsdom */
 import type {
   ChartWidgetProps as ChartWidgetPropsPreact,
+  DataPoint,
+  DataPointEventHandler,
+  DataPointsEventHandler,
   PivotTableWidgetProps as PivotTableWidgetPropsPreact,
   TextWidgetProps as TextWidgetPropsPreact,
   WidgetProps as WidgetPropsPreact,
@@ -16,6 +19,12 @@ import {
   toTextWidgetProps,
   toWidgetProps,
 } from './widget-props-preact-translator';
+
+/**
+ * Types a stand-in data point. The translated handlers only forward the point they receive, so the
+ * tests pass a simplified shape rather than a complete data point.
+ */
+const asDataPoint = (stub: object) => stub as DataPoint;
 
 describe('widget-props-preact-translator', () => {
   describe('toPreactWidgetProps', () => {
@@ -82,10 +91,11 @@ describe('widget-props-preact-translator', () => {
       expect(resultPreact.onDataPointClick).toBeDefined();
       expect(typeof resultPreact.onDataPointClick).toBe('function');
 
-      const mockPoint = { category: 'Test', value: 100 } as any;
-      const mockNativeEvent = new MouseEvent('click') as any;
+      const mockPoint = asDataPoint({ category: 'Test', value: 100 });
+      const mockNativeEvent = new MouseEvent('click') as PointerEvent;
+      const onDataPointClick = resultPreact.onDataPointClick as DataPointEventHandler | undefined;
 
-      resultPreact.onDataPointClick?.(mockPoint, mockNativeEvent);
+      onDataPointClick?.(mockPoint, mockNativeEvent);
 
       expect(mockDataPointClick).toHaveBeenCalledWith({
         point: mockPoint,
@@ -115,10 +125,13 @@ describe('widget-props-preact-translator', () => {
       expect(result.onDataPointContextMenu).toBeDefined();
       expect(typeof result.onDataPointContextMenu).toBe('function');
 
-      const mockPoint = { category: 'Test', value: 200 } as any;
-      const mockNativeEvent = new MouseEvent('contextmenu') as any;
+      const mockPoint = asDataPoint({ category: 'Test', value: 200 });
+      const mockNativeEvent = new MouseEvent('contextmenu') as PointerEvent;
+      const onDataPointContextMenu = result.onDataPointContextMenu as
+        | DataPointEventHandler
+        | undefined;
 
-      result.onDataPointContextMenu?.(mockPoint, mockNativeEvent);
+      onDataPointContextMenu?.(mockPoint, mockNativeEvent);
 
       expect(mockDataPointContextMenu).toHaveBeenCalledWith({
         point: mockPoint,
@@ -148,12 +161,15 @@ describe('widget-props-preact-translator', () => {
       expect(typeof result.onDataPointsSelected).toBe('function');
 
       const mockPoints = [
-        { category: 'Test1', value: 100 },
-        { category: 'Test2', value: 200 },
-      ] as any;
-      const mockNativeEvent = new MouseEvent('click') as any;
+        asDataPoint({ category: 'Test1', value: 100 }),
+        asDataPoint({ category: 'Test2', value: 200 }),
+      ];
+      const mockNativeEvent = new MouseEvent('click');
+      const onDataPointsSelected = result.onDataPointsSelected as
+        | DataPointsEventHandler
+        | undefined;
 
-      result.onDataPointsSelected?.(mockPoints, mockNativeEvent);
+      onDataPointsSelected?.(mockPoints, mockNativeEvent);
 
       expect(mockDataPointsSelect).toHaveBeenCalledWith({
         points: mockPoints,
@@ -270,8 +286,8 @@ describe('widget-props-preact-translator', () => {
       expect(typeof result.dataPointClick).toBe('function');
 
       // Not a real data point shape; the handler only forwards it.
-      const mockPoint: any = { category: 'Test', value: 100 };
-      const mockNativeEvent = new MouseEvent('click');
+      const mockPoint = asDataPoint({ category: 'Test', value: 100 });
+      const mockNativeEvent = new MouseEvent('click') as PointerEvent;
 
       result.dataPointClick?.({ point: mockPoint, nativeEvent: mockNativeEvent });
 
@@ -296,8 +312,8 @@ describe('widget-props-preact-translator', () => {
       expect(result.dataPointContextMenu).toBeDefined();
       expect(typeof result.dataPointContextMenu).toBe('function');
 
-      const mockPoint = { category: 'Test', value: 200 } as any;
-      const mockNativeEvent = new MouseEvent('contextmenu');
+      const mockPoint = asDataPoint({ category: 'Test', value: 200 });
+      const mockNativeEvent = new MouseEvent('contextmenu') as PointerEvent;
 
       result.dataPointContextMenu?.({ point: mockPoint, nativeEvent: mockNativeEvent });
 

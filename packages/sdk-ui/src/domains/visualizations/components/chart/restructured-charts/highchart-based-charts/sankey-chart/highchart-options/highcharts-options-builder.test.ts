@@ -17,7 +17,8 @@ function callSankeyTooltipFormatter(
   expect(tooltip).toBeDefined();
   const formatter = tooltip?.formatter;
   expect(formatter).toBeDefined();
-  const result = formatter!.call(context);
+  if (!formatter) throw new Error('tooltip formatter is missing');
+  const result = formatter.call(context);
   expect(result).toBeTypeOf('string');
   return result as string;
 }

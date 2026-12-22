@@ -1,9 +1,6 @@
 import { type Filter, isLevelAttribute } from '@sisense/sdk-data';
 
-import {
-  getFilterWidgetDimensions,
-  isMultiDimensionFilterWidget,
-} from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import type { FilterWidgetDimension } from '@/domains/widgets/components/filter-widget/types';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
@@ -106,25 +103,17 @@ export const withExcludedDateLevels =
   (widget: WidgetProps): WidgetProps => {
     // FilterWidget only: every other widget type is returned as is.
     if (!isFilterWidgetProps(widget)) return widget;
-    if (isMultiDimensionFilterWidget(widget)) {
-      // Each dimension its own exclusions.
-      let changed = false;
-      const dimensions = widget.dimensions.map((dimension, index) => {
-        const excludedDateLevels = getExcludedDateLevels(
-          dimension,
-          allFilters,
-          otherFilterWidgetDimensions(allWidgets, widget.id, index),
-        );
-        if (excludedDateLevels.length === 0) return dimension;
-        changed = true;
-        return { ...dimension, excludedDateLevels };
-      });
-      return changed ? { ...widget, dimensions } : widget;
-    }
-    const excludedDateLevels = getExcludedDateLevels(
-      widget,
-      allFilters,
-      otherFilterWidgetDimensions(allWidgets, widget.id, 0),
-    );
-    return excludedDateLevels.length > 0 ? { ...widget, excludedDateLevels } : widget;
+    // Each dimension its own exclusions.
+    let changed = false;
+    const dimensions = getFilterWidgetDimensions(widget).map((dimension, index) => {
+      const excludedDateLevels = getExcludedDateLevels(
+        dimension,
+        allFilters,
+        otherFilterWidgetDimensions(allWidgets, widget.id, index),
+      );
+      if (excludedDateLevels.length === 0) return dimension;
+      changed = true;
+      return { ...dimension, excludedDateLevels };
+    });
+    return changed ? { ...widget, dimensions } : widget;
   };

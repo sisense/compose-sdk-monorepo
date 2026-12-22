@@ -24,4 +24,12 @@ describe('PivotQueryClient', () => {
 
     expect(SocketBuilder).toHaveBeenCalledWith(normalizedUrl, authMock, false);
   });
+
+  it('passes a pivot query transport on to SocketBuilder', () => {
+    const transport = { runQuery: vi.fn() };
+
+    new PivotQueryClient('https://example.com', authMock, { transport });
+
+    expect(SocketBuilder).toHaveBeenCalledWith('https://example.com/', authMock, { transport });
+  });
 });

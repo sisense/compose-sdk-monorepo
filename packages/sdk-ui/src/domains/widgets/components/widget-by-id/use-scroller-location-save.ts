@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import debounce from 'lodash-es/debounce';
 
@@ -30,12 +30,14 @@ export function useScrollerLocationSave(
     currentOptionsRef.current = currentOptions;
   }, [currentOptions]);
 
+  // The options are read through `getCurrentOptions` when the debounced save fires, not when it is
+  // called, so the patch carries the options of the latest render.
   const debouncedSave = useMemo(
     () =>
-      debounce((min: number, max: number) => {
+      debounce((min: number, max: number, getCurrentOptions: () => typeof currentOptions) => {
         if (!restApi) return;
         const patch: WidgetDashboardScrollerLocationPatch = {
-          options: { ...currentOptionsRef.current, previousScrollerLocation: { min, max } },
+          options: { ...getCurrentOptions(), previousScrollerLocation: { min, max } },
         };
         void restApi
           .patchWidgetInDashboard(dashboardOid, widgetOid, patch)
@@ -52,5 +54,8 @@ export function useScrollerLocationSave(
     };
   }, [debouncedSave]);
 
-  return debouncedSave;
+  return useCallback(
+    (min: number, max: number) => debouncedSave(min, max, () => currentOptionsRef.current),
+    [debouncedSave],
+  );
 }

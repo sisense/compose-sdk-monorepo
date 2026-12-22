@@ -2,7 +2,8 @@ import { TranslatableError } from '../../translation/translatable-error.js';
 import { DimensionalAttribute, DimensionalLevelAttribute } from '../attributes/attributes.js';
 import * as attributeFactory from '../attributes/factory.js';
 import { createDateDimension, createDimension } from '../dimensions/dimensions.js';
-import type { AggregationType } from '../types.js';
+import type { MeasureContext } from '../interfaces.js';
+import type { AggregationType, AnyObject } from '../types.js';
 import { AggregationTypes, DateLevels, Sort } from '../types.js';
 import * as measureFactory from './factory.js';
 import {
@@ -37,7 +38,7 @@ const createTestBaseMeasure = (
 const createTestCalculatedMeasure = (
   name = 'Calculated',
   expression = '[M1] + [M2]',
-  context: Record<string, any> = {},
+  context: MeasureContext = {},
   format?: string,
   sort = Sort.None,
 ) => new DimensionalCalculatedMeasure(name, expression, context, format, undefined, sort);
@@ -929,8 +930,9 @@ describe('measures', () => {
         });
 
         it('should return false for null and undefined', () => {
-          expect(isDimensionalBaseMeasure(null as any)).toBe(false);
-          expect(isDimensionalBaseMeasure(undefined as any)).toBe(false);
+          // invalid input on purpose: the guard must tolerate null and undefined at runtime
+          expect(isDimensionalBaseMeasure(null as unknown as AnyObject)).toBe(false);
+          expect(isDimensionalBaseMeasure(undefined as unknown as AnyObject)).toBe(false);
         });
 
         it('should return false for plain objects', () => {
@@ -966,8 +968,9 @@ describe('measures', () => {
         });
 
         it('should return false for null and undefined', () => {
-          expect(isDimensionalCalculatedMeasure(null as any)).toBe(false);
-          expect(isDimensionalCalculatedMeasure(undefined as any)).toBe(false);
+          // invalid input on purpose: the guard must tolerate null and undefined at runtime
+          expect(isDimensionalCalculatedMeasure(null as unknown as AnyObject)).toBe(false);
+          expect(isDimensionalCalculatedMeasure(undefined as unknown as AnyObject)).toBe(false);
         });
 
         it('should return false for plain objects', () => {
@@ -1003,8 +1006,9 @@ describe('measures', () => {
         });
 
         it('should return false for null and undefined', () => {
-          expect(isDimensionalMeasureTemplate(null as any)).toBe(false);
-          expect(isDimensionalMeasureTemplate(undefined as any)).toBe(false);
+          // invalid input on purpose: the guard must tolerate null and undefined at runtime
+          expect(isDimensionalMeasureTemplate(null as unknown as AnyObject)).toBe(false);
+          expect(isDimensionalMeasureTemplate(undefined as unknown as AnyObject)).toBe(false);
         });
 
         it('should return false for plain objects', () => {
@@ -1528,12 +1532,17 @@ describe('measures', () => {
       });
 
       it('should handle null and undefined aggregation types', () => {
-        expect(DimensionalBaseMeasure.aggregationFromJAQL(null as any)).toBe(AggregationTypes.Sum);
-        expect(DimensionalBaseMeasure.aggregationFromJAQL(undefined as any)).toBe(
+        // invalid input on purpose: the converters must fall back to sum at runtime
+        expect(DimensionalBaseMeasure.aggregationFromJAQL(null as unknown as string)).toBe(
           AggregationTypes.Sum,
         );
-        expect(DimensionalBaseMeasure.aggregationToJAQL(null as any)).toBe('sum');
-        expect(DimensionalBaseMeasure.aggregationToJAQL(undefined as any)).toBe('sum');
+        expect(DimensionalBaseMeasure.aggregationFromJAQL(undefined as unknown as string)).toBe(
+          AggregationTypes.Sum,
+        );
+        expect(DimensionalBaseMeasure.aggregationToJAQL(null as unknown as string)).toBe('sum');
+        expect(DimensionalBaseMeasure.aggregationToJAQL(undefined as unknown as string)).toBe(
+          'sum',
+        );
       });
     });
   });

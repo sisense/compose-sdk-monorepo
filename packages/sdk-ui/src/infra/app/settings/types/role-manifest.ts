@@ -1,3 +1,4 @@
+/** Permissions of a user role, by asset type, from `api/globals`. */
 export type RoleManifest = {
   folders: {
     create: boolean;

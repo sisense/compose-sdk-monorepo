@@ -107,7 +107,8 @@ decorator puts around it, which calls `context.errorBoundary.onError`
 the host is told, and no `onReady` follows; a plugin's thrown error reaches the custom host's
 boundary the same way. An **advanced chart** — a cartesian chart whose data options carry a
 `trend` or a `forecast`
-(`packages/sdk-ui/src/domains/visualizations/components/chart/chart.tsx#isAdvancedChart`) — answers through
+(`packages/sdk-ui/src/domains/visualizations/components/chart/helpers/is-advanced-chart.ts#isAdvancedChart`,
+asked by the shared chart body, which draws every chart) — answers through
 that same boundary: its own two boundaries exist to retry the query without the failed analytics
 measures, never to terminate an error, so a failure the retry cannot fix is handed on instead of
 ending in an error box
@@ -137,12 +138,14 @@ One chart path answers neither: a chart widget whose **narrative is configured
 `packages/sdk-ui/src/domains/widgets/components/chart-widget/use-chart-widget-narrative.tsx#narrativeNode`), and nothing under `packages/sdk-ui/src/domains/narrative`
 takes an `onReady`, so the chart renderer that would report the paint never runs. The ability is
 declared per chart type and cannot see a per-widget narrative setting, so it keeps saying `true`.
-A host waiting on that path needs its own timeout.
+A host waiting on that path needs its own timeout. The same holds for a pivot widget whose
+narrative replaces the pivot body
+(`packages/sdk-ui/src/domains/widgets/components/pivot-table-widget/pivot-table-widget.tsx#narrativeShouldShow`).
 
-| Value   | Widget types                                                                                                                                                                                       |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `true`  | every chart type with a `ChartBuilder` (`packages/sdk-ui/src/domains/visualizations/components/chart/restructured-charts/restructured-chart-types.ts#RESTRUCTURED_CHART_TYPES`), filter, narrative |
-| `false` | `scatter`, `scattermap`, `boxplot`, `indicator`, `arearange`, `table` (no chart builder), `pivot`, `text`, the tabber, and plugins unless they declare otherwise                                   |
+| Value   | Widget types                                                                                                                                                                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `true`  | every chart type with a `ChartBuilder` (`packages/sdk-ui/src/domains/visualizations/components/chart/restructured-charts/restructured-chart-types.ts#RESTRUCTURED_CHART_TYPES`), `pivot`, filter, narrative |
+| `false` | `scatter`, `scattermap`, `boxplot`, `indicator`, `arearange`, `table` (no chart builder), `text`, the tabber, and plugins unless they declare otherwise                                                     |
 
 ### Fusion descriptors (`descriptors.ts#TABBER_FUSION_TYPE`, verbatim)
 

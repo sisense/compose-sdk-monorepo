@@ -14,6 +14,7 @@ interface PluginConfig {
 export async function readPluginConfig(distPath: string): Promise<PluginConfig> {
   const configPath = resolve(distPath, pluginConfigFileName);
   try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- reads the plugin config from the build output folder in the cwd
     const content = await readFile(configPath, 'utf-8');
     return JSON.parse(content) as PluginConfig;
   } catch {
@@ -59,6 +60,7 @@ export async function run() {
   const formData = new FormData();
   formData.append(
     'plugins',
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- reads the zip the fusion build wrote to the output folder
     new Blob([new Uint8Array(await readFile(zipFilePath))]),
     zippedFileName,
   );
@@ -78,6 +80,7 @@ export async function run() {
 // realpathSync resolves symlinks (Yarn workspaces symlink node_modules packages).
 const isMain =
   typeof process.argv[1] !== 'undefined' &&
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- resolves this script's own path and the script node was started with
   realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
 
 if (isMain) {

@@ -63,7 +63,8 @@ export type MeasureOptions = {
 };
 
 export type CellItem = {
-  value: string | undefined;
+  /** The cell's value: a number in a value cell, the member's text in a header cell. */
+  value: string | number | undefined;
   content: string;
   contentType: string;
   style: InputStyles | undefined;

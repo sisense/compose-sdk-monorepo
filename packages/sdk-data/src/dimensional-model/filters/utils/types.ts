@@ -6,10 +6,10 @@ type RequireOnlyOne<T, Keys extends keyof T = keyof T> = Pick<T, Exclude<keyof T
   }[Keys];
 
 /**
- * Formula context of a filter JAQL, mapping each bracketed context key to the (partial) JAQL
- * it references.
+ * Formula context of a filter JAQL, mapping each bracketed context key to the JAQL it references:
+ * a column, a formula or a filtered column, as in the context of a formula measure.
  */
-export type JaqlContext = Record<string, Partial<FilterJaqlInternal>>;
+export type JaqlContext = Record<string, FormulaContext>;
 
 /** Identifier string, such as the address of a JAQL data source. */
 export type Id = string;
@@ -362,6 +362,7 @@ export enum ConditionFilterType {
   LESS_THAN = 'toNotEqual',
   LESS_THAN_OR_EQUAL = 'to',
   BETWEEN = 'between',
+  BETWEEN_NOT_EQUAL = 'betweenNotEqual',
   IS_NOT_BETWEEN = 'isNotBetween',
   MULTIPLE_CONDITION = 'multipleCondition',
   NONE = 'none',

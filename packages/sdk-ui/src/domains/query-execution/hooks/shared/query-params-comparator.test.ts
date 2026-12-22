@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
-import type { BaseQueryParams } from '../../types.js';
-import { haveQueryParamsChanged } from './query-params-comparator.js';
+import type { BaseQueryParams, ExecuteQueryParams } from '../../types.js';
+import { areQueryParamsDifferent, haveQueryParamsChanged } from './query-params-comparator.js';
 
 describe('haveQueryParamsChanged', () => {
   const baseParams: BaseQueryParams = {
@@ -100,6 +100,36 @@ describe('haveQueryParamsChanged', () => {
         { ...baseParams, filters: relations },
         { ...baseParams, filters: changedRelations },
       ),
+    ).toBe(true);
+  });
+});
+
+describe('areQueryParamsDifferent', () => {
+  const params: ExecuteQueryParams = {
+    dataSource: DM.DataSource,
+    dimensions: [DM.Commerce.AgeRange],
+    measures: [measureFactory.sum(DM.Commerce.Revenue, 'Revenue')],
+    filters: [filterFactory.greaterThan(DM.Commerce.Revenue, 1000)],
+    count: 10,
+  };
+
+  it('returns false for a new but equal params object', () => {
+    expect(
+      areQueryParamsDifferent(params, { ...params, filters: [...(params.filters as [])] }),
+    ).toBe(false);
+  });
+
+  it('returns true when a simply serializable param changed', () => {
+    expect(areQueryParamsDifferent(params, { ...params, count: 20 })).toBe(true);
+    expect(areQueryParamsDifferent(params, { ...params, includeRowCount: true })).toBe(true);
+  });
+
+  it('returns true when the measures changed', () => {
+    expect(
+      areQueryParamsDifferent(params, {
+        ...params,
+        measures: [measureFactory.sum(DM.Commerce.Cost, 'Cost')],
+      }),
     ).toBe(true);
   });
 });

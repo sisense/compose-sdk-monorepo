@@ -5,6 +5,10 @@ import debounce from 'lodash-es/debounce';
 /**
  * A hook that returns a debounced version of the given value.
  * The value is updated only after the specified delay (`wait`), preventing frequent updates.
+ *
+ * @param value - The value to debounce.
+ * @param wait - The delay, in milliseconds, after the last change before the value is updated.
+ * @returns The debounced value, initially equal to `value`.
  */
 export function useDebouncedValue<T>(value: T, wait: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);

@@ -9,7 +9,7 @@ import { isTextWidgetProps, TextWidget } from './text-widget';
 import type { TextWidgetProps } from './types';
 
 vi.mock('@/infra/decorators/component-decorators/as-sisense-component', () => ({
-  asSisenseComponent: () => (Component: any) => Component,
+  asSisenseComponent: () => (Component: unknown) => Component,
 }));
 
 vi.mock('../infra/contexts/theme-provider', () => ({

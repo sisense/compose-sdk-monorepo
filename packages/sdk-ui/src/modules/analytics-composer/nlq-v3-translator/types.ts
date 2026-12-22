@@ -119,8 +119,11 @@ export interface ArgSchema {
   isName?: true;
 }
 
+/** A factory function argument after translation from JSON into its CSDK value. */
 export type ProcessedArg = unknown;
+/** A CSDK element a factory function call translates into. */
 export type QueryElement = Filter | FilterRelations | Measure | Attribute;
+/** A factory function (such as `measureFactory.sum`) that builds a {@link QueryElement}. */
 export type FactoryFunction = (...args: unknown[]) => QueryElement;
 
 /**
@@ -132,26 +135,35 @@ export interface FunctionContext extends InternalDataSchemaContext {
   pathPrefix: string;
 }
 
+/**
+ * Context passed when processing a single positional argument of a function call.
+ */
 export interface ArgContext extends FunctionContext {
+  /** Schema of the argument being processed. */
   argSchema: ArgSchema;
 }
 
 // Function call input types (internal - use schemaIndex)
+/** Translation input for an array of measure function calls. */
 export type MeasuresFunctionCallInput = NlqTranslationInput<
   FunctionCall[],
   InternalDataSchemaContext
 >;
+/** Translation input for an array of filter function calls. */
 export type FiltersFunctionCallInput = NlqTranslationInput<
   FunctionCall[],
   InternalDataSchemaContext
 >;
+/** Translation input for an array of highlight filter function calls. */
 export type HighlightsFunctionCallInput = NlqTranslationInput<
   FunctionCall[],
   InternalDataSchemaContext
 >;
 
 // Core processing input types (internal - use schemaIndex)
+/** Translation input for a single function call node. */
 export type NodeInput = NlqTranslationInput<FunctionCall, FunctionContext>;
+/** Translation input for a single function call argument. */
 export type ArgInput = NlqTranslationInput<Arg, ArgContext>;
 
 /**
@@ -167,26 +179,51 @@ export type CustomFunctionProcessor = (
 ) => ProcessedArg[];
 
 /**
- * Type guard: value is a non-null object (Record<string, unknown>).
+ * Type guard: value is a non-null object (`Record<string, unknown>`).
+ *
+ * @param value - The value to test.
+ * @returns True when the value is a non-null object.
  */
 export function isRecordStringUnknown(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+/**
+ * Checks whether the value is a function call, an object with `function` and `args` keys.
+ *
+ * @param value - The value to test.
+ * @returns True when the value has both `function` and `args` keys.
+ */
 export function isFunctionCall(value: unknown): value is FunctionCall {
   return typeof value === 'object' && value !== null && 'function' in value && 'args' in value;
 }
 
+/**
+ * Checks whether every item of the array is a function call.
+ *
+ * @param value - The array to test.
+ * @returns True when the value is an array whose items are all function calls.
+ */
 export function isFunctionCallArray(value: readonly unknown[]): value is FunctionCall[] {
   return Array.isArray(value) && value.every(isFunctionCall);
 }
 
-// Type guard to check if the argument is a Filter
+/**
+ * Checks whether the query element is a filter.
+ *
+ * @param arg - The query element to test.
+ * @returns True when the element has `attribute` and `config` keys.
+ */
 export function isFilterElement(arg: QueryElement): arg is Filter {
   return 'attribute' in arg && 'config' in arg;
 }
 
-// Type guard to check if the argument is a FilterRelations
+/**
+ * Checks whether the query element is a filter relations node.
+ *
+ * @param arg - The query element to test.
+ * @returns True when the element has `left`, `right` and `operator` keys.
+ */
 export function isFilterRelationsElement(arg: QueryElement): arg is FilterRelations {
   return 'left' in arg && 'right' in arg && 'operator' in arg;
 }
@@ -201,12 +238,25 @@ export function isAttributeElement(arg: QueryElement): arg is Attribute {
   return MetadataTypes.isCalculatedAttribute(arg);
 }
 
+/**
+ * Checks whether the query element is a measure, that is, neither a filter, a filter relations node
+ * nor a calculated attribute.
+ *
+ * @param arg - The query element to test.
+ * @returns True when the element is a measure.
+ */
 export function isMeasureElement(arg: QueryElement): arg is Measure {
   // A calculated attribute carries `expression` + `context` like a calculated measure, so it must
   // be excluded explicitly — otherwise the negative test below classifies it as a measure.
   return !isFilterElement(arg) && !isFilterRelationsElement(arg) && !isAttributeElement(arg);
 }
 
+/**
+ * Checks whether every item of the JSON array is a string.
+ *
+ * @param value - The JSON array to test.
+ * @returns True when all items are strings.
+ */
 export function isStringArray(value: JSONArray): value is string[] {
   return value.every((item) => typeof item === 'string');
 }
@@ -244,7 +294,7 @@ export interface StyledColumnJSON extends CategoryStyle {
  * Reusable for query JSON and future chart JSON (translateChartFromJSON).
  */
 export interface StyledMeasureColumnJSON extends Omit<ValueStyle, 'color'>, SeriesStyle {
-  /** Measure definition (function/args), e.g. { function: "measureFactory.sum", args: [...] }. */
+  /** Measure definition (function/args), e.g. `{ function: "measureFactory.sum", args: [...] }`. */
   column: FunctionCall;
   /** Color options, where a conditional rule's threshold measure is a function call. */
   color?: DataColorOptionsJSON;
@@ -284,8 +334,11 @@ export type MeasureItemJSON = FunctionCall | StyledMeasureColumnJSON;
  * Translation input types for query constructs (precise JSON arrays).
  */
 export type DimensionsInput = NlqTranslationInput<DimensionItemJSON[], InternalDataSchemaContext>;
+/** Translation input for the measures of a query. */
 export type MeasuresInput = NlqTranslationInput<MeasureItemJSON[], InternalDataSchemaContext>;
+/** Translation input for the filters of a query. */
 export type FiltersInput = NlqTranslationInput<FunctionCall[], InternalDataSchemaContext>;
+/** Translation input for the highlights of a query. */
 export type HighlightsInput = NlqTranslationInput<FunctionCall[], InternalDataSchemaContext>;
 
 /**
@@ -341,9 +394,6 @@ export interface ElementSummary {
 export type QueryElementItemJSON = DimensionItemJSON | MeasureItemJSON | FunctionCall;
 
 /**
- * Type guard: value is StyledColumnJSON (object with column, not a FunctionCall).
- */
-/**
  * Checks whether the value is a function call producing a calculated dimension.
  *
  * A calculated dimension and a calculated measure are both `{ function, args }` with the same
@@ -353,9 +403,22 @@ export type QueryElementItemJSON = DimensionItemJSON | MeasureItemJSON | Functio
  * @returns True when the value is an `attributeFactory` function call.
  */
 export function isCalculatedDimensionFunctionCall(value: unknown): value is FunctionCall {
-  return isFunctionCall(value) && value.function.startsWith('attributeFactory.');
+  // `isFunctionCall` checks only that the keys are there, so the name's type is checked here: the
+  // guard runs over model output, where a key may carry the wrong shape.
+  return (
+    isFunctionCall(value) &&
+    typeof value.function === 'string' &&
+    value.function.startsWith('attributeFactory.')
+  );
 }
 
+/**
+ * Type guard: value is StyledColumnJSON (object with column, not a FunctionCall).
+ *
+ * @param value - The value to test.
+ * @returns True when the value is an object whose `column` is a composeCode string or a
+ *   calculated-dimension function call.
+ */
 export function isStyledColumnJSON(value: unknown): value is StyledColumnJSON {
   return (
     isRecordStringUnknown(value) &&
@@ -367,6 +430,9 @@ export function isStyledColumnJSON(value: unknown): value is StyledColumnJSON {
 
 /**
  * Type guard: value is StyledMeasureColumnJSON (object with column containing a measure definition).
+ *
+ * @param value - The value to test.
+ * @returns True when the value is an object whose `column` is a measure function call.
  */
 export function isStyledMeasureColumnJSON(value: unknown): value is StyledMeasureColumnJSON {
   if (!isRecordStringUnknown(value) || !('column' in value)) {
@@ -814,6 +880,9 @@ export type DashboardFilterJSON = FunctionCall | DashboardFilterWithDataSourceJS
 /**
  * Determines whether a value is the tagged {@link DashboardFilterWithDataSourceJSON} shape, not
  * a bare {@link FunctionCall}.
+ *
+ * @param value - The value to test.
+ * @returns True when the value has `filter` and `dataSource` keys and is not a function call.
  */
 export function isDashboardFilterWithDataSource(
   value: unknown,

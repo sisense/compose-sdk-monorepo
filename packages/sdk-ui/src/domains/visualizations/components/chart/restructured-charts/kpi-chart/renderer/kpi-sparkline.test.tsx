@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Ref } from 'react';
 
 import type Highcharts from '@sisense/sisense-charts';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 
 import { KpiSparkline } from './kpi-sparkline.js';
 import { isHandledBySparkline } from './sparkline-handled-events.js';
@@ -12,14 +12,18 @@ const optionsSpy = vi.fn();
 
 const mountSpy = vi.fn();
 
+const reflowSpy = vi.fn();
+
 vi.mock('highcharts-react-official', async () => {
-  const { useEffect } = await import('react');
+  const { useEffect, useImperativeHandle } = await import('react');
   return {
     default: function MockHighchartsReact(props: {
       options: Highcharts.Options;
       containerProps?: { style?: CSSProperties };
+      ref?: Ref<{ chart: Pick<Highcharts.Chart, 'reflow'> }>;
     }) {
       optionsSpy(props.options);
+      useImperativeHandle(props.ref, () => ({ chart: { reflow: reflowSpy } }), []);
       useEffect(() => {
         mountSpy();
       }, []);
@@ -57,6 +61,7 @@ describe('KpiSparkline', () => {
   beforeEach(() => {
     optionsSpy.mockClear();
     mountSpy.mockClear();
+    reflowSpy.mockClear();
     vi.mocked(ResizeObserver).mockClear();
   });
 
@@ -202,6 +207,21 @@ describe('KpiSparkline', () => {
       width: '100%',
       height: '100%',
     });
+  });
+
+  it("refreshes Highcharts' cached chart position whenever the pointer enters the sparkline", () => {
+    const { container } = render(<KpiSparkline points={points} chartType="area" color="#123456" />);
+    const sparklineArea = container.querySelector('[data-kpi-area="sparkline"]') as HTMLElement;
+    expect(reflowSpy).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(sparklineArea);
+    fireEvent.pointerLeave(sparklineArea);
+    fireEvent.pointerEnter(sparklineArea);
+
+    // Called with no event, `reflow` drops the page position Highcharts caches on first render
+    // (and never refreshes on its own), and leaves the explicitly sized chart as it is.
+    expect(reflowSpy).toHaveBeenCalledTimes(2);
+    expect(reflowSpy).toHaveBeenCalledWith();
   });
 
   describe('point events', () => {

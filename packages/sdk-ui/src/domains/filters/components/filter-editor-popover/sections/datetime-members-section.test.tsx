@@ -338,6 +338,67 @@ describe('DatetimeMembersSection', () => {
     // Should call onChange with updated filter
     expect(filterChangeHandlerMock).toHaveBeenCalled();
   });
+  describe('when the multiselect toggle is turned off', () => {
+    const multiMemberFilter = filterFactory.members(DM.Commerce.Date.Years, [
+      '2013-01-01T00:00:00',
+      '2012-01-01T00:00:00',
+    ]);
+
+    const toggleTree = (multiSelectEnabled: boolean, selected: boolean) => (
+      <SisenseContextProvider {...contextProviderProps}>
+        <FilterEditorContextProvider
+          value={{
+            defaultDataSource: null,
+            dataSources: [],
+            parentFilters: [],
+            membersOnlyMode: false,
+            rankingVisible: true,
+          }}
+        >
+          <DatetimeMembersSection
+            filter={multiMemberFilter}
+            selected={selected}
+            multiSelectEnabled={multiSelectEnabled}
+            onChange={filterChangeHandlerMock}
+          />
+        </FilterEditorContextProvider>
+      </SisenseContextProvider>
+    );
+
+    /** Reads the members shown in the select of the given mode. */
+    const getSelectedValue = async (select: string) =>
+      within(await screen.findByLabelText(select)).getByLabelText('Value').textContent;
+
+    it('should keep only the first member, and report it once, while the section is selected', async () => {
+      const { rerender } = setup(toggleTree(true, true));
+      await screen.findByLabelText('Searchable multi-select');
+
+      rerender(toggleTree(false, true));
+
+      expect(await getSelectedValue('Searchable single-select')).toBe('2012');
+      expect(filterChangeHandlerMock).toHaveBeenCalledTimes(1);
+      expect(filterChangeHandlerMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          members: ['2012-01-01T00:00:00'],
+          config: expect.objectContaining({ enableMultiSelection: false }),
+        }),
+      );
+    });
+
+    it('should leave the members as they are while the section is not selected', async () => {
+      const { rerender } = setup(toggleTree(true, false));
+      expect(await getSelectedValue('Searchable multi-select')).toBe('2013, 2012');
+
+      rerender(toggleTree(false, false));
+      await screen.findByLabelText('Searchable single-select');
+      // A single-select shows one member whatever it holds: turning multiselect back on shows all.
+      rerender(toggleTree(true, false));
+
+      expect(await getSelectedValue('Searchable multi-select')).toBe('2013, 2012');
+      expect(filterChangeHandlerMock).not.toHaveBeenCalled();
+    });
+  });
+
   describe('at Day granularity', () => {
     const daysFilter = filterFactory.members(DM.Commerce.Date.Days, ['2013-11-04T00:00:00']);
 

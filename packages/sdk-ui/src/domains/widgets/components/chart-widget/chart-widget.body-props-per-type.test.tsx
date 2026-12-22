@@ -38,9 +38,11 @@ const { bodyMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/infra/contexts/sisense-context/sisense-context');
-// The body the host imports today. Every chart type's definition body is stubbed with the same
-// spy below, so a case records one call either way.
-vi.mock('@/domains/visualizations/components/chart', () => ({ Chart: bodyMock }));
+// The shared chart body every chart type's definition builds. Each definition's body is stubbed
+// with the same spy below, so a case records one call either way.
+vi.mock('@/domains/visualizations/components/chart/chart-body', () => ({
+  asChartBody: () => bodyMock,
+}));
 // The download hooks translate the data options eagerly, which the bare per-type data options
 // below do not satisfy; they contribute header items only and no body prop.
 vi.mock('./use-chart-widget-csv-download.js', () => ({

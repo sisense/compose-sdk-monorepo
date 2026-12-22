@@ -184,6 +184,48 @@ describe('interceptors', () => {
       });
     });
 
+    it('carries the status, the reason in any server shape and Retry-After', async () => {
+      const failWith = async (body: unknown, headers: Record<string, string> = {}) =>
+        getResponseInterceptor(
+          auth,
+          createContext(),
+        )(
+          new Response(JSON.stringify(body), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json', ...headers },
+          }),
+        ).catch((thrown: unknown) => thrown);
+
+      // the shape OAuth gateways answer with
+      expect(
+        await failWith({ error: 'forbidden', error_description: 'not permitted here' }),
+      ).toMatchObject({ httpStatus: 403, serverMessage: 'not permitted here' });
+      expect(await failWith({ error: { message: 'Nested reason.' } })).toMatchObject({
+        serverMessage: 'Nested reason.',
+      });
+      expect(await failWith({ message: 'Top-level reason.' })).toMatchObject({
+        serverMessage: 'Top-level reason.',
+      });
+      expect(await failWith({ error: 'forbidden' })).toMatchObject({ serverMessage: 'forbidden' });
+      expect(await failWith({ message: '', error: { message: '' } })).toMatchObject({
+        serverMessage: undefined,
+      });
+      expect(await failWith({}, { 'Retry-After': '3' })).toMatchObject({ retryAfterMs: 3000 });
+      expect(await failWith({}, { 'Retry-After': '0' })).toMatchObject({ retryAfterMs: 0 });
+      expect(await failWith({}, { 'Retry-After': 'Wed, 21 Oct 2015 07:28:00 GMT' })).toMatchObject({
+        retryAfterMs: undefined,
+      });
+    });
+
+    it('carries the status on the unauthorized error', async () => {
+      await expect(
+        getResponseInterceptor(
+          new BearerAuthenticator(fakeDeploymentUrl, 'token'),
+          createContext(),
+        )(new Response(null, { status: 401 })),
+      ).rejects.toMatchObject({ httpStatus: 401 });
+    });
+
     it('rejects with the translated error and emits "server" when the JSON body is null', async () => {
       const response = new Response('null', {
         status: 500,

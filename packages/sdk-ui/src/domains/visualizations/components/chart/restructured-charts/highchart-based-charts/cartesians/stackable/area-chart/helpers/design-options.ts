@@ -201,6 +201,6 @@ const VALID_AREA_SUBTYPES: readonly string[] = [
 export function isAreaStyleOptions(
   styleOptions: ChartStyleOptions,
 ): styleOptions is AreaStyleOptions {
-  const hasSubtype = 'subtype' in styleOptions && styleOptions.subtype;
-  return hasSubtype ? VALID_AREA_SUBTYPES.includes(styleOptions.subtype!) : true;
+  const subtype = 'subtype' in styleOptions ? styleOptions.subtype : undefined;
+  return subtype ? VALID_AREA_SUBTYPES.includes(subtype) : true;
 }

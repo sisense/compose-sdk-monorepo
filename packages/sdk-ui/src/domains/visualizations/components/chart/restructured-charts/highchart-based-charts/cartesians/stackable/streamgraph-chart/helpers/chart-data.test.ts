@@ -12,6 +12,8 @@ vi.mock('../../../helpers/data', () => ({
   getCartesianChartData: vi.fn(),
 }));
 
+const mockedGetCartesianChartData = vi.mocked(getCartesianChartData);
+
 describe('getStreamgraphChartData', () => {
   const createMockDataOptions = (): CartesianChartDataOptionsInternal => ({
     x: [{ column: { name: 'Year', type: 'string' }, sortType: 'sortNone' }],
@@ -29,8 +31,12 @@ describe('getStreamgraphChartData', () => {
     rows: [],
   });
 
+  /**
+   * Builds cartesian chart data. A `null` or `undefined` value is invalid on purpose: it stands for
+   * a data hole the code under test must normalize.
+   */
   const createMockChartData = (
-    seriesData: Array<{ name: string; data: Array<{ value: number }> }>,
+    seriesData: Array<{ name: string; data: Array<{ value: number | null | undefined }> }>,
   ): CartesianChartData => ({
     type: 'cartesian',
     xAxisCount: 1,
@@ -43,7 +49,7 @@ describe('getStreamgraphChartData', () => {
     series: seriesData.map((s) => ({
       name: s.name,
       data: s.data.map((d) => ({
-        value: d.value,
+        value: d.value as number,
         rawValue: 'test',
         xValue: ['2020'],
       })),
@@ -63,7 +69,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -76,11 +82,11 @@ describe('getStreamgraphChartData', () => {
       const mockChartData = createMockChartData([
         {
           name: 'Series A',
-          data: [{ value: 10 }, { value: null as any }, { value: 30 }],
+          data: [{ value: 10 }, { value: null }, { value: 30 }],
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -93,11 +99,11 @@ describe('getStreamgraphChartData', () => {
       const mockChartData = createMockChartData([
         {
           name: 'Series A',
-          data: [{ value: 10 }, { value: undefined as any }, { value: 30 }],
+          data: [{ value: 10 }, { value: undefined }, { value: 30 }],
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -114,7 +120,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -134,11 +140,11 @@ describe('getStreamgraphChartData', () => {
         },
         {
           name: 'Series B',
-          data: [{ value: null as any }, { value: 20 }, { value: Number.NaN }],
+          data: [{ value: null }, { value: 20 }, { value: Number.NaN }],
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -160,11 +166,11 @@ describe('getStreamgraphChartData', () => {
         },
         {
           name: 'Series C',
-          data: [{ value: null as any }, { value: undefined as any }, { value: Number.NaN }],
+          data: [{ value: null }, { value: undefined }, { value: Number.NaN }],
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -212,7 +218,7 @@ describe('getStreamgraphChartData', () => {
         ],
       };
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -249,7 +255,7 @@ describe('getStreamgraphChartData', () => {
         ],
       };
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -288,7 +294,7 @@ describe('getStreamgraphChartData', () => {
         },
       };
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -313,7 +319,7 @@ describe('getStreamgraphChartData', () => {
         series: [],
       };
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -332,7 +338,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -345,11 +351,11 @@ describe('getStreamgraphChartData', () => {
       const mockChartData = createMockChartData([
         {
           name: 'Series A',
-          data: [{ value: Number.NaN }, { value: null as any }, { value: undefined as any }],
+          data: [{ value: Number.NaN }, { value: null }, { value: undefined }],
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -370,7 +376,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       getStreamgraphChartData(dataOptions, dataTable);
 
@@ -386,7 +392,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -418,7 +424,7 @@ describe('getStreamgraphChartData', () => {
           data: s.data.map((d) => ({ ...d })),
         })),
       };
-      (getCartesianChartData as any).mockReturnValue(originalData);
+      mockedGetCartesianChartData.mockReturnValue(originalData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 
@@ -438,7 +444,7 @@ describe('getStreamgraphChartData', () => {
         },
       ]);
 
-      (getCartesianChartData as any).mockReturnValue(mockChartData);
+      mockedGetCartesianChartData.mockReturnValue(mockChartData);
 
       const result = getStreamgraphChartData(createMockDataOptions(), createMockDataTable());
 

@@ -1,5 +1,10 @@
 import { useThemeContext } from '@/infra/contexts/theme-provider';
 
+/**
+ * Light bulb icon for the insights button, drawn in the theme AI chat icon color.
+ *
+ * @returns The icon as an SVG element.
+ */
 export default function LightBulbIcon() {
   const { themeSettings } = useThemeContext();
   return (

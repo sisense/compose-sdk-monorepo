@@ -1,6 +1,8 @@
 import { de, enGB, enUS, ja, ko, nl, ru, zhCN } from 'date-fns/locale';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   asCalendarDay,
   backspaceAt,
@@ -43,7 +45,7 @@ describe('dateMaskFromPattern', () => {
     ['ko', ko, 'YYYY.MM.DD'],
     ['zh-CN', zhCN, 'YYYY-MM-DD'],
   ])('reads %s as %s', (_label, locale, template) => {
-    const pattern = locale.formatLong!.date({ width: 'short' });
+    const pattern = defined(locale.formatLong, 'locale formatLong').date({ width: 'short' });
     expect(dateMaskFromPattern(pattern).template).toBe(template);
   });
 

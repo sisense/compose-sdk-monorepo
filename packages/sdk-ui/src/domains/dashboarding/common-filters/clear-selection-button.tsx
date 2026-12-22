@@ -34,16 +34,22 @@ const ClearSelectionText = styled.span<Themable>`
   white-space: nowrap;
 `;
 
+/** Props of {@link ClearSelectionButton}. */
+type ClearSelectionButtonProps = {
+  /** Clears the widget's common-filter selection. */
+  onClick: () => void;
+};
+
 /**
  * Renders the "clear selection" button, contributed to a widget header as the built-in
  * {@link WidgetHeaderTargets.ClearSelectionButton} item while the widget has a common-filter
  * selection to clear.
  *
  * @param props - Component props.
- * @param props.onClick - Clears the widget's common-filter selection.
  * @returns The button element.
  */
-export const ClearSelectionButton = ({ onClick }: { onClick: () => void }) => {
+export const ClearSelectionButton = (props: ClearSelectionButtonProps) => {
+  const { onClick } = props;
   const { themeSettings } = useThemeContext();
   const { t } = useTranslation();
   return (

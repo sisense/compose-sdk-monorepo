@@ -3,7 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { IndicatorChartDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 import type { IndicatorChartData } from '@/domains/visualizations/core/chart-data/types';
+import type { IndicatorChartDesignOptions } from '@/domains/visualizations/core/chart-options-processor/translations/design-options';
 
 import { IndicatorCanvas } from './indicator-canvas';
 
@@ -25,6 +27,13 @@ vi.mock('./charts/indicator/chart/indicator', () => ({
   })),
 }));
 
+/** Returns the indicator root element, failing the test when it is not rendered. */
+function getIndicatorRoot(container: HTMLElement): Element {
+  const indicatorRoot = container.querySelector('[data-testid="indicator-root"]');
+  if (!indicatorRoot) throw new Error('indicator root is missing');
+  return indicatorRoot;
+}
+
 describe('IndicatorCanvas', () => {
   const mockChartData = {
     type: 'indicator',
@@ -32,14 +41,14 @@ describe('IndicatorCanvas', () => {
     secondary: 6789.12,
     min: 0,
     max: 50000,
-  } as any;
+  } as IndicatorChartData;
 
   const mockDataOptions = {
     value: [{ column: { name: 'Revenue', type: 'number' } }],
     secondary: [{ column: { name: 'Cost', type: 'number' } }],
     min: [{ column: { name: 'Min', type: 'number' } }],
     max: [{ column: { name: 'Max', type: 'number' } }],
-  } as any;
+  } as IndicatorChartDataOptionsInternal;
 
   const mockDesignOptions = {
     indicatorType: 'gauge',
@@ -50,7 +59,7 @@ describe('IndicatorCanvas', () => {
       },
     },
     forceTickerView: false,
-  } as any;
+  } as IndicatorChartDesignOptions;
 
   describe('Component rendering', () => {
     it('should render IndicatorCanvas component', () => {
@@ -93,10 +102,10 @@ describe('IndicatorCanvas', () => {
         />,
       );
 
-      const indicatorRoot = container.querySelector('[data-testid="indicator-root"]');
+      const indicatorRoot = getIndicatorRoot(container);
       expect(indicatorRoot).toHaveStyle('cursor: pointer');
 
-      fireEvent.click(indicatorRoot!);
+      fireEvent.click(indicatorRoot);
 
       expect(onDataPointClickMock).toHaveBeenCalledTimes(1);
     });
@@ -113,8 +122,7 @@ describe('IndicatorCanvas', () => {
         />,
       );
 
-      const indicatorRoot = container.querySelector('[data-testid="indicator-root"]');
-      fireEvent.click(indicatorRoot!);
+      fireEvent.click(getIndicatorRoot(container));
 
       expect(onDataPointClickMock).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -177,8 +185,7 @@ describe('IndicatorCanvas', () => {
         />,
       );
 
-      const indicatorRoot = container.querySelector('[data-testid="indicator-root"]');
-      fireEvent.click(indicatorRoot!);
+      fireEvent.click(getIndicatorRoot(container));
 
       const [, nativeEvent] = onDataPointClickMock.mock.calls[0];
       expect(nativeEvent).toBeInstanceOf(Object);
@@ -189,11 +196,11 @@ describe('IndicatorCanvas', () => {
       const onDataPointClickMock = vi.fn();
       const minimalDataOptions = {
         value: [{ column: { name: 'Revenue', type: 'number' } }],
-      } as any;
+      } as IndicatorChartDataOptionsInternal;
       const minimalChartData = {
         type: 'indicator',
         value: 12345.67,
-      } as any;
+      } as IndicatorChartData;
 
       const { container } = render(
         <IndicatorCanvas
@@ -204,8 +211,7 @@ describe('IndicatorCanvas', () => {
         />,
       );
 
-      const indicatorRoot = container.querySelector('[data-testid="indicator-root"]');
-      fireEvent.click(indicatorRoot!);
+      fireEvent.click(getIndicatorRoot(container));
 
       expect(onDataPointClickMock).toHaveBeenCalledTimes(1);
       expect(onDataPointClickMock).toHaveBeenCalledWith(
@@ -225,6 +231,31 @@ describe('IndicatorCanvas', () => {
         }),
         expect.any(Object),
       );
+    });
+    it("formats the click event's display value with the column's number format", async () => {
+      const onDataPointClickMock = vi.fn();
+      const dataOptions = {
+        value: [
+          {
+            column: { name: 'Revenue', type: 'number' },
+            name: 'Total revenue',
+            numberFormatConfig: { name: 'Currency', symbol: '$', prefix: true, decimalScale: 0 },
+          },
+        ],
+      } as IndicatorChartDataOptionsInternal;
+
+      render(
+        <IndicatorCanvas
+          chartData={{ type: 'indicator', value: 12345.67 }}
+          dataOptions={dataOptions}
+          designOptions={mockDesignOptions}
+          onDataPointClick={onDataPointClickMock}
+        />,
+      );
+
+      await userEvent.click(screen.getByTestId('indicator-root'));
+
+      expect(onDataPointClickMock.mock.calls[0][0].entries.value.displayValue).toBe('$12K');
     });
   });
 

@@ -156,11 +156,12 @@ export const Scattermap = (props: ScattermapProps) => {
         });
       });
 
-      fitMapToBounds(
-        mapInstance.current!,
-        markersRef.current,
-        prepareFitBoundsAnimationOptions(themeSettings),
-      );
+      const map = mapInstance.current;
+      if (map) {
+        fitMapToBounds(map, markersRef.current, prepareFitBoundsAnimationOptions(themeSettings));
+      } else if (markersRef.current.length) {
+        throw new Error('Scattermap map instance is not created');
+      }
     }
   }, [
     locationsWithCoordinates,

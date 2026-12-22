@@ -1,6 +1,12 @@
 import has from 'lodash-es/has';
 
-export function checkAndNotifyAboutDeprecatedProp(props: any, deprecatedProps: string[]): void {
+/**
+ * Logs a console warning for each deprecated prop path that is set on the props.
+ *
+ * @param props - Component props to check.
+ * @param deprecatedProps - Deprecated prop paths, in lodash `has` dot notation.
+ */
+export function checkAndNotifyAboutDeprecatedProp(props: unknown, deprecatedProps: string[]): void {
   for (const deprecatedProp of deprecatedProps) {
     if (has(props, deprecatedProp)) {
       console.warn(

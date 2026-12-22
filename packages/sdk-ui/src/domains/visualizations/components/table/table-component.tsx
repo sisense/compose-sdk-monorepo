@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Pagination from '@mui/material/Pagination';
@@ -46,6 +46,29 @@ import { translateTableStyleOptionsToDesignOptions } from './translations/design
 
 export const DEFAULT_TABLE_ROWS_PER_PAGE = 25;
 
+/**
+ * Whether the data options a caller passed are shaped like table data options.
+ *
+ * @param dataOptions - The data options as the caller passed them, of any shape.
+ * @returns `true` when they carry a `columns` array. Only its presence is checked — what the
+ *   columns hold is the translator's business.
+ */
+const hasColumns = (dataOptions: unknown): boolean =>
+  typeof dataOptions === 'object' &&
+  dataOptions !== null &&
+  'columns' in dataOptions &&
+  Array.isArray(dataOptions.columns);
+
+/**
+ * Whether two records hold the same values, each compared by identity.
+ *
+ * @param previous - The record from an earlier render.
+ * @param next - The record from this render, with the same keys.
+ * @returns `true` when every value is identical.
+ */
+const haveSameValues = <T extends Record<string, unknown>>(previous: T, next: T): boolean =>
+  Object.keys(next).every((key) => Object.is(previous[key], next[key]));
+
 /** How many pages of data will be loaded in one query. */
 export const PAGES_BATCH_SIZE = 10;
 
@@ -57,9 +80,19 @@ export const PAGES_BATCH_SIZE = 10;
  *   `onHeightChange`, called with the content height in auto-height mode.
  * @returns The table with its pagination footer, a loading indicator while data loads, or `null`
  *   while the data options are not ready.
- * @throws TranslatableError when `onDataReady` returns something other than table data.
+ * @throws TranslatableError when the data options carry no `columns`, or when `onDataReady`
+ *   returns something other than table data.
  */
 export const TableComponent = (props: TableProps) => {
+  // `TableProps.dataOptions` is a type, not a guarantee: a caller reaches this body with whatever
+  // object it passed, and the translator would fail on it with a bare `TypeError`. Both ways of
+  // rendering a table now arrive here — a direct `Table` render, and `Chart` with chart type
+  // `table`, which resolves this body in the registry — so this check, at the boundary that
+  // accepts the input, is the single one both hit, and both report the same translatable error.
+  if (!hasColumns(props.dataOptions)) {
+    throw new TranslatableError('errors.tableNoColumns');
+  }
+
   const {
     dataSet,
     dataOptions,
@@ -145,22 +178,26 @@ export const TableComponent = (props: TableProps) => {
     needToAggregate: !isDataSource(usedDataSet),
   });
 
-  useEffect(() => {
-    setInnerDataOptions(translatedDataOptions);
-    setInnerDataColumnNamesMapping(translatedDataColumnNamesMapping);
-    setUsedDataset(dataSet);
-
-    setCurrentPage(1);
-    setOffset(0);
-    // Filters can shrink the result set out from under a page the user is already on,
-    // so a filter change resets pagination the same way a dataset change does.
-  }, [
+  // A new data set, data options or filters replace the inner state and go back to the first page.
+  // Filters can shrink the result set out from under a page the user is already on, so a filter
+  // change resets pagination the same way a dataset change does. Done during render, so the
+  // table never queries the new filters at the previous offset.
+  const resetInputs = {
     dataSet,
     translatedDataOptions,
     translatedDataColumnNamesMapping,
     filterList,
     filterRelations,
-  ]);
+  };
+  const [previousResetInputs, setPreviousResetInputs] = useState(resetInputs);
+  if (!haveSameValues(previousResetInputs, resetInputs)) {
+    setPreviousResetInputs(resetInputs);
+    setInnerDataOptions(translatedDataOptions);
+    setInnerDataColumnNamesMapping(translatedDataColumnNamesMapping);
+    setUsedDataset(dataSet);
+    setCurrentPage(1);
+    setOffset(0);
+  }
 
   // `dataTable` can shrink to fewer pages than `currentPage` (a narrower live cross-filter, or
   // `onDataReady` returning fewer rows) — clamp so a page the shrunk data no longer has doesn't
@@ -168,12 +205,16 @@ export const TableComponent = (props: TableProps) => {
   //
   // The bound is absolute, not relative to `dataTable`: for a query-backed table `dataTable` holds
   // only the loaded batch, so its length alone would clamp every page past the first batch away.
-  useEffect(() => {
-    if (!dataTable) return;
-    const lastAvailableRow = rowCount ?? (loadedRowRange?.start ?? 0) + dataTable.rows.length;
-    const maxPage = Math.max(Math.ceil(lastAvailableRow / rowsPerPage), 1);
-    setCurrentPage((page) => Math.min(page, maxPage));
-  }, [dataTable, rowsPerPage, rowCount, loadedRowRange]);
+  const clampInputs = { dataTable, rowsPerPage, rowCount, loadedRowRange };
+  const [previousClampInputs, setPreviousClampInputs] = useState(clampInputs);
+  if (!haveSameValues(previousClampInputs, clampInputs)) {
+    setPreviousClampInputs(clampInputs);
+    if (dataTable) {
+      const lastAvailableRow = rowCount ?? (loadedRowRange?.start ?? 0) + dataTable.rows.length;
+      const maxPage = Math.max(Math.ceil(lastAvailableRow / rowsPerPage), 1);
+      setCurrentPage((page) => Math.min(page, maxPage));
+    }
+  }
 
   const onPageChange = useCallback(
     (page: number) => {
@@ -283,19 +324,17 @@ export const TableComponent = (props: TableProps) => {
 
   // Last measured height, so a reload never falls back to an estimate that differs from what is
   // already on screen (a dataset shorter than one page would otherwise stretch and snap back).
-  const lastMeasuredAutoHeightRef = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    if (measuredAutoHeight !== undefined) {
-      lastMeasuredAutoHeightRef.current = measuredAutoHeight;
-    }
-  }, [measuredAutoHeight]);
+  const [lastMeasuredAutoHeight, setLastMeasuredAutoHeight] = useState(measuredAutoHeight);
+  if (measuredAutoHeight !== undefined && measuredAutoHeight !== lastMeasuredAutoHeight) {
+    setLastMeasuredAutoHeight(measuredAutoHeight);
+  }
 
   // Must never become `undefined` once auto height is on: `DynamicSizeContainer` then falls back to
   // inheriting its parent's height, and in auto-height mode the parent has no height of its own to
   // inherit — it is being sized by this value — so the whole table collapses. `useTableData`
   // returns `null` for the duration of every query, which makes that the normal loading state.
   const autoHeight = isAutoHeight
-    ? measuredAutoHeight ?? lastMeasuredAutoHeightRef.current ?? estimatedAutoHeight
+    ? measuredAutoHeight ?? lastMeasuredAutoHeight ?? estimatedAutoHeight
     : undefined;
 
   useEffect(() => {

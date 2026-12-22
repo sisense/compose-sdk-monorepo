@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import styled from '@emotion/styled';
 import Collapse from '@mui/material/Collapse';
@@ -24,19 +24,29 @@ type GroupProps = {
   collapsed?: boolean;
 };
 
-export const Group: React.FC<GroupProps> = ({
-  group,
-  groupSecondaryActionConfig,
-  itemActionConfig,
-  itemSecondaryActionConfig,
-  collapsed,
-}) => {
+/**
+ * Collapsible group of item rows with a header; opens and closes when `collapsed` changes.
+ *
+ * @param props - Group props.
+ * @returns The group element.
+ */
+export const Group: React.FC<GroupProps> = (props) => {
+  const {
+    group,
+    groupSecondaryActionConfig,
+    itemActionConfig,
+    itemSecondaryActionConfig,
+    collapsed,
+  } = props;
   const [isOpen, setIsOpen] = useState(!collapsed);
+  const [prevCollapsed, setPrevCollapsed] = useState(collapsed);
   const { themeSettings } = useThemeContext();
 
-  useEffect(() => {
+  // A change of `collapsed` overrides the open state toggled by the user
+  if (prevCollapsed !== collapsed) {
+    setPrevCollapsed(collapsed);
     setIsOpen(!collapsed);
-  }, [collapsed]);
+  }
 
   return (
     <GroupContainer data-testid="csdk-databrowser-group-container">

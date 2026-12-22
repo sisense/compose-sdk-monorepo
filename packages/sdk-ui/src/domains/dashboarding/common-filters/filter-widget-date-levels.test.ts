@@ -21,6 +21,7 @@ const filterWidget = (attribute: Attribute, filter?: Filter): WidgetProps => ({
 });
 
 describe('withExcludedDateLevels', () => {
+  // A widget without `dimensions` gets the list, as every consumer reads it: one shape.
   it('passes non-filter widgets through unchanged', () => {
     const widget = { widgetType: 'chart' } as unknown as WidgetProps;
     expect(withExcludedDateLevels([])(widget)).toBe(widget);
@@ -41,7 +42,7 @@ describe('withExcludedDateLevels', () => {
     const result = withExcludedDateLevels([yearsFilter, monthsFilter])(widget);
 
     expect(result).not.toBe(widget);
-    expect(result).toMatchObject({ excludedDateLevels: ['Years', 'Months'] });
+    expect(result).toMatchObject({ dimensions: [{ excludedDateLevels: ['Years', 'Months'] }] });
   });
 
   // An empty Calendar has no dashboard filter, yet it owns Days.
@@ -51,7 +52,7 @@ describe('withExcludedDateLevels', () => {
 
     const result = withExcludedDateLevels([], [calendar, widget])(widget);
 
-    expect(result).toMatchObject({ excludedDateLevels: ['Days'] });
+    expect(result).toMatchObject({ dimensions: [{ excludedDateLevels: ['Days'] }] });
   });
 
   it('claims the linked filter level, not a stale attribute level, of another FilterWidget', () => {
@@ -65,7 +66,7 @@ describe('withExcludedDateLevels', () => {
 
     const result = withExcludedDateLevels([monthsFilter], [relevelled, widget])(widget);
 
-    expect(result).toMatchObject({ excludedDateLevels: ['Months'] });
+    expect(result).toMatchObject({ dimensions: [{ excludedDateLevels: ['Months'] }] });
   });
 
   it('ignores FilterWidgets on another dimension and the widget itself', () => {
@@ -82,7 +83,7 @@ describe('withExcludedDateLevels', () => {
 
     const result = withExcludedDateLevels([yearsFilter, monthsFilter])(widget);
 
-    expect(result).toMatchObject({ excludedDateLevels: ['Months'] });
+    expect(result).toMatchObject({ dimensions: [{ excludedDateLevels: ['Months'] }] });
   });
 
   it('leaves the widget untouched when the only level filter is its own', () => {

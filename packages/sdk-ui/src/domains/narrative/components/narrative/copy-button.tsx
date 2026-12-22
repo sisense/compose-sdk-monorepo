@@ -10,7 +10,11 @@ import { MIN_TOUCH_TARGET_SIZE } from '@/shared/const';
 /** How long the copied confirmation stays before the button returns to its resting glyph. */
 const COPIED_FEEDBACK_MS = 4000;
 
-/** Copy glyph exported from the reference design. */
+/**
+ * Copy glyph exported from the reference design.
+ *
+ * @returns The copy icon.
+ */
 function CopyIcon() {
   return (
     <svg
@@ -29,7 +33,11 @@ function CopyIcon() {
   );
 }
 
-/** Confirmation checkmark exported from the reference design's copied state. */
+/**
+ * Confirmation checkmark exported from the reference design's copied state.
+ *
+ * @returns The copied icon.
+ */
 function CopiedIcon() {
   return (
     <svg

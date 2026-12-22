@@ -2,13 +2,7 @@ import type { ChartBuilder } from '@/domains/visualizations/components/chart/res
 
 import { loadDataBySingleQuery } from '../../helpers/data-loading.js';
 import { isRendererReady } from '../../helpers/readiness.js';
-import {
-  getCalendarHeatmapAttributes,
-  getCalendarHeatmapMeasures,
-  isCalendarHeatmapChartDataOptions,
-  isCalendarHeatmapChartDataOptionsInternal,
-  translateCalendarHeatmapChartDataOptions,
-} from './data-options/index.js';
+import { calendarHeatmapDataOptions } from './data-options/index.js';
 import { getCalendarHeatmapChartData } from './data.js';
 import {
   isCalendarHeatmapStyleOptions,
@@ -23,13 +17,7 @@ import { CalendarHeatmap, isCalendarHeatmapProps } from './renderer/index.js';
  * including data processing, styling, and rendering capabilities.
  */
 export const calendarHeatmapChartBuilder: ChartBuilder<'calendar-heatmap'> = {
-  dataOptions: {
-    translateDataOptionsToInternal: translateCalendarHeatmapChartDataOptions,
-    getAttributes: getCalendarHeatmapAttributes,
-    getMeasures: getCalendarHeatmapMeasures,
-    isCorrectDataOptions: isCalendarHeatmapChartDataOptions,
-    isCorrectDataOptionsInternal: isCalendarHeatmapChartDataOptionsInternal,
-  },
+  dataOptions: calendarHeatmapDataOptions,
   data: {
     loadData: loadDataBySingleQuery,
     getChartData: getCalendarHeatmapChartData,

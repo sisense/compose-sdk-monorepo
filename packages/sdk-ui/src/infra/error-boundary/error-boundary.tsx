@@ -10,7 +10,7 @@ interface ErrorBoundaryProps {
   showErrorBox?: boolean;
   error?: AbstractTranslatableError | Error | string;
   children: ReactNode;
-  resetKeys?: any[];
+  resetKeys?: readonly unknown[];
   onError?: (error: Error) => void | ReactNode;
   isContainerComponent?: boolean;
   /** If set to true, children will be rendered when an error is provided via props, but not when caught during rendering. */
@@ -25,9 +25,8 @@ type ErrorBoundaryState = {
 /**
  * This component is used to catch errors thrown by the UI component and display an error message.
  *
- * @param props - Component properties.
- * @param props.children - The chart to render.
- * @returns A ErrorBoundaryBox component with specific error message.
+ * Renders its children while there is no error; otherwise the custom UI returned by `onError`, or
+ * an `ErrorBoundaryBox` with the error message unless `showErrorBox` is false.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   showErrorBox = true;
@@ -124,6 +123,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
-function hasArrayChanged(a: any[] = [], b: any[] = []) {
+function hasArrayChanged(a: readonly unknown[] = [], b: readonly unknown[] = []) {
   return a.length !== b.length || a.some((item, index) => !isEqual(item, b[index]));
 }

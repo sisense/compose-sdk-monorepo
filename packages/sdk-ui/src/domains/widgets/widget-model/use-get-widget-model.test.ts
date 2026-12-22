@@ -11,7 +11,8 @@ import { getWidgetModel } from './get-widget-model';
 import { isWidgetModel, widgetModelTranslator } from './index';
 import { useGetWidgetModel } from './use-get-widget-model';
 
-const widgetDtoMock = dashboardMock.widgets![0];
+const widgetDtoMock = dashboardMock.widgets?.[0];
+if (!widgetDtoMock) throw new Error('sample dashboard widget is missing');
 
 vi.mock('@sisense/sdk-tracking', async () => {
   const actual: typeof import('@sisense/sdk-tracking') = await vi.importActual(

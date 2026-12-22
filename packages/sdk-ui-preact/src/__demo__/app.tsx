@@ -14,14 +14,14 @@ export function App() {
     <>
       <div>
         <a href="https://vitejs.dev" target="_blank" rel="noreferrer">
-          <img src={viteLogo} class="logo" alt="Vite logo" />
+          <img src={viteLogo} className="logo" alt="Vite logo" />
         </a>
         <a href="https://preactjs.com" target="_blank" rel="noreferrer">
-          <img src={preactLogo} class="logo preact" alt="Preact logo" />
+          <img src={preactLogo} className="logo preact" alt="Preact logo" />
         </a>
       </div>
       <h1>Vite + Preact</h1>
-      <div class="card">
+      <div className="card">
         <button onClick={() => setCount((count) => count + 1)}>count is {count}</button>
       </div>
       <SisenseContextProvider

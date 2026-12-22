@@ -2,6 +2,7 @@ import type { Measure } from '@sisense/sdk-data';
 
 import { FilterOption } from '../../../criteria-filter-tile/criteria-filter-operations.js';
 
+/** Conditions of the numeric condition section, by name. */
 export const NumericCondition = {
   EXCLUDE: 'exclude',
   EQUALS: FilterOption.EQUALS_NUMERIC,
@@ -14,8 +15,10 @@ export const NumericCondition = {
   BOTTOM: FilterOption.BOTTOM,
 } as const;
 
+/** A condition of the numeric condition section. */
 export type NumericConditionType = (typeof NumericCondition)[keyof typeof NumericCondition];
 
+/** State of the numeric condition section that a filter is built from. */
 export type NumericConditionFilterData = {
   condition: NumericConditionType;
   value: string;

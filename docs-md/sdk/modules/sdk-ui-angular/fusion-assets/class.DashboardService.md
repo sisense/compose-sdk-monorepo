@@ -31,7 +31,7 @@ Service for working with Sisense Fusion dashboards.
 
 > **createComposedDashboard**<`D`>(`initialDashboard`, `options` = `{}`): `object`
 
-Сomposes dashboard or separate dashboard elements into a coordinated dashboard
+Composes dashboard or separate dashboard elements into a coordinated dashboard
 with cross filtering, and change detection.
 
 #### Type parameters

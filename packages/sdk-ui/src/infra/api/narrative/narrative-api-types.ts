@@ -18,8 +18,10 @@ export interface GetNlgInsightsRequest {
   aiContext?: string;
 }
 
+/** Request payload of the narrative (NLG insights) endpoints. */
 export type NarrativeRequest = GetNlgInsightsRequest;
 
+/** Response of the narrative (NLG insights) endpoints; `data.answer` holds the narrative text. */
 export interface NarrativeResponse {
   data?: {
     answer: string;
@@ -37,4 +39,5 @@ export interface SendAiFeedbackRequest {
   rating: -1 | 1;
 }
 
+/** Response of the NLG insights request; same shape as {@link NarrativeResponse}. */
 export type GetNlgInsightsResponse = NarrativeResponse;

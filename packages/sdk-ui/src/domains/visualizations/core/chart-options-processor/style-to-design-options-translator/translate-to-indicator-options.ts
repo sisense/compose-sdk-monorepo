@@ -6,6 +6,9 @@ import type {
   NumericSpecificDesignOptions,
 } from '../translations/design-options';
 
+/** The skin of a numeric indicator without one of its own, as in the base design options. */
+const DEFAULT_NUMERIC_SKIN = 'vertical';
+
 /**
  * Translates indicator style options into indicator design options: the base design options plus
  * the numeric or gauge specific options of the style options' `subtype`.
@@ -23,8 +26,11 @@ export function getIndicatorChartDesignOptions(
       indicatorSpecificMixin = {
         indicatorType: 'numeric',
         numericSubtype: styleOptions.numericSubtype,
-        ...(styleOptions.numericSubtype === 'numericSimple' ? { skin: styleOptions.skin } : null),
-      } as NumericSpecificDesignOptions<typeof styleOptions.numericSubtype>;
+        skin:
+          styleOptions.numericSubtype === 'numericSimple'
+            ? styleOptions.skin
+            : DEFAULT_NUMERIC_SKIN,
+      };
       break;
     case 'indicator/gauge':
       indicatorSpecificMixin = {

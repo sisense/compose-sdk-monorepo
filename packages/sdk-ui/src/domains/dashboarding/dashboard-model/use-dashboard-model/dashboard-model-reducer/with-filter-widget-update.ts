@@ -1,4 +1,5 @@
 import type { FilterWidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types.js';
+import { withFilterWidgetDimension } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
 import {
@@ -21,6 +22,16 @@ export const withFilterWidgetUpdate =
     if (!update || widget.widgetType !== 'filter') return widget;
     const props = toWidgetProps(widget);
     if (!isFilterWidgetProps(props)) return widget;
-    const rebuilt = fromWidgetProps({ ...props, ...update });
+    /* The widget's own `attribute`, `filterType` and `rankBy` are its first dimension's: an update
+       that carries no `dimensions` changes that dimension, as the widget reads it. */
+    const { dimensions, dimensionFilters, ...firstDimension } = update;
+    const withLists = {
+      ...props,
+      ...(dimensions ? { dimensions } : {}),
+      ...(dimensionFilters ? { dimensionFilters } : {}),
+    };
+    const rebuilt = fromWidgetProps(
+      dimensions ? withLists : withFilterWidgetDimension(withLists, 0, firstDimension),
+    );
     return { ...widget, filterWidgetData: rebuilt.filterWidgetData, filters: rebuilt.filters };
   };

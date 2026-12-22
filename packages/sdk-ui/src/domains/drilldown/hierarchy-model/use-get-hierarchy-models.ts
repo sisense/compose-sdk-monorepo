@@ -95,23 +95,23 @@ export type HierarchyModelsSuccessState = {
  *
  * @example
  * Retrieve the hierarchy models and render their counts.
- ```tsx
-  const { hierarchies, isLoading, isError } = useGetHierarchyModels({
-    dataSource: DM.DataSource,
-    dimension: DM.Commerce.AgeRange,
-  });
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-  if (isError) {
-    return <div>Error</div>;
-  }
-  if (hierarchies) {
-    return <div>{`Total Hierarchies: ${hierarchies.length}`}</div>;
-  }
-  return null;
- ```
+ * ```tsx
+ * const { hierarchies, isLoading, isError } = useGetHierarchyModels({
+ *   dataSource: DM.DataSource,
+ *   dimension: DM.Commerce.AgeRange,
+ * });
+ *
+ * if (isLoading) {
+ *   return <div>Loading...</div>;
+ * }
+ * if (isError) {
+ *   return <div>Error</div>;
+ * }
+ * if (hierarchies) {
+ *   return <div>{`Total Hierarchies: ${hierarchies.length}`}</div>;
+ * }
+ * return null;
+ * ```
  * @returns Load state that contains the status of the execution, the result hierarchy models, or the error if one has occurred.
  * @group Fusion Assets
  * @fusionEmbed
@@ -125,6 +125,8 @@ export const useGetHierarchyModels = withTracking('useGetHierarchyModels')(
  * {@link useGetHierarchyModels} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the hierarchies to be retrieved.
+ * @returns Load state that contains the status of the execution, the result hierarchy models, or
+ *   the error if one has occurred.
  */
 export function useGetHierarchyModelsInternal(
   params: GetHierarchyModelsParams,
@@ -177,6 +179,9 @@ export function useGetHierarchyModelsInternal(
 
 /**
  * Translates the reducer's data state to the public hierarchy models state.
+ *
+ * @param dataState - The reducer's data state.
+ * @returns The hierarchy models state, with the loaded data exposed as `hierarchies`.
  */
 function translateToHierarchiesResponse(
   dataState: DataState<HierarchyModel[]>,

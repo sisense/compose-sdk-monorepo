@@ -1,8 +1,8 @@
+import { KpiChartBody } from '@/domains/widgets/built-in-widgets/kpi/definition';
 import { kpi as kpiManifest } from '@/domains/widgets/built-in-widgets/kpi/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { KpiChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -51,5 +51,5 @@ export const KpiChart = asSisenseComponent({
   loadingSkeleton: kpiManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: KpiChartProps) => {
-  return <Chart {...props} chartType="kpi" />;
+  return <KpiChartBody {...props} />;
 });

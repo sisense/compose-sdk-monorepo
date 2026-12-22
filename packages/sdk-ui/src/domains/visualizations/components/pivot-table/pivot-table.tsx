@@ -24,12 +24,16 @@ import { VisualizationLoadingOverlay } from '@/shared/components/visualization-l
 import { useHasChanged } from '@/shared/hooks/use-has-changed';
 import { useSyncedState } from '@/shared/hooks/use-synced-state';
 
+import { getHeaderFilterColors } from './header-filters/header-filter-colors';
+import { usePivotHeaderFilters } from './header-filters/use-pivot-header-filters';
+import { useApplyPivotScripts } from './hooks/use-apply-pivot-scripts';
 import { useApplyPivotTableFormatting } from './hooks/use-apply-pivot-table-formatting';
 import { usePivotTableQuery } from './hooks/use-get-pivot-table-query';
 import { usePivotBuilder } from './hooks/use-pivot-builder';
 import { usePivotClient } from './hooks/use-pivot-client';
 import { usePivotDataLoading } from './hooks/use-pivot-data-loading';
 import { usePivotDataService } from './hooks/use-pivot-data-service';
+import { usePivotOnReady } from './hooks/use-pivot-on-ready';
 import { usePivotTableDataOptionsInternal } from './hooks/use-pivot-table-data-options-internal';
 import { useRenderPivot } from './hooks/use-render-pivot';
 import {
@@ -313,6 +317,15 @@ export const PivotTable = asSisenseComponent({
     onHeightChange,
     onDataPointClick,
     onDataPointContextMenu,
+    widgetFilters,
+    allowHeaderFilters,
+    onFiltersChange,
+    lockedFilters,
+    onReady,
+    pivotScripts,
+    onPivotCellClick,
+    onPivotCellEnter,
+    onPivotCellLeave,
   } = pivotTableProps;
   const styleOptions = useMemo(
     () => pivotTableProps.styleOptions ?? {},
@@ -331,6 +344,21 @@ export const PivotTable = asSisenseComponent({
   }
 
   const { dataOptionsInternal, updateSort } = usePivotTableDataOptionsInternal({ dataOptions });
+
+  const headerFilterColors = useMemo(
+    () => getHeaderFilterColors(themeSettings, styleOptions),
+    [themeSettings, styleOptions],
+  );
+  const { headerFilterOptions, editor: headerFilterEditor } = usePivotHeaderFilters({
+    dataOptions: dataOptionsInternal,
+    queryFilters: filters,
+    widgetFilters,
+    allowHeaderFilters,
+    onFiltersChange,
+    lockedFilters,
+    dataSource: dataSet,
+    colors: headerFilterColors,
+  });
 
   // get the jaql from the pivot table props
   const { error, jaql } = usePivotTableQuery({
@@ -372,7 +400,10 @@ export const PivotTable = asSisenseComponent({
       }),
     [dataOptionsInternal],
   );
-  const isFormattingOnlyChange = useHasChanged(formattingKey) && !isJaqlChanged;
+  const hasFormattingChanged = useHasChanged(formattingKey);
+  // Scripts change cells on the client side too, so they need the same signal.
+  const haveScriptsChanged = useHasChanged(pivotScripts);
+  const isFormattingOnlyChange = (hasFormattingChanged || haveScriptsChanged) && !isJaqlChanged;
 
   const [pageSize, setPageSize] = useSyncedState(
     typeof styleOptions?.rowsPerPage === 'number' && !isNaN(styleOptions?.rowsPerPage)
@@ -395,6 +426,7 @@ export const PivotTable = asSisenseComponent({
     onDataCellFormat: pivotTableProps.onDataCellFormat,
     onHeaderCellFormat: pivotTableProps.onHeaderCellFormat,
   });
+  useApplyPivotScripts({ dataService, scripts: pivotScripts });
 
   const handlePivotHeightChange = useCallback(
     (height: number) => {
@@ -412,10 +444,16 @@ export const PivotTable = asSisenseComponent({
     size,
     allowHtml: app?.settings?.chartConfig?.tabular?.htmlContent?.enabled,
     sanitizeHtml: app?.settings?.chartConfig?.tabular?.htmlContent?.sanitizeContents,
+    htmlSanitizer: pivotTableProps.htmlSanitizer,
     isFullWidth: styleOptions.isAutoContentWidth,
     onTotalHeightChange: handlePivotHeightChange,
     onDataPointClick,
     onDataPointContextMenu,
+    headerFilter: headerFilterOptions,
+    globalStyles: pivotScripts?.globalStyles,
+    onPivotCellClick,
+    onPivotCellEnter,
+    onPivotCellLeave,
     pageSize: pageSize,
     imageColumns: styleOptions.imageColumns,
     onPageSizeChange: setPageSize,
@@ -440,6 +478,8 @@ export const PivotTable = asSisenseComponent({
   if (queryError) {
     throw queryError;
   }
+
+  usePivotOnReady({ pivotBuilder, isNoResults, onReady });
 
   const onSort = useCallback(
     (payload: SortingSettingsChangePayload) => {
@@ -513,6 +553,7 @@ export const PivotTable = asSisenseComponent({
           >
             {pivotElement}
           </div>
+          {headerFilterEditor}
         </>
       </VisualizationLoadingOverlay>
     </DynamicSizeContainer>

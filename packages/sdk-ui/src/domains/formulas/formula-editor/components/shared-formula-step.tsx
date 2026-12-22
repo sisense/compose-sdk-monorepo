@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import styled from '@emotion/styled';
 
+import { useAiContextEnabled } from '../hooks/use-ai-context-enabled';
 import { useEditorTranslation } from '../hooks/use-editor-translation';
 import { tokens as T } from '../tokens';
 import type { SharedFormula, SharedFormulaDetails } from '../types';
@@ -19,6 +20,7 @@ import {
   StepColumn,
   StepFooter,
   StepNote,
+  ViewRoot,
 } from './step-styles';
 
 /** Fusion's own Save as Shared Formula dialog takes 1000 characters of AI context by default. */
@@ -75,6 +77,11 @@ export interface SharedFormulaStepProps {
    * the second of the Edit wizard and goes back to the formula.
    */
   backLabel?: string;
+  /**
+   * What the step's way back is while editing, which names its test id: `cancel` by default;
+   * `back` with the Edit wizard's second step. Not read from the label, which is translated.
+   */
+  backAction?: 'back' | 'cancel';
   /**
    * Whether the dialog is its small size: the step's spacing is then tighter. The formula wraps the
    * same way in both sizes.
@@ -174,6 +181,7 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
     busy = false,
     reach = '',
     backLabel,
+    backAction = 'cancel',
     compact = false,
     onSubmit,
     onBack,
@@ -181,6 +189,8 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
   } = props;
   const { t } = useEditorTranslation();
   const editing = Boolean(formula);
+  // Off, the field is not shown, and a formula's saved AI context goes back unchanged.
+  const aiContextEnabled = useAiContextEnabled();
   const stepRef = useRef<HTMLDivElement | null>(null);
   const [name, setName] = useState(formula?.name ?? defaultName);
   const [description, setDescription] = useState(formula?.description ?? '');
@@ -216,7 +226,9 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
       : null;
   const nameTaken = Boolean(nameError) && nameError !== dismissedNameError;
   // Save waits until a field that came in over its limit is cut down to fit.
-  const overLimit = description.length > DESCRIPTION_MAX || aiContext.length > AI_CONTEXT_MAX;
+  // A hidden AI context cannot be cut down, so it never holds Save back.
+  const overLimit =
+    description.length > DESCRIPTION_MAX || (aiContextEnabled && aiContext.length > AI_CONTEXT_MAX);
 
   const handleSubmit = useCallback(() => {
     // Enter in the name field must not send a second save while one is in flight.
@@ -257,7 +269,7 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
   );
 
   return (
-    <>
+    <ViewRoot data-testid="csdk-formula-editor-shared-view">
       <StepBody ref={stepRef} onKeyDown={onKeyDown}>
         <FieldsColumn $compact={compact}>
           <div>
@@ -314,14 +326,16 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
             onChange={setDescription}
           />
 
-          <MetadataField
-            id="csdk-sf-ai-context"
-            label={t('formulaEditor.sharedFormulas.fields.aiContext')}
-            value={aiContext}
-            max={AI_CONTEXT_MAX}
-            placeholder={t('formulaEditor.sharedFormulas.save.aiContextPlaceholder')}
-            onChange={setAiContext}
-          />
+          {aiContextEnabled && (
+            <MetadataField
+              id="csdk-sf-ai-context"
+              label={t('formulaEditor.sharedFormulas.fields.aiContext')}
+              value={aiContext}
+              max={AI_CONTEXT_MAX}
+              placeholder={t('formulaEditor.sharedFormulas.save.aiContextPlaceholder')}
+              onChange={setAiContext}
+            />
+          )}
         </FieldsColumn>
       </StepBody>
 
@@ -330,10 +344,19 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
         {editing && (
           <>
             <ReachNote text={reach} />
-            <StepBackButton type="button" onClick={onBack}>
+            <StepBackButton
+              type="button"
+              onClick={onBack}
+              data-testid={`csdk-formula-editor-${backAction}-button`}
+            >
               {backLabel ?? t('formulaEditor.common.cancel')}
             </StepBackButton>
-            <StepActionButton type="button" disabled={busy || overLimit} onClick={handleSubmit}>
+            <StepActionButton
+              type="button"
+              disabled={busy || overLimit}
+              onClick={handleSubmit}
+              data-testid="csdk-formula-editor-save-button"
+            >
               {busy ? t('formulaEditor.common.saving') : t('formulaEditor.common.save')}
             </StepActionButton>
           </>
@@ -343,16 +366,25 @@ export function SharedFormulaStep(props: SharedFormulaStepProps) {
             {/* Empty, it keeps the buttons at the footer's end: who may see the formula is up to
                 its shares, set on the Formulas page. */}
             <StepNote />
-            <StepBackButton type="button" onClick={onBack}>
+            <StepBackButton
+              type="button"
+              onClick={onBack}
+              data-testid="csdk-formula-editor-back-button"
+            >
               {t('formulaEditor.common.back')}
             </StepBackButton>
-            <StepActionButton type="button" disabled={busy || overLimit} onClick={handleSubmit}>
+            <StepActionButton
+              type="button"
+              disabled={busy || overLimit}
+              onClick={handleSubmit}
+              data-testid="csdk-formula-editor-save-button"
+            >
               {busy ? t('formulaEditor.common.saving') : t('formulaEditor.common.save')}
             </StepActionButton>
           </>
         )}
       </StepFooter>
-    </>
+    </ViewRoot>
   );
 }
 

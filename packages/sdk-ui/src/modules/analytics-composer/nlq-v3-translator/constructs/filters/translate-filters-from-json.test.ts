@@ -10,6 +10,8 @@ import {
 } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
   MOCK_NORMALIZED_TABLES_SAMPLE_ECOMMERCE,
@@ -915,7 +917,7 @@ describe('translateFilters', () => {
       expect(result.success).toBe(true);
       const data = getSuccessData(result);
       expect(Array.isArray(data)).toBe(true);
-      const filters = data as any[];
+      const filters = data as Filter[];
       expect(filters.length).toBe(1);
 
       const filter = filters[0];
@@ -951,7 +953,7 @@ describe('translateFilters', () => {
 
       expect(result.success).toBe(true);
       const data = getSuccessData(result);
-      const filters = data as any[];
+      const filters = data as Filter[];
       const filter = filters[0];
 
       // Verify composeCode includes only non-default values
@@ -1179,7 +1181,7 @@ describe('translateFilters', () => {
       }
       const duplicateError = result.errors.find((error) => error.path === 'filters[0]');
       expect(duplicateError).toBeDefined();
-      expect(duplicateError!.message).toContain('duplicate member');
+      expect(defined(duplicateError, 'duplicateError').message).toContain('duplicate member');
     });
 
     it('should normalize Years members from 4-digit year', () => {

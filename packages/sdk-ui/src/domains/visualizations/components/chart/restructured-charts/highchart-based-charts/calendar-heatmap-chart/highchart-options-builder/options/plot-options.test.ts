@@ -1,3 +1,4 @@
+import type { DeepPartial } from 'ts-essentials';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { HighchartsDataPointContext } from '@/domains/visualizations/core/chart-options-processor/tooltip.js';
@@ -6,59 +7,68 @@ import type { BuildContext } from '../../../types.js';
 import type { CalendarHeatmapChartData } from '../../data.js';
 import { getPlotOptions } from './plot-options.js';
 
+/** Overrides accepted by the mock build-context factory of this file. */
+type MockContextOverrides = {
+  designOptions?: DeepPartial<BuildContext<'calendar-heatmap'>['designOptions']>;
+  extraConfig?: DeepPartial<BuildContext<'calendar-heatmap'>['extraConfig']>;
+};
+
 describe('Calendar Heatmap Plot Options', () => {
   const mockDateFormatter = vi.fn((date: Date) => date.toISOString().split('T')[0]);
 
-  const createMockContext = (overrides: any = {}): BuildContext<'calendar-heatmap'> => ({
-    chartData: {
-      type: 'calendar-heatmap',
-      values: [],
-      data: [],
-      metaData: {
-        columns: [],
-      },
-    } as CalendarHeatmapChartData,
-    designOptions: {
-      cellLabels: {
-        enabled: true,
-        style: {
-          color: '#333',
-          fontSize: '12px',
-          fontWeight: 'normal',
+  const createMockContext = (
+    overrides: MockContextOverrides = {},
+  ): BuildContext<'calendar-heatmap'> =>
+    ({
+      chartData: {
+        type: 'calendar-heatmap',
+        values: [],
+        data: [],
+        metaData: {
+          columns: [],
         },
-      },
-      dayLabels: {
-        enabled: true,
-        style: {
-          color: '#666',
-          fontSize: '11px',
+      } as CalendarHeatmapChartData,
+      designOptions: {
+        cellLabels: {
+          enabled: true,
+          style: {
+            color: '#333',
+            fontSize: '12px',
+            fontWeight: 'normal',
+          },
         },
-      },
-      monthLabels: {
-        enabled: true,
-        style: {
-          color: '#000',
-          fontWeight: 'bold',
+        dayLabels: {
+          enabled: true,
+          style: {
+            color: '#666',
+            fontSize: '11px',
+          },
         },
+        monthLabels: {
+          enabled: true,
+          style: {
+            color: '#000',
+            fontWeight: 'bold',
+          },
+        },
+        weekends: {
+          days: ['saturday', 'sunday'],
+          cellColor: '#f0f0f0',
+          hideValues: false,
+        },
+        startOfWeek: 'sunday' as const,
+        viewType: 'month' as const,
+        cellSize: 20,
+        width: 140,
+        height: 140,
+        ...overrides.designOptions,
       },
-      weekends: {
-        days: ['saturday', 'sunday'],
-        cellColor: '#f0f0f0',
-        hideValues: false,
+      extraConfig: {
+        dateFormatter: mockDateFormatter,
+        ...overrides.extraConfig,
       },
-      startOfWeek: 'sunday' as const,
-      viewType: 'month' as const,
-      cellSize: 20,
-      width: 140,
-      height: 140,
-      ...overrides.designOptions,
-    },
-    extraConfig: {
-      dateFormatter: mockDateFormatter,
-      ...overrides.extraConfig,
-    },
-    ...overrides,
-  });
+      ...overrides,
+    } as BuildContext<'calendar-heatmap'>);
 
   describe('getPlotOptions', () => {
     it('should create plot options with cellLabels enabled', () => {

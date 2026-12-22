@@ -26,11 +26,14 @@ export type CustomSisenseContextProviderProps = CustomContextProviderProps<Custo
  *
  * Note: it specifically designed to serve as a bridge for passing context between an external wrapper and child React components.
  *
+ * @param props - The external Sisense context, an optional error to show, and children.
+ * @returns The children, wrapped in the Sisense context and the providers it needs.
  * @internal
  */
 export const CustomSisenseContextProvider: FunctionComponent<
   PropsWithChildren<CustomSisenseContextProviderProps>
-> = ({ context, error, children }) => {
+> = (props) => {
+  const { context, error, children } = props;
   if (!context)
     return (
       <EmotionCacheProvider>

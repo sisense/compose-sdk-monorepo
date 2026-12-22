@@ -133,6 +133,36 @@ describe('PivotTableWidget body props (characterization)', () => {
     expect(lastBodyProps().onDataPointClick).toBe(handlers.onDataPointClick);
   });
 
+  it('passes the header filter props to the body', () => {
+    const widgetFilters = [
+      { name: 'own filter' },
+    ] as unknown as PivotTableWidgetProps['widgetFilters'];
+    const onFiltersChange = vi.fn();
+
+    renderWidget(
+      <PivotTableWidget
+        dataOptions={dataOptions}
+        widgetFilters={widgetFilters}
+        allowHeaderFilters
+        onFiltersChange={onFiltersChange}
+        lockedFilters={widgetFilters}
+      />,
+    );
+
+    expect(lastBodyProps()).toMatchObject({ widgetFilters, allowHeaderFilters: true });
+    expect(lastBodyProps().onFiltersChange).toBe(onFiltersChange);
+    expect(lastBodyProps().lockedFilters).toBe(widgetFilters);
+  });
+
+  it('passes no header filter props when the host sets none', () => {
+    renderWidget(<PivotTableWidget dataOptions={dataOptions} />);
+
+    expect(lastBodyProps().widgetFilters).toBeUndefined();
+    expect(lastBodyProps().allowHeaderFilters).toBeUndefined();
+    expect(lastBodyProps().onFiltersChange).toBeUndefined();
+    expect(lastBodyProps().lockedFilters).toBeUndefined();
+  });
+
   it('passes the widget data source as the data set when the widget has one', () => {
     renderWidget(<PivotTableWidget dataOptions={dataOptions} dataSource="Other" />);
 
@@ -148,6 +178,13 @@ describe('PivotTableWidget body props (characterization)', () => {
       filters: drilldownFilters,
       onDataPointContextMenu: drilldownContextMenu,
     });
+  });
+
+  it('passes the widget onReady to the body unwrapped', () => {
+    const onReady = vi.fn();
+    renderWidget(<PivotTableWidget dataOptions={dataOptions} onReady={onReady} />);
+
+    expect(lastBodyProps().onReady).toBe(onReady);
   });
 
   it('gives an auto-height pivot an onHeightChange handler', () => {

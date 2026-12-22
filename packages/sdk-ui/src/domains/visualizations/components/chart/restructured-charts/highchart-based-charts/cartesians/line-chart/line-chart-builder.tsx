@@ -8,13 +8,7 @@ import {
   isHighchartsBasedChartRendererProps,
 } from '../../highcharts-based-chart-renderer/highcharts-based-chart-renderer.js';
 import { getCommonCartesianAlerts } from '../helpers/alerts.js';
-import {
-  getCartesianAttributes,
-  getCartesianMeasures,
-  isCartesianChartDataOptions,
-  isCartesianChartDataOptionsInternal,
-  translateCartesianChartDataOptions,
-} from '../helpers/data-options.js';
+import { cartesianDataOptions } from '../helpers/data-options.js';
 import { getCartesianChartData } from '../helpers/data.js';
 import {
   isLineStyleOptions,
@@ -23,13 +17,7 @@ import {
 import { lineHighchartsOptionsBuilder } from './highcharts-options-builder.js';
 
 export const lineChartBuilder: ChartBuilder<'line'> = {
-  dataOptions: {
-    translateDataOptionsToInternal: translateCartesianChartDataOptions,
-    getAttributes: getCartesianAttributes,
-    getMeasures: getCartesianMeasures,
-    isCorrectDataOptions: isCartesianChartDataOptions,
-    isCorrectDataOptionsInternal: isCartesianChartDataOptionsInternal,
-  },
+  dataOptions: cartesianDataOptions,
   data: { loadData: loadDataBySingleQuery, getChartData: getCartesianChartData },
   designOptions: {
     translateStyleOptionsToDesignOptions: curry(translateLineStyleOptionsToDesignOptions),

@@ -45,6 +45,8 @@ export type TimeFrameChipsProps = Pick<
   latestData?: Date;
   /** Filter Style's Align Horizontally — where the chips sit in the widget's width. */
   align?: FilterWidgetControlAlignHorizontal;
+  /** Draws the chips disabled and inert, the selected frame still readable (see `Chips`). */
+  disabled?: boolean;
 };
 
 /** The prefix of every chips test id, so the chips' hooks sit beside the dropdown's. */
@@ -69,6 +71,7 @@ export function TimeFrameChips(props: TimeFrameChipsProps) {
     radius,
     controlStyle,
     className,
+    disabled,
   } = props;
   const { t } = useTranslation();
   const formatRange = useTimeFrameRangeFormatter();
@@ -102,6 +105,7 @@ export function TimeFrameChips(props: TimeFrameChipsProps) {
 
   return (
     <Chips
+      disabled={disabled}
       items={items}
       value={selectedSpec ? (selectedKey as string) : null}
       onChange={(id) => onPick(id === null ? null : bySpecKey.get(id) ?? null)}

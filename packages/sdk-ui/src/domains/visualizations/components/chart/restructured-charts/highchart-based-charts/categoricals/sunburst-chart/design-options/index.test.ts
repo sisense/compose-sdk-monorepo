@@ -24,6 +24,6 @@ describe('Sunburst Design Options Translators', () => {
       },
     };
 
-    expect(designOptionsTranslators.isCorrectStyleOptions(styleOptions as any)).toBe(true);
+    expect(designOptionsTranslators.isCorrectStyleOptions(styleOptions)).toBe(true);
   });
 });

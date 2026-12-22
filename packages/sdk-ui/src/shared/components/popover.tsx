@@ -45,12 +45,18 @@ type PopoverProps = {
   style?: React.CSSProperties;
   slotProps?: {
     paper?: {
-      sx?: Record<string, any>;
+      sx?: Record<string, unknown>;
     };
   };
 };
 
-/** Themed popover component. */
+/**
+ * Themed popover component.
+ *
+ * @param props - Popover props: content, open state, `id`, anchor `position`, close handler,
+ *   backdrop props, style and paper `sx` overrides.
+ * @returns The popover element.
+ */
 export const Popover = (props: PopoverProps) => {
   const { children, open, id, position, onClose, BackdropProps, style, slotProps, ...restProps } =
     props;

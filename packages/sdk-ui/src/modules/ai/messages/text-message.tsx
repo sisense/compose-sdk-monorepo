@@ -60,7 +60,15 @@ export const MessageContainer = styled.div<Themable & Alignable>`
       : theme.aiChat.systemMessages.backgroundColor};
 `;
 
-const TextMessage: FC<PropsWithChildren<Alignable>> = ({ align, children }) => {
+/**
+ * Chat message bubble styled as a user message when aligned right and as a system message
+ * otherwise. String content is rendered as Markdown.
+ *
+ * @param props - The alignment and the message content.
+ * @returns The text message element.
+ */
+const TextMessage: FC<PropsWithChildren<Alignable>> = (props) => {
+  const { align, children } = props;
   const { themeSettings } = useThemeContext();
 
   return (

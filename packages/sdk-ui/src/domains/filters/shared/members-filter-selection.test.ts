@@ -285,6 +285,17 @@ describe('members-filter-selection', () => {
       expect(next.config.excludeMembers).toBe(true);
     });
 
+    it.each([true, false])('keeps the lock of the filter it rebuilds (locked: %s)', (locked) => {
+      const previous = filterFactory.members(attribute, ['Female'], {
+        guid: 'guid-1',
+        locked,
+      }) as MembersFilter;
+
+      expect(withMembersFilterSelection(previous, asSelectAllSelection()).config.locked).toBe(
+        locked,
+      );
+    });
+
     it('builds include-all as empty inclusions', () => {
       const previous = filterFactory.members(attribute, ['Female'], {
         guid: 'guid-1',

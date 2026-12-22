@@ -11,7 +11,7 @@
     "Sisense",
     "Compose SDK"
   ],
-  "version": "2.42.0",
+  "version": "2.43.0",
   "type": "module",
   "exports": {
     ".": {
@@ -129,6 +129,7 @@
     "@sisense/sdk-tracking": "workspace:*",
     "@sisense/sisense-charts": "5.2.5",
     "@tanstack/react-query": "4.43.0",
+    "@types/geojson": "^7946.0.14",
     "@types/json-schema": "^7.0.15",
     "classnames": "^2.3.2",
     "colorjs.io": "^0.4.3",

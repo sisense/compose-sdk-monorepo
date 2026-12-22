@@ -108,6 +108,12 @@ export class CodeExample {
 
 <img src="../../../img/indicator-chart-example-4.png" width="400px" />
 
+## Implements
+
+- `AfterViewInit`
+- `OnChanges`
+- `OnDestroy`
+
 ## Constructors
 
 ### constructor

@@ -35,6 +35,11 @@ const SkeletonContainer = styled.div`
   row-gap: 1rem;
 `;
 
+/**
+ * Loading placeholder of three animated rows shown while suggested questions load.
+ *
+ * @returns The skeleton element.
+ */
 export default function SuggestionListSkeleton() {
   const { themeSettings } = useThemeContext();
   return (

@@ -33,6 +33,9 @@ type StyledMeasureColumnForQuery = {
 /**
  * Extracts trend/forecast options from a companion measure's composeCode (args[2]).
  * Returns undefined if parsing fails or args[2] is missing.
+ *
+ * @param composeCode - The companion trend or forecast measure's composeCode.
+ * @returns The options object passed as the third argument, or `undefined` when there is none.
  */
 function getCompanionOptions(composeCode: string): Record<string, unknown> | undefined {
   try {
@@ -49,6 +52,10 @@ function getCompanionOptions(composeCode: string): Record<string, unknown> | und
  * Collapses expanded [base, trend?, forecast?] measures back into StyledMeasureColumn
  * so that round-trip JSON → query → JSON reproduces the original structure.
  * Reverse of adaptMeasuresForQuery: matches companions by order and TREND_PREFIX/FORECAST_PREFIX naming.
+ *
+ * @param measures - The query measures, with trend and forecast companions expanded.
+ * @returns The measures, each base measure with matched companions collapsed into a styled column
+ *   carrying `trend` and/or `forecast` options.
  */
 function collapseMeasuresForJSON(measures: Measure[]): (Measure | StyledMeasureColumnForQuery)[] {
   if (!measures?.length) return [];

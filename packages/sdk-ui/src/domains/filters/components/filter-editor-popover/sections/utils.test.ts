@@ -1,10 +1,11 @@
-import type { Filter } from '@sisense/sdk-data';
+import type { Filter, MembersFilter } from '@sisense/sdk-data';
 import { createFilterFromJaql, filterFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 
 import {
+  createIncludeMembersFilter,
   getConfigWithUpdatedDeactivated,
   getDeactivatedMembers,
   getMembersWithDeactivated,
@@ -104,5 +105,46 @@ describe('withMembersLimitedToSelectionMode', () => {
     expect(withMembersLimitedToSelectionMode(['2013-11-04T00:00:00'], false)).toEqual([
       '2013-11-04T00:00:00',
     ]);
+  });
+});
+
+describe('createIncludeMembersFilter', () => {
+  const config = { guid: 'kept', excludeMembers: true };
+
+  it('builds an include filter of the members, keeping the config', () => {
+    const filter = createIncludeMembersFilter(
+      DM.Commerce.Condition,
+      ['New'],
+      config,
+    ) as MembersFilter;
+
+    expect(filter?.members).toEqual(['New']);
+    expect(filter?.config).toEqual(
+      expect.objectContaining({ guid: 'kept', excludeMembers: false }),
+    );
+  });
+
+  it('returns null for an empty selection by default', () => {
+    expect(createIncludeMembersFilter(DM.Commerce.Condition, [], config)).toBeNull();
+  });
+
+  it('keeps a selection of deactivated members only', () => {
+    const filter = createIncludeMembersFilter(DM.Commerce.Condition, [], {
+      deactivatedMembers: ['Used'],
+    }) as MembersFilter;
+
+    expect(filter?.config.deactivatedMembers).toEqual(['Used']);
+  });
+
+  it('builds an "Include all" filter for an empty selection when asked to', () => {
+    const filter = createIncludeMembersFilter(
+      DM.Commerce.Condition,
+      [],
+      config,
+      true,
+    ) as MembersFilter;
+
+    expect(filter?.members).toEqual([]);
+    expect(filter?.config.guid).toBe('kept');
   });
 });

@@ -12,7 +12,7 @@ Defines an event handler for a data point click in a custom visualization.
 
 ```ts
 const handleClick: CustomVisualizationDataPointEventHandler<MyChartDataPoint> = (point, event) => {
-  console.log('Clicked:', point.entries.category[0].value);
+  console.log('Clicked:', point.entries.category[0]?.value);
 };
 ```
 

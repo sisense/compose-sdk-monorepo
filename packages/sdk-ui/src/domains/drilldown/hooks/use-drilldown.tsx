@@ -35,12 +35,19 @@ type UseDrilldownParams = {
   onDrilldownSelectionsChange?: (selections: DrilldownSelection[]) => void;
 };
 
-export const useDrilldown = ({
-  initialDimension,
-  initialDrilldownSelections,
-  openMenu,
-  onDrilldownSelectionsChange,
-}: UseDrilldownParams) => {
+/**
+ * Adds drilldown to a widget: holds the drilldown selections and provides the drilldown filters,
+ * the current drilldown dimension, the breadcrumbs element and a function that opens the drilldown
+ * context menu for selected data points.
+ *
+ * @param params - The initial dimension, the initial drilldown selections, the function that opens
+ *   the menu and the callback for selection changes.
+ * @returns The drilldown dimension, selections and filters, the breadcrumbs element and the
+ *   function that opens the drilldown menu.
+ */
+export const useDrilldown = (params: UseDrilldownParams) => {
+  const { initialDimension, initialDrilldownSelections, openMenu, onDrilldownSelectionsChange } =
+    params;
   const { t: translate } = useTranslation();
 
   const {
@@ -111,7 +118,13 @@ export const useDrilldown = ({
   };
 };
 
-/** @internal */
+/**
+ * @param points - The selected data points.
+ * @param drilldownDimension - The current drilldown dimension.
+ * @returns The menu section whose title lists the selected members, or names the drilldown
+ *   dimension when more members are selected than fit in the title.
+ * @internal
+ */
 export function getSelectionTitleMenuItem(
   points: DataPoint[],
   drilldownDimension: Attribute,
@@ -140,7 +153,14 @@ function getHierarchyLevelMenuItemOffset(index: number) {
   return MENU_ITEM_DEFAUT_PADDING_LEFT + NESTED_MENU_ITEM_OFFSET_LEFT * index;
 }
 
-/** @internal */
+/**
+ * @param availableDrilldownPaths - The drilldown paths (attributes or hierarchies) still available.
+ * @param drilldownDimension - The current drilldown dimension; its hierarchy levels are disabled.
+ * @param selectFn - The function called with the dimension (and hierarchy) a menu item selects.
+ * @param translate - The translation function, used for the section title.
+ * @returns The menu section with the drilldown directions, or `null` when there are none.
+ * @internal
+ */
 export function getDrilldownMenuItems(
   availableDrilldownPaths: (Attribute | Hierarchy)[],
   drilldownDimension: Attribute,

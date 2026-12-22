@@ -5,6 +5,7 @@ import styled from '@emotion/styled';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
 
+import type { DrilldownWidget } from '@/domains/drilldown/components/drilldown-widget';
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import type { DrilldownBreadcrumbsProps } from '@/props';
 

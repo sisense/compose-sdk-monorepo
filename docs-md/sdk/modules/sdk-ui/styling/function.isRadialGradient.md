@@ -12,7 +12,7 @@ Utility type to check if a value is a radial gradient.
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `value` | `any` | The value to check. |
+| `value` | `unknown` | The value to check. |
 
 ## Returns
 

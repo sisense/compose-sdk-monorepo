@@ -126,7 +126,7 @@ const SisenseSvgIcon = (props: IconProps) => {
   );
 };
 
-const Icon = forwardRef((props: IconProps, ref: ForwardedRef<HTMLSpanElement>) => {
+const Icon = forwardRef(function Icon(props: IconProps, ref: ForwardedRef<HTMLSpanElement>) {
   const { dataTestId, name, className } = props;
   const returnedIconComponent = <SisenseSvgIcon {...props} />;
   const iconClassName = classNames('app-icon', `app-icon--${name}`, className);

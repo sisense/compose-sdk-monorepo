@@ -56,11 +56,10 @@ export const AggregationTypes = {
   Mode: 'mode',
 } as const;
 
-const aggTypes = Object.values(AggregationTypes);
 /**
  * @internal
  */
-export type AggregationType = (typeof aggTypes)[number];
+export type AggregationType = (typeof AggregationTypes)[keyof typeof AggregationTypes];
 
 /**
  * Different sort types.
@@ -173,6 +172,23 @@ export const isCalculatedAttributeDateLevel = (
   CALCULATED_ATTRIBUTE_DATE_LEVELS.some((level) => level === value);
 
 /**
+ * The fields the {@link MetadataTypes} checks read from an object.
+ */
+type MetadataObjectLike = {
+  __serializable?: unknown;
+  expression?: unknown;
+  formula?: unknown;
+  context?: unknown;
+  type?: unknown;
+  jaql?: MetadataObjectLike;
+  agg?: unknown;
+  aggregation?: unknown;
+  attribute?: unknown;
+  dim?: unknown;
+  level?: unknown;
+};
+
+/**
  * Different metadata types.
  *
  * @internal
@@ -204,7 +220,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a metadata element.
    */
-  isMetadata(o: any) {
+  isMetadata(o: unknown) {
     return (
       MetadataTypes.isMeasure(o) ||
       MetadataTypes.isDimension(o) ||
@@ -219,7 +235,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a measure template.
    */
-  isMeasureTemplate(o: any): boolean {
+  isMeasureTemplate(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -229,10 +245,11 @@ export const MetadataTypes = {
       return type.toLowerCase() === MetadataTypes.MeasureTemplate;
     }
 
+    const obj = o as MetadataObjectLike;
     return (
-      o.agg === '*' ||
-      o.aggregation === '*' ||
-      (o.type && (o.type as string).toLowerCase() === MetadataTypes.MeasureTemplate)
+      obj.agg === '*' ||
+      obj.aggregation === '*' ||
+      (typeof obj.type === 'string' && obj.type.toLowerCase() === MetadataTypes.MeasureTemplate)
     );
   },
 
@@ -242,7 +259,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a base measure.
    */
-  isBaseMeasure(o: any): boolean {
+  isBaseMeasure(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -251,10 +268,12 @@ export const MetadataTypes = {
       const type = o;
       return type.toLowerCase() === MetadataTypes.BaseMeasure;
     }
+
+    const obj = o as MetadataObjectLike;
     // JaqlElement doesn't have property attribute. Check for jaql, dim, or expression instead
     return (
-      (o.agg || o.aggregation) &&
-      (o.attribute || o.jaql || o.dim || o.expression) &&
+      Boolean(obj.agg || obj.aggregation) &&
+      Boolean(obj.attribute || obj.jaql || obj.dim || obj.expression) &&
       !this.isMeasureTemplate(o)
     );
   },
@@ -265,7 +284,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a measure - of any type.
    */
-  isMeasure(o: any): boolean {
+  isMeasure(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -289,7 +308,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a calculated measure.
    */
-  isCalculatedMeasure(o: any): boolean {
+  isCalculatedMeasure(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -299,9 +318,12 @@ export const MetadataTypes = {
       return type.toLowerCase() === MetadataTypes.CalculatedMeasure;
     }
 
+    const obj = o as MetadataObjectLike;
     // A calculated dimension shares the `formula` + `context` shape with a calculated
     // measure, so it must be explicitly excluded here to avoid being treated as a measure.
-    return Boolean((o.expression || o.formula) && o.context) && !this.isCalculatedAttribute(o);
+    return (
+      Boolean((obj.expression || obj.formula) && obj.context) && !this.isCalculatedAttribute(o)
+    );
   },
 
   /**
@@ -314,7 +336,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a calculated attribute.
    */
-  isCalculatedAttribute(o: any): boolean {
+  isCalculatedAttribute(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -324,17 +346,18 @@ export const MetadataTypes = {
       return type === MetadataTypes.CalculatedAttribute || type === CALCULATED_DIMENSION_JAQL_TYPE;
     }
 
+    const obj = o as MetadataObjectLike;
     // CSDK instance (or its serialized form, which also carries `__serializable`), with or
     // without a date level
     if (
-      o.__serializable === 'DimensionalCalculatedAttribute' ||
-      o.__serializable === 'DimensionalCalculatedLevelAttribute'
+      obj.__serializable === 'DimensionalCalculatedAttribute' ||
+      obj.__serializable === 'DimensionalCalculatedLevelAttribute'
     ) {
       return true;
     }
 
     // Raw JAQL form: { type: 'calculated_dimension', formula, context }, optionally wrapped in { jaql }
-    const jaql = o.jaql ?? o;
+    const jaql = obj.jaql ?? obj;
     return (
       (jaql?.type === CALCULATED_DIMENSION_JAQL_TYPE ||
         jaql?.type === MetadataTypes.CalculatedAttribute) &&
@@ -348,7 +371,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a date dimension.
    */
-  isDateDimension(o: any): boolean {
+  isDateDimension(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -358,7 +381,8 @@ export const MetadataTypes = {
       return type.toLowerCase() === MetadataTypes.DateDimension;
     }
 
-    return (o.dim || o.expression) && o.level;
+    const obj = o as MetadataObjectLike;
+    return Boolean(obj.dim || obj.expression) && Boolean(obj.level);
   },
 
   /**
@@ -367,7 +391,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a text dimension.
    */
-  isTextDimension(o: any): boolean {
+  isTextDimension(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -386,7 +410,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a numeric dimension.
    */
-  isNumericDimension(o: any): boolean {
+  isNumericDimension(o: unknown): boolean {
     if (!o) {
       return false;
     }
@@ -405,9 +429,9 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a dimension - of any type.
    */
-  isDimension(o: any): boolean {
+  isDimension(o: unknown): boolean {
     if (o && typeof o === 'object') {
-      o = o.type;
+      o = 'type' in o ? o.type : undefined;
     }
 
     if (typeof o === 'string') {
@@ -428,7 +452,7 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is an attribute - of any type.
    */
-  isAttribute(o: any): o is Attribute {
+  isAttribute(o: unknown): o is Attribute {
     if (typeof o === 'string') {
       const type = o;
       return (
@@ -440,8 +464,11 @@ export const MetadataTypes = {
       );
     }
 
-    if (o && o.type) {
-      return this.isAttribute(o.type);
+    if (o) {
+      const { type } = o as MetadataObjectLike;
+      if (type) {
+        return this.isAttribute(type);
+      }
     }
 
     return false;
@@ -453,9 +480,9 @@ export const MetadataTypes = {
    * @param o - Object to check.
    * @returns True if the object or type is a filter.
    */
-  isFilter(o: any): boolean {
+  isFilter(o: unknown): boolean {
     if (o && typeof o === 'object') {
-      o = o.type;
+      o = 'type' in o ? o.type : undefined;
     }
 
     if (typeof o === 'string') {
@@ -730,6 +757,7 @@ export type OrFilterJaql<FilterItem> = {
 /**
  * Abstract object with any unknown values.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
 export type AnyObject = Record<string, any>;
 
 /**
@@ -834,6 +862,7 @@ export type MetadataItem = {
       conditions?: Array<{
         color: string;
         operator: string;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
         expression: string | Record<string, any>;
       }>;
     };

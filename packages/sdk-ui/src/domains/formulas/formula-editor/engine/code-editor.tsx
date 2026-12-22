@@ -414,6 +414,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
           onChipHoverEnd: () => onChipHoverEndRef.current?.(),
         })),
         jaqlEditorTheme,
+        EditorView.contentAttributes.of({ 'data-testid': 'csdk-formula-editor-input' }),
         // Autocomplete and a function's card open on the dialog's popup layer, above every section,
         // on the side of the line the frame has room on. A function's card is never cut to it.
         tooltips({
@@ -593,7 +594,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
 
   return (
     <>
-      <Host ref={hostRef} data-testid="formula-code-editor" />
+      <Host ref={hostRef} />
       {cards.map(({ id, dom, spec }) =>
         createPortal(
           <FunctionCard

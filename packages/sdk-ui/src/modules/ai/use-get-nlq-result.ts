@@ -46,7 +46,13 @@ export interface ExecuteGetNlqResult {
   widgetProps: WidgetProps | undefined;
 }
 
-/** @internal */
+/**
+ * Builds the NLQ request and the data source title that serves as its chat context.
+ *
+ * @param params - {@link GetNlqResultParams}.
+ * @returns The context title and the request to send.
+ * @internal
+ */
 export function prepareGetNlqResultPayload(params: GetNlqResultParams): {
   contextTitle: string;
   request: GetNlqResultRequest;
@@ -122,6 +128,7 @@ export interface UseGetNlqResultState {
 
 /**
  * @param params - {@link UseGetNlqResultParams}.
+ * @returns Loading, error and success flags, the widget props, the error and a refetch callback.
  */
 export const useGetNlqResultInternal = (params: UseGetNlqResultParams): UseGetNlqResultState => {
   const { contextTitle, request } = prepareGetNlqResultPayload(params);

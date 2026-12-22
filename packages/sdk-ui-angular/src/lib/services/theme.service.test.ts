@@ -13,7 +13,7 @@ import { ThemeService } from '.';
 import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact/internal', () => ({
@@ -33,10 +33,15 @@ const getThemeSettingsByOidMock = getThemeSettingsByOid as Mock<typeof getThemeS
  */
 const delay = (ms = 10): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The slice of the app state that `ThemeService` reads. */
+type AppStateStub = {
+  app: { settings: Pick<ClientApplication['settings'], 'serverThemeSettings'> };
+};
+
 describe('ThemeService', () => {
   let themeService: ThemeService;
   let sisenseContextServiceMock: Mocked<SisenseContextService>;
-  let appStateSubject: BehaviorSubject<any>;
+  let appStateSubject: BehaviorSubject<AppStateStub>;
 
   beforeEach(() => {
     getDefaultThemeSettingsMock.mockClear();

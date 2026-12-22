@@ -1,9 +1,24 @@
 /** @vitest-environment jsdom */
-import { createElement } from 'react';
+import { createElement, type FunctionComponent } from 'react';
 
 import { render, waitFor } from '@testing-library/react';
 
 import { MockedSisenseContextProvider } from '@/__test-helpers__';
+import { AreaChart } from '@/domains/visualizations/components/area-chart';
+import { AreaRangeChart } from '@/domains/visualizations/components/area-range-chart';
+import { BarChart } from '@/domains/visualizations/components/bar-chart';
+import { BoxplotChart } from '@/domains/visualizations/components/boxplot-chart/boxplot-chart';
+import { CalendarHeatmapChart } from '@/domains/visualizations/components/calendar-heatmap-chart';
+import { ColumnChart } from '@/domains/visualizations/components/column-chart';
+import { FunnelChart } from '@/domains/visualizations/components/funnel-chart';
+import { LineChart } from '@/domains/visualizations/components/line-chart';
+import { PieChart } from '@/domains/visualizations/components/pie-chart/pie-chart';
+import { PolarChart } from '@/domains/visualizations/components/polar-chart';
+import { SankeyChart } from '@/domains/visualizations/components/sankey-chart';
+import { ScatterChart } from '@/domains/visualizations/components/scatter-chart';
+import { StreamgraphChart } from '@/domains/visualizations/components/streamgraph-chart';
+import { SunburstChart } from '@/domains/visualizations/components/sunburst-chart/sunburst-chart';
+import { TreemapChart } from '@/domains/visualizations/components/treemap-chart/treemap-chart';
 import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 
 import { BUILT_IN_WIDGETS } from '../built-in-widgets';
@@ -174,6 +189,62 @@ const RENDERED_KEYS: readonly WidgetKey[] = [
   'pivot',
   'custom:tabber-buttons',
 ];
+
+// The typed public chart of a chart type renders that type's body, imported from its definition —
+// the second public path to the same component. Rendering it for real is what catches a typed
+// chart wired to another type's body, which the compiler cannot see between `bar` and `column`.
+const TYPED_CHARTS = {
+  line: LineChart,
+  area: AreaChart,
+  bar: BarChart,
+  column: ColumnChart,
+  polar: PolarChart,
+  streamgraph: StreamgraphChart,
+  pie: PieChart,
+  funnel: FunnelChart,
+  treemap: TreemapChart,
+  sunburst: SunburstChart,
+  sankey: SankeyChart,
+  scatter: ScatterChart,
+  arearange: AreaRangeChart,
+  boxplot: BoxplotChart,
+  'calendar-heatmap': CalendarHeatmapChart,
+} satisfies { readonly [K in HighchartsKey]?: unknown };
+
+describe('the typed public chart of each chart type', () => {
+  it('covers every Highcharts-drawn chart type', () => {
+    expect(Object.keys(TYPED_CHARTS).sort()).toEqual(Object.keys(HIGHCHARTS_SAMPLES).sort());
+  });
+
+  it.each(Object.keys(TYPED_CHARTS) as (keyof typeof TYPED_CHARTS)[])(
+    'renders %s with its own chart type',
+    async (key) => {
+      const sample: HighchartsSample = HIGHCHARTS_SAMPLES[key];
+      const onBeforeRender = vi.fn((options: HighchartsOptions) => options);
+      // Each typed chart takes its own props type; the sample below is that type's own data
+      // options, so the widening is safe and is what lets one case serve all of them.
+      const TypedChart = TYPED_CHARTS[
+        key
+      ] as unknown as FunctionComponent<ErasedVisualizationProps>;
+
+      const { findByText } = render(
+        <MockedSisenseContextProvider>
+          <TypedChart
+            dataSet={sample.dataSet ?? dataSet}
+            dataOptions={sample.dataOptions}
+            onBeforeRender={onBeforeRender}
+          />
+        </MockedSisenseContextProvider>,
+      );
+
+      expect(await findByText('Highcharts')).toBeInTheDocument();
+      await waitFor(() => expect(onBeforeRender).toHaveBeenCalled());
+      const options = onBeforeRender.mock.calls[0][0];
+      expect(options.chart?.type).toBe(sample.chart);
+      expect(Boolean(options.chart?.polar)).toBe(sample.polar ?? false);
+    },
+  );
+});
 
 describe('built-in widget definition bodies', () => {
   it('cover every built-in definition', () => {

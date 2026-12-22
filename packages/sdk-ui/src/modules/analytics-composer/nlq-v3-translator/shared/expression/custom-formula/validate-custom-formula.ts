@@ -18,6 +18,7 @@ import {
   UNSUPPORTED_FORMULA_FUNCTIONS,
 } from '../formula-function-schemas.js';
 
+/** Outcome of validating a custom formula against its context. */
 export interface FormulaValidationResult {
   isValid: boolean;
   errors: string[];
@@ -26,6 +27,7 @@ export interface FormulaValidationResult {
   unusedContextKeys: string[];
 }
 
+/** Options that control how strictly a custom formula is validated. */
 export interface FormulaValidationOptions {
   /** Whether to warn about unused context keys (default: true). */
   warnUnusedContext?: boolean;
@@ -135,12 +137,23 @@ function formatNonAggregativePhrase(names: string[]): string {
 /** Index of the first RANK groupBy (partition attribute) argument. */
 const RANK_FIRST_PARTITION_ARG_INDEX = 3;
 
-/** Normalizes key to bracket format, consistent with measureFactory.customFormula. */
+/**
+ * Normalizes key to bracket format, consistent with measureFactory.customFormula.
+ *
+ * @param k - The context key, with or without brackets.
+ * @returns The key wrapped in brackets.
+ */
 const toBracketKey = (k: string) => (k.startsWith('[') ? k : `[${k}]`);
 
-/** Strips brackets for display to avoid [[key]] in error messages. */
+/**
+ * Strips brackets for display to avoid [[key]] in error messages.
+ *
+ * @param k - The context key, with or without brackets.
+ * @returns The key without surrounding brackets.
+ */
 const toDisplayKey = (k: string) => (k.startsWith('[') && k.endsWith(']') ? k.slice(1, -1) : k);
 
+/** A two-reference call such as `DDIFF([a], [b])` found in a formula. */
 export interface TimeDiffCall {
   functionName: string;
   ref1: string;
@@ -150,10 +163,15 @@ export interface TimeDiffCall {
 /**
  * Extracts xdiff (or other two-arg bracket) calls from a formula string.
  * Matches FUNC([ref1], [ref2]) for each function name in the set (case-insensitive).
+ *
+ * @param formula - The custom formula text.
+ * @param functionNames - Names of the functions to match.
+ * @returns The matched calls, with upper-cased function names and trimmed reference names.
  */
 export function parseXDiffCalls(formula: string, functionNames: readonly string[]): TimeDiffCall[] {
   if (functionNames.length === 0) return [];
   const escaped = functionNames.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  // eslint-disable-next-line security/detect-non-literal-regexp -- the function names are escaped on the line above.
   const pattern = new RegExp(
     `\\b(${escaped})\\s*\\(\\s*\\[([^\\]]+)\\]\\s*,\\s*\\[([^\\]]+)\\]\\s*\\)`,
     'gi',
@@ -225,7 +243,13 @@ function validateOperatorSyntax(ctx: ValidatorCtx): void {
   }
 }
 
-/** Advances past a single- or double-quoted string starting at `start` (index of opening quote). */
+/**
+ * Advances past a single- or double-quoted string starting at `start` (index of opening quote).
+ *
+ * @param formula - The formula text.
+ * @param start - Index of the opening quote.
+ * @returns The index just after the closing quote, or the formula length if it is unterminated.
+ */
 function skipQuotedString(formula: string, start: number): number {
   const q = formula[start];
   let i = start + 1;
@@ -245,6 +269,7 @@ function skipQuotedString(formula: string, start: number): number {
   return formula.length;
 }
 
+/** A function call found in a formula, with its upper-cased name and argument count. */
 export interface FormulaParenCall {
   readonly name: string;
   readonly argCount: number;
@@ -257,6 +282,12 @@ function countCommaSeparatedArgs(argsStr: string): number {
 /**
  * After an identifier ending at `i`, skips whitespace; if the next char is `(`, records the call
  * and recurses into the argument list. Returns the index to resume scanning from.
+ *
+ * @param formula - The formula text.
+ * @param i - Index just after the identifier.
+ * @param rawName - The identifier as written in the formula.
+ * @param calls - The list the found calls are appended to (mutated).
+ * @returns The index to resume scanning from.
  */
 function consumeParenCallsAfterIdent(
   formula: string,
@@ -287,6 +318,9 @@ function consumeParenCallsAfterIdent(
  * calls (e.g. `SUM(MAX([a]))`) are included.
  *
  * Exported for unit tests.
+ *
+ * @param formula - The formula text.
+ * @returns The calls in scan order, outer calls before the calls nested in their arguments.
  */
 export function extractParenFunctionCalls(formula: string): FormulaParenCall[] {
   const calls: FormulaParenCall[] = [];
@@ -315,6 +349,8 @@ export function extractParenFunctionCalls(formula: string): FormulaParenCall[] {
 /**
  * Rejects unsupported engine functions and validates arity for registered formula functions.
  * Runs before aggregative checks so unsupported statistical functions do not suggest wrapping in SUM/AVG.
+ *
+ * @param ctx - The validation context; errors are added to its result.
  */
 function validateUnsupportedAndFormulaArity(ctx: ValidatorCtx): void {
   const calls = extractParenFunctionCalls(ctx.formula);
@@ -345,11 +381,7 @@ function validateUnsupportedAndFormulaArity(ctx: ValidatorCtx): void {
 }
 
 function extractBracketReferences(formula: string): string[] {
-  return [
-    ...new Set(
-      [...formula.matchAll(new RegExp(BRACKET_REFERENCE_PATTERN.source, 'g'))].map((m) => m[1]),
-    ),
-  ];
+  return [...new Set([...formula.matchAll(BRACKET_REFERENCE_PATTERN)].map((m) => m[1]))];
 }
 
 function validateMissingReferences(ctx: ValidatorCtx): void {
@@ -572,6 +604,7 @@ function validateTimeDiffCalls(ctx: ValidatorCtx): void {
  */
 export function extractFunctionArgs(formula: string, funcName: string): string[][] {
   const escaped = funcName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // eslint-disable-next-line security/detect-non-literal-regexp -- the function name is escaped on the line above.
   const namePattern = new RegExp(`^${escaped}$`, 'i');
   const results: string[][] = [];
   let i = 0;
@@ -610,9 +643,11 @@ export function extractFunctionArgs(formula: string, funcName: string): string[]
 }
 
 /**
- * Validates that PERCENTILE second arg ∈ [0.0, 1.0] and QUARTILE second arg ∈ {0,1,2,3,4}.
+ * Validates that PERCENTILE second arg ∈ [0.0, 1.0] and QUARTILE second arg ∈ `{0,1,2,3,4}`.
  * Only fires when the second argument is a numeric literal — non-literal values (e.g. bracket refs)
  * are skipped (the engine will catch them at runtime).
+ *
+ * @param ctx - The validation context; errors are added to its result.
  */
 function validateBoundedNumericArgs(ctx: ValidatorCtx): void {
   for (const argList of extractFunctionArgs(ctx.formula, 'PERCENTILE')) {

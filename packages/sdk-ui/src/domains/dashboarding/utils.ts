@@ -1,6 +1,7 @@
 import type { DataSource } from '@sisense/sdk-data';
 
 import { isChipsControl } from '@/domains/widgets/components/filter-widget/chips-control';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { abilitiesOf, type WidgetMetadataLookup } from '@/domains/widgets/widget-identity';
@@ -199,9 +200,10 @@ const isAutoHeightSwitchedOn = (widgetProps: WidgetProps): boolean => {
 const isAutoHeightEnabled = (widgetProps: WidgetProps, registry: WidgetMetadataLookup): boolean =>
   abilitiesOf(widgetProps, registry).layout.autoHeight &&
   isAutoHeightSwitchedOn(widgetProps) &&
-  // A filter widget sizes itself only for chips (`FilterWidget`); its row must
-  // follow the same rule, or a stray flag puts the row in auto height around a fixed control.
-  (!isFilterWidgetProps(widgetProps) || isChipsControl(widgetProps));
+  // A dashboard sizes a filter widget only for chips — its first dimension's control, as the
+  // widget's top-level props mirror it. `FilterWidget` follows whatever flag it is given, so the
+  // rule lives here: a stray flag on any other filter widget is ignored.
+  (!isFilterWidgetProps(widgetProps) || isChipsControl(getFilterWidgetDimensions(widgetProps)[0]));
 
 /**
  * With optionally disabled auto height.
@@ -216,7 +218,14 @@ export const withOptionallyDisabledAutoHeight = (
   shouldDisable: boolean,
   registry: WidgetMetadataLookup,
 ): WidgetProps => {
-  if (shouldDisable && isAutoHeightEnabled(widgetProps, registry)) {
+  /* Every widget that has the flag on loses it, whether or not this dashboard sizes it: a filter
+     widget sizes itself from the flag alone, so leaving it on in a fixed-height row lets the
+     widget take a height its row does not give it. */
+  if (
+    shouldDisable &&
+    abilitiesOf(widgetProps, registry).layout.autoHeight &&
+    isAutoHeightSwitchedOn(widgetProps)
+  ) {
     // `WidgetProps` is a union whose `styleOptions` differ per member: the spread is structurally
     // valid for every widget that offers auto height, but the union cannot express that.
     return {

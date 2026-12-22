@@ -1,5 +1,11 @@
 import type { SVGProps } from 'react';
 
+/**
+ * Greater-than-or-equal sign icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `color` sets the sign color.
+ * @returns The icon element.
+ */
 export const GreaterThanOrEqualIcon = (
   props: Pick<SVGProps<SVGElement>, 'width' | 'height' | 'color'>,
 ) => (

@@ -65,6 +65,14 @@ describe('tracking', () => {
     expect(isAssistantTrackingEventType('AssistantX')).toBe(false);
   });
 
+  it('isAssistantTrackingEventType should accept a shared action by exact name only', () => {
+    expect(isAssistantTrackingEventType('callTool')).toBe(true);
+    expect(isAssistantTrackingEventType('callToolX')).toBe(false);
+    expect(isAssistantTrackingEventType('CallTool')).toBe(false);
+    expect(isAssistantTrackingEventType('mycallTool')).toBe(false);
+    expect(isAssistantTrackingEventType('calltool')).toBe(false);
+  });
+
   it('trackProductEvent should NOT send tracking in debug mode and test environment', async () => {
     await trackProductEvent(fakeAction, {}, httpClient, true);
     expect(postMock).not.toHaveBeenCalled();

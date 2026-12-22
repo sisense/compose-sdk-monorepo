@@ -35,6 +35,16 @@ describe('formula-validation', () => {
       expect(result.warnings).toEqual([]);
     });
 
+    it('should extract the same de-duplicated references on repeated calls', () => {
+      const formula = '[totalRevenue] - [cost] + [totalRevenue] + [categoryFilter]';
+
+      const first = validateFormulaReferences(formula, mockContext);
+      const second = validateFormulaReferences(formula, mockContext);
+
+      expect(first.references).toEqual(['totalRevenue', 'cost', 'categoryFilter']);
+      expect(second.references).toEqual(first.references);
+    });
+
     it('should detect missing references', () => {
       const formula = '[totalRevenue] + [missingRef] + [cost]';
       const result = validateFormulaReferences(formula, mockContext);

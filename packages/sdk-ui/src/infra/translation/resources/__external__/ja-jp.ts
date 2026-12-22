@@ -13,6 +13,15 @@ const translation: TranslationDictionary = {
     restApiNotReady: 'REST APIが初期化されていません',
     componentRenderError: 'コンポーネントをレンダリングできません',
     sisenseContextNoAuthentication: '認証方法が指定されていません',
+    pivotQueryHttpNotSupported:
+      'このバージョンの Sisense では、ピボットテーブルのデータを HTTP で読み込めません',
+    sisenseClient: {
+      disposed: 'Sisense クライアントは破棄されています',
+      incompatible:
+        'Sisense クライアントは Compose SDK {{clientVersion}} で作成されましたが、プロバイダーは {{version}} です',
+      urlMismatch:
+        'url プロパティ ({{- url}}) が Sisense クライアントの URL ({{- clientUrl}}) と一致しません',
+    },
     chartNoSisenseContext:
       'グラフのSisenseコンテキストが見つかりません。修正するには、コンポーネントをSisenseコンテキストプロバイダーでラップするか、props経由で既存のデータセットを提供してください。',
     widgetByIdNoSisenseContext:
@@ -47,7 +56,7 @@ const translation: TranslationDictionary = {
     themeNotFound: '接続されたSisense環境にoid {{themeOid}}のテーマが見つかりません',
     paletteNotFound: "接続されたSisense環境にパレット'{{paletteName}}'が見つかりません",
     chartTypeNotSupported: 'グラフタイプ{{chartType}}はサポートされていません',
-    chartInvalidProps: 'グラフタイプのグラフプロップが無効です: {{chartType}}',
+    tableNoColumns: "テーブルのデータオプションには 'columns' 配列が必要です",
     unsupportedWidgetType:
       'サポートされていないウィジェットタイプのプロップを抽出できません - {{widgetType}}',
     dashboardInvalidIdentifier:
@@ -261,6 +270,15 @@ const translation: TranslationDictionary = {
   filterWidget: {
     placeholders: {
       setFilter: 'フィルターを設定',
+    },
+    switch: {
+      disable: 'クリックして無効化',
+      enable: 'クリックして有効化',
+    },
+    lock: {
+      locked: 'ロック済み',
+      lock: 'フィルターをロック',
+      unlock: 'フィルターのロックを解除',
     },
     dateRange: {
       from: '開始',
@@ -708,6 +726,11 @@ const translation: TranslationDictionary = {
       columnsAndRowsLimit:
         'ピボットテーブルは{{recordsCount}}レコードと{{columnsCount}}列に制限されています',
     },
+    headerFilter: {
+      openFilter: '{{field}} をフィルター',
+      openFilteredFilter: '{{field}} をフィルター（フィルター適用中）',
+      lockedNote: 'ダッシュボードの所有者によってロックされています',
+    },
   },
   dashboard: {
     toolbar: {
@@ -765,15 +788,12 @@ const translation: TranslationDictionary = {
         question: 'それでも追加しますか？',
         stem: '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、次のようになります。',
         single: {
-          unlock:
-            '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、ロックが解除されます。',
           makeRegular:
             '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、通常のフィルターに変換されます。',
           includeAll:
             '同じ設定のフィルターウィジェットは構成できません。このフィルターをダッシュボードに追加すると、「すべて含める」フィルターに変換されます。',
         },
         changes: {
-          unlock: 'ロックが解除されます',
           makeRegular: '通常のフィルターに変換されます',
           includeAll: '「すべて含める」フィルターに変換されます',
         },
@@ -818,6 +838,11 @@ const translation: TranslationDictionary = {
       toGo: '残り{{value}}',
     },
     percentFormat: '{{sign}}{{value}}%',
+    caption: {
+      periodRange: '{{from}} – {{to}}',
+      selectedCount: '{{count}} 件選択',
+      latestOfSelected: '{{period}} · {{count}} 件中の最新',
+    },
   },
   loadingOverlay: {
     label: 'コンテンツを読み込み中',
@@ -915,6 +940,141 @@ const translation: TranslationDictionary = {
     median: '中央値',
     variance: '分散',
   },
+  browser: {
+    searchPlaceholder: '検索',
+    searchAriaLabel: '検索',
+    clearSearch: '検索をクリア',
+    /** The default empty state while a search matches nothing; `query` is the search as typed. */
+    noResults: '「{{query}}」に一致する項目はありません',
+    noItems: '表示する項目がありません',
+    /** The default empty state while the filters exclude every item and no search is typed. */
+    noFilterMatches: 'これらのフィルターに一致する項目はありません',
+    clearFilters: 'フィルターをクリア',
+    /** A filter of the toolbar: a pick of several values, with a search in its list. */
+    filter: {
+      /** Name of the search in a filter's list; `filter` is the filter's name. */
+      search: '{{filter}}を検索',
+      searchPlaceholder: '検索',
+      /** Shown in a filter's list when its search leaves no value. */
+      noMatches: '一致する項目がありません',
+      /** Name of the × that clears a filter's picks; `filter` is the filter's name. */
+      clear: '{{filter}}をクリア',
+    },
+    sort: {
+      /** Name of the toolbar's sort control, read before the order in use. */
+      label: '並べ替え',
+    },
+    nothingSelected: '何も選択されていません',
+    selectedCount_one: '{{count}} 件選択中',
+    selectedCount_few: '{{count}} 件選択中',
+    selectedCount_many: '{{count}} 件選択中',
+    selectedCount_other: '{{count}} 件選択中',
+    /** Name of the checkbox of an item that has no title. */
+    selectItem: '項目を選択',
+    clearSelection: '選択をクリア',
+    confirmButton: '選択',
+    cancelButton: 'キャンセル',
+    list: {
+      nameColumn: '名前',
+      /** The list header's checkbox: it picks only the rows of the page shown. */
+      selectAll: 'このページのすべてを選択',
+      /** Read out after a column's name while the list is sorted by it. */
+      sortedAscending: '昇順で並べ替え済み',
+      sortedDescending: '降順で並べ替え済み',
+      /** Name of the handle on a column header's edge; `column` is the column's name. */
+      resizeColumn: '{{column}} 列の幅を変更',
+    },
+    view: {
+      label: '表示',
+      grid: 'グリッド表示',
+      list: 'リスト表示',
+    },
+    pager: {
+      label: 'ページ',
+      rowsPerPage: 'ページあたりの行数:',
+      previous: '前へ',
+      next: '次へ',
+      /** Name of a page number button. */
+      goToPage: '{{page}} ページ',
+      /** The items on the page shown, out of all: "1–12 of 40 items". */
+      range_one: '{{count}} 件中 {{from}}–{{to}} 件',
+      range_few: '{{count}} 件中 {{from}}–{{to}} 件',
+      range_many: '{{count}} 件中 {{from}}–{{to}} 件',
+      range_other: '{{count}} 件中 {{from}}–{{to}} 件',
+    },
+    /** The widget browser: the browser above, showing widgets. */
+    widgetBrowser: {
+      noWidgets: '表示するウィジェットがありません',
+      /** The empty state while the filters exclude every widget and no search is typed. */
+      noFilterMatches: 'これらのフィルターに一致するウィジェットはありません',
+      /** Names of the toolbar's filters; `owner` is the Author filter. */
+      filters: {
+        dataSource: 'データソース',
+        dashboard: 'ダッシュボード',
+        widgetType: 'ウィジェットの種類',
+        chartType: 'チャートの種類',
+        owner: '作成者',
+      },
+      /** The toolbar's sort orders; `recent` keeps the order the widgets come in. */
+      sort: {
+        recent: '最近',
+        lastModified: '最終更新日',
+        name: '名前',
+        dashboard: 'ダッシュボード',
+        author: '作成者',
+      },
+      /** Values of the Widget type filter. */
+      widgetTypes: {
+        chart: 'チャート',
+        pivot: 'ピボットテーブル',
+        text: 'テキスト',
+        filter: 'フィルター',
+        narrative: 'ナラティブ',
+        custom: 'カスタム',
+      },
+      /** Values of the Chart type filter. */
+      chartTypes: {
+        area: 'エリア',
+        areamap: 'エリアマップ',
+        arearange: 'エリア範囲',
+        bar: '横棒',
+        boxplot: '箱ひげ図',
+        calendarHeatmap: 'カレンダーヒートマップ',
+        column: '縦棒',
+        funnel: 'ファネル',
+        indicator: 'インジケーター',
+        kpi: 'KPI',
+        line: '折れ線',
+        pie: '円',
+        polar: '極座標',
+        sankey: 'サンキー',
+        scatter: '散布図',
+        scattermap: '散布図マップ',
+        streamgraph: 'ストリームグラフ',
+        sunburst: 'サンバースト',
+        table: 'テーブル',
+        treemap: 'ツリーマップ',
+      },
+      /** The pager's range: "1–12 of 40 widgets". */
+      pageRange_one: '{{count}} 件中 {{from}}–{{to}} 件のウィジェット',
+      pageRange_few: '{{count}} 件中 {{from}}–{{to}} 件のウィジェット',
+      pageRange_many: '{{count}} 件中 {{from}}–{{to}} 件のウィジェット',
+      pageRange_other: '{{count}} 件中 {{from}}–{{to}} 件のウィジェット',
+      selectedCount_one: '{{count}} 件のウィジェットを選択中',
+      selectedCount_few: '{{count}} 件のウィジェットを選択中',
+      selectedCount_many: '{{count}} 件のウィジェットを選択中',
+      selectedCount_other: '{{count}} 件のウィジェットを選択中',
+      /** Headers of the list view's columns, after Name. */
+      columns: {
+        dimensions: 'ディメンション',
+        measures: 'メジャー',
+        dashboard: 'ダッシュボード',
+        dataSource: 'データソース',
+        author: '作成者',
+        lastModified: '更新日',
+      },
+    },
+  },
   measuresAgg: {
     countDistinct: 'ユニーク数',
     count: '件数',
@@ -949,8 +1109,10 @@ const translation: TranslationDictionary = {
         expression: '式',
         field: 'フィールド',
         groupByField: 'フィールド別グループ分け',
+        high: '上限',
         lambda: 'λ',
         length: '長さ',
+        low: '下限',
         mean: '平均値',
         newString: '新しい文字列',
         numberOfDays: '日数',
@@ -1551,6 +1713,25 @@ const translation: TranslationDictionary = {
         name: 'IsNull',
         description:
           '式にデータ (Null) が含まれていない場合に true を返します。条件付きステートメント作成時に条件として使用できます。',
+        calculatedDimension: {
+          description:
+            '式が空 (Null) の場合に true を、値がある場合に false を返します。CASE WHEN または IF ステートメントの条件でのみ使用します。',
+        },
+      },
+      ISNOTNULL: {
+        name: 'IsNotNull',
+        description:
+          '式に値がある場合に true を、空 (Null) の場合に false を返します。CASE WHEN または IF ステートメントの条件でのみ使用します。',
+      },
+      BETWEEN: {
+        name: '範囲内',
+        description:
+          '式が下限以上かつ上限以下の場合に true を、それ以外の場合に false を返します。両端を含みます。数値フィールドと日付フィールドで使用でき、下限が上限より大きい場合は false を返します。CASE WHEN または IF ステートメントの条件でのみ使用します。',
+      },
+      COALESCE: {
+        name: 'Coalesce',
+        description:
+          '値がある (Null ではない) 最初の式を、左から右へ順に調べて返します。すべて空 (Null) の場合は Null を返します。数値、テキスト、日付フィールドで使用でき、すべての引数は同じ型である必要があります。定数値を指定できるのは最後の引数だけです。',
       },
       ORDERING: {
         name: '並び順',

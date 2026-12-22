@@ -1,6 +1,8 @@
 import { createAttribute, createDateDimension, measureFactory } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import type { FormulaColumn } from '../types';
 import {
   aggregationsForColumn,
@@ -13,6 +15,7 @@ import {
   bindToken,
   canFilterToken,
   definitionOf,
+  describeElement,
   detachToken,
   flattenToken,
   generatedTokenName,
@@ -76,12 +79,6 @@ const numericOption = (name: string) => {
   return option;
 };
 
-/** Narrows away `undefined`, failing the test when something it relies on is missing. */
-function defined<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Expected a defined value');
-  return value;
-}
-
 describe('generatedTokenName', () => {
   // The contract between an aggregation and the text read in the formula, transcribed from
   // Fusion's own `base.agg` table so a token generated here reads like one generated there.
@@ -108,6 +105,7 @@ describe('generatedTokenName', () => {
   it('reads a counted date level as "# of <level> in <column>"', () => {
     const counted = defined(
       aggregationsForColumn(dateColumn)[1].options.find((option) => option.name === '# of years'),
+      '"# of years" option',
     );
     expect(generatedTokenName('Date', counted)).toBe('# of years in Date');
   });
@@ -115,8 +113,12 @@ describe('generatedTokenName', () => {
   it('names a Time level by the level, not by the menu instruction', () => {
     const time = defined(
       aggregationsForColumn(dateColumn)[1].options.find((option) => option.name === 'Time'),
+      'Time option',
     );
-    const roundTo30 = defined(time.submenu?.find((option) => option.name === 'Round to 30 min'));
+    const roundTo30 = defined(
+      time.submenu?.find((option) => option.name === 'Round to 30 min'),
+      '"Round to 30 min" option',
+    );
     expect(generatedTokenName('Date', roundTo30)).toBe('30 Minutes in Date');
   });
 });
@@ -190,10 +192,13 @@ describe('aggregationsForColumn', () => {
 
     const time = defined(
       aggregationsForColumn(dateColumn)[1].options.find((o) => o.name === 'Time'),
+      'Time option',
     );
     expect(time.glyph).toBe('T');
     // The parent row already said what these are.
-    expect(defined(time.submenu).every((option) => option.glyph === undefined)).toBe(true);
+    expect(
+      defined(time.submenu, 'Time submenu').every((option) => option.glyph === undefined),
+    ).toBe(true);
   });
 
   it('offers a date its levels above its aggregates, with Time as a submenu', () => {
@@ -214,7 +219,7 @@ describe('aggregationsForColumn', () => {
 
 describe('bindToken', () => {
   it('binds an aggregation as a measure, and names the token from it', () => {
-    const bound = defined(bindToken(costColumn, numericOption('Sum')));
+    const bound = defined(bindToken(costColumn, numericOption('Sum')), 'bound token');
     expect(bound.name).toBe('Total Cost');
     expect(bound.element).toHaveProperty('aggregation', 'sum');
     // Aggregated or not, a column is a column — the name is what says it is a value.
@@ -223,35 +228,38 @@ describe('bindToken', () => {
   });
 
   it('binds *All items* to the attribute itself — raw data, not a value', () => {
-    const bound = defined(bindToken(costColumn, ALL_ITEMS));
+    const bound = defined(bindToken(costColumn, ALL_ITEMS), 'bound token');
     expect(bound.name).toBe('Cost');
     expect(bound.element).toBe(cost);
     expect(tokenKindOf(bound)).toBe('column');
   });
 
   it('binds *All items* on a date to the whole date, as a calculated dimension reads it', () => {
-    const bound = defined(bindToken(dateColumn, ALL_ITEMS));
+    const bound = defined(bindToken(dateColumn, ALL_ITEMS), 'bound token');
     expect(bound.name).toBe('Date');
     expect(bound.element).toBe(date);
   });
 
   it('binds a date level to that level’s attribute', () => {
     const years = aggregationsForColumn(dateColumn)[0].options[0];
-    const bound = defined(bindToken(dateColumn, years));
+    const bound = defined(bindToken(dateColumn, years), 'bound token');
     expect(bound.name).toBe('Years in Date');
     expect(bound.element).toHaveProperty('granularity', 'Years');
   });
 
   it('rebinds from the original column, so a date can move between levels', () => {
     const [years, , months] = aggregationsForColumn(dateColumn)[0].options;
-    const atYears = defined(bindToken(dateColumn, years));
-    const atMonths = defined(bindToken(atYears, months));
+    const atYears = defined(bindToken(dateColumn, years), 'token at Years');
+    const atMonths = defined(bindToken(atYears, months), 'token at Months');
     expect(atMonths.name).toBe('Months in Date');
     expect(atMonths.element).toHaveProperty('granularity', 'Months');
   });
 
   it('keeps a name the user typed, and marks the token as renamed', () => {
-    const renamed = defined(bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }));
+    const renamed = defined(
+      bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }),
+      'renamed token',
+    );
     expect(renamed.name).toBe('Cost of goods');
     expect(renamed.renamed).toBe(true);
     // The column it reads is still readable — that is what says which Cost this is.
@@ -260,12 +268,16 @@ describe('bindToken', () => {
   });
 
   it('re-aggregating a renamed token keeps the user’s name', () => {
-    const renamed = defined(bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }));
+    const renamed = defined(
+      bindToken(costColumn, numericOption('Sum'), { name: 'Cost of goods' }),
+      'renamed token',
+    );
     const reaggregated = defined(
       bindToken(renamed, numericOption('Average'), {
         name: renamed.name,
         renamed: true,
       }),
+      're-aggregated token',
     );
     expect(reaggregated.name).toBe('Cost of goods');
     expect(reaggregated.element).toHaveProperty('aggregation', 'avg');
@@ -460,5 +472,63 @@ describe('asTokenName', () => {
     expect(asTokenName('Sales [EU')).toBe('Sales (EU');
     expect(asTokenName('Sales EU]')).toBe('Sales EU)');
     expect(asTokenName('a][b')).toBe('a)(b');
+  });
+});
+
+describe('describeElement', () => {
+  const country = createAttribute({
+    name: 'cust_country',
+    title: 'Country',
+    type: 'text-attribute',
+    expression: '[Customers.cust_country]',
+    dataSource,
+  });
+  const listed: FormulaColumn = {
+    name: 'Country',
+    table: 'Customer Details',
+    type: 'text',
+    element: country,
+  };
+  // A token read back from a saved formula: its measure knows the column only by its expression.
+  const loaded = measureFactory.count(
+    createAttribute({
+      name: 'cust_country',
+      type: 'text-attribute',
+      expression: '[Customers.cust_country]',
+      dataSource,
+    }),
+    '# of cust_country',
+  );
+
+  it('names a loaded token after the listed column on its expression', () => {
+    expect(describeElement(loaded, [listed])).toMatchObject({
+      originalName: 'Country',
+      table: 'Customer Details',
+    });
+  });
+
+  it('falls back to the expression when no listed column matches', () => {
+    expect(describeElement(loaded, [])).toMatchObject({
+      originalName: 'cust_country',
+      table: 'Customers',
+    });
+  });
+
+  it('regenerates the label of a loaded token from the display name when its aggregation changes', () => {
+    const source = describeElement(loaded, [listed]);
+    const column: FormulaColumn = {
+      name: '# of cust_country',
+      type: 'text',
+      element: loaded,
+      ...source,
+    };
+    const countUnique = defined(
+      aggregationsForColumn(column)
+        .flatMap((group) => group.options)
+        .find((option) => option.name === 'Count unique'),
+      'Count unique',
+    );
+
+    expect(bindToken(column, countUnique)?.name).toBe('# of unique Country');
   });
 });

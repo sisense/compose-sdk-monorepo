@@ -10,6 +10,9 @@ import { useThemeContext } from '@/infra/contexts/theme-provider';
 
 const FILTER_TOGGLE_ICON_FONT_SIZE = 20;
 
+/**
+ * Props for the filter toggle button of the dashboard header.
+ */
 export interface FilterToggleProps {
   /**
    * Whether the filter panel is currently collapsed.
@@ -34,34 +37,37 @@ export interface FilterToggleProps {
  * Filter toggle button component for dashboard toolbar.
  * Displays appropriate icon and tooltip based on filter panel state.
  */
-export const FilterToggle = memo<FilterToggleProps>(
-  ({ isFilterPanelCollapsed, color, size = DASHBOARD_HEADER_ITEM_SIZE, onToggleClick }) => {
-    const { t } = useTranslation();
-    const { themeSettings } = useThemeContext();
+export const FilterToggle = memo<FilterToggleProps>(function FilterToggle({
+  isFilterPanelCollapsed,
+  color,
+  size = DASHBOARD_HEADER_ITEM_SIZE,
+  onToggleClick,
+}) {
+  const { t } = useTranslation();
+  const { themeSettings } = useThemeContext();
 
-    return (
-      <IconButton
-        onClick={onToggleClick}
-        aria-label="Toggle filters panel"
-        aria-expanded={!isFilterPanelCollapsed}
-        title={
-          isFilterPanelCollapsed
-            ? t('dashboard.toolbar.showFilters')
-            : t('dashboard.toolbar.hideFilters')
-        }
-        sx={{
-          width: size,
-          height: size,
-          padding: 0,
-          color: color ?? themeSettings.typography.primaryTextColor,
-        }}
-      >
-        {isFilterPanelCollapsed ? (
-          <FilterAltIcon sx={{ fontSize: FILTER_TOGGLE_ICON_FONT_SIZE }} />
-        ) : (
-          <FilterAltOffIcon sx={{ fontSize: FILTER_TOGGLE_ICON_FONT_SIZE }} />
-        )}
-      </IconButton>
-    );
-  },
-);
+  return (
+    <IconButton
+      onClick={onToggleClick}
+      aria-label="Toggle filters panel"
+      aria-expanded={!isFilterPanelCollapsed}
+      title={
+        isFilterPanelCollapsed
+          ? t('dashboard.toolbar.showFilters')
+          : t('dashboard.toolbar.hideFilters')
+      }
+      sx={{
+        width: size,
+        height: size,
+        padding: 0,
+        color: color ?? themeSettings.typography.primaryTextColor,
+      }}
+    >
+      {isFilterPanelCollapsed ? (
+        <FilterAltIcon sx={{ fontSize: FILTER_TOGGLE_ICON_FONT_SIZE }} />
+      ) : (
+        <FilterAltOffIcon sx={{ fontSize: FILTER_TOGGLE_ICON_FONT_SIZE }} />
+      )}
+    </IconButton>
+  );
+});

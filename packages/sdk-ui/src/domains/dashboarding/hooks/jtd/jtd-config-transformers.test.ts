@@ -1,6 +1,8 @@
-import { type Attribute, filterFactory, MetadataTypes } from '@sisense/sdk-data';
+import { type Attribute, filterFactory, type Measure, MetadataTypes } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
+import { defined } from '@/__test-helpers__/defined';
+import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import type { Panel } from '@/domains/widgets/components/widget-by-id/types';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
@@ -204,7 +206,8 @@ describe('jtd-config-transformers', () => {
       expression: '[Category.Category]',
       description: 'Category attribute',
     }),
-  } as any;
+    // stub whose sort shapes do not match Attribute
+  } as unknown as Attribute;
 
   const mockExtraFilters = [filterFactory.members(mockAttribute, ['Electronics', 'Clothing'])];
 
@@ -543,7 +546,8 @@ describe('jtd-config-transformers', () => {
       const unknown: JtdConfig = {
         enabled: true,
         jumpTargets: mockJumpTargets,
-        navigateType: 'UNKNOWN' as any,
+        // deliberately unknown navigate type, which the type does not allow
+        navigateType: 'UNKNOWN' as unknown as JtdConfig['navigateType'],
       };
       // Unknown navigateType is passed through as-is in current implementation
       expect(normalizeToJumpToDashboardConfig(unknown).interaction?.triggerMethod).toBe('UNKNOWN');
@@ -592,10 +596,12 @@ describe('jtd-config-transformers', () => {
       const jump = normalizeToJumpToDashboardConfig(baseJtd);
 
       // mutate output
-      jump.filtering!.extraFilters!.push(filterFactory.members(mockAttribute, ['New']));
+      defined(defined(jump.filtering, 'filtering').extraFilters, 'extraFilters').push(
+        filterFactory.members(mockAttribute, ['New']),
+      );
 
       // source remains unchanged
-      expect(baseJtd.extraFilters!.length).toBe(1);
+      expect(baseJtd.extraFilters?.length).toBe(1);
 
       const back = normalizeToJtdConfig(jump, {
         dataOptions: { rows: [], columns: [], values: [] },
@@ -760,7 +766,11 @@ describe('jtd-config-transformers', () => {
         ];
 
         // Directly test the matching logic with constructed panels
-        const result = dimensionToPivotDimId(dimensionWithFormula as any, panels as any);
+        // the formula context lacks the table and column fields of a real panel item
+        const result = dimensionToPivotDimId(
+          dimensionWithFormula as unknown as Measure,
+          panels as unknown as Panel[],
+        );
 
         expect(result).toBe('values.0');
       });
@@ -773,7 +783,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithDate as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithDate as unknown as Attribute,
+          panels as Panel[],
+        );
 
         expect(result).toBe('rows.0');
       });
@@ -833,7 +846,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithRegularText as unknown as Attribute,
+          panels as Panel[],
+        );
 
         expect(result).toBe('rows.0');
       });
@@ -845,7 +861,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [{ jaql: panelItemJaqlWithNumberMeasure }] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithNumberMeasure as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithNumberMeasure as unknown as Measure,
+          panels as Panel[],
+        );
 
         expect(result).toBe('values.0');
       });
@@ -858,8 +877,8 @@ describe('jtd-config-transformers', () => {
         ];
 
         const result = dimensionToPivotDimId(
-          dimensionWithNumberMeasureFromDate as any,
-          panels as any,
+          dimensionWithNumberMeasureFromDate as unknown as Measure,
+          panels as Panel[],
         );
 
         expect(result).toBe('values.0');
@@ -873,7 +892,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithDate as any, panels as any); // Days level dimension
+        const result = dimensionToPivotDimId(
+          dimensionWithDate as unknown as Attribute,
+          panels as Panel[],
+        ); // Days level dimension
 
         // Should have no match due to level mismatch
         expect(result).toBeNull();
@@ -887,7 +909,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels as any); // Condition dimension
+        const result = dimensionToPivotDimId(
+          dimensionWithRegularText as unknown as Attribute,
+          panels as Panel[],
+        ); // Condition dimension
 
         // Should have no match due to expression mismatch
         expect(result).toBeNull();
@@ -901,7 +926,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithNumberColumn as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithNumberColumn as unknown as Attribute,
+          panels as Panel[],
+        );
 
         expect(result).toBe('columns.0');
       });
@@ -920,7 +948,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithRegularText as unknown as Attribute,
+          panels as Panel[],
+        );
 
         expect(result).toBe('rows.1'); // Should match second item
       });
@@ -933,13 +964,16 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [{ jaql: panelItemJaqlWithNumberMeasure }] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithNumberColumn as any, panels as any);
+        const result = dimensionToPivotDimId(
+          dimensionWithNumberColumn as unknown as Attribute,
+          panels as Panel[],
+        );
 
         expect(result).toBe('columns.0'); // Should find in columns panel
       });
 
       it('should return null when no panels provided', () => {
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, []);
+        const result = dimensionToPivotDimId(dimensionWithRegularText as unknown as Attribute, []);
 
         expect(result).toBeNull();
       });
@@ -951,7 +985,10 @@ describe('jtd-config-transformers', () => {
           { name: 'values', items: [] },
         ];
 
-        const result = dimensionToPivotDimId(dimensionWithRegularText as any, panels);
+        const result = dimensionToPivotDimId(
+          dimensionWithRegularText as unknown as Attribute,
+          panels,
+        );
 
         expect(result).toBeNull();
       });
@@ -975,7 +1012,7 @@ describe('jtd-config-transformers', () => {
         const targetsMap = new Map();
         targetsMap.set(dimension, targets);
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(3); // Should have all 3 targets
 
@@ -1013,7 +1050,7 @@ describe('jtd-config-transformers', () => {
         targetsMap.set(categoryDimension, categoryTargets);
         targetsMap.set(roomDimension, roomTargets);
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(5); // 2 category + 3 room = 5 total
 
@@ -1050,7 +1087,7 @@ describe('jtd-config-transformers', () => {
         targetsMap.set(categoryDimension, [sharedTarget, categoryOnlyTarget]);
         targetsMap.set(roomDimension, [sharedTarget]); // Same target object reference
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(2); // sharedTarget appears once, categoryOnlyTarget appears once
 
@@ -1077,7 +1114,7 @@ describe('jtd-config-transformers', () => {
         const targetsMap = new Map();
         targetsMap.set(dimension, []); // Empty targets array
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(0);
       });
@@ -1095,7 +1132,7 @@ describe('jtd-config-transformers', () => {
         const targetsMap = new Map();
         targetsMap.set(nonMatchingDimension, targets);
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(0); // No matches, so no results
       });
@@ -1117,7 +1154,7 @@ describe('jtd-config-transformers', () => {
         targetsMap.set(matchingDimension, matchingTargets);
         targetsMap.set(nonMatchingDimension, nonMatchingTargets);
 
-        const result = mapTargetsToArrayTargets(targetsMap, panels as any);
+        const result = mapTargetsToArrayTargets(targetsMap, panels as Panel[]);
 
         expect(result).toHaveLength(1); // Only the matching dimension's target
         expect(result[0].caption).toBe('Valid Dashboard');
@@ -1147,14 +1184,11 @@ describe('jtd-config-transformers', () => {
             agg: 'sum',
           },
         }),
-      } as any;
+        // stub that carries only part of Measure
+      } as unknown as Measure;
 
       // Helper to create mock dataOptions
-      const createMockDataOptions = (options: {
-        rows?: any[];
-        columns?: any[];
-        values?: any[];
-      }) => ({
+      const createMockDataOptions = (options: PivotTableDataOptions) => ({
         rows: options.rows || [],
         columns: options.columns || [],
         values: options.values || [],
@@ -1681,7 +1715,8 @@ describe('jtd-config-transformers', () => {
         enabled: true,
         targets: new Map([
           [{ name: 'Category', type: 'dimension' }, [{ caption: 'Dashboard', id: 'dash-1' }]],
-        ]) as any, // Using any to bypass TS for this test
+          // deliberately invalid key, which the targets type does not allow
+        ]) as unknown as JumpToDashboardConfigForPivot['targets'],
       };
 
       // Use with non-pivot widget

@@ -42,10 +42,8 @@ export type UseSyncedStateOptions<T> = {
  * @group Helpers
  * @beta
  */
-export function useSyncedState<T>(
-  syncValue: T,
-  { onLocalStateChange, syncCompareFn = isEqual }: UseSyncedStateOptions<T> = {},
-) {
+export function useSyncedState<T>(syncValue: T, options: UseSyncedStateOptions<T> = {}) {
+  const { onLocalStateChange, syncCompareFn = isEqual } = options;
   const [state, setState] = useState(syncValue);
   const prevSyncValueRef = useRef(syncValue);
 

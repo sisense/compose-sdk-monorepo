@@ -62,7 +62,10 @@ export function getTooltipOptions(
       // Get date format from data option or use default
       const dateDataOption = ctx.dataOptions.date;
       const granularity = getDataOptionGranularity(dateDataOption);
-      const dateFormat = dateDataOption.dateFormat || getDefaultDateFormat(granularity)!;
+      const dateFormat = dateDataOption.dateFormat || getDefaultDateFormat(granularity);
+      if (dateFormat === undefined) {
+        throw new Error(`No default date format for granularity "${granularity}"`);
+      }
 
       // Format the date using the dateFormatter from extraConfig
       const formattedDate = dateFormatter(date, dateFormat);

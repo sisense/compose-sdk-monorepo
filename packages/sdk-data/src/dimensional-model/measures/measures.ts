@@ -22,6 +22,47 @@ import { AggregationTypes, DateLevels, MetadataTypes, Sort } from '../types.js';
 import * as m from './factory.js';
 
 /**
+ * The JAQL of a measure, as its `jaql(true)` returns it: the fields the measure sets or reads,
+ * plus whatever else its attribute's JAQL or its formula carries.
+ */
+type MeasureJaql = {
+  title: string;
+  level?: string;
+  dateTimeLevel?: string;
+  sort?: string;
+  [key: string]: unknown;
+};
+
+/**
+ * The `{ jaql }` element a measure's `jaql()` returns.
+ */
+type MeasureJaqlElement = {
+  jaql: MeasureJaql;
+  format?: { mask: Record<string, string> } | { number: string };
+};
+
+/**
+ * The fields `createMeasure` reads from its JSON input. The calculated measure constructor takes
+ * the formula as it is given, so the formula fields are typed as present.
+ */
+type MeasureJson = {
+  name?: string;
+  title?: string;
+  desc?: string;
+  description?: string;
+  format?: string;
+  sort?: Sort;
+  dim?: string;
+  expression: string;
+  formula: string;
+  attribute?: unknown;
+  context?: Record<string, unknown>;
+  datatype?: string;
+  agg?: string;
+  aggregation?: string;
+};
+
+/**
  * @internal
  */
 export abstract class AbstractMeasure extends DimensionalElement {
@@ -266,7 +307,7 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
   /**
    * Gets a formatted {@link Measure} with the given definition.
    *
-   * Input string is in Numeral format - @see http://numeraljs.com/
+   * The format string uses {@link http://numeraljs.com/ | Numeral} syntax.
    *
    * @param format - Format string.
    * @returns An instance representing the formatted {@link Measure} of this instance.
@@ -309,10 +350,11 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
     return result;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     const attributeJaql = this.attribute.jaql(true);
     const agg = DimensionalBaseMeasure.aggregationToJAQL(this.aggregation);
-    const r = {
+    const r: MeasureJaqlElement = {
       // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
       // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
       jaql: MetadataTypes.isCalculatedAttribute(this.attribute)
@@ -328,7 +370,7 @@ export class DimensionalBaseMeasure extends AbstractMeasure implements BaseMeasu
               : {}),
           }
         : { ...attributeJaql, title: this.name, agg },
-    } as any;
+    };
 
     const levelName = r.jaql.dateTimeLevel || r.jaql.level;
     if (levelName && hasDateMeasureLevel(this)) {
@@ -510,11 +552,11 @@ export const isDateMeasure = (measure: AnyObject): boolean => {
  * @returns `true` when the measure is a date measure whose jaql carries a level.
  * @internal
  */
-export const hasDateMeasureLevel = (measure: AnyObject): boolean => {
+export function hasDateMeasureLevel(measure: AnyObject): boolean {
   const attribute = getDateMeasureAttribute(measure);
 
   return attribute !== undefined && isLevelAttribute(attribute) && !isDatePartAttribute(attribute);
-};
+}
 
 /**
  * Returns the `min` or `max` a date measure answers with, whichever shape it is written in.
@@ -584,7 +626,7 @@ const dateFormulaJaql = (measure: AnyObject): AnyObject | undefined => {
  * @returns A date format, never an empty one.
  * @internal
  */
-export const getDefaultDateMeasureFormat = (measure: AnyObject): string => {
+export function getDefaultDateMeasureFormat(measure: AnyObject): string {
   const daysFormat = DimensionalLevelAttribute.getDefaultFormatForGranularity(DateLevels.Days);
   const attribute = getDateMeasureAttribute(measure);
 
@@ -608,7 +650,7 @@ export const getDefaultDateMeasureFormat = (measure: AnyObject): string => {
   }
 
   return levelFormat || daysFormat;
-};
+}
 
 /**
  * Stands for a Calculated Measure.
@@ -691,7 +733,7 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
   /**
    * Gets a formatted {@link Measure} with the given definition.
    *
-   * Input string is in Numeral format - @see http://numeraljs.com/
+   * The format string uses {@link http://numeraljs.com/ | Numeral} syntax.
    *
    * @param format - Format string.
    * @returns An instance representing the formatted {@link Measure} of this instance.
@@ -767,17 +809,18 @@ export class DimensionalCalculatedMeasure extends AbstractMeasure implements Cal
     return result;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
-    const r = {
+    const r: MeasureJaqlElement = {
       jaql: {
         // uses `name` (not `title`) so query-time identity aliasing (e.g. sdk-ui's
         // per-measure `$measureN_` uniqueness prefix) round-trips through the JAQL response
         title: this.name,
         formula: this.expression,
       },
-    } as any;
+    };
 
-    const context: Record<string, any> = {};
+    const context: Record<string, unknown> = {};
     const keys = Object.getOwnPropertyNames(this.context);
     keys.forEach((k) => {
       const v = this.context[k];
@@ -904,6 +947,7 @@ export class DimensionalMeasureTemplate extends AbstractMeasure implements Measu
    * @returns The JAQL of the sum of the attribute, with this template's format and sort; only
    *   the inner `jaql` object when `nested` is `true`.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
     return this.sum(this._format).sort(this._sort).jaql(nested);
   }
@@ -1009,41 +1053,43 @@ export const isDimensionalMeasureTemplate = (v: AnyObject): v is DimensionalMeas
  *   template with no attribute to aggregate.
  * @internal
  */
-export function createMeasure(json: any): Measure | BaseMeasure {
-  const { name, title } = resolveElementNames(json);
-  const desc = json.desc || json.description;
-  const format = json.format;
-  const sort = json.sort ?? (json.sort as Sort);
+export function createMeasure(json: unknown): Measure | BaseMeasure {
+  const measureJson = json as MeasureJson;
+  const { name, title } = resolveElementNames(measureJson);
+  const desc = measureJson.desc || measureJson.description;
+  const format = measureJson.format;
+  const sort = measureJson.sort;
 
   let att: Attribute | undefined = undefined;
 
   // legacy
-  const exp = json.dim || json.expression;
+  const exp = measureJson.dim || measureJson.expression;
   if (exp) {
     att = new DimensionalAttribute(exp, exp, undefined, desc);
   }
 
   // official SDK
-  if (json.attribute) {
-    att = createAttribute(json.attribute);
+  if (measureJson.attribute) {
+    att = createAttribute(measureJson.attribute);
   }
 
   if (MetadataTypes.isCalculatedMeasure(json)) {
-    if (json.context === undefined) {
+    const jsonContext = measureJson.context;
+    if (jsonContext === undefined) {
       throw new TranslatableError('errors.measure.dimensionalCalculatedMeasure.noContext', {
         measureName: name,
       });
     }
 
-    const context: Record<string, any> = {};
+    const context: Record<string, unknown> = {};
 
-    Object.getOwnPropertyNames(json.context).forEach((pname) => {
-      context[pname] = create(json.context[pname]);
+    Object.getOwnPropertyNames(jsonContext).forEach((pname) => {
+      context[pname] = create(jsonContext[pname]);
     });
 
     return new DimensionalCalculatedMeasure(
       name,
-      json.expression || json.formula,
+      measureJson.expression || measureJson.formula,
       context,
       format,
       desc,
@@ -1051,7 +1097,7 @@ export function createMeasure(json: any): Measure | BaseMeasure {
       undefined,
       undefined,
       title,
-      json.datatype,
+      measureJson.datatype,
     );
   } else if (MetadataTypes.isMeasureTemplate(json)) {
     if (att === undefined) {
@@ -1079,7 +1125,7 @@ export function createMeasure(json: any): Measure | BaseMeasure {
       );
     }
 
-    const agg = json.agg || json.aggregation;
+    const agg = measureJson.agg || measureJson.aggregation;
     if (!agg) {
       throw new TranslatableError('errors.measure.dimensionalBaseMeasure.noAggAggregation', {
         measureName: name,
@@ -1100,4 +1146,71 @@ export function createMeasure(json: any): Measure | BaseMeasure {
   }
 
   throw new TranslatableError('errors.measure.unsupportedType', { measureName: name });
+}
+
+/** An attribute found in a measure tree, and whether it is only the last-resort bare one. */
+type AttributeMatch = { attribute: Attribute; isBareFallback: boolean };
+
+/**
+ * Searches a measure tree for an attribute to filter on.
+ * @param measure - Measure to search.
+ * @returns The attribute and how it was found, or undefined when no operand carries one.
+ */
+function findMeasureAttribute(
+  measure: BaseMeasure | CalculatedMeasure,
+): AttributeMatch | undefined {
+  if ('attribute' in measure) {
+    return { attribute: measure.attribute, isBareFallback: false };
+  }
+  // Fusion writes a date measure as a formula over a bare attribute, so there may be nothing to
+  // unwrap. Reported rather than returned, so a measure operand at any depth still wins.
+  let fallback: AttributeMatch | undefined;
+
+  for (const operand of Object.values(measure.context)) {
+    if (typeof operand !== 'object' || operand === null) {
+      continue;
+    }
+    if ('attribute' in operand) {
+      return { attribute: (operand as BaseMeasure).attribute, isBareFallback: false };
+    }
+    // by type, not by shape: a calculated ATTRIBUTE carries a context too, and descending into one
+    // would answer with an operand inside it instead of the attribute the caller actually named
+    if (
+      MetadataTypes.isCalculatedMeasure(operand) &&
+      typeof (operand as CalculatedMeasure).context === 'object'
+    ) {
+      const match = findMeasureAttribute(operand as CalculatedMeasure);
+
+      if (match && !match.isBareFallback) {
+        return match;
+      }
+      if (!fallback) {
+        fallback = match;
+      }
+      continue;
+    }
+    if (!fallback && MetadataTypes.isAttribute(operand)) {
+      fallback = { attribute: operand, isBareFallback: true };
+    }
+  }
+
+  return fallback;
+}
+
+/**
+ * Gets the attribute from a measure, resolving through nested CalculatedMeasures.
+ * @param measure - Measure to get the attribute from.
+ * @returns The attribute of the first measure or filter operand in the tree, or, when there is
+ * none, the first bare attribute in the tree.
+ * @throws TranslatableError when no attribute can be found.
+ * @internal
+ */
+export function getMeasureAttribute(measure: BaseMeasure | CalculatedMeasure): Attribute {
+  const match = findMeasureAttribute(measure);
+
+  if (!match) {
+    throw new TranslatableError('errors.measure.noAttribute', { measureName: measure.name });
+  }
+
+  return match.attribute;
 }

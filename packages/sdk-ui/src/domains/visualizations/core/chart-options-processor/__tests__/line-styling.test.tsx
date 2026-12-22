@@ -1,8 +1,15 @@
+import type {
+  SeriesAreaOptions,
+  SeriesArearangeOptions,
+  SeriesLineOptions,
+} from '@sisense/sisense-charts';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import type { HighchartsOptions } from '@/domains/visualizations/core/chart-options-processor/chart-options-service';
 import { AreaChart, AreaRangeChart, LineChart } from '@/index';
+
+type LineLikeSeries = SeriesLineOptions | SeriesAreaOptions | SeriesArearangeOptions;
 
 // Mock data for testing
 const mockData = {
@@ -43,7 +50,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.width property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line width is applied to series
-        expect((options.series?.[0] as any)?.lineWidth).toBe(5);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(5);
         return options;
       });
 
@@ -67,7 +74,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.dash property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line dash style is applied to series
-        expect((options.series?.[0] as any)?.dashStyle).toBe('ShortDash');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.dashStyle).toBe('ShortDash');
         return options;
       });
 
@@ -91,7 +98,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.endCap property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line end cap is applied to series
-        expect((options.series?.[0] as any)?.linecap).toBe('round');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.linecap).toBe('round');
         return options;
       });
 
@@ -115,7 +122,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.shadow property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line shadow is applied to series
-        expect((options.series?.[0] as any)?.shadow).toBe(true);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.shadow).toBe(true);
         return options;
       });
 
@@ -138,7 +145,7 @@ describe('Line Styling - New Line Inner Props', () => {
 
     it('should apply all new line properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series = options.series?.[0] as any;
+        const series = options.series?.[0] as LineLikeSeries | undefined;
         expect(series?.lineWidth).toBe(8);
         expect(series?.dashStyle).toBe('Dash');
         expect(series?.linecap).toBe('square');
@@ -169,7 +176,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should fallback to deprecated lineWidth when line.width is not provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use lineWidth 'bold' which translates to 3
-        expect((options.series?.[0] as any)?.lineWidth).toBe(3);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(3);
         return options;
       });
 
@@ -191,7 +198,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should prioritize line.width over deprecated lineWidth', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use line.width (7) instead of lineWidth 'bold' (3)
-        expect((options.series?.[0] as any)?.lineWidth).toBe(7);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(7);
         return options;
       });
 
@@ -216,7 +223,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should use default line width when neither line.width nor lineWidth is provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use default 'bold' which translates to 3
-        expect((options.series?.[0] as any)?.lineWidth).toBe(3);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(3);
         return options;
       });
 
@@ -238,7 +245,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.width property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line width is applied to series
-        expect((options.series?.[0] as any)?.lineWidth).toBe(6);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(6);
         return options;
       });
 
@@ -261,7 +268,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.dash property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line dash style is applied to series
-        expect((options.series?.[0] as any)?.dashStyle).toBe('Dot');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.dashStyle).toBe('Dot');
         return options;
       });
 
@@ -284,7 +291,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.endCap property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line end cap is applied to series
-        expect((options.series?.[0] as any)?.linecap).toBe('square');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.linecap).toBe('square');
         return options;
       });
 
@@ -307,7 +314,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.shadow property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line shadow is applied to series
-        expect((options.series?.[0] as any)?.shadow).toBe(true);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.shadow).toBe(true);
         return options;
       });
 
@@ -330,7 +337,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should fallback to deprecated lineWidth when line.width is not provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use lineWidth 'thin' which translates to 1
-        expect((options.series?.[0] as any)?.lineWidth).toBe(1);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(1);
         return options;
       });
 
@@ -351,7 +358,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should prioritize line.width over deprecated lineWidth', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use line.width (4) instead of lineWidth 'thin' (1)
-        expect((options.series?.[0] as any)?.lineWidth).toBe(4);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(4);
         return options;
       });
 
@@ -375,7 +382,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should use default line width when neither line.width nor lineWidth is provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use default 'thin' which translates to 1
-        expect((options.series?.[0] as any)?.lineWidth).toBe(1);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(1);
         return options;
       });
 
@@ -396,7 +403,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.width property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line width is applied to series
-        expect((options.series?.[0] as any)?.lineWidth).toBe(9);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(9);
         return options;
       });
 
@@ -419,7 +426,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.dash property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line dash style is applied to series
-        expect((options.series?.[0] as any)?.dashStyle).toBe('LongDash');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.dashStyle).toBe('LongDash');
         return options;
       });
 
@@ -442,7 +449,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.endCap property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line end cap is applied to series
-        expect((options.series?.[0] as any)?.linecap).toBe('round');
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.linecap).toBe('round');
         return options;
       });
 
@@ -465,7 +472,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should apply new line.shadow property correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Check that the line shadow is applied to series
-        expect((options.series?.[0] as any)?.shadow).toBe(false);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.shadow).toBe(false);
         return options;
       });
 
@@ -487,7 +494,7 @@ describe('Line Styling - New Line Inner Props', () => {
 
     it('should apply all new line properties together', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series = options.series?.[0] as any;
+        const series = options.series?.[0] as LineLikeSeries | undefined;
         expect(series?.lineWidth).toBe(10);
         expect(series?.dashStyle).toBe('ShortDashDot');
         expect(series?.linecap).toBe('square');
@@ -517,7 +524,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should fallback to deprecated lineWidth when line.width is not provided', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use lineWidth 'thick' which translates to 5
-        expect((options.series?.[0] as any)?.lineWidth).toBe(5);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(5);
         return options;
       });
 
@@ -538,7 +545,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should prioritize line.width over deprecated lineWidth', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should use line.width (12) instead of lineWidth 'thick' (5)
-        expect((options.series?.[0] as any)?.lineWidth).toBe(12);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(12);
         return options;
       });
 
@@ -564,7 +571,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should preserve default line width values for Line charts', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Line charts default to 'bold' (3) when no line options provided
-        expect((options.series?.[0] as any)?.lineWidth).toBe(3);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(3);
         return options;
       });
 
@@ -583,7 +590,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should preserve default line width values for Area charts', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Area charts default to 'thin' (1) when no line options provided
-        expect((options.series?.[0] as any)?.lineWidth).toBe(1);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(1);
         return options;
       });
 
@@ -602,7 +609,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should preserve default line width values for AreaRange charts', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // AreaRange charts default to 'bold' (3) when no line options provided
-        expect((options.series?.[0] as any)?.lineWidth).toBe(3);
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(3);
         return options;
       });
 
@@ -623,7 +630,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should handle undefined line properties gracefully', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should fallback to default values when line properties are undefined
-        const series = options.series?.[0] as any;
+        const series = options.series?.[0] as LineLikeSeries | undefined;
         expect(series?.lineWidth).toBe(3); // Line chart default
         expect(series?.dashStyle).toBeUndefined();
         expect(series?.linecap).toBeUndefined();
@@ -653,7 +660,7 @@ describe('Line Styling - New Line Inner Props', () => {
     it('should handle empty line object gracefully', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
         // Should fallback to default values when line object is empty
-        expect((options.series?.[0] as any)?.lineWidth).toBe(3); // Line chart default
+        expect((options.series?.[0] as LineLikeSeries | undefined)?.lineWidth).toBe(3); // Line chart default
         return options;
       });
 
@@ -673,7 +680,7 @@ describe('Line Styling - New Line Inner Props', () => {
 
     it('should handle mixed line properties correctly', async () => {
       const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-        const series = options.series?.[0] as any;
+        const series = options.series?.[0] as LineLikeSeries | undefined;
         // width should be 15, dash should be 'LongDashDotDot', others undefined
         expect(series?.lineWidth).toBe(15);
         expect(series?.dashStyle).toBe('LongDashDotDot');

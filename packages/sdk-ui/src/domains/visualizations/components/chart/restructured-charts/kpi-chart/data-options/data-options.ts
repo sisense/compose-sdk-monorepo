@@ -19,6 +19,7 @@ import {
 import type { ChartDataOptions } from '@/types';
 
 import { isAttributeColumn } from '../../highchart-based-charts/cartesians/helpers/data-options.js';
+import type { ChartBuilder } from '../../types.js';
 
 /**
  * Translates the public comparison union into its internal, normalized shape.
@@ -178,3 +179,15 @@ export function isKpiChartDataOptionsInternal(
     'valueMode' in dataOptions
   );
 }
+
+/**
+ * The data-options part of the KPI chart's builder, named so that `CHART_DATA_OPTIONS` can
+ * collect it without reaching the chart's renderer.
+ */
+export const kpiDataOptions: ChartBuilder<'kpi'>['dataOptions'] = {
+  translateDataOptionsToInternal: translateKpiChartDataOptions,
+  getAttributes: getKpiAttributes,
+  getMeasures: getKpiMeasures,
+  isCorrectDataOptions: isKpiChartDataOptions,
+  isCorrectDataOptionsInternal: isKpiChartDataOptionsInternal,
+};

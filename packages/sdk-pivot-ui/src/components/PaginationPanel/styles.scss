@@ -4,9 +4,11 @@ $pagination-panel-total-border: #d8d8d8;
   .sisense-pivot__pagination-panel .MuiTablePagination-root {
     background-color: initial;
     overflow: initial;
+
     .MuiTablePagination-select {
       background-color: initial;
     }
+
     .MuiTablePagination-toolbar {
       min-height: 0;
     }
@@ -87,6 +89,12 @@ $pagination-panel-total-border: #d8d8d8;
     }
   }
 
+  .sisense-pivot__pagination-panel--single-page {
+    .MuiPagination-ul {
+      display: none;
+    }
+  }
+
   .sisense-pivot__pagination-panel--notification-only {
     .sisense-pivot__pagination-panel-notification {
       visibility: visible;
@@ -99,6 +107,7 @@ $pagination-panel-total-border: #d8d8d8;
       visibility: visible;
       opacity: 1;
     }
+
     .sisense-pivot__pagination-panel-rows-count {
       border-left: none;
     }

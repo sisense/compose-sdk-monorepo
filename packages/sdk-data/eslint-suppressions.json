@@ -1,91 +1,6 @@
 {
-  "src/dimensional-model/attributes/attributes.test.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
-  "src/dimensional-model/attributes/attributes.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 13
-    }
-  },
-  "src/dimensional-model/base.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/compose-code-utils.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 17
-    }
-  },
-  "src/dimensional-model/data-model.test.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/data-model.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/dimensions/dimensions.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    }
-  },
-  "src/dimensional-model/dimensions/utils.ts": {
-    "@typescript-eslint/no-use-before-define": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/factory.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/filters/factory.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-use-before-define": {
-      "count": 10
-    }
-  },
   "src/dimensional-model/filters/filter-relations.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "@typescript-eslint/no-use-before-define": {
-      "count": 4
-    },
-    "jsdoc/require-param": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/filters/filters.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 25
-    }
-  },
-  "src/dimensional-model/filters/formula-filter-helpers.test.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/filters/formula-filter-helpers.ts": {
-    "security/detect-non-literal-regexp": {
-      "count": 4
-    }
-  },
-  "src/dimensional-model/filters/helpers.ts": {
-    "@typescript-eslint/no-explicit-any": {
       "count": 2
     }
   },
@@ -94,75 +9,9 @@
       "count": 1
     }
   },
-  "src/dimensional-model/filters/utils/filter-matcher-utils.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "security/detect-non-literal-regexp": {
-      "count": 6
-    }
-  },
-  "src/dimensional-model/filters/utils/filter-types-util.ts": {
-    "jsdoc/require-param": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/interfaces.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/measures/factory.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/measures/measures.test.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 11
-    }
-  },
-  "src/dimensional-model/measures/measures.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    },
-    "@typescript-eslint/no-use-before-define": {
-      "count": 2
-    },
-    "jsdoc/require-description-complete-sentence": {
-      "count": 2
-    }
-  },
-  "src/dimensional-model/parse-compose-code.ts": {
-    "security/detect-unsafe-regex": {
-      "count": 1
-    }
-  },
-  "src/dimensional-model/types.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 14
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/interfaces.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 4
-    }
-  },
   "src/utils.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    },
-    "jsdoc/require-param": {
-      "count": 20
     }
   }
 }

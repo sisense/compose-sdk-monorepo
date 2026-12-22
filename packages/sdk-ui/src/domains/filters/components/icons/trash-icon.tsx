@@ -2,6 +2,13 @@ import type { SVGProps } from 'react';
 
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
+/**
+ * Trash can (delete) icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `fill` sets the icon color and
+ *   defaults to the default text color.
+ * @returns The icon element.
+ */
 export const TrashIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'fill'>,
 ) => (

@@ -11,9 +11,10 @@ import type { ClientApplication } from '../../infra/app/types.js';
  * @returns Generated render checking function.
  */
 export function useShouldLoad<T extends { enabled?: boolean }>(
-  { enabled }: T,
+  params: T,
   isParamsChanged: boolean,
 ) {
+  const { enabled } = params;
   const postponed = useRef(false);
   return useCallback(
     (app: ClientApplication | undefined, force = false): app is ClientApplication => {

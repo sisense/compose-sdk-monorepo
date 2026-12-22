@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styled from '@emotion/styled';
@@ -45,6 +45,35 @@ function validateToValue(to: string, t: TFunction) {
   return undefined;
 }
 
+/**
+ * Returns the text of one bound of a numeric between filter, for the range inputs.
+ *
+ * @param filter - The edited filter.
+ * @param bound - The bound to read: `valueA` ("from") or `valueB` ("to").
+ * @returns The bound as a string, or an empty string when the filter is not a numeric between filter.
+ */
+function getBetweenFilterBoundText(filter: Filter, bound: 'valueA' | 'valueB'): string {
+  if (!isNumericBetweenFilter(filter)) {
+    return '';
+  }
+  const value = (filter as NumericFilter)[bound];
+  if (value === undefined || value === null) {
+    throw new Error(`Numeric between filter has no ${bound}`);
+  }
+  return value.toString();
+}
+
+/**
+ * Returns the text of a range input, filled with its default while it is empty.
+ *
+ * @param text - The current text of the input.
+ * @param defaultValue - The default bound, if known.
+ * @returns The default as text when the input is empty and a numeric default is given, else `text`.
+ */
+function withDefaultBound(text: string, defaultValue: number | undefined): string {
+  return text === '' && isNumber(defaultValue) ? defaultValue.toString() : text;
+}
+
 type NumericRangeSectionProps = {
   filter: Filter;
   selected: boolean;
@@ -53,34 +82,38 @@ type NumericRangeSectionProps = {
   onChange: (filter: Filter | null) => void;
 };
 
-/** Filter editor section for a numeric range. */
+/**
+ * Filter editor section for a numeric range.
+ *
+ * @param props - The edited `filter`, whether the section is `selected`, the `defaultFrom` and
+ *   `defaultTo` values that fill an empty input, and `onChange`, called with the new between
+ *   filter, or `null` while either bound is not a valid number.
+ * @returns The selectable section with the "from" and "to" inputs.
+ */
 export const NumericRangeSection = (props: NumericRangeSectionProps) => {
   const { filter, selected, defaultFrom, defaultTo, onChange } = props;
   const { t } = useTranslation();
-  const [from, setFrom] = useState<string>(
-    isNumericBetweenFilter(filter) ? (filter as NumericFilter).valueA!.toString() : '',
+  const [from, setFrom] = useState(() =>
+    withDefaultBound(getBetweenFilterBoundText(filter, 'valueA'), defaultFrom),
   );
-  const [to, setTo] = useState<string>(
-    isNumericBetweenFilter(filter) ? (filter as NumericFilter).valueB!.toString() : '',
+  const [to, setTo] = useState(() =>
+    withDefaultBound(getBetweenFilterBoundText(filter, 'valueB'), defaultTo),
   );
   const isFromValueWasModified = useWasModified(from, '');
   const isToValueWasModified = useWasModified(to, '');
 
-  useEffect(() => {
-    if (isNumber(defaultFrom)) {
-      setFrom((existingFrom) => {
-        return existingFrom === '' ? defaultFrom.toString() : existingFrom;
-      });
-    }
-  }, [defaultFrom]);
-
-  useEffect(() => {
-    if (isNumber(defaultTo)) {
-      setTo((existingTo) => {
-        return existingTo === '' ? defaultTo.toString() : existingTo;
-      });
-    }
-  }, [defaultTo]);
+  // The defaults can arrive after the section opens: each one fills its input if that is empty.
+  // `Object.is` keeps a `NaN` default from counting as a change on every render.
+  const [prevDefaultFrom, setPrevDefaultFrom] = useState(defaultFrom);
+  if (!Object.is(prevDefaultFrom, defaultFrom)) {
+    setPrevDefaultFrom(defaultFrom);
+    setFrom(withDefaultBound(from, defaultFrom));
+  }
+  const [prevDefaultTo, setPrevDefaultTo] = useState(defaultTo);
+  if (!Object.is(prevDefaultTo, defaultTo)) {
+    setPrevDefaultTo(defaultTo);
+    setTo(withDefaultBound(to, defaultTo));
+  }
 
   const prepareAndChangeFilter = useCallback(
     (from: string, to: string) => {

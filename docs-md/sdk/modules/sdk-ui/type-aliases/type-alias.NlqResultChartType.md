@@ -6,4 +6,4 @@ title: NlqResultChartType
 
 > **NlqResultChartType**: `"bar" | "column" | "indicator" | "line" | "pie" | "table"`
 
-NLQ result chart types
+NLQ result chart types.

@@ -448,7 +448,7 @@ export function CalendarGrid(props: CalendarGridProps) {
 
   /** The day the arrows last landed on — the grid's home cell while it is on screen. */
   const [focusDay, setFocusDay] = useState<Date | null>(null);
-  const roving = useRovingFocus<HTMLDivElement>();
+  const { ref: rovingRef, request: requestRovingFocus } = useRovingFocus<HTMLDivElement>();
 
   /* The one cell the panel's arrows and the field's `↓` enter on: the day the arrows last
      reached, else the selection, else today, else the first day of the visible month. */
@@ -495,7 +495,7 @@ export function CalendarGrid(props: CalendarGridProps) {
     if (!target) return;
     setFocusDay(target);
     if (!dayShown(target)) goToMonth(startOfMonth(target));
-    roving.request();
+    requestRovingFocus();
   };
 
   const quickPick = (kind: QuickPick) => {
@@ -549,7 +549,7 @@ export function CalendarGrid(props: CalendarGridProps) {
         </Chip>
       </Chips>
 
-      <Calendar ref={roving.ref}>
+      <Calendar ref={rovingRef}>
         <Header>
           <Nav>
             <NavButton

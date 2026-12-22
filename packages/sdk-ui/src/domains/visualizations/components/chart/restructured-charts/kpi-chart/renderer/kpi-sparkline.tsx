@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import Highcharts from '@sisense/sisense-charts';
 import HighchartsReact from 'highcharts-react-official';
@@ -124,7 +124,18 @@ export function KpiSparkline(props: KpiSparklineProps) {
   } = props;
   const dateFormatter = useDateFormatter();
   const areaRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<HighchartsReact.RefObject>(null);
   const { width, height } = useElementSize(areaRef);
+
+  // Highcharts caches the chart's page position on first render and maps every pointer event
+  // through it. Its pointer defines a container mouse-enter handler that drops that cache, but the
+  // `@sisense/sisense-charts` build never binds it (nor the scroll listeners that do the same), so
+  // nothing refreshes the position. The chart can still move after that render without resizing
+  // (the card's other rows or the page around it settling), and a stale position puts the pointer
+  // off by that much: a click near the plot's edge then lands "outside" it and selects nothing.
+  // Called with no event, `reflow` drops the cached position and leaves an explicitly sized chart
+  // as it is.
+  const refreshChartPosition = useCallback(() => chartRef.current?.chart?.reflow(), []);
 
   // The latest points and handlers, for listeners Highcharts may have adopted from an earlier
   // options build (see `SparklinePointEventSource`). Written after each commit, never during
@@ -177,8 +188,14 @@ export function KpiSparkline(props: KpiSparklineProps) {
   );
 
   return (
-    <SparklineArea ref={areaRef} data-kpi-area="sparkline" aria-hidden="true">
+    <SparklineArea
+      ref={areaRef}
+      data-kpi-area="sparkline"
+      aria-hidden="true"
+      onPointerEnter={refreshChartPosition}
+    >
       <HighchartsReact
+        ref={chartRef}
         // A fresh chart whenever point events are switched on or off: a point that fired an event
         // while none were wired has adopted its (empty) listeners for good, and would never report
         // a handler added afterwards. The chart type is part of the key too: only line, spline and

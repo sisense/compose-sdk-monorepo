@@ -40,6 +40,12 @@ const BaseContainer = styled.div<{ shouldShowBorder: boolean }>`
     `}
 `;
 
+/**
+ * Tile root element that adds the `csdk-accessible` class to the given class names.
+ *
+ * @param props - Props of the styled tile root, including its `shouldShowBorder` flag.
+ * @returns The tile root element.
+ */
 export const Container = (props: React.ComponentProps<typeof BaseContainer>) => (
   <BaseContainer {...props} className={`csdk-accessible ${props.className ?? ''}`} />
 );
@@ -127,8 +133,10 @@ export interface FilterTileDesignOptions {
   };
 }
 
+/** {@link FilterTileDesignOptions} with every option set, as the tile uses them after merging in the defaults. */
 export type CompleteFilterTileDesignOptions = DeepRequired<FilterTileDesignOptions>;
 
+/** Props of {@link FilterTileContainer}. */
 interface FilterTileContainerProps {
   title?: string;
   renderContent: (collapsed: boolean, tileDisabled: boolean) => ReactNode;
@@ -245,6 +253,9 @@ const GroupHoverWrapper = styled.div<{ disableHeaderGroupHover: boolean; linked:
  * Generic component that owns common functionality of a filter "tile" like
  * collapsible content and an enable/disable toggle. This is intended to match
  * the style of filter tiles in the right sidebar on a Sisense dashboard.
+ *
+ * @param props - The title, content renderer, design options, state flags and callbacks.
+ * @returns The filter tile with its header, content and footer.
  */
 export const FilterTileContainer: FunctionComponent<FilterTileContainerProps> = (props) => {
   const {
@@ -333,7 +344,9 @@ export const FilterTileContainer: FunctionComponent<FilterTileContainerProps> = 
                   />
                 </IconButton>
               )}
-              {design.header.hasBackgroundFilterIcon && <BackgroundFilterIcon />}
+              {design.header.hasBackgroundFilterIcon && (
+                <BackgroundFilterIcon data-testid="background-filter-icon" />
+              )}
               {locked && !isDependent && <LockIcon />}
               <div style={{ flexGrow: 1 }}>
                 {renderHeaderTitle(

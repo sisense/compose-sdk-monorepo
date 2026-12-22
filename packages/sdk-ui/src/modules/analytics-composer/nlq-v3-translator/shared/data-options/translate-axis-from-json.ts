@@ -25,6 +25,7 @@ import {
 
 export type { AxisType };
 
+/** A translated data options axis: dimension columns or measure columns. */
 export type TranslatedAxis = (Attribute | StyledColumn)[] | (Measure | StyledMeasureColumn)[];
 
 /**

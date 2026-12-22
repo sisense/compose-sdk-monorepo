@@ -1,8 +1,8 @@
+import { ColumnChartBody } from '@/domains/widgets/built-in-widgets/column/definition';
 import { column as columnManifest } from '@/domains/widgets/built-in-widgets/column/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { ColumnChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -77,5 +77,5 @@ export const ColumnChart = asSisenseComponent({
   loadingSkeleton: columnManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: ColumnChartProps) => {
-  return <Chart {...props} chartType="column" />;
+  return <ColumnChartBody {...props} />;
 });

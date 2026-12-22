@@ -1,13 +1,14 @@
 /** @vitest-environment jsdom */
 import { HookAdapter } from '@sisense/sdk-ui-preact/internal';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import type { GetDataSourceDimensionsParams } from './data-source.service';
 import { DataSourceService } from './data-source.service';
 import type { SisenseContextService } from './sisense-context.service';
 
 vi.mock('../decorators/trackable.decorator', () => ({
-  TrackableService: (_target: any, _key: string, descriptor: PropertyDescriptor) => descriptor,
+  TrackableService: (_target: unknown, _key: string, descriptor: PropertyDescriptor) => descriptor,
 }));
 
 vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
@@ -26,6 +27,13 @@ vi.mock('@sisense/sdk-ui-preact/internal', async (importOriginal) => {
 });
 
 const MockHookAdapter = vi.mocked(HookAdapter);
+
+/**
+ * Types a stub of the `HookAdapter` instance the service constructs. The stub covers only the
+ * public methods; the class's private state cannot be built from a literal, hence the double cast.
+ */
+const asHookAdapter = (double: { subscribe: Mock; run: Mock; destroy: Mock }) =>
+  double as unknown as InstanceType<typeof HookAdapter>;
 
 describe('DataSourceService', () => {
   let dataSourceService: DataSourceService;
@@ -71,14 +79,14 @@ describe('DataSourceService', () => {
       };
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetDataSourceDimensionsParams = {
@@ -103,14 +111,14 @@ describe('DataSourceService', () => {
       };
 
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
           }),
           run: vi.fn(),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetDataSourceDimensionsParams = {
@@ -136,7 +144,7 @@ describe('DataSourceService', () => {
 
       let capturedParams: unknown;
       MockHookAdapter.mockImplementation(function () {
-        return {
+        return asHookAdapter({
           subscribe: vi.fn((callback) => {
             setTimeout(() => callback(mockResult), 0);
             return { unsubscribe: vi.fn() };
@@ -145,7 +153,7 @@ describe('DataSourceService', () => {
             capturedParams = params;
           }),
           destroy: vi.fn(),
-        } as any;
+        });
       });
 
       const params: GetDataSourceDimensionsParams = {

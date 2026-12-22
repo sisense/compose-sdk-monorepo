@@ -189,6 +189,15 @@ describe('widgetChangeEventToDelta', () => {
     attribute: DM.Commerce.Gender,
   } as unknown as WidgetProps;
 
+  it('should return an empty delta for a filterDisabled/changed event (the flag is the filter’s)', () => {
+    const delta = widgetChangeEventToDelta(
+      { type: 'filterDisabled/changed', payload: { disabled: true, index: 0 } },
+      filterWidgetProps,
+    );
+
+    expect(delta).toEqual({});
+  });
+
   it('should return an empty delta for a filter/changed event (state lives in common filters)', () => {
     const event: FilterWidgetFilterChangedEvent = {
       type: 'filter/changed',
@@ -209,7 +218,11 @@ describe('widgetChangeEventToDelta', () => {
 
     const delta = widgetChangeEventToDelta(event, filterWidgetProps);
 
-    expect(delta).toEqual({ attribute: newAttribute });
+    // A widget without `dimensions` gets the list of its one dimension, re-levelled.
+    expect(delta).toEqual({
+      attribute: newAttribute,
+      dimensions: [expect.objectContaining({ attribute: newAttribute })],
+    });
   });
 
   describe('dateLevel/changed on a widget with several dimensions', () => {

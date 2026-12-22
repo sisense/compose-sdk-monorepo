@@ -5,7 +5,8 @@
 ## Need
 
 - Keep export-policy validation in one dedicated place.
-- Make the tag on a declaration say which entry serves it and to whom.
+- Make the tag on a declaration say which entry serves it and to whom, plus `@sisenseInternal` on
+  what Fusion uses.
 - Keep release tags off code that no entry exports.
 - Forbid wildcard exports in the tier barrel files (`export *`).
 
@@ -13,7 +14,9 @@
 
 - Every `exports` key of `package.json` has a tier in `PACKAGE_ENTRIES`; an entry without one fails
   the check, so a new subpath can't skip it.
-- Every declaration an entry exports carries exactly the tags of the entries exporting it:
+- Every declaration an entry exports carries the tags of the entries exporting it, and no other
+  release tag except two pairs: `@alpha` + `@sisenseInternal` (a public candidate Fusion uses) and
+  `@internal` + `@sisenseInternal` (shared across CSDK packages and used by Fusion):
   - `.`, `./query`, `./ai` — exactly one of `@public`, `@beta`, `@alpha`;
   - `./internal` — `@internal`;
   - `./sisense-internal`, `./analytics-composer`, `./analytics-composer/node`,

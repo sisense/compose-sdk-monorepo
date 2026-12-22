@@ -5,7 +5,7 @@ import { toDashboardCodeById, toDashboardCodeClientSide } from './to-dashboard-c
 /**
  * Converts dashboard props to CSDK code.
  *
- * @param dashboardProps - Dashboard props.
+ * @param dashboardCodeParams - The dashboard to convert: by ID, or client-side dashboard props.
  * @returns CSDK code string.
  */
 export const toDashboardCode = (dashboardCodeParams: DashboardCodeParams): string => {

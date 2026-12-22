@@ -52,6 +52,7 @@ import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget
 import type { CommonWidgetProps } from '@/domains/widgets/components/common-widget/types';
 import type { CustomWidgetProps } from '@/domains/widgets/components/custom-widget/types';
 import { extractFilterWidgetControlStyle } from '@/domains/widgets/components/filter-widget/filter-widget-design';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions';
 import type {
   FilterWidgetDimension,
   FilterWidgetFilterType,
@@ -194,6 +195,48 @@ import {
 import { isWidgetDesignEnabled } from './utils';
 
 /**
+ * Thrown when a widget-model method has no meaning for the widget's type, such as the chart-props
+ * methods for a custom widget, which has no chart type.
+ */
+class UnsupportedWidgetTypeError extends TranslatableError {
+  constructor(widgetType: string) {
+    super('errors.widgetModel.unsupportedWidgetType', { widgetType });
+  }
+}
+
+class IncompleteWidgetTypeError extends TranslatableError {
+  constructor(prop: string) {
+    super('errors.widgetModel.incompleteWidget', { prop });
+  }
+}
+class UnsupportedChartTypeError extends TranslatableError {
+  constructor(chartType: string) {
+    super('errors.widgetModel.unsupportedWidgetTypeDto', { chartType });
+  }
+}
+
+class PivotNotSupportedMethodError extends TranslatableError {
+  constructor(methodName: string) {
+    super('errors.widgetModel.pivotWidgetNotSupported', { methodName });
+  }
+}
+
+class TextWidgetNotSupportedMethodError extends TranslatableError {
+  constructor(methodName: string) {
+    super('errors.widgetModel.textWidgetNotSupported', { methodName });
+  }
+}
+
+/**
+ * Thrown by the widget-model methods that have no meaning for a `narrative` widget, which runs no query.
+ */
+class NarrativeWidgetNotSupportedMethodError extends UnsupportedWidgetTypeError {
+  constructor() {
+    super('narrative');
+  }
+}
+
+/**
  * Translates a {@link WidgetModel} to the parameters for executing a query for the widget.
  *
  * @param widgetModel - The widget model to translate.
@@ -298,6 +341,7 @@ export function toExecutePivotQueryParams(widgetModel: WidgetModel): ExecutePivo
  *
  * Note: this method is not supported for pivot widgets.
  * Use {@link toPivotTableProps} instead for getting props for the <PivotTable> component.
+ * It throws for a widget without a chart type, such as a custom widget.
  */
 export function toChartProps(widgetModel: WidgetModel): ChartProps {
   if (isPivotWidget(widgetModel.widgetType)) {
@@ -314,12 +358,16 @@ export function toChartProps(widgetModel: WidgetModel): ChartProps {
 
   if (isTableWidgetModel(widgetModel)) {
     return {
-      chartType: widgetModel.chartType!,
+      // isTableWidgetModel holds only for chartType 'table'
+      chartType: 'table',
       ...toTableProps(widgetModel),
     };
   }
+  if (!widgetModel.chartType) {
+    throw new UnsupportedWidgetTypeError(widgetModel.widgetType);
+  }
   return {
-    chartType: widgetModel.chartType!,
+    chartType: widgetModel.chartType,
     dataOptions: widgetModel.dataOptions as ChartDataOptions,
     styleOptions: widgetModel.styleOptions as ChartStyleOptions,
     dataSet: widgetModel.dataSource,
@@ -396,6 +444,7 @@ export function toPivotTableProps(widgetModel: WidgetModel): PivotTableProps {
  * ```
  *
  * Note: this method is not supported for pivot widgets.
+ * It throws for a widget without a chart type, such as a custom widget.
  */
 export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
   if (isPivotWidget(widgetModel.widgetType)) {
@@ -410,8 +459,12 @@ export function toChartWidgetProps(widgetModel: WidgetModel): ChartWidgetProps {
     throw new NarrativeWidgetNotSupportedMethodError();
   }
 
+  if (!widgetModel.chartType) {
+    throw new UnsupportedWidgetTypeError(widgetModel.widgetType);
+  }
+
   return {
-    chartType: widgetModel.chartType!,
+    chartType: widgetModel.chartType,
     dataOptions: widgetModel.dataOptions as ChartDataOptions,
     styleOptions: widgetModel.styleOptions,
     config: widgetModel.config,
@@ -732,8 +785,9 @@ function extractFilterWidgetDimension(
  * Called once during model building so toFilterWidgetProps needs no raw DTO access.
  *
  * Every dimension item is read, each under the per-dimension read rule; the
- * top-level fields are the first dimension's. `dimensions` is set for a widget with several, or
- * one saved with `showTitle` — a widget that draws its filters in the labelled row.
+ * top-level fields are the first dimension's. `dimensions` is set for every widget that has a
+ * dimension — one saved before several dimensions too, read as a list of one. Nothing is
+ * migrated: the stored widget is read as it is.
  *
  * @param panels - The widget DTO's panels.
  * @param style - The widget DTO's style.
@@ -765,7 +819,7 @@ function extractFilterWidgetData(
     ...(fitHeight ? { fitHeight } : {}),
     // A widget with no dimension yet stays without `dimensions`: it draws its empty state
     // ("Set up filter" on a dashboard), which the row has none of.
-    ...(items.length > 1 || (items.length && showTitle !== undefined) ? { dimensions } : {}),
+    ...(items.length ? { dimensions } : {}),
     ...(showTitle !== undefined ? { showTitle } : {}),
   };
 }
@@ -909,11 +963,11 @@ function toFilterWidgetProps(widgetModel: WidgetModel): CommonWidgetProps {
     ...(data.rankBy ? { rankBy: data.rankBy } : {}),
     // The one-time height fit a host asked for after its editor's Apply.
     ...(data.fitHeight ? { fitHeight: true } : {}),
-    // Several dimensions — or one saved with Show title in view mode — draw the labelled row,
-    // each dimension with its own settings.
+    // Every dimension, each with its own settings.
     ...(data.dimensions ? { dimensions: data.dimensions.map(toFilterWidgetDimensionProps) } : {}),
-    // The header in view mode: the dashboard hides it when this is off.
-    ...(data.showTitle !== undefined ? { showTitleInViewMode: data.showTitle } : {}),
+    // The header in view mode: the dashboard hides it when this is off — and a widget saved
+    // before the setting existed has it off.
+    showTitleInViewMode: data.showTitle ?? false,
     // Carry the widget-design container style (space around, corner radius, shadow,
     // border, background, header) so the CSDK-rendered FilterWidget's WidgetContainer
     // applies the same Widget Style as every other widget type. (`styleOptions` is
@@ -1092,7 +1146,7 @@ const processOfficialCustomWidget = (
   customWidgetType: string;
   dataOptions: GenericDataOptions;
   styleOptions: CustomWidgetStyleOptions;
-  customOptions?: Record<string, any>;
+  customOptions?: Record<string, unknown>;
 } => {
   const { originalType, panels, widgetDto, variantColors } = params;
 
@@ -1203,7 +1257,7 @@ const processWidgetByCategory = (
   customWidgetType: string;
   dataOptions: WidgetDataOptions;
   styleOptions: WidgetStyleOptions;
-  customOptions?: Record<string, any>;
+  customOptions?: Record<string, unknown>;
 } => {
   const { category, panels, widgetDto, variantColors, isWidgetDesignEnabled } = params;
 
@@ -1264,7 +1318,7 @@ type BuildWidgetModelParams = {
   customWidgetType: string;
   dataOptions: WidgetDataOptions;
   styleOptions: WidgetStyleOptions;
-  customOptions?: Record<string, any>;
+  customOptions?: Record<string, unknown>;
   panels: Panel[];
 };
 
@@ -1358,6 +1412,7 @@ const buildWidgetModel = (params: BuildWidgetModelParams): WidgetModel => {
  * @param appSettings - The application settings to be used for the widget model.
  * @returns The widget model.
  * @internal
+ * @sisenseInternal
  */
 export function fromWidgetDto(
   widgetDto: WidgetDto,
@@ -1472,12 +1527,17 @@ export function fromNarrativeWidgetProps(narrativeWidgetProps: NarrativeWidgetPr
 export function fromFilterWidgetProps(filterWidgetProps: FilterWidgetProps): WidgetModel {
   const { control, ...containerStyleOptions } = filterWidgetProps.styleOptions ?? {};
   const ownFilters = filterWidgetProps.dimensionFilters ?? filterWidgetProps.parentFilters ?? [];
-  /* Several dimensions: the top-level fields are the first one's, as the DTO style mirrors it —
-     the top-level props are ignored then. One dimension: the top-level props, read the same way. */
-  const dimensions = filterWidgetProps.dimensions?.length
-    ? filterWidgetProps.dimensions.map(fromFilterWidgetDimension)
+  /* Every dimension, each with its own settings — a widget without `dimensions` as the list of the
+     one its top-level props describe; the top-level fields are the first one's, as the DTO style
+     mirrors it. A widget with no dimension yet has none to write. */
+  const given = getFilterWidgetDimensions(filterWidgetProps);
+  const withAttribute = given.filter((dimension) => !!dimension.attribute.expression);
+  const dimensions = withAttribute.length
+    ? withAttribute.map(fromFilterWidgetDimension)
     : undefined;
-  const first = dimensions?.[0] ?? fromFilterWidgetDimension(filterWidgetProps);
+  /* With no dimension picked, the first one given — an explicit empty one included — not the
+     top-level `attribute`, which a widget with `dimensions` does not read. */
+  const first = dimensions?.[0] ?? fromFilterWidgetDimension(given[0]);
 
   return {
     ...DEFAULT_WIDGET_MODEL,
@@ -1490,14 +1550,9 @@ export function fromFilterWidgetProps(filterWidgetProps: FilterWidgetProps): Wid
       ...first,
       ...(control ? { controlStyleOptions: control } : {}),
       ...(dimensions ? { dimensions } : {}),
-      ...(filterWidgetProps.showTitleInViewMode !== undefined
-        ? { showTitle: filterWidgetProps.showTitleInViewMode }
-        : dimensions
-        ? /* `showTitle` is what keeps a one-dimension row a row once saved — the read rule, Fusion's
-             with it, takes item settings alone for a legacy widget's. A row given without the
-             setting is saved with the header it reads as: always shown. */
-          { showTitle: true }
-        : {}),
+      /* Written as the header reads — off unless set — so a host that still tells a legacy widget
+         by an absent `showTitle` reads the saved widget as the row it is. */
+      showTitle: filterWidgetProps.showTitleInViewMode ?? false,
     },
   };
 }
@@ -1544,6 +1599,7 @@ export function fromCustomWidgetProps(customWidgetProps: CustomWidgetProps): Wid
  * @param widgetProps - The WidgetProps to be converted to a widget model.
  * @returns WidgetModel.
  * @internal
+ * @sisenseInternal
  */
 export function fromWidgetProps(widgetProps: WidgetProps): WidgetModel {
   if (isChartWidgetProps(widgetProps)) {
@@ -1649,13 +1705,18 @@ export function toWidgetDto(
     // Inverse of the filter branch of fromWidgetDto: the attribute is the single
     // `dimension` panel item, the rest of filterWidgetData lives in the DTO style.
     const filterWidgetData = getFilterWidgetData(widgetModel);
-    // Every dimension, each item with its own settings; the style mirrors the first.
+    /* Every dimension, each item with its own settings; the style mirrors the first. A widget
+       still in the form saved before several dimensions — one dimension, no `showTitle` — is
+       written back in that form, the style alone: nothing is migrated that was not edited. */
+    const dimensions = filterWidgetData.dimensions ?? [filterWidgetData];
+    const isStoredBeforeSeveral =
+      dimensions.length === 1 && filterWidgetData.showTitle === undefined;
     panels.push(
       ...toFilterWidgetPanels(
-        filterWidgetData.dimensions?.map((dimension) => ({
+        dimensions.map((dimension) => ({
           attribute: dimension.attribute,
-          settings: toFilterWidgetDtoItemSettings(dimension),
-        })) ?? [{ attribute: filterWidgetData.attribute }],
+          ...(isStoredBeforeSeveral ? {} : { settings: toFilterWidgetDtoItemSettings(dimension) }),
+        })),
       ),
     );
     subtype = 'filter';
@@ -1823,36 +1884,4 @@ export function toWidgetDto(
       : {}),
   };
   return widget;
-}
-
-class IncompleteWidgetTypeError extends TranslatableError {
-  constructor(prop: string) {
-    super('errors.widgetModel.incompleteWidget', { prop });
-  }
-}
-class UnsupportedChartTypeError extends TranslatableError {
-  constructor(chartType: string) {
-    super('errors.widgetModel.unsupportedWidgetTypeDto', { chartType });
-  }
-}
-
-class PivotNotSupportedMethodError extends TranslatableError {
-  constructor(methodName: string) {
-    super('errors.widgetModel.pivotWidgetNotSupported', { methodName });
-  }
-}
-
-class TextWidgetNotSupportedMethodError extends TranslatableError {
-  constructor(methodName: string) {
-    super('errors.widgetModel.textWidgetNotSupported', { methodName });
-  }
-}
-
-/**
- * Thrown by the widget-model methods that have no meaning for a `narrative` widget, which runs no query.
- */
-class NarrativeWidgetNotSupportedMethodError extends TranslatableError {
-  constructor() {
-    super('errors.widgetModel.unsupportedWidgetType', { widgetType: 'narrative' });
-  }
 }

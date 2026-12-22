@@ -11,8 +11,11 @@ import { useModuleApiRegistry } from './modules-context.js';
  * the modules it registered. Providers are mounted in registration
  * (topological) order — the first entry is the outermost wrapper.
  *
+ * @param props - Component props.
+ * @returns The children wrapped in the registered providers.
  */
-export const CoreModuleProvidersTree: FunctionComponent<PropsWithChildren> = ({ children }) => {
+export const CoreModuleProvidersTree: FunctionComponent<PropsWithChildren> = (props) => {
+  const { children } = props;
   const providers = useModuleApiRegistry(CoreModule, 'providers');
   return (
     <>

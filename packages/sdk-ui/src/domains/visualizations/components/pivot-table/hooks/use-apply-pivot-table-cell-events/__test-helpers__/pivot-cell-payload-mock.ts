@@ -1,80 +1,49 @@
 import { type PivotTableDataOptionsInternal } from '@/domains/visualizations/core/chart-data-options/types';
 
-import type {
-  AbstractDataTreeNode,
-  ColumnDataNode,
-  PivotTableCellPayload,
-  RowDataNode,
-  ValueDataNode,
-} from '../types';
+import type { AbstractDataTreeNode, PivotTableCellPayload } from '../types';
 
-export const createMockDataOptions = (): PivotTableDataOptionsInternal =>
-  ({
-    rows: [{ column: { name: 'Category' } }, { column: { name: 'SubCategory' } }],
-    columns: [{ column: { name: 'Year' } }, { column: { name: 'Quarter' } }],
-    values: [{ column: { name: 'Sales' } }, { column: { name: 'Profit' } }],
-  } as PivotTableDataOptionsInternal);
+export const createMockDataOptions = (): PivotTableDataOptionsInternal => ({
+  rows: [
+    { column: { name: 'Category', type: 'text-attribute' } },
+    { column: { name: 'SubCategory', type: 'text-attribute' } },
+  ],
+  columns: [
+    { column: { name: 'Year', type: 'text-attribute' } },
+    { column: { name: 'Quarter', type: 'text-attribute' } },
+  ],
+  values: [{ column: { name: 'Sales' } }, { column: { name: 'Profit' } }],
+});
 
-export const createMockTreeNode = <T extends AbstractDataTreeNode = AbstractDataTreeNode>(
+export const createMockTreeNode = (
   value: string,
   content: string,
   level: number,
   metadataType: string,
   userType: string,
   index?: number,
-  parent?: T,
-): T =>
-  ({
-    value,
-    content,
-    level,
-    metadataType,
-    userType,
-    parent,
-    ...(index !== undefined && { index }),
-  } as T);
+  parent?: AbstractDataTreeNode,
+): AbstractDataTreeNode => ({
+  value,
+  content,
+  level,
+  metadataType,
+  userType,
+  parent,
+  ...(index !== undefined && { index }),
+});
 
 export const createMockCellPayload = (
   eventType: 'click' | 'contextmenu' = 'click',
 ): PivotTableCellPayload => {
-  const rowParent = createMockTreeNode<RowDataNode>(
-    'Electronics',
-    'Electronics',
-    0,
-    'rows',
-    'data',
-  );
-  const rowTreeNode = createMockTreeNode<RowDataNode>(
-    'Laptops',
-    'Laptops',
-    1,
-    'rows',
-    'data',
-    1,
-    rowParent,
-  );
+  const rowParent = createMockTreeNode('Electronics', 'Electronics', 0, 'rows', 'data');
+  const rowTreeNode = createMockTreeNode('Laptops', 'Laptops', 1, 'rows', 'data', 1, rowParent);
 
-  const columnParent = createMockTreeNode<ColumnDataNode>('2023', '2023', 0, 'columns', 'data');
-  const columnTreeNode = createMockTreeNode<ColumnDataNode>(
-    'Q1',
-    'Q1',
-    1,
-    'columns',
-    'data',
-    1,
-    columnParent,
-  );
+  const columnParent = createMockTreeNode('2023', '2023', 0, 'columns', 'data');
+  const columnTreeNode = createMockTreeNode('Q1', 'Q1', 1, 'columns', 'data', 1, columnParent);
 
-  const measureTreeNode = createMockTreeNode<ValueDataNode>(
-    'Sales',
-    '$50,000',
-    0,
-    'measures',
-    'measureBottom',
-    0,
-  );
+  const measureTreeNode = createMockTreeNode('Sales', '$50,000', 0, 'measures', 'measureBottom', 0);
 
-  const dataNode = createMockTreeNode<ValueDataNode>('50000', '$50,000', 0, 'values', 'data', 0);
+  const dataNode = createMockTreeNode('50000', '$50,000', 0, 'values', 'data', 0);
 
   return {
     dataNode,

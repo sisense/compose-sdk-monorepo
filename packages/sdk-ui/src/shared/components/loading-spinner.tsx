@@ -2,6 +2,8 @@ import LoadingIcon from '@/shared/icons/loading-icon';
 
 /**
  * Centered, animated spinner.
+ *
+ * @returns The spinner element.
  */
 export default function LoadingSpinner() {
   return (

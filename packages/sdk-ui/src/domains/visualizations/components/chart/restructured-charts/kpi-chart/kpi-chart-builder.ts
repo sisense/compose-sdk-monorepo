@@ -1,12 +1,6 @@
 import { isRendererReady } from '../helpers/readiness.js';
 import type { ChartBuilder } from '../types.js';
-import {
-  getKpiAttributes,
-  getKpiMeasures,
-  isKpiChartDataOptions,
-  isKpiChartDataOptionsInternal,
-  translateKpiChartDataOptions,
-} from './data-options/index.js';
+import { kpiDataOptions } from './data-options/index.js';
 import { getKpiChartData, loadKpiData } from './data/index.js';
 import {
   getDefaultKpiStyleOptions,
@@ -26,13 +20,7 @@ import { isKpiChartRendererProps, KpiChartRenderer } from './renderer/index.js';
  * included), so readiness follows the shared chart-render contract below.
  */
 export const kpiChartBuilder: ChartBuilder<'kpi'> = {
-  dataOptions: {
-    translateDataOptionsToInternal: translateKpiChartDataOptions,
-    getAttributes: getKpiAttributes,
-    getMeasures: getKpiMeasures,
-    isCorrectDataOptions: isKpiChartDataOptions,
-    isCorrectDataOptionsInternal: isKpiChartDataOptionsInternal,
-  },
+  dataOptions: kpiDataOptions,
   data: {
     loadData: loadKpiData,
     getChartData: getKpiChartData,

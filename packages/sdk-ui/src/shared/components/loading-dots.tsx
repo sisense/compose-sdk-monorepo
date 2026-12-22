@@ -2,7 +2,16 @@ import { getNonceFromMetaTag } from '@/infra/contexts/emotion-cache-provider';
 
 const nonce = getNonceFromMetaTag();
 
-export const LoadingDots = ({ color }: { color?: string }) => {
+type LoadingDotsProps = { color?: string };
+
+/**
+ * Three pulsing dots, used as a loading animation.
+ *
+ * @param props - The dot `color`; defaults to `'#333333'`.
+ * @returns The loading dots element.
+ */
+export const LoadingDots = (props: LoadingDotsProps) => {
+  const { color } = props;
   const dotStyle = {
     backgroundColor: color || '#333333',
     float: 'left' as const,

@@ -299,6 +299,9 @@ describe('getMinimalChartStyleOptions', () => {
       value: [{ column: { name: 'Total Sales', type: 'numeric' }, enabled: true }],
     };
     expect(getMinimalChartStyleOptions('indicator', axes)).toEqual({
+      subtype: 'indicator/numeric',
+      numericSubtype: 'numericSimple',
+      skin: 'vertical',
       indicatorComponents: {
         title: { shouldBeShown: true, text: 'Total Sales' },
       },
@@ -311,6 +314,9 @@ describe('getMinimalChartStyleOptions', () => {
       secondary: [{ column: { name: 'Total Revenue', type: 'numeric' }, enabled: true }],
     };
     expect(getMinimalChartStyleOptions('indicator', axes)).toEqual({
+      subtype: 'indicator/numeric',
+      numericSubtype: 'numericSimple',
+      skin: 'vertical',
       indicatorComponents: {
         title: { shouldBeShown: true, text: 'Total Sales' },
         secondaryTitle: { text: 'Total Revenue' },

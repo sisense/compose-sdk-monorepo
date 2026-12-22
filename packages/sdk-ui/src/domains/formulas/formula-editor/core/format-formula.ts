@@ -269,8 +269,13 @@ function parse(tokens: Token[]): Node {
     if (token.type === 'word') {
       next();
       const lower = token.text.toLowerCase();
-      if (FORMULA_KEYWORDS.has(lower)) return keyword(lower);
-      if (peek()?.type !== 'lparen') return { kind: 'atom', text: token.text };
+      const isCall = peek()?.type === 'lparen';
+      // `BETWEEN` is a keyword in `x BETWEEN low AND high`, and a function of calculated dimensions
+      // when a call follows it: `BETWEEN([Age], 18, 65)`.
+      if (FORMULA_KEYWORDS.has(lower) && !(isCall && FUNCTION_NAMES.has(lower))) {
+        return keyword(lower);
+      }
+      if (!isCall) return { kind: 'atom', text: token.text };
       const name = FUNCTION_NAMES.has(lower) ? token.text.toUpperCase() : token.text;
       return { kind: 'call', name, args: list() };
     }

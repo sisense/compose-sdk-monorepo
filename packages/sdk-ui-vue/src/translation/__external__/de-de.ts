@@ -1,1 +1,3 @@
-export { default } from '@sisense/sdk-ui-preact/translations/de-de';
+import translations from '@sisense/sdk-ui-preact/translations/de-de';
+
+export default translations;

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import dayjs from 'dayjs';
@@ -96,7 +96,7 @@ export type DateRangeFilterProps = {
  * @internal
  */
 export function DateFilter(props: DateRangeFilterProps) {
-  const filterContainerRef = useRef<HTMLDivElement | null>(null);
+  const [filterContainer, setFilterContainer] = useState<HTMLDivElement | null>(null);
   const [isDateRangeSelectorOpen, setIsDateRangeSelectorOpen] = useState<boolean>(false);
 
   const closeDateRangeSelector = () => {
@@ -132,7 +132,7 @@ export function DateFilter(props: DateRangeFilterProps) {
       <div
         aria-label="date range filter"
         className="csdk-w-fit csdk-flex csdk-flex-wrap"
-        ref={filterContainerRef}
+        ref={setFilterContainer}
       >
         <DateRangeFieldButton
           value={fromVal ? fromVal.format(DEFAULT_FORMAT) : t('dateFilter.select')}
@@ -156,9 +156,9 @@ export function DateFilter(props: DateRangeFilterProps) {
           id={id}
           open={isDateRangeSelectorOpen}
           position={
-            filterContainerRef.current
+            filterContainer
               ? {
-                  anchorEl: filterContainerRef.current,
+                  anchorEl: filterContainer,
                   anchorOrigin: {
                     vertical: 'bottom',
                     horizontal: 'center',

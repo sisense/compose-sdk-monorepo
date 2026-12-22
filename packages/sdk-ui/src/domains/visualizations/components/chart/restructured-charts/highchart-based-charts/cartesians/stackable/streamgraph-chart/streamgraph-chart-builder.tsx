@@ -6,13 +6,7 @@ import {
   isHighchartsBasedChartRendererProps,
 } from '../../../highcharts-based-chart-renderer/highcharts-based-chart-renderer.js';
 import { getCommonCartesianAlerts } from '../../helpers/alerts.js';
-import {
-  getCartesianAttributes,
-  getCartesianMeasures,
-  isCartesianChartDataOptions,
-  isCartesianChartDataOptionsInternal,
-  translateCartesianChartDataOptions,
-} from '../../helpers/data-options.js';
+import { cartesianDataOptions } from '../../helpers/data-options.js';
 import { getStreamgraphChartData } from './helpers/chart-data.js';
 import {
   getDefaultStreamgraphStyleOptions,
@@ -32,13 +26,7 @@ export const streamgraphChartBuilder: ChartBuilder<'streamgraph'> = {
    * Data options configuration.
    * Reuses Cartesian data options since streamgraph has the same structure.
    */
-  dataOptions: {
-    translateDataOptionsToInternal: translateCartesianChartDataOptions,
-    getAttributes: getCartesianAttributes,
-    getMeasures: getCartesianMeasures,
-    isCorrectDataOptions: isCartesianChartDataOptions,
-    isCorrectDataOptionsInternal: isCartesianChartDataOptionsInternal,
-  },
+  dataOptions: cartesianDataOptions,
 
   /**
    * Data loading and processing.

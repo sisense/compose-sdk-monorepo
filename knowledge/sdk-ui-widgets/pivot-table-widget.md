@@ -27,7 +27,7 @@ else below is not.
 | What       | Where                                                                                                                                                                                                                                                                                                                                                      |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Component  | `PivotTableWidget` (@public, `public-api/public.ts#PivotTableWidget`) — `pivot-table-widget.tsx#PivotTableWidget`                                                                                                                                                                                                                                          |
-| Props      | `PivotTableWidgetProps` (@public) — `types.ts#PivotTableWidgetProps`; @internal members: `#topSlot`, `#bottomSlot`, `#onDataCellFormat`, `#onHeaderCellFormat`, `#onChange`                                                                                                                                                                                |
+| Props      | `PivotTableWidgetProps` (@public) — `types.ts#PivotTableWidgetProps`; @internal members: `#topSlot`, `#bottomSlot`, `#onDataCellFormat`, `#onHeaderCellFormat`, `#onChange`, `#htmlSanitizer`; @sisenseInternal members: `#onReady`, `#pivotScripts`, `#onPivotCellClick`, `#onPivotCellEnter`, `#onPivotCellLeave`                                        |
 | Body props | `toPivotBodyProps` `pivot-body-props.ts#toPivotBodyProps`, `#PivotBodyWidgetProps`, `#PivotBodyHostState`, `#withoutPivotContainerSize`, `#neutralPivotBodyHostState` (no-op host state for a body rendered outside a host; called only by `__demo__/pages/widgets/widget-metadata-inspector-demo/body-props.ts#toPivotBodyProps`) — `pivot-body-props.ts` |
 | Drilldown  | `useWithPivotTableWidgetDrilldown` — `use-with-pivot-table-widget-drilldown.ts#useWithPivotTableWidgetDrilldown`                                                                                                                                                                                                                                           |
 | Utils      | `utils.ts#getInitialDimensionLocation`, `#applyDrilldownDimensionToPivot` — `utils.ts`                                                                                                                                                                                                                                                                     |
@@ -75,15 +75,148 @@ The cast gives back the same component, so the body changes only when the defini
 Unlike the chart host, `toPivotBodyProps` builds `PivotTableProps` field by field (`pivot-body-props.ts#toPivotBodyProps`); a
 widget prop reaches the body only if it is listed here.
 
-| Body prop                                    | Source                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `dataOptions`, `filters`, `highlights`       | `propsWithDrilldown` (`PivotBodyWidgetProps`)                                           |
-| `onDataCellFormat`, `onHeaderCellFormat`     | widget props, passed through unchanged                                                  |
-| `dataSet`                                    | `props.dataSource ?? app.defaultDataSource` (`pivot-table-widget.tsx#PivotTableWidget`) |
-| `styleOptions`                               | `withoutPivotContainerSize(styleOptions)` — `width` / `height` size the container       |
-| `refreshCounter`                             | local counter the info button's refresh increments (`#refresh`)                         |
-| `onHeightChange`                             | set only when `styleOptions.isAutoHeight` (`#isAutoHeight`, `#onHeightChange`)          |
-| `onDataPointClick`, `onDataPointContextMenu` | `propsWithDrilldown`; the context-menu handler is drilldown + caller                    |
+| Body prop                                                  | Source                                                                                                |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `dataOptions`, `filters`, `highlights`                     | `propsWithDrilldown` (`PivotBodyWidgetProps`)                                                         |
+| `onDataCellFormat`, `onHeaderCellFormat`                   | widget props, passed through unchanged                                                                |
+| `htmlSanitizer`                                            | widget prop, passed through unchanged; sanitizes HTML cells in place of DOMPurify                     |
+| `pivotScripts`                                             | widget prop, passed through unchanged; cell transforms and global styles of the host's scripts        |
+| `onPivotCellClick`, `onPivotCellEnter`, `onPivotCellLeave` | widget props, passed through unchanged; report any cell, without drilldown applied                    |
+| `dataSet`                                                  | `props.dataSource ?? app.defaultDataSource` (`pivot-table-widget.tsx#PivotTableWidget`)               |
+| `styleOptions`                                             | `withoutPivotContainerSize(styleOptions)` — `width` / `height` size the container                     |
+| `refreshCounter`                                           | local counter the info button's refresh increments (`#refresh`)                                       |
+| `onHeightChange`                                           | set only when `styleOptions.isAutoHeight` (`#isAutoHeight`, `#onHeightChange`)                        |
+| `onDataPointClick`, `onDataPointContextMenu`               | `propsWithDrilldown`; the context-menu handler is drilldown + caller                                  |
+| `onReady`                                                  | widget prop, passed through unchanged; `undefined` in `pivot-body-props.ts#neutralPivotBodyHostState` |
+
+The body calls `onReady` once per query, when the result is on screen: after the first page is
+drawn (the pivot builder's `firstPageRendered` event) or, for an empty result, when the no-results
+overlay is shown (`packages/sdk-ui/src/domains/visualizations/components/pivot-table/hooks/use-pivot-on-ready.ts#usePivotOnReady`).
+A new query (`queryStart`) starts a new cycle. A page change of a paginated table also emits
+`queryStart`, but the builder draws the new page without a `firstPageRendered` event, so a page change
+fires no `onReady`; the next load fires it again. A failed query, the initial load or a page request
+(`packages/sdk-pivot-ui/src/builders/pivot-builder.ts#loadPageData`), emits `queryError`, which the body throws
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/pivot-table.tsx#queryError`) into the error boundary, so
+no `onReady` follows it.
+
+The header-filter props `widgetFilters`, `allowHeaderFilters`, `onFiltersChange` and `lockedFilters` (`@sisenseInternal`, on
+`pivot-table-widget/types.ts#PivotTableWidgetProps` and on `PivotTableProps`) pass through unchanged
+(`pivot-body-props.ts#toPivotBodyProps`); a host that sets none gets no header filter icons. Inside
+a `Dashboard`, `widgetFilters` defaults to the widget's own `filters`
+([common filters](../sdk-ui-dashboarding/common-filters.md)), and a host saves the list from
+`onFiltersChange` with `persistence.updateWidget(oid, { filters })`
+([persistence manager](../sdk-ui-dashboarding/persistence-manager.md)). Outside edit mode, the
+`Dashboard` sets `lockedFilters` to its locked filters, so a field one of them filters, at any
+date level of its date column, opens its header filter read-only
+([common filters](../sdk-ui-dashboarding/common-filters.md)), and no apply is passed on that would
+replace a locked filter (`header-filters-utils.ts#overridesLockedFilter`).
+A field's filter is the widget's enabled filter on it, else one on another date level of its date
+column, as the Fusion widget editor matches a filter to a field by column whatever its level
+(`header-filters-utils.ts#isFilterOnFieldColumn`, `#findFieldFilter`): the header shows such a
+field as filtered, its editor opens on that filter, and an apply or a clear replaces it.
+A widget filter saved with a background filter loads as two filters with one id; its field opens
+in the members tab only, listing the background filter's members, and an apply keeps the
+background filter after the edited one (`header-filters-utils.ts#withFieldFilterOnBackground`),
+so the save writes it nested, as the Fusion widget editor does
+([dashboard model](../sdk-ui-dashboarding/dashboard-model.md)).
+An apply replaces the field's filter in its place, keeping its id (a disabled filter on the field
+when it has no enabled one, or one on another date level of the field's column), and drops every
+other filter on the field; a datetime filter the editor moved to another date level drops the
+filters on both levels, and the field's header shows the moved filter as its filter
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/header-filters/header-filters-utils.ts#withFieldFilter`).
+The open editor follows its field by compare id when the fields are reordered, and closes for good
+when the field leaves the pivot or header filtering is turned off
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/header-filters/use-pivot-header-filters.tsx#usePivotHeaderFilters`).
+
+The pivot draws the filter icon of a Rows field on its title in the corner, and the
+icon of a Columns field on each of that field's member headers, after the label; the corner keeps
+the shape the data service built
+(`packages/sdk-pivot-ui/src/components/Pivot/HeaderFilterButton.tsx#HeaderFilterButton`). The
+header keeps the icon's room in its right padding in every copy of the cell, including the hidden
+one the column widths are measured on, so the label is never under the icon and a column the user
+made narrower ends the label with an ellipsis; on a sortable header the icons read label, sort
+menu, funnel (`packages/sdk-pivot-ui/src/components/Pivot/PivotCell.tsx#getHeaderFilter`). Either
+icon, a Rows title's as a member's, is hidden until it shows on hover of its header row, on
+keyboard focus (`:focus-visible`) on one of the row's icons, and while the field is filtered or
+its editor is open; its room stays reserved while hidden. Every member's icon of a level opens the same editor, below that
+icon. Each member's icon is a Tab stop. With fixed headers, only the fixed table of a cell's
+own section draws its icon (`packages/sdk-pivot-ui/src/components/PivotTable/PivotTable.tsx#isShownHeaderCopy`),
+and the header cells of those tables clip their content (`overflow: clip`): a column's 50px resize
+handle would otherwise make the header taller than its pane, and focusing an icon would scroll it.
+The fixed tables take their size from the measured cells; until those are measured, as in a pivot
+drawn inside a hidden container, the scrolling table's copy draws the icons instead. In a narrow
+pivot, where the Rows columns take more than three quarters of the width, the corner and rows
+fixed tables are hidden (`multi-grid--no-fixed-left`, `#isFixedLeftHidden`) and the columns fixed
+table's copy of the corner draws the Rows title's icon. The pivot
+measures its cells again when it is shown after being hidden
+(`packages/sdk-pivot-ui/src/components/PivotTable/PivotTable.tsx#observeVisibility`).
+The icon is a thin funnel outline in the theme's secondary text color, and filled with the brand
+color when its field is filtered; each outline color falls back until it has a 3:1 contrast with
+the header background
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/header-filters/header-filter-colors.ts#getHeaderFilterColors`).
+
+### Host scripts
+
+`pivotScripts` carries the cell transforms and global styles a host app collects from its widget
+scripts (`packages/sdk-ui/src/domains/visualizations/components/pivot-table/pivot-scripts.ts#PivotScripts`).
+The pivot data service runs them for every page it builds, after the cell formatters
+(`packages/sdk-pivot-query-client/src/data-handling/utils/plugins/PluginService.ts#PluginService`). It reads
+them when a load starts, so a change of the scripts loads the data again
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/pivot-table.tsx#haveScriptsChanged`).
+
+A target field restricts nothing when it is empty (`''`, `0`, `null`) in the target or in the cell
+(`packages/sdk-pivot-query-client/src/data-handling/utils/plugins/validator.ts#fieldsComparator`), so an `index`
+target also matches the field with index 0. Existing scripts rely on this rule.
+
+The border width of the global styles reaches the pivot as a number of pixels, which it measures its
+cells with; a CSS length in pixels (`'2px'`) is read as a number, and anything else falls back to 1
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/helpers/to-pixel-border-width.ts#toPixelBorderWidth`).
+A transform handler gets the cell's `value` as a number in a value cell, zero included, and as text
+in a header cell (`packages/sdk-pivot-query-client/src/data-handling/utils/plugins/types.ts#CellItem`,
+`packages/sdk-pivot-query-client/src/data-handling/utils/plugins/PluginService.ts#applyToValues`).
+
+`onPivotCellClick` is called for a click and a right-click, before the data point handlers. Its
+`domEvent`, as that of `onPivotCellEnter` and `onPivotCellLeave`, is React's mouse event, as
+Pivot 2.0 gave its scripts; the DOM event is its `nativeEvent`
+(`packages/sdk-ui/src/domains/visualizations/components/pivot-table/pivot-scripts.ts#PivotScriptCellEvent`). The
+stories in `packages/sdk-ui/src/__stories__/pivot-table-scripts.stories.tsx` show all of it on in-memory data.
+
+### Whole-widget style
+
+`PivotTableStyleOptions` (@public, `packages/sdk-ui/src/types.ts#PivotTableStyleOptions`) carries the
+whole-widget style: `fontFamily`, `fontSize`, `textColor`, `tableBackgroundColor`,
+`alternatingRowsFillColor`, `alternatingColumnsFillColor`.
+
+- `tableBackgroundColor` is the background of the table's cells. It is separate from the widget
+  container's `backgroundColor` (`WidgetContainerStyleOptions`, which `PivotTableWidgetStyleOptions`
+  also carries), so the table and the container can differ, and the container background never
+  reaches the table.
+- Resolution: a field set on the widget wins over the theme; unset, the theme value is used. An
+  empty `tableBackgroundColor` counts as unset, so the theme background and its fills stay
+  (`packages/sdk-ui/src/domains/visualizations/components/pivot-table/helpers/prepare-pivot-styling-props.ts#preparePivotStylingProps`).
+  The derived fill colors come from the resolved background, so a widget background changes them too.
+- An alternating fill is on when its switch (`alternatingRowsColor` / `alternatingColumnsColor`) is
+  `true`, or when the switch is unset and its fill color is set (`#isAlternatingFillOn`); `false`
+  keeps it off whatever the color.
+- The renderer applies the font size to `.table-grid__content` with a line height of at least
+  16px; rows do not grow to fit, `rowHeight` sizes them
+  (`packages/sdk-pivot-ui/src/components/Pivot/PivotStylingWrapper.tsx#PivotStylingWrapper`).
+  Its selector doubles the wrapper class so it wins over the pivot's own stylesheet
+  (`body .sisense-pivot__multi-grid .table-grid__content`, 13px), which loads in every host.
+- A resolved text color or table background doubles the wrapper class too, so it wins over a
+  host theme that colors `.table-grid` and its cells with the same specificity and loads later.
+  Resolved means the widget's own color, else the theme's `chart.textColor` or
+  `chart.backgroundColor` (`packages/sdk-ui/src/domains/visualizations/components/pivot-table/helpers/prepare-pivot-styling-props.ts#preparePivotStylingProps`),
+  so the default theme takes the doubled class as well. Only a color that resolves to nothing keeps
+  the single class, and then a host theme still decides.
+- The alternating fill colors are derived from the background unless set. A background the color
+  parser cannot read, such as `var(--x)`, still reaches the CSS, and the fills then take the
+  renderer's defaults (`packages/sdk-ui/src/domains/visualizations/components/pivot-table/helpers/prepare-pivot-styling-props.ts#preparePivotStylingProps`).
+- Fusion DTO: `style.pivotStyle.widget` (`packages/sdk-ui/src/domains/widgets/components/widget-by-id/types.ts#PivotWidgetWholeStyle`),
+  read by `translate-widget-style-options.ts#extractPivotTableStyleOptions` and written by
+  `to-widget-dto-style.ts#toPivotTableWidgetStyle`. Both add only the fields that are set, so a
+  widget without the style translates as before, and its container background (`widgetDesign`)
+  is not saved into `pivotStyle`. `tableBackgroundColor` maps to `pivotStyle.widget.backgroundColor`.
 
 ### Drilldown (`use-with-pivot-table-widget-drilldown.ts`)
 
@@ -147,9 +280,11 @@ Same shape and menu ids as the chart hooks (see [ChartWidget](./chart-widget.md)
    ignored (`use-with-pivot-table-widget-drilldown.ts#drilldownOnDataPointContextMenu`). The location is set in the menu's `onSelect`, before the selection is
    applied (`#setInitialDimensionLocation`), so the emitted event always carries a target; without a location no event
    is emitted (`#onDrilldownSelectionsChange`).
-2. The location lives in both state and a ref (`#initialDimensionLocationRef`): the ref gives `onDrilldownSelectionsChange`
-   the value in the same render cycle. Update both together.
-3. The effect that re-reads the location from props runs only when both `drilldownTarget` and
+2. The location lives in state, mirrored into a ref (`#initialDimensionLocationRef`) after each commit; the menu's
+   `onSelect` also writes the ref before the selection is applied, so `onDrilldownSelectionsChange` gets the new
+   location in the same event. Set the state and write the ref together there.
+3. The location is re-read from props during render, when `dataOptions`, `drilldownTarget` or
+   `drilldownSelections` change (`#locationSource`), and only when both `drilldownTarget` and
    `drilldownSelections` are present (`#getInitialDimensionLocation`); removing both from the props does not clear a
    location chosen in the UI.
 4. Without a location, `initialDimension` is a dummy attribute (`#DUMMY_DRILLDOWN_INITIAL_ATTRIBUTE`, `#initialDimension`) and `dataOptions`

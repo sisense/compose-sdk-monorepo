@@ -23,6 +23,7 @@ export interface DataModel {
   readonly name: string;
   readonly dataSource: DataSource;
   readonly metadata: Element[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   [propName: string]: any;
 }
 
@@ -93,6 +94,7 @@ export interface Element {
    * @param nested - Defines whether the JAQL is nested within parent JAQL statement or a root JAQL element.
    * @internal
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any;
 
   /**
@@ -248,6 +250,7 @@ export interface MeasureTemplate extends Measure {
  * Context of a calculated measure.
  */
 export interface MeasureContext {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   [propName: string]: any;
 }
 
@@ -255,6 +258,7 @@ export interface MeasureContext {
  * Context of a calculated attribute.
  */
 export interface AttributeContext {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   [propName: string]: any;
 }
 
@@ -295,6 +299,7 @@ export interface Dimension extends Element, Attribute {
   attributes: Attribute[];
 
   /** @internal */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   [propName: string]: any;
 }
 
@@ -636,6 +641,7 @@ export interface Filter extends Element {
    *
    * @internal
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   filterJaql(): any;
 }
 

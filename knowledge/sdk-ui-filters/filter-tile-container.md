@@ -111,8 +111,8 @@ A calculated dimension resolves by `dataType`; with no `dataType` it defaults to
 7. Clone a filter with `cloneFilter` (`packages/sdk-ui/src/shared/utils/filters.ts#cloneFilter`), which restores the prototype after `cloneDeep`. `CustomFilterTile` re-implements the disabled toggle inline (`components/custom-filter-tile.tsx#getFilterWithToggledDisabled`); non-conforming, do not copy — use `cloneFilterAndToggleDisabled`.
 8. `UnsupportedFilterTile` passes neither `disabled` nor `onToggleDisabled` (`components/unsupported-filter-tile.tsx#UnsupportedFilterTile`): its switch renders checked and does nothing.
 9. `CustomFilterTile` shows a copy of the filter JAQL minus `custom`, `isAdvanced` and `filterType` (`components/custom-filter-tile.tsx#storedJaql`); the filter's own JAQL keeps all three, so a stored custom filter is still reported as custom. Its TSDoc example passes `onChange`, but the prop is `onUpdate` (`#onUpdate`, `#CustomFilterTile`).
-10. `header.hasBackgroundFilterIcon` is never set to `true` anywhere in the package, so `BackgroundFilterIcon` (`filter-tile-container.tsx#BackgroundFilterIcon`) does not render. See trap 1 in [MemberFilterTile](./member-filter-tile.md).
-11. The cascading tile has its own copy of the menu hooks (`components/cascading-filter-tile/use-cascadding-filter-tile-menu-items/`) and disables the default lock item on each level (`components/cascading-filter-tile/cascading-level-filter.tsx#lockFilter`). A change to lock behaviour must be made in both.
+10. `header.hasBackgroundFilterIcon` is set to `true` only by `MemberFilterTile` (for a filter with a background filter and no parent filters); the cascading tile pins it to `false`. See trap 1 in [MemberFilterTile](./member-filter-tile.md).
+11. The cascading tile has its own copy of the menu hooks (`components/cascading-filter-tile/use-cascading-filter-tile-menu-items/`) and disables the default lock item on each level (`components/cascading-filter-tile/cascading-level-filter.tsx#lockFilter`). A change to lock behaviour must be made in both.
 
 ## Related
 

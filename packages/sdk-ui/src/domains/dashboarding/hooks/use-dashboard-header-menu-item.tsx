@@ -12,6 +12,9 @@ import { MenuButton } from '@/shared/components/menu/menu-button';
  *
  * Always returns the item so it can anchor `before`/`after` positioning; it is marked `hidden`
  * (anchor-only, not rendered) when there are no menu sections.
+ *
+ * @param menuItemSections - The sections of the menu the button opens.
+ * @returns The menu header item.
  */
 export const useDashboardHeaderMenuItem = (
   menuItemSections: MenuItemSection[] = [],

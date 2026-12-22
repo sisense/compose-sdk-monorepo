@@ -8,6 +8,13 @@ type MemberRadioProps = {
   wrapperClassName?: string;
 } & InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Radio button with an optional label, which can be shown as inactive.
+ *
+ * @param props - Label and wrapper class name, plus the native input attributes passed through to the
+ *   radio input.
+ * @returns The rendered component.
+ */
 export const MemberRadio: FunctionComponent<MemberRadioProps> = (props) => {
   const { wrapperClassName, label, isLabelInactive, ...radioProps } = props;
   const labelClassnames = ['csdk-border-l', 'csdk-pl-3'];

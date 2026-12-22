@@ -28,6 +28,13 @@ type UseLoadDataFromInternalHookResult<DataKey extends string, SuccessDataType e
   hookResultState: RestApiHookState<DataKey, SuccessDataType>;
 };
 
+/**
+ * Runs the decorated hook with the given params and the slice to load.
+ *
+ * @param options - The decorated hook, its params, the slice to load and the data key.
+ * @returns The loaded data chunk (`null` unless the hook succeeded), the hook execution status,
+ *   the loading error if any, and the raw hook result.
+ */
 export function useLoadDataFromInternalHook<
   HookParams extends RestApiHookParams,
   DataKey extends string,

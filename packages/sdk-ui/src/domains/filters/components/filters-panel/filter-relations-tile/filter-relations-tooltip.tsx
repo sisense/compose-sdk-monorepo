@@ -12,15 +12,23 @@ import { getFilterRelationsDescription } from '@/shared/utils/filter-relations';
 
 import { generateTooltipLines } from './tooltip-utils.js';
 
-export function FilterRelationsTooltip({
-  relations,
-  filters,
-  children,
-}: {
+type FilterRelationsTooltipProps = {
+  /** AND/OR relations between the filters. */
   relations: FilterRelationsRules;
+  /** Filters the relations refer to. */
   filters: Filter[];
+  /** Element that opens the tooltip on hover. */
   children: React.ReactElement;
-}) {
+};
+
+/**
+ * Tooltip that shows the AND/OR formula of the filter relations, one operand or operator per line.
+ *
+ * @param props - {@link FilterRelationsTooltipProps}.
+ * @returns The children wrapped in the tooltip.
+ */
+export function FilterRelationsTooltip(props: FilterRelationsTooltipProps) {
+  const { relations, filters, children } = props;
   const { themeSettings } = useThemeContext();
   return (
     <StyledMuiTooltip

@@ -76,6 +76,52 @@ describe('FusionAuthenticator', () => {
     expect(headers).toStrictEqual({ 'X-Xsrf-Token': fakeCsrfToken });
   });
 
+  it('should append the csrf token current at the time of the request', async () => {
+    global.window = {
+      prism: {
+        user: {
+          _id: '123',
+        },
+      },
+      document: {},
+    } as FusionWindow;
+    Object.defineProperty(global.window.document, 'cookie', {
+      writable: true,
+      value: 'XSRF-TOKEN=token-of-the-first-sign-in',
+    });
+
+    await auth.authenticate();
+    global.window.document.cookie = 'XSRF-TOKEN=token-of-the-next-sign-in';
+
+    const headers = {};
+    auth.applyHeaders(headers);
+
+    expect(headers).toStrictEqual({ 'X-Xsrf-Token': 'token-of-the-next-sign-in' });
+  });
+
+  it('should keep the csrf token read at authentication when the cookie is gone', async () => {
+    global.window = {
+      prism: {
+        user: {
+          _id: '123',
+        },
+      },
+      document: {},
+    } as FusionWindow;
+    Object.defineProperty(global.window.document, 'cookie', {
+      writable: true,
+      value: 'XSRF-TOKEN=token-at-authentication',
+    });
+
+    await auth.authenticate();
+    global.window.document.cookie = '';
+
+    const headers = {};
+    auth.applyHeaders(headers);
+
+    expect(headers).toStrictEqual({ 'X-Xsrf-Token': 'token-at-authentication' });
+  });
+
   it('should append Authorization and Initialiser headers when it is WAT authorization flow', async () => {
     global.window = {
       prism: {

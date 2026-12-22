@@ -249,11 +249,11 @@ export type SeriesStyle = {
  */
 export type SeriesStyleOptions = {
   /**
-   * @inheritdoc
+   * Configuration that defines the line width of the series.
    */
   lineWidth?: LineWidth;
   /**
-   * @inheritdoc
+   * Options that define the series markers – symbols or data points that highlight specific values.
    */
   markers?: Markers;
 };
@@ -949,6 +949,17 @@ export type SankeyChartDataOptionsInternal = {
  * 'last' — the last date bucket; 'total' — aggregate over the whole period
  * (computed by a separate ungrouped query — correct SQL semantics).
  *
+ * The headline follows a highlight on the category's members (for example a dashboard
+ * selection): while it leaves out at least one bucket, 'last' is the last highlighted bucket,
+ * captioned 'MAR 2024 · latest of 3' when there are several, and 'total' is the aggregate over
+ * the highlighted buckets, captioned with the one bucket, the run ('JAN 2024 – MAR 2024') or
+ * their count ('3 selected'). A 'previous-period' comparison then compares the last highlighted
+ * bucket with the bucket right before it; under 'total' it is left out while several buckets are
+ * highlighted, since the headline sums them all. A highlight that leaves out every bucket leaves
+ * no headline value in either mode, so the card shows its no-results state, or
+ * `value.noDataText` when set. A range, relative-date or condition filter on the category is no
+ * highlight: it filters the KPI, sparkline included.
+ *
  * @public
  */
 export type KpiValueMode = 'last' | 'total';
@@ -959,7 +970,9 @@ export type KpiValueMode = 'last' | 'total';
  *
  * Variants:
  *
- * - `{ type: 'previous-period' }` — compares the last category bucket against the one before it.
+ * - `{ type: 'previous-period' }` — compares the last category bucket (the last highlighted one
+ *   while a highlight on the category is active) against the one before it. Left out of a
+ *   `'total'` headline that sums several highlighted buckets; see {@link KpiValueMode}.
  *   Requires {@link KpiChartDataOptions.category}.
  * - `{ type: 'delta', value }` — compares against a second measure, reporting the difference and
  *   the percent change with an up/down arrow.

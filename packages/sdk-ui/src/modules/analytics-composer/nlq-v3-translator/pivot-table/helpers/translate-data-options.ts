@@ -12,6 +12,12 @@ import type { InternalDataSchemaContext, PivotTableDataOptionsJSON } from '../..
 /**
  * Translates pivot table dataOptions from JSON to CSDK format.
  * Pivot has fixed axes: rows/columns (dimensions), values (measures), grandTotals (passthrough).
+ *
+ * @param dataOptionsJSON - The pivot table data options JSON.
+ * @param context - The data source and schema index the axis items are resolved against.
+ * @param translationErrors - The list the translation errors are appended to.
+ * @returns The CSDK pivot table data options, or `null` when any axis failed to translate or the
+ *   data options are missing.
  */
 export function translatePivotTableDataOptionsFromJSON(
   dataOptionsJSON: PivotTableDataOptionsJSON | undefined,

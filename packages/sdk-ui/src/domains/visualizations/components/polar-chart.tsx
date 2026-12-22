@@ -1,8 +1,8 @@
+import { PolarChartBody } from '@/domains/widgets/built-in-widgets/polar/definition';
 import { polar as polarManifest } from '@/domains/widgets/built-in-widgets/polar/manifest';
 
 import { asSisenseComponent } from '../../../infra/decorators/component-decorators/as-sisense-component';
 import type { PolarChartProps } from '../../../props';
-import { Chart } from './chart';
 import { shouldSkipSisenseContextWaiting } from './chart/helpers/should-skip-sisense-context-waiting';
 
 /**
@@ -74,5 +74,5 @@ export const PolarChart = asSisenseComponent({
   loadingSkeleton: polarManifest.loadingSkeleton,
   shouldSkipSisenseContextWaiting,
 })((props: PolarChartProps) => {
-  return <Chart {...props} chartType="polar" />;
+  return <PolarChartBody {...props} />;
 });

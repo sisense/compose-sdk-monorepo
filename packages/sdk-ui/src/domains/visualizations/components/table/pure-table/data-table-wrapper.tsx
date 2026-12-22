@@ -214,9 +214,11 @@ export const DataTableWrapper = (props: DataTableWrapperProps) => {
     [dataTable.columns],
   );
 
-  useEffect(() => {
+  const [resizedWidthsSchemaKey, setResizedWidthsSchemaKey] = useState(columnsSchemaKey);
+  if (resizedWidthsSchemaKey !== columnsSchemaKey) {
+    setResizedWidthsSchemaKey(columnsSchemaKey);
     setResizedWidths({});
-  }, [columnsSchemaKey]);
+  }
 
   const effectiveColumnWidths = useMemo(
     () =>

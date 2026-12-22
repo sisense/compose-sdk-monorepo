@@ -50,8 +50,9 @@ Several dimensions in one widget, each its own filter, in this order: a row of f
 with a label above it, that wraps to the widget's width.
 
 When set, `attribute`, `filter`, `filterType`, `isMultiselect`, `timeFrames`, `showAsChips`,
-`rankBy` and `excludedDateLevels` are ignored — every dimension carries its own — and the
-widget's title is not taken from a dimension. Change events carry the dimension's `index`.
+`rankBy` and `excludedDateLevels` are ignored — every dimension carries its own. Without it,
+those props describe the one dimension, drawn the same way: a row of one, under its label.
+Change events carry the dimension's `index`.
 `parentFilters`, `dimensionFilters` and `styleOptions` apply to every dimension.
 
 ***
@@ -188,5 +189,5 @@ Ignored for every filter type other than `'period'`.
 
 > **title**?: `string`
 
-Widget title. Auto-populated from `attribute.name` if not set — unless
-[FilterWidgetProps.dimensions](interface.FilterWidgetProps.md#dimensions) is set, which takes no title from its dimensions.
+Widget title. None is taken from the attribute's name: the dimension's name is the label
+above its filter.

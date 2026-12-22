@@ -152,7 +152,7 @@ describe('Dashboard', () => {
       useComposedDashboardInternalMock.mockReturnValue(
         composed({
           ...convertFilterToWidgetOff,
-          dialogProps: { ...convertFilterToWidgetOff.dialogProps, open: true, reasons: ['locked'] },
+          dialogProps: { ...convertFilterToWidgetOff.dialogProps, open: true, reasons: ['custom'] },
         }),
       );
       DashboardContainerMock.mockReturnValue(<div />);

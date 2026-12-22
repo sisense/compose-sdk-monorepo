@@ -22,7 +22,6 @@ describe('buildConfirmationText', () => {
   });
 
   it.each([
-    ['locked', 'unlock it.'],
     ['primary', 'convert it to regular filter.'],
     ['isWithin', "convert it to 'Include all' filter."],
     ['custom', "convert it to 'Include all' filter."],
@@ -41,11 +40,11 @@ describe('buildConfirmationText', () => {
     });
   });
 
-  it('lists a line per change, in the order locked, primary, include all', () => {
-    expect(buildConfirmationText(['locked', 'primary', 'custom'], t)).toEqual({
+  it('lists a line per change, in the order primary, include all', () => {
+    expect(buildConfirmationText(['primary', 'custom'], t)).toEqual({
       kind: 'list',
       stem: `${SENTENCE_START}:`,
-      lines: ['unlock it', 'convert it to regular filter', "convert it to 'Include all' filter"],
+      lines: ['convert it to regular filter', "convert it to 'Include all' filter"],
     });
   });
 
@@ -58,8 +57,8 @@ describe('buildConfirmationText', () => {
   });
 
   it('keeps the order of the changes whatever the order of the reasons', () => {
-    expect(buildConfirmationText(['custom', 'locked'], t)).toMatchObject({
-      lines: ['unlock it', "convert it to 'Include all' filter"],
+    expect(buildConfirmationText(['custom', 'primary'], t)).toMatchObject({
+      lines: ['convert it to regular filter', "convert it to 'Include all' filter"],
     });
   });
 });

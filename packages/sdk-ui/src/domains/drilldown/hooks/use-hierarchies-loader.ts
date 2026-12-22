@@ -8,6 +8,9 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 import type { Hierarchy, HierarchyId } from '../hierarchy-model';
 import { getHierarchyModels } from '../hierarchy-model/get-hierarchy-models';
 
+/**
+ * Parameters of the `getHierarchies` function returned by {@link useHierarchiesLoader}.
+ */
 export interface GetHierarchiesParams {
   /** The attribute/dimension for which to load hierarchies. */
   attribute: Attribute;
@@ -20,6 +23,9 @@ export interface GetHierarchiesParams {
 /**
  * Provides a `getHierarchies` function that loads hierarchy models from a Fusion instance by ID,
  * including any hierarchies marked as `alwaysIncluded`.
+ *
+ * @returns An object with the `getHierarchies` function, which throws when the Sisense context is
+ *   not initialized.
  */
 export function useHierarchiesLoader() {
   const { isInitialized, app } = useSisenseContext();

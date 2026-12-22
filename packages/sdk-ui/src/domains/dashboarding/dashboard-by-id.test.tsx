@@ -52,7 +52,7 @@ describe('DashboardById', () => {
       app: {
         httpClient: {
           post: vi.fn().mockResolvedValue({}),
-        } as any, // Mock httpClient
+        }, // Mock httpClient
         settings: {
           user: {
             permissions: {

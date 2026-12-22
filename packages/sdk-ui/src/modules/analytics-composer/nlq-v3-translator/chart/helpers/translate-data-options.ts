@@ -39,6 +39,11 @@ import {
 /**
  * Translates a single table column item (dimension or measure) to CSDK format.
  * Returns NlqTranslationResult for use with collectTranslationErrors.
+ *
+ * @param item - The table column JSON: a measure when it, or its `column`, is a function call,
+ *   otherwise a dimension.
+ * @param context - The data source and schema index the item is resolved against.
+ * @returns The translated column, or the errors found.
  */
 function translateTableColumnItem(
   item: DimensionItemJSON | MeasureItemJSON,

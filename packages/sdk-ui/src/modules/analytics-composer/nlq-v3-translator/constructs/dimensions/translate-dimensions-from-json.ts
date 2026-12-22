@@ -30,6 +30,10 @@ import {
 
 /**
  * Validates sortType for error reporting. Does not apply sort.
+ *
+ * @param sortType - The sort direction, or a pivot rows sort object holding one.
+ * @param context - Error context.
+ * @returns An error for an invalid sort direction; `undefined` when it is valid or absent.
  */
 const validateSortType = (
   sortType: SortDirection | PivotRowsSort | undefined,
@@ -44,6 +48,39 @@ const validateSortType = (
     };
   }
   return undefined;
+};
+
+/**
+ * Builds a calculated attribute (a calculated dimension) from a parsed compose-code function call.
+ *
+ * A calculated dimension has no table/column, so it cannot be resolved by name the way a plain
+ * dimension is — it carries its own `formula` and `context` instead.
+ *
+ * @param functionCall - The parsed function call, e.g. `attributeFactory.customFormula`.
+ * @param dataSource - Data source.
+ * @param schemaIndex - Schema index.
+ * @param context - Error context; its path prefixes processing errors.
+ * @returns The calculated attribute.
+ * @throws Error if processing fails or the call does not produce an attribute.
+ */
+const processCalculatedDimension = (
+  functionCall: FunctionCall,
+  dataSource: JaqlDataSourceForDto,
+  schemaIndex: SchemaIndex,
+  context: NlqTranslationErrorContext,
+): Attribute => {
+  const element = processNode({
+    data: functionCall,
+    context: { dataSource, schemaIndex, pathPrefix: context.path },
+  });
+
+  if (!isAttributeElement(element)) {
+    throw new Error(
+      `Expected '${functionCall.function}' to produce an attribute, got a different element type.`,
+    );
+  }
+
+  return element;
 };
 
 /**
@@ -94,32 +131,6 @@ const processStyledColumn = (
  * @param context - Error context.
  * @returns Object with the attribute, optional style, and any validation errors.
  */
-/**
- * Builds a calculated attribute (a calculated dimension) from a parsed compose-code function call.
- *
- * A calculated dimension has no table/column, so it cannot be resolved by name the way a plain
- * dimension is — it carries its own `formula` and `context` instead.
- */
-const processCalculatedDimension = (
-  functionCall: FunctionCall,
-  dataSource: JaqlDataSourceForDto,
-  schemaIndex: SchemaIndex,
-  context: NlqTranslationErrorContext,
-): Attribute => {
-  const element = processNode({
-    data: functionCall,
-    context: { dataSource, schemaIndex, pathPrefix: context.path },
-  });
-
-  if (!isAttributeElement(element)) {
-    throw new Error(
-      `Expected '${functionCall.function}' to produce an attribute, got a different element type.`,
-    );
-  }
-
-  return element;
-};
-
 const processDimensionItem = (
   dimensionJSON: string | StyledColumnJSON | unknown,
   dataSource: JaqlDataSourceForDto,
@@ -161,7 +172,7 @@ const processDimensionItem = (
  * Direction: JSON → CSDK.
  *
  * @param input - DimensionsInput object.
- * @returns NlqTranslationResult<DimensionTranslationItem[]>.
+ * @returns `NlqTranslationResult<DimensionTranslationItem[]>`.
  */
 export const translateDimensionsFromJSON = (
   input: DimensionsInput,

@@ -70,6 +70,16 @@ const TrailingEnd = styled(Trailing)`
 `;
 
 /**
+ * Points a forwarded ref at an element, whichever form the caller passed it in.
+ * @param ref - The caller's callback or object ref, if any.
+ * @param element - The element, or null as it unmounts.
+ */
+function assignRef<T>(ref: Ref<T> | undefined, element: T | null): void {
+  if (typeof ref === 'function') ref(element);
+  else if (ref) ref.current = element;
+}
+
+/**
  * Renders the typed date entry.
  * @param props - The masked text, the open state and the calendar to anchor.
  * @returns The entry, with its calendar anchored beneath it.
@@ -107,8 +117,7 @@ export function DateEntry(props: DateEntryProps) {
 
   const setInputRef = (element: HTMLInputElement | null) => {
     inputRef.current = element;
-    if (typeof inputRefProp === 'function') inputRefProp(element);
-    else if (inputRefProp) inputRefProp.current = element;
+    assignRef(inputRefProp, element);
   };
 
   const isOpen = (open ?? false) || state === 'active';

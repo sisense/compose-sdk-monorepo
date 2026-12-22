@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import type { HeaderItemFill, HeaderItemSize } from './types.js';
+import type { HeaderItemComponent, HeaderItemFill, HeaderItemSize } from './types.js';
 
 /**
  * Default size (in pixels) for a header item dimension that is not specified.
@@ -14,6 +14,11 @@ export const DEFAULT_HEADER_ITEM_SIZE = 24;
  * Applies the default-size fallback to a (possibly partial) size.
  *
  * The result is what gets passed to a {@link HeaderItemComponent} via `props.size`.
+ *
+ * @param size - The item's size; either dimension may be missing.
+ * @param defaultSize - The size (px) used for a missing dimension. Defaults to
+ *   {@link DEFAULT_HEADER_ITEM_SIZE}.
+ * @returns The size with both `width` and `height` set.
  */
 export const resolveHeaderItemSize = (
   size?: HeaderItemSize,
@@ -37,6 +42,10 @@ export const resolveHeaderItemSize = (
  *
  * `height` is applied as a fixed pixel height (provided or defaulted). Every cell uses
  * `align-items: center`, so an item shorter than the cell is centered vertically.
+ *
+ * @param size - The resolved size of the item.
+ * @param fill - The internal width behavior of a built-in item; `undefined` for external items.
+ * @returns The inline style of the item's cell.
  */
 export const getHeaderItemStyle = (
   size: Required<HeaderItemSize>,

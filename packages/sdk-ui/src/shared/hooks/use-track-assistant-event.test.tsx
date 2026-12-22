@@ -86,6 +86,41 @@ describe('useTrackAssistantEvent', () => {
     });
   });
 
+  it('sends the shared callTool action with authType and to the host callback', async () => {
+    const onTrackingEvent = vi.fn();
+    const { result } = renderHook(() => useTrackAssistantEvent(), {
+      wrapper: createWrapper({ onTrackingEvent }),
+    });
+
+    await result.current('callTool', { cat: 'ai-assistant', toolName: 'buildChart' });
+
+    const expectedDetails = {
+      cat: 'ai-assistant',
+      toolName: 'buildChart',
+      authType: 'bearer',
+    };
+    expect(trackProductEvent).toHaveBeenCalledTimes(1);
+    expect(trackProductEvent).toHaveBeenCalledWith('callTool', expectedDetails, httpClient, false);
+    expect(onTrackingEvent).toHaveBeenCalledWith({ action: 'callTool', ...expectedDetails });
+  });
+
+  it('ignores an action that only looks like a shared one', async () => {
+    const onTrackingEvent = vi.fn();
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { result } = renderHook(() => useTrackAssistantEvent(), {
+      wrapper: createWrapper({ onTrackingEvent }),
+    });
+
+    await result.current('callToolX' as AssistantTrackingEventType);
+    await result.current('CallTool' as AssistantTrackingEventType);
+    await result.current('mycallTool' as AssistantTrackingEventType);
+
+    expect(trackProductEvent).not.toHaveBeenCalled();
+    expect(onTrackingEvent).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledTimes(3);
+    warnSpy.mockRestore();
+  });
+
   it('does not let the caller fields replace the action or the authType', async () => {
     const onTrackingEvent = vi.fn();
     const { result } = renderHook(() => useTrackAssistantEvent(), {

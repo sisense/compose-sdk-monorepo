@@ -12,6 +12,9 @@ import {
 import { createSchemaIndex } from '../../shared/utils/schema-index.js';
 import { collectTranslationErrors } from '../../shared/utils/translation-helpers.js';
 
+/**
+ * The CSDK filters and highlights translated for a custom widget.
+ */
 export type CustomWidgetFiltersTranslation = {
   readonly filters?: Filter[] | FilterRelations;
   readonly highlights?: Filter[];
@@ -19,6 +22,12 @@ export type CustomWidgetFiltersTranslation = {
 
 /**
  * Translates custom-widget filters and highlights from NLQ JSON to CSDK filters.
+ *
+ * @param filters - The widget's filter function calls, if any.
+ * @param highlights - The widget's highlight function calls, if any.
+ * @param context - The data source and tables the function calls are resolved against.
+ * @returns The translated filters and highlights (each left out when absent or empty), or the
+ *   errors collected over both.
  */
 export const translateCustomWidgetFiltersFromJSON = (
   filters: FunctionCall[] | undefined,

@@ -35,7 +35,7 @@ const getChartRecommendationsOrDefault = (
  * Gets filters from metadata.
  *
  * @param metadata - Metadata items.
- * @return Array of Filter objects.
+ * @returns Array of Filter objects.
  */
 const getFilters = (metadata: MetadataItem[]): Filter[] => {
   return metadata.map((item) => createFilterFromJaql(item.jaql as FilterJaql));
@@ -44,7 +44,11 @@ const getFilters = (metadata: MetadataItem[]): Filter[] => {
 /**
  * Splits metadata into columns and filters.
  *
+ * A scope item is a filter; a column with an inline filter goes to both lists, without its
+ * filter in the columns.
+ *
  * @param metadata - Metadata items.
+ * @returns The column items and the filter items.
  */
 const splitMetadata = (
   metadata: MetadataItem[],
@@ -68,6 +72,13 @@ const splitMetadata = (
   );
 };
 
+/**
+ * Converts an NLQ query model to chart widget props.
+ *
+ * @param queryModel - The expanded query model.
+ * @param config - Whether to use the customized style options of inline chat charts.
+ * @returns The widget props, or `undefined` when the query model is empty or translation fails.
+ */
 export const toWidgetPropsFromQuery = (
   queryModel: ExpandedQueryModel,
   config?: WidgetPropsConfig,

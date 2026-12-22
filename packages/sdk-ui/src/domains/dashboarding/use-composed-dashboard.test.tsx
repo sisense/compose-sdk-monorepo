@@ -1,7 +1,7 @@
 import React, { act, useMemo } from 'react';
 
 import type { Attribute, Filter, Measure } from '@sisense/sdk-data';
-import { filterFactory, measureFactory } from '@sisense/sdk-data';
+import { filterFactory, isIncludeAllMembersFilter, measureFactory } from '@sisense/sdk-data';
 import { render, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
@@ -9,8 +9,15 @@ import { mockToken, mockUrl, server } from '@/__mocks__/msw';
 import { chartMocksManager } from '@/__test-helpers__/mock-chart-component';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import { FilterTile } from '@/domains/filters/index.js';
+import { translateKpiChartDataOptions } from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/data-options/data-options.js';
+import {
+  toKpiDataPoint,
+  toKpiSparklineDataPoint,
+} from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/renderer/helpers.js';
 import type { CustomWidgetChangeEvent } from '@/domains/widgets/change-events';
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import type { FilterWidgetProps } from '@/domains/widgets/components/filter-widget/types';
 import { isTextWidgetProps } from '@/domains/widgets/components/text-widget/text-widget.js';
 import {
   isCustomWidgetProps,
@@ -28,7 +35,12 @@ import { customWidgetOf } from '@/infra/plugins/__test-helpers__/widget-abilitie
 import { toWidgetDefinition } from '@/infra/plugins/widget-plugins/to-widget-definition';
 import type { SisenseContextProviderProps } from '@/props';
 import { getFiltersArray } from '@/shared/utils/filter-relations';
-import type { CartesianChartDataOptions, DataPoint } from '@/types.js';
+import type {
+  CartesianChartDataOptions,
+  DataPoint,
+  KpiChartDataOptions,
+  KpiDataPoint,
+} from '@/types.js';
 
 import { totalCostByAgeRangeJaqlResult } from './__mocks__/jaql-responce-mock.js';
 import {
@@ -200,6 +212,45 @@ describe('useComposedDashboard', () => {
       // `config` comes from the internal (mutable-on-duplication) state, so a tabber's
       // show/hide mapping survives into the returned model.
       expect(result.current.dashboard.config?.tabbers).toEqual(tabbers);
+    });
+  });
+
+  describe('pivot header filters and locked dashboard filters', () => {
+    const lockedCondition = filterFactory.members(DM.Commerce.Condition, ['New'], {
+      guid: 'locked-condition',
+      locked: true,
+    });
+    const gender = filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'gender' });
+    const pivot: WidgetProps = {
+      id: 'pivot-1',
+      widgetType: 'pivot',
+      dataOptions: {
+        rows: [DM.Commerce.Condition],
+        values: [measureFactory.sum(DM.Commerce.Revenue)],
+      },
+      allowHeaderFilters: true,
+    };
+    const composedPivot = (isEditing: boolean) =>
+      renderComposedDashboard({
+        widgets: [pivot],
+        filters: [lockedCondition, gender],
+        config: {
+          widgetsPanel: {
+            editMode: { enabled: true, applyChangesAsBatch: { enabled: false }, isEditing },
+          },
+        },
+      }).result.current.dashboard.widgets[0];
+
+    it('gives a pivot outside edit mode the locked dashboard filters as its locked filters', () => {
+      expect(getProperty(composedPivot(false), 'lockedFilters' as keyof WidgetProps)).toEqual([
+        lockedCondition,
+      ]);
+    });
+
+    it('gives a pivot in edit mode no locked filters', () => {
+      expect(
+        getProperty(composedPivot(true), 'lockedFilters' as keyof WidgetProps),
+      ).toBeUndefined();
     });
   });
 
@@ -397,6 +448,100 @@ describe('useComposedDashboard', () => {
     expect(menu).toBeInTheDocument();
     // drilldown menu should have 2 items
     expect(result.queryAllByRole('menuitem')).toHaveLength(2);
+  });
+
+  describe('KPI with cross-filtering and right-click Jump to Dashboard', () => {
+    const KpiDashboard = () => {
+      const { dashboard } = useComposedDashboard({
+        widgets: [
+          {
+            id: 'kpi-1',
+            widgetType: 'chart',
+            chartType: 'kpi',
+            dataOptions: {
+              value: measureFactory.sum(DM.Commerce.Revenue),
+              category: DM.Commerce.Date.Years,
+            },
+          },
+        ],
+        widgetsOptions: {
+          'kpi-1': {
+            filtersOptions: { applyMode: 'highlight' },
+            jtdConfig: {
+              enabled: true,
+              targets: [{ id: 'target-dashboard', caption: 'Target' }],
+              interaction: { triggerMethod: 'rightclick', captionPrefix: 'Jump to' },
+            },
+          },
+        },
+      });
+
+      return (
+        <div>
+          {dashboard.widgets.map((widget) => (
+            <Widget key={widget.id} {...widget} />
+          ))}
+        </div>
+      );
+    };
+
+    /** Renders the dashboard and right-clicks the KPI chart with the point the builder makes. */
+    const rightClickKpi = async (
+      buildPoint: (dataOptions: ReturnType<typeof translateKpiChartDataOptions>) => KpiDataPoint,
+    ) => {
+      const result = render(
+        <SisenseContextProvider {...contextProviderProps}>
+          <KpiDashboard />
+        </SisenseContextProvider>,
+      );
+      await result.findAllByTestId('ChartMock');
+      const renderedChart = chartMocksManager.renderedCharts[0];
+      const dataOptions = translateKpiChartDataOptions(
+        renderedChart.props.dataOptions as KpiChartDataOptions,
+      );
+      // The KPI chart hands its points to the handlers as a `DataPoint`, which `KpiDataPoint`
+      // (single entries rather than lists) isn't typed as.
+      const point = buildPoint(dataOptions) as unknown as DataPoint;
+
+      act(() => {
+        renderedChart.emitDataPointContextMenuOpen(
+          point,
+          new MouseEvent('contextmenu', { clientX: 10, clientY: 10 }),
+        );
+      });
+
+      await result.findByRole('menu');
+      expect(result.getAllByRole('menu')).toHaveLength(1);
+      return result;
+    };
+
+    const menuItemTexts = (result: ReturnType<typeof render>) =>
+      result.getAllByRole('menuitem').map((item) => item.textContent);
+
+    it('merges Select and the jump into one menu for a sparkline point', async () => {
+      const result = await rightClickKpi((dataOptions) =>
+        toKpiSparklineDataPoint(
+          { x: Date.UTC(2012, 0, 1), y: 120, categoryValue: '2012-01-01T00:00:00' },
+          dataOptions,
+        ),
+      );
+
+      expect(menuItemTexts(result)).toEqual(['Select', 'Jump to Target']);
+      // The selection title section names the selected bucket above the Select item.
+      expect(result.getByRole('menu').textContent).toBe('2012SelectJump to Target');
+    });
+
+    it('shows only the jump for a card point, with no Select item', async () => {
+      const result = await rightClickKpi((dataOptions) =>
+        toKpiDataPoint(
+          { value: 90, valueTitle: 'Total Revenue' },
+          dataOptions,
+          '2013-01-01T00:00:00',
+        ),
+      );
+
+      expect(menuItemTexts(result)).toEqual(['Jump to Target']);
+    });
   });
 
   describe('drilldown and crossfiltering', () => {
@@ -850,12 +995,17 @@ describe('useComposedDashboard', () => {
       widgetsPanel: { editMode },
     });
 
-    const lockedFilter = () =>
-      filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'gender', locked: true });
+    // A custom filter, which a conversion has to confirm: it becomes include-all.
+    const customFilter = () =>
+      filterFactory.customFilter(
+        DM.Commerce.Gender,
+        { custom: true, isAdvanced: true, members: ['Female'] },
+        { guid: 'gender' },
+      );
 
     const render = (
       config: ComposableDashboardProps['config'],
-      filters: Filter[] = [lockedFilter()],
+      filters: Filter[] = [customFilter()],
     ) =>
       renderHook(
         () =>
@@ -922,7 +1072,7 @@ describe('useComposedDashboard', () => {
       clickConvertToWidget(result);
       expect(result.current.convertFilterToWidget.dialogProps).toMatchObject({
         open: true,
-        reasons: ['locked'],
+        reasons: ['custom'],
       });
       // Nothing changes before the answer.
       expect(result.current.dashboard.widgets).toHaveLength(1);
@@ -932,7 +1082,8 @@ describe('useComposedDashboard', () => {
       await waitFor(() => expect(result.current.dashboard.widgets).toHaveLength(2));
       const filters = getFiltersArray(result.current.dashboard.filters);
       expect(filters).toHaveLength(1);
-      expect(filters[0].config).toMatchObject({ guid: 'gender', locked: false });
+      expect(filters[0].config).toMatchObject({ guid: 'gender' });
+      expect(isIncludeAllMembersFilter(filters[0])).toBe(true);
 
       const layoutWidgetIds = (result.current.dashboard.layoutOptions?.widgetsPanel?.columns ?? [])
         .flatMap((column) => column.rows)
@@ -955,7 +1106,26 @@ describe('useComposedDashboard', () => {
 
       expect(result.current.convertFilterToWidget.dialogProps.open).toBe(false);
       expect(result.current.dashboard.widgets).toHaveLength(1);
-      expect(getFiltersArray(result.current.dashboard.filters)[0].config.locked).toBe(true);
+      expect(getFiltersArray(result.current.dashboard.filters)[0].jaql()).toEqual(
+        customFilter().jaql(),
+      );
+    });
+
+    it('converts a locked filter at once, with no dialog, and keeps it locked', async () => {
+      const locked = filterFactory.members(DM.Commerce.Gender, ['Female'], {
+        guid: 'gender',
+        locked: true,
+      });
+      const { result } = render(configWithAction(true), [locked]);
+
+      clickConvertToWidget(result);
+
+      expect(result.current.convertFilterToWidget.dialogProps.open).toBe(false);
+      await waitFor(() => expect(result.current.dashboard.widgets).toHaveLength(2));
+      expect(getFiltersArray(result.current.dashboard.filters)[0].config).toMatchObject({
+        guid: 'gender',
+        locked: true,
+      });
     });
 
     it('keeps a converted date filter at its own level, which stays available to the new widget', async () => {
@@ -1191,8 +1361,8 @@ describe('useComposedDashboard', () => {
       });
 
       expect(filterWidgetProps(result, 'fw')).toMatchObject({
-        filterType: 'members',
         filter: selection,
+        dimensions: [{ filterType: 'members', filter: selection }],
       });
       expect(result.current.filterWidgetLinkedIds).toEqual([selection.config.guid]);
     });
@@ -1314,12 +1484,16 @@ describe('useComposedDashboard', () => {
         // jsdom has no PointerEvent; the handler does not read the native event.
         act(() => onDataPointClick?.(point, new MouseEvent('click') as PointerEvent));
       };
-      const storedFilterWidget = () =>
-        result.current.dashboard.widgets.find((widget) => widget.id === 'fw') as unknown as {
-          filterType?: string;
-        };
+      /* The type of the widget's one dimension, as the widget reads it: from the top-level props
+         until the follow writes the widget's `dimensions`. */
+      const storedFilterType = () =>
+        getFilterWidgetDimensions(
+          result.current.dashboard.widgets.find(
+            (widget) => widget.id === 'fw',
+          ) as unknown as FilterWidgetProps,
+        )[0].filterType;
 
-      expect(storedFilterWidget().filterType).toBe('condition');
+      expect(storedFilterType()).toBe('condition');
 
       clickFemale();
       await waitFor(() =>
@@ -1328,12 +1502,12 @@ describe('useComposedDashboard', () => {
           config: { guid: condition.config.guid },
         }),
       );
-      expect(storedFilterWidget().filterType).toBe('members');
+      expect(storedFilterType()).toBe('members');
 
       // The same point again un-selects it: the filter is include-all, which carries no type.
       clickFemale();
       await waitFor(() => expect(getFilters(result)[0]).toMatchObject({ members: [] }));
-      expect(storedFilterWidget().filterType).toBe('members');
+      expect(storedFilterType()).toBe('members');
     });
 
     it('takes the filter it follows with it when the widget is deleted', async () => {
@@ -1672,5 +1846,170 @@ describe('useComposedDashboard', () => {
 
       expect(filterWidgetsOf(result).map(({ id }) => id)).toEqual([added.id]);
     });
+  });
+});
+
+describe('useComposedDashboard — the filter widget lock item', () => {
+  const LOCK_ITEM_ID = 'widget-header-menu-lock-filter-widget';
+  const gender = filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'f-gender' });
+  const age = filterFactory.members(DM.Commerce.AgeRange, ['19-24'], {
+    guid: 'f-age',
+    disabled: true,
+  });
+  const filterWidget: WidgetProps = {
+    id: 'fw',
+    widgetType: 'filter',
+    attribute: DM.Commerce.Gender,
+    dimensions: [{ attribute: DM.Commerce.Gender }, { attribute: DM.Commerce.AgeRange }],
+  };
+  const editing = (
+    overrides: {
+      isEditing?: boolean;
+      lockFilter?: boolean;
+      lockFilterWidget?: boolean;
+    } = {},
+  ): ComposableDashboardProps['config'] => ({
+    filtersPanel:
+      overrides.lockFilter === undefined
+        ? undefined
+        : { actions: { lockFilter: { enabled: overrides.lockFilter } } },
+    widgetsPanel: {
+      editMode: {
+        enabled: true,
+        isEditing: overrides.isEditing ?? true,
+        applyChangesAsBatch: { enabled: false },
+        ...(overrides.lockFilterWidget === undefined
+          ? {}
+          : { lockFilterWidget: { enabled: overrides.lockFilterWidget } }),
+      },
+    },
+  });
+  const compose = (config: ComposableDashboardProps['config'], onFiltersChange = vi.fn()) =>
+    renderComposedDashboard(
+      {
+        widgets: [filterWidget],
+        filters: [gender, age],
+        config,
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      },
+      { onFiltersChange },
+    );
+  const lockItemOf = (widget: WidgetProps) =>
+    (widget.config?.header?.menu?.items ?? []).find(({ id }) => id === LOCK_ITEM_ID) as
+      | { caption: string; onClick?: () => void }
+      | undefined;
+
+  it('offers Lock filter while editing, and locks every filter of the widget in one update', async () => {
+    const onFiltersChange = vi.fn();
+    const { result } = compose(editing(), onFiltersChange);
+    const item = lockItemOf(result.current.dashboard.widgets[0]);
+
+    expect(item?.caption).toMatch(/lock/i);
+    act(() => item?.onClick?.());
+
+    await waitFor(() => expect(onFiltersChange).toHaveBeenCalledOnce());
+    const written = getFiltersArray(onFiltersChange.mock.calls[0][0]);
+    expect(written.map((filter) => filter.config.locked)).toEqual([true, true]);
+    // Clauses and on/off state stay.
+    expect(written.map((filter) => filter.jaql())).toEqual([gender.jaql(), age.jaql()]);
+    expect(written[1].config.disabled).toBe(true);
+    // The widget now reads its filters locked, and the item turns into Unlock filter.
+    await waitFor(() =>
+      expect(lockItemOf(result.current.dashboard.widgets[0])?.caption).toMatch(/unlock/i),
+    );
+  });
+
+  it.each([
+    ['not being edited', editing({ isEditing: false })],
+    ['the panel may not lock filters', editing({ lockFilter: false })],
+    ['the host does not let filter widgets be locked', editing({ lockFilterWidget: false })],
+    ['edit mode is off', undefined],
+  ])('adds no item when %s', (_name, config) => {
+    const { result } = compose(config);
+
+    expect(lockItemOf(result.current.dashboard.widgets[0])).toBeUndefined();
+  });
+});
+
+describe('useComposedDashboard — host items hidden on a locked filter widget', () => {
+  const HOST_EDIT = 'host-edit';
+  const gender = filterFactory.members(DM.Commerce.Gender, ['Female'], { guid: 'f-gender' });
+  const filterWidget: WidgetProps = {
+    id: 'fw',
+    widgetType: 'filter',
+    attribute: DM.Commerce.Gender,
+    dimensions: [{ attribute: DM.Commerce.Gender }],
+    config: { header: { items: [{ id: HOST_EDIT, component: () => null }] } },
+  };
+  const hostItemIds = (widget: WidgetProps) =>
+    (widget.config?.header?.items ?? []).map(({ id }) => id);
+  const config = (updateOnEveryChange = true): ComposableDashboardProps['config'] => ({
+    filtersPanel: { updateOnEveryChange },
+    widgetsPanel: {
+      editMode: {
+        enabled: true,
+        isEditing: true,
+        applyChangesAsBatch: { enabled: false },
+        lockFilterWidget: { hiddenHeaderItemIds: [HOST_EDIT] },
+      },
+    },
+  });
+  const compose = (filters: Filter[], updateOnEveryChange?: boolean) =>
+    renderComposedDashboard(
+      {
+        widgets: [filterWidget],
+        filters,
+        config: config(updateOnEveryChange),
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      },
+      { deferFilterChanges: true },
+    );
+  const lockItemOf = (widget: WidgetProps) =>
+    (widget.config?.header?.menu?.items ?? []).find(
+      ({ id }) => id === 'widget-header-menu-lock-filter-widget',
+    ) as { onClick?: () => void } | undefined;
+
+  it('hides the named host item on a locked widget, and only there', () => {
+    const locked = filterFactory.members(DM.Commerce.Gender, ['Female'], {
+      guid: 'f-gender',
+      locked: true,
+    });
+
+    expect(hostItemIds(compose([locked]).result.current.dashboard.widgets[0])).toEqual([]);
+    expect(hostItemIds(compose([gender]).result.current.dashboard.widgets[0])).toEqual([HOST_EDIT]);
+  });
+
+  it('hides it as soon as the widget is drawn locked, while the lock still waits to be applied', async () => {
+    const { result } = compose([gender], false);
+
+    act(() => lockItemOf(result.current.dashboard.widgets[0])?.onClick?.());
+
+    await waitFor(() => expect(result.current.deferredFilters.hasPendingChanges).toBe(true));
+    expect(hostItemIds(result.current.dashboard.widgets[0])).toEqual([]);
+  });
+
+  it('reads the filter the widget shows at its new level, not the one its props were built at', () => {
+    const lockedMonths = filterFactory.members(DM.Commerce.Date.Months, ['2012-01-01T00:00:00'], {
+      guid: 'f-date',
+      locked: true,
+    });
+    const { result } = renderComposedDashboard(
+      {
+        widgets: [
+          {
+            ...filterWidget,
+            attribute: DM.Commerce.Date.Years,
+            dimensions: [{ attribute: DM.Commerce.Date.Years }],
+          },
+        ],
+        filters: [lockedMonths],
+        widgetsOptions: { fw: { filterWidgetOptions: { filterId: 'f-date' } } },
+        config: config(),
+        layoutOptions: { widgetsPanel: layoutWith(['fw']) },
+      },
+      { deferFilterChanges: true },
+    );
+
+    expect(hostItemIds(result.current.dashboard.widgets[0])).toEqual([]);
   });
 });

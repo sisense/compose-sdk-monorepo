@@ -124,6 +124,36 @@ export const ManyPillsShowsMore: Story = {
   },
 };
 
+/** One fixed-height row: the pills that fit, then a "+N" count whose tooltip lists the rest. */
+export const CollapsedToOneRow: Story = {
+  args: {
+    overflow: 'collapse',
+    query: {
+      measures: [sumOfSales, avgPrice],
+      dimensions: [regionAttr, categoryAttr],
+      filters: [
+        filterFactory.members(regionAttr, ['North']),
+        filterFactory.members(categoryAttr, ['Electronics']),
+      ],
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 320 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `overflow="collapse"` the row never wraps: pills that do not fit become a "+N" count. Hover or focus it to list them.',
+      },
+    },
+  },
+};
+
 export const MeasuresOnly: Story = {
   args: {
     query: {

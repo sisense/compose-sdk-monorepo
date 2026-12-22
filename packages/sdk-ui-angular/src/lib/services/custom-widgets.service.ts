@@ -33,6 +33,7 @@ export type CustomWidgetComponent<
 })
 export class CustomWidgetsService {
   /** @internal */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   customWidgetsMap$: BehaviorSubject<Map<string, CustomWidgetComponentPreact<any>>>;
 
   constructor(
@@ -40,8 +41,10 @@ export class CustomWidgetsService {
     private componentTranslator: ComponentTranslator,
   ) {
     this.customWidgetsMap$ = new BehaviorSubject(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- must match the published customWidgetsMap$ type, which erases each widget's props
       new Map<string, CustomWidgetComponentPreact<any>>([
         // The built-in widget is stored in the type-erased custom-widget map.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- must match the published customWidgetsMap$ type, which erases each widget's props
         ['tabber-buttons', TabberButtonsWidget as CustomWidgetComponentPreact<any>],
       ]),
     );

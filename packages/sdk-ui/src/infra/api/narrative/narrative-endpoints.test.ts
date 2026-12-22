@@ -66,6 +66,22 @@ describe('getNarrative', () => {
     expect(post).toHaveBeenNthCalledWith(2, LEGACY_NARRATIVE_ENDPOINT, payload);
   });
 
+  it('rejects with the legacy error when the legacy fallback after a unified 404 fails', async () => {
+    const legacyError = { status: '500' };
+    const post = vi
+      .fn()
+      .mockRejectedValueOnce({ status: '404' })
+      .mockRejectedValueOnce(legacyError);
+    const httpClient = { post } as unknown as HttpClient;
+
+    await expect(
+      getNarrative(httpClient, baseRequest, {
+        canGenerateNarrativeViaAI: true,
+      }),
+    ).rejects.toBe(legacyError);
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
   describe('fallbackRequestOn400', () => {
     const fallbackRequest: NarrativeRequest = {
       jaql: { datasource: { title: 'Sample ECommerce' }, metadata: [] },
@@ -127,6 +143,25 @@ describe('getNarrative', () => {
         }),
       ).rejects.toBe(serverError);
       expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it('retries with fallback when the legacy fallback after a unified 404 returns 400', async () => {
+      const post = vi
+        .fn()
+        .mockRejectedValueOnce({ status: '404' })
+        .mockRejectedValueOnce({ status: '400' })
+        .mockResolvedValueOnce(mockResponse);
+      const httpClient = { post } as unknown as HttpClient;
+
+      const result = await getNarrative(httpClient, baseRequest, {
+        canGenerateNarrativeViaAI: true,
+        fallbackRequestOn400: fallbackRequest,
+      });
+
+      expect(result).toBe(mockResponse);
+      expect(post).toHaveBeenCalledTimes(3);
+      expect(post).toHaveBeenNthCalledWith(2, LEGACY_NARRATIVE_ENDPOINT, expect.anything());
+      expect(post).toHaveBeenNthCalledWith(3, UNIFIED_NARRATIVE_ENDPOINT, fallbackPayload);
     });
   });
 });

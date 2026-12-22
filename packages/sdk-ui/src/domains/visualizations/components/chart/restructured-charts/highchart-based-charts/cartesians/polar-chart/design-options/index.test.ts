@@ -96,7 +96,7 @@ describe('polar-chart design-options', () => {
 
     mockedExtendStyleOptionsWithDefaults.mockReturnValue({
       subtype: 'polar/column',
-    } as any);
+    });
 
     mockedGetDesignOptionsPerSeries.mockReturnValue({});
 
@@ -147,7 +147,8 @@ describe('polar-chart design-options', () => {
 
     it('should use default polar type when subtype is not in chartSubtypeToDesignOptions', () => {
       const styleOptions: PolarStyleOptions = {
-        subtype: 'polar/unknown' as any,
+        // Invalid on purpose: not a polar subtype.
+        subtype: 'polar/unknown' as unknown as PolarStyleOptions['subtype'],
       };
 
       const result = translateStyleOptionsToDesignOptions(styleOptions, mockDataOptions);
@@ -220,18 +221,21 @@ describe('polar-chart design-options', () => {
       const invalidInputs = [null, undefined, 'string', 123, () => {}];
 
       invalidInputs.forEach((input) => {
-        expect(isCorrectStyleOptions(input as any)).toBe(false);
+        // Invalid on purpose: not style options at all.
+        expect(isCorrectStyleOptions(input as unknown as ChartStyleOptions)).toBe(false);
       });
     });
 
     it('should return true for arrays (they are objects)', () => {
       // Arrays are objects and pass the typeof check, which is expected behavior
-      expect(isCorrectStyleOptions([] as any)).toBe(true);
+      // Invalid on purpose: an array is not style options.
+      expect(isCorrectStyleOptions([] as unknown as ChartStyleOptions)).toBe(true);
     });
 
     it('should handle edge cases', () => {
-      expect(isCorrectStyleOptions({ subtype: '' } as any)).toBe(true); // empty string is valid
-      expect(isCorrectStyleOptions({ other: 'property' } as any)).toBe(true); // no subtype property is valid
+      // Invalid on purpose: `''` is not a declared subtype; empty string is valid at runtime
+      expect(isCorrectStyleOptions({ subtype: '' } as unknown as ChartStyleOptions)).toBe(true);
+      expect(isCorrectStyleOptions({ other: 'property' } as ChartStyleOptions)).toBe(true); // no subtype property is valid
     });
   });
 

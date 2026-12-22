@@ -22,6 +22,7 @@ import {
   PANEL_MOBILE,
   PANEL_NOTIFICATION_ONLY,
   PANEL_SHOWED,
+  PANEL_SINGLE_PAGE,
   PANEL_WRAPPER,
 } from './classes.js';
 
@@ -380,6 +381,8 @@ export class PaginationPanel extends React.PureComponent<Props, State> {
       PANEL,
       isAllHidden ? PANEL_HIDDEN : '',
       isPaginationShowed ? PANEL_SHOWED : '',
+      // only the rows-per-page selector is kept for one page: there is no page to go to
+      isPaginationShowed && pagesCount <= 1 ? PANEL_SINGLE_PAGE : '',
       isMobile ? PANEL_MOBILE : PANEL_DESKTOP,
       isOnlyTotalRowsVisible ? PANEL_LIMITS_ONLY : '',
       isNotificationVisible ? PANEL_NOTIFICATION_ONLY : '',

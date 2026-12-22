@@ -23,9 +23,13 @@ export const createDashboardWithLayout = (layout: WidgetsPanelColumnLayout) => {
   };
 };
 
-export const createWidgetModel = (oid: string) => ({
-  ...widgetModelTranslator.fromWidgetDto(sampleEcommerceDashboard.widgets![0]),
-  oid,
-});
+export const createWidgetModel = (oid: string) => {
+  const widgets = sampleEcommerceDashboard.widgets;
+  if (!widgets) throw new Error('The sample e-commerce dashboard has no widgets');
+  return {
+    ...widgetModelTranslator.fromWidgetDto(widgets[0]),
+    oid,
+  };
+};
 
 export const dashboardOid = 'dashboard-123';

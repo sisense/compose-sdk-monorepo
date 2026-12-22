@@ -21,6 +21,7 @@ import {
   isReportableSparklinePoint,
   metricFor,
   resolveConditionalIcon,
+  resolvePeriodCaption,
   summarizeComparisonForAria,
   toComparisonDisplay,
   toKpiDataPoint,
@@ -267,15 +268,14 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = (props) => {
   // well: the KPI renderer owns both of its empty states, and `hasNoResults` therefore never
   // reports "no results" for KPI on RegularChart's behalf (see `has-no-results.ts`) -- nothing
   // else would fire `onReady` for an empty KPI card.
-  const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
   const [hasLaidOut, setHasLaidOut] = useState(false);
   useLayoutEffect(() => {
     setHasLaidOut(true);
   }, []);
+  // Runs after every commit, so it always calls the `onReady` of the render being committed.
   useEffect(() => {
     if (hasLaidOut) {
-      onReadyRef.current?.();
+      onReady?.();
     }
   });
 
@@ -303,14 +303,20 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = (props) => {
   // Whether the category holds dates decides both places the card shows a category value. Where a
   // date category captions the header with its formatted period, a dateless one is captioned by
   // the bucket's own text ('FEMALE' in 'DEC 2013's place) -- the data layer sets exactly one of
-  // the two, and neither exists for `valueMode: 'total'`, whose headline spans every bucket.
+  // the two, and neither exists for `valueMode: 'total'`, whose headline spans every bucket. Under
+  // a highlight, the caption names the highlighted buckets instead (see `resolvePeriodCaption`).
   const dateCategory = isDateCategory(dataOptions.category);
   const showCategoryCaption = designOptions.title.enabled && designOptions.title.showCategoryTitle;
-  const period = !showCategoryCaption
-    ? undefined
-    : valuePeriodMs !== undefined && !isNaN(valuePeriodMs)
-    ? dateFormatter(new Date(valuePeriodMs), categoryDateFormat ?? DEFAULT_PERIOD_DATE_FORMAT)
-    : categoryDisplayValue;
+  const periodText = resolvePeriodCaption({
+    valuePeriodMs,
+    categoryDisplayValue,
+    sparklinePoints,
+    isDateCategory: dateCategory,
+    formatPeriod: (epochMs) =>
+      dateFormatter(new Date(epochMs), categoryDateFormat ?? DEFAULT_PERIOD_DATE_FORMAT),
+    t,
+  });
+  const period = showCategoryCaption ? periodText : undefined;
 
   // The theme accent (first palette color): the value text's DEFAULT color — indicator parity,
   // measure-level color options override, and deliberately no contrast guard (the legacy
@@ -375,9 +381,11 @@ export const KpiChartRenderer: React.FC<KpiChartRendererProps> = (props) => {
         designOptions.comparison.label,
       )
     : undefined;
-  const ariaLabel = comparisonSummary
-    ? `${titleText}, ${displayedValue}, ${comparisonSummary}`
-    : `${titleText}, ${displayedValue}`;
+  // The period is voiced even when the caption is switched off: without it a screen reader hears
+  // a headline with no hint of which buckets it covers.
+  const ariaLabel = [titleText, displayedValue, periodText, comparisonSummary]
+    .filter((part) => part !== undefined && part !== '')
+    .join(', ');
 
   // Either handler makes the card an interactive target: a click-only card needs the pointer
   // cursor and Enter/Space activation, while a context-menu-only card still needs to be reachable

@@ -11,6 +11,7 @@ import { getJaqlQueryPayload } from '@sisense/sdk-query-client';
 
 import type { NarrativeRequest } from '@/infra/api/narrative/narrative-api-types.js';
 import { NARRATIVE_BY_CSDK } from '@/infra/api/narrative/narrative-constants.js';
+import type { useGetNlgInsights } from '@/modules/ai/use-get-nlg-insights.js';
 
 /**
  * Parameters for {@link useGetNlgInsights} hook.
@@ -55,7 +56,14 @@ export interface UseGetNlgInsightsParams {
  */
 export interface NarrativeQueryParams extends UseGetNlgInsightsParams {}
 
-/** Prepares the narrative request from query params or an existing request. */
+/**
+ * Prepares the narrative request from query params or an existing request.
+ *
+ * @param params - The narrative query params, or an existing narrative request.
+ * @returns The narrative request: an existing request is copied with its JAQL marked as sent by
+ *   Compose SDK; query params are expanded into a JAQL payload, with the verbosity and the trimmed
+ *   AI context added when set.
+ */
 export function prepareNarrativeRequest(
   params: NarrativeQueryParams | NarrativeRequest,
 ): NarrativeRequest {

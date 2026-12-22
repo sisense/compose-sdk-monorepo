@@ -9,6 +9,9 @@ export const tablePaginationResponsiveWidth = {
   xl: 1536,
 };
 
+const inRange = (start: number, end: number, point: number): boolean =>
+  point >= start && point < end;
+
 /**
  * Maps a container width to its pagination breakpoint, using the lower bounds in
  * `tablePaginationResponsiveWidth`.
@@ -35,6 +38,3 @@ export const getCurrentBreakpoint = (width: number): string => {
 
   return 'xl';
 };
-
-const inRange = (start: number, end: number, point: number): boolean =>
-  point >= start && point < end;

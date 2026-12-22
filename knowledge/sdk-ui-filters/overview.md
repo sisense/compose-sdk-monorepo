@@ -130,23 +130,11 @@ Recorded so nobody copies them; each concept doc carries the detail.
   (`components/filter-tile/filter-tile.tsx#FilterTile`).
 - Rebuilding a filter keeps different parts of its config per tile: criteria passes only `guid`
   and `disabled` (`components/criteria-filter-tile/criteria-filter-tile.tsx#createFilter`),
-  `withMembersFilterSelection` drops `locked` and `disabled`
+  `withMembersFilterSelection` keeps `locked` and drops `disabled`
   (`shared/members-filter-selection.ts#withMembersFilterSelection`), and the `NOT_BETWEEN` condition passes no
   config (`components/criteria-filter-tile/criteria-filter-operations.ts#CRITERIA_FILTER_MAP`).
-- The cascading level dispatcher tests `isMembersFilter` twice and never `isNumericFilter`, so a
-  numeric level renders the unsupported tile
-  (`components/cascading-filter-tile/cascading-level-filter.tsx#CascadingLevelFilterTile`).
-- `FilterTile` routes a measure filter to `CriteriaFilterTile`
-  (`components/filter-tile/filter-tile.tsx#FilterTile`), but `filterToOption` has no measure case
-  and throws (`components/criteria-filter-tile/criteria-filter-operations.ts#filterToOption`).
-- `MemberFilterTile` sets `header.hasBackgroundFilter`
-  (`components/member-filter-tile/member-filter-tile.tsx#design`) while the shell reads
-  `header.hasBackgroundFilterIcon` (`components/filter-tile-container.tsx#FilterTileContainer`), so the
-  background-filter icon never shows. The same lodash `merge` mutates its first argument.
 - `CustomFilterTile` re-implements the disabled toggle inline instead of calling
   `cloneFilterAndToggleDisabled` (`components/custom-filter-tile.tsx#getFilterWithToggledDisabled`).
-- The cascading tile has its own copy of the menu hooks, in a directory spelled
-  `use-cascadding-filter-tile-menu-items`.
 - Layering: `filters-panel/filters-panel.tsx#getDividerStyle` imports from the dashboarding domain;
   `filter-tile-container.tsx#FILTER_TILE_MIN_WIDTH` imports constants from `filters-panel/constants`;
   `member-filter-tile/member-list.tsx#ScrollWrapper` imports from the editor's `common/`;

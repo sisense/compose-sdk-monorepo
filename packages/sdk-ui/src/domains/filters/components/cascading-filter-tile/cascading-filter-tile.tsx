@@ -11,7 +11,7 @@ import type { FilterVariant } from '../common/filter-utils.js';
 import { FilterTileContainer } from '../filter-tile-container.js';
 import type { FilterTileConfig } from '../filter-tile/types.js';
 import { CascadingLevelFilterTile } from './cascading-level-filter.js';
-import { useCascadingFilterTileMenuItems } from './use-cascadding-filter-tile-menu-items/use-cascadding-filter-tile-menu-items.js';
+import { useCascadingFilterTileMenuItems } from './use-cascading-filter-tile-menu-items/use-cascading-filter-tile-menu-items.js';
 
 /**
  * Props for {@link CascadingFilterTile}.

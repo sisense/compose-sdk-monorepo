@@ -53,6 +53,31 @@ describe('columnFromField', () => {
     expect(date.element.type).toBe('datedimension');
   });
 
+  describe('a column whose display name differs from its source name', () => {
+    const countryField = field({
+      id: '[Customers.cust_country]',
+      dimtype: 'text',
+      column: 'cust_country',
+      title: 'Country',
+      table: 'Customers',
+      tableTitle: 'Customers',
+    });
+
+    it('lists the column under its display name on its own expression', () => {
+      const column = columnFromField(countryField, dataSource);
+
+      expect(column.name).toBe('Country');
+      expect(column.element.expression).toBe('[Customers.cust_country]');
+    });
+
+    it('gives the element the display name as its title, so a saved context keeps it', () => {
+      const column = columnFromField(countryField, dataSource);
+
+      expect(column.element.title).toBe('Country');
+      expect((column.element.jaql(true) as { title: string }).title).toBe('Country');
+    });
+  });
+
   it('falls back to the column and table names when the field has no titles', () => {
     const column = columnFromField(field({ title: '', tableTitle: '' }), dataSource);
 

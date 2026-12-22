@@ -51,8 +51,8 @@ const visualTestIdDecorator = {
 };
 
 export const templateForComponent =
-  <P extends {}>(Component: React.FC<P>) =>
-  (props: P, decorators?: ((Story: StoryFn) => JSX.Element)[]): StoryObj<typeof Component> => {
+  <P extends {}>(_component: React.FC<P>) =>
+  (props: P, decorators?: ((Story: StoryFn) => JSX.Element)[]): StoryObj<React.FC<P>> => {
     return {
       args: props,
       decorators: [

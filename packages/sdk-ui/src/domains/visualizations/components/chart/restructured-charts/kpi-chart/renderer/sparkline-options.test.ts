@@ -1,5 +1,7 @@
 import type Highcharts from '@sisense/sisense-charts';
 
+import { applyOpacity } from '@/shared/utils/color/color-interpolation.js';
+
 import { isHandledBySparkline } from './sparkline-handled-events.js';
 import type {
   SparklinePoint,
@@ -7,7 +9,12 @@ import type {
   SparklinePointEventSource,
   SparklinePointEventType,
 } from './sparkline-options.js';
-import { buildSparklineOptions, withIsolatedPointMarkers } from './sparkline-options.js';
+import {
+  buildSparklineOptions,
+  toHighlightZones,
+  withHighlightStates,
+  withIsolatedPointMarkers,
+} from './sparkline-options.js';
 
 // Every point here is connected to at least one neighbor (the interior null only breaks the line
 // between two otherwise-connected runs), so none of them qualifies for an isolated-point marker --
@@ -38,7 +45,8 @@ describe('buildSparklineOptions', () => {
 
   it('preserves null points as gaps rather than coercing them to zero', () => {
     const options = buildSparklineOptions(points, 'line', '#123456');
-    expect(seriesDataOf(options)).toEqual(points);
+    const data = seriesDataOf(options) as Highcharts.PointOptionsObject[];
+    expect(data.map(({ x, y }) => ({ x, y }))).toEqual(points);
   });
 
   it('disables chrome not relevant to a sparkline', () => {
@@ -112,6 +120,11 @@ describe('buildSparklineOptions', () => {
     it('escapes the card box so a small card cannot clip it', () => {
       const options = buildSparklineOptions(points, 'line', '#123456');
       expect(options.tooltip?.outside).toBe(true);
+    });
+
+    it('names the tooltip as a KPI sparkline one, since it renders outside the card', () => {
+      const options = buildSparklineOptions(points, 'line', '#123456');
+      expect(options.tooltip?.className).toBe('csdk-kpi-sparkline-tooltip');
     });
 
     it('formats the value with the format config and the date with the injected formatter', () => {
@@ -241,7 +254,8 @@ describe('buildSparklineOptions', () => {
 
     it('leaves a column series untouched, since its bar is already visible', () => {
       const options = buildSparklineOptions(singlePoint, 'column', '#123456');
-      expect(seriesDataOf(options)).toEqual(singlePoint);
+      const [point] = seriesDataOf(options) as Highcharts.PointOptionsObject[];
+      expect(point.marker).toBeUndefined();
     });
 
     it('keeps the tooltip enabled, so hovering the now-visible point stays consistent', () => {
@@ -320,6 +334,158 @@ describe('buildSparklineOptions', () => {
 
     it('handles an empty series', () => {
       expect(withIsolatedPointMarkers([], 'line')).toEqual([]);
+    });
+  });
+
+  describe('withHighlightStates', () => {
+    const COLOR = '#123456';
+    // FEB and APR highlighted, the rest blurred; MAR is a gap.
+    const highlighted: SparklinePoint[] = [
+      { x: 1, y: 100, blur: true },
+      { x: 2, y: 90, blur: false },
+      { x: 3, y: null, blur: true },
+      { x: 4, y: 80, blur: false },
+      { x: 5, y: 70, blur: true },
+    ];
+
+    it('clears every highlight state explicitly without an active highlight', () => {
+      // `HighchartsReact` updates the chart in place, and Highcharts merges a point's new options
+      // into its old ones: a state left out keeps the value an earlier highlight gave it, so a
+      // cleared selection would leave the sparkline dimmed.
+      const line = withHighlightStates(points, 'line', COLOR);
+      expect(line.every((point) => point.selected === false)).toBe(true);
+      expect(line.every((point) => point.marker?.enabled === false)).toBe(true);
+
+      const column = withHighlightStates(points, 'column', COLOR);
+      expect(column.every((point) => point.selected === false)).toBe(true);
+      expect(column.some((point) => point.marker)).toBe(false);
+    });
+
+    it('keeps the marker of an isolated point without an active highlight', () => {
+      const isolatedMarker = { enabled: true, radius: 9 };
+      const [point] = withHighlightStates(
+        [{ x: 1, y: 100, marker: isolatedMarker }],
+        'line',
+        COLOR,
+      );
+      expect(point.marker).toBe(isolatedMarker);
+    });
+
+    it.each(['line', 'spline', 'area'] as const)(
+      'marks the highlighted points of a %s series and selects the blurred ones',
+      (chartType) => {
+        const result = withHighlightStates(highlighted, chartType, COLOR);
+
+        expect(result.flatMap((point, index) => (point.marker?.enabled ? [index] : []))).toEqual([
+          1, 3,
+        ]);
+        // A blurred point's marker is switched off explicitly, for the same in-place-update reason.
+        expect(result[0].marker?.enabled).toBe(false);
+        expect(result.flatMap((point, index) => (point.selected ? [index] : []))).toEqual([
+          0, 2, 4,
+        ]);
+      },
+    );
+
+    it('selects the blurred columns and adds no marker to the highlighted ones', () => {
+      const result = withHighlightStates(highlighted, 'column', COLOR);
+
+      expect(result.some((point) => point.marker)).toBe(false);
+      expect(result.flatMap((point, index) => (point.selected ? [index] : []))).toEqual([0, 2, 4]);
+    });
+
+    it('marks no highlighted gap, and keeps the marker of an isolated point, dimmed while blurred', () => {
+      const isolatedMarker = { enabled: true, radius: 9 };
+      const result = withHighlightStates(
+        [
+          { x: 1, y: null, blur: false },
+          { x: 2, y: 100, blur: true, marker: isolatedMarker },
+          { x: 3, y: 90, blur: false },
+          { x: 4, y: null, blur: true },
+          { x: 5, y: 80, blur: false, marker: isolatedMarker },
+        ],
+        'line',
+        COLOR,
+      );
+
+      expect(result[0].marker?.enabled).toBe(false);
+      // The series' own marker select state paints a marker transparent: a blurred isolated point,
+      // which no line segment reaches either, would vanish without a select state of its own.
+      expect(result[1]).toMatchObject({
+        selected: true,
+        marker: {
+          enabled: true,
+          radius: 9,
+          states: { select: { fillColor: COLOR, lineWidth: 0, fillOpacity: 0.3 } },
+        },
+      });
+      expect(result[2].marker?.enabled).toBe(true);
+      // A highlighted isolated point keeps its marker as it is.
+      expect(result[4].marker).toBe(isolatedMarker);
+      expect(isolatedMarker).toEqual({ enabled: true, radius: 9 });
+    });
+
+    it('feeds the series data and dims a blurred column through the select state', () => {
+      const options = buildSparklineOptions(highlighted, 'column', '#123456');
+      const data = seriesDataOf(options) as Highcharts.PointOptionsObject[];
+
+      expect(data.map((point) => !!point.selected)).toEqual([true, false, true, false, true]);
+      // The column keeps its own color, dimmed, rather than Highcharts' grey select color.
+      expect(options.plotOptions?.column?.states?.select).toMatchObject({
+        color: undefined,
+        opacity: 0.3,
+      });
+    });
+  });
+
+  describe('toHighlightZones', () => {
+    const COLOR = '#123456';
+    const DIMMED = applyOpacity(COLOR, 0.3);
+    /** Points at x = 1..5, blurred where `blurs` is `true`. */
+    const withBlurs = (blurs: readonly (boolean | undefined)[]): SparklinePoint[] =>
+      blurs.map((blur, index) => ({ x: index + 1, y: 10, blur }));
+
+    it('dims each blurred run up to halfway to its highlighted neighbor', () => {
+      expect(toHighlightZones(withBlurs([true, false, false, true, true]), 'line', COLOR)).toEqual([
+        { value: 1.5, color: DIMMED },
+        { value: 3.5, color: COLOR },
+        { color: DIMMED },
+      ]);
+    });
+
+    it('dims the whole line while every bucket is blurred', () => {
+      expect(toHighlightZones(withBlurs([true, true, true, true, true]), 'spline', COLOR)).toEqual([
+        { color: DIMMED },
+      ]);
+    });
+
+    it('dims the fill of an area along with its line', () => {
+      const [blurred, highlighted] = toHighlightZones(withBlurs([true, false]), 'area', COLOR);
+      const stopsOf = (zone: Highcharts.SeriesZonesOptionsObject) =>
+        (zone.fillColor as Highcharts.GradientColorObject).stops;
+
+      // The usual fill's top stop is 0x55 / 0xff opaque; a blurred one is 30% of that.
+      expect(stopsOf(blurred)[0][1]).toBe(applyOpacity(COLOR, (0x55 / 0xff) * 0.3));
+      expect(stopsOf(highlighted)[0][1]).toBe(applyOpacity(COLOR, 0x55 / 0xff));
+    });
+
+    it('gives no zones while nothing is blurred', () => {
+      expect(toHighlightZones(withBlurs([undefined, false, undefined]), 'line', COLOR)).toEqual([]);
+    });
+
+    it('gives no zones to a column sparkline, which its select state dims', () => {
+      expect(toHighlightZones(withBlurs([true, false]), 'column', COLOR)).toEqual([]);
+    });
+
+    it('passes the zones on to the series, and empty ones once a highlight clears', () => {
+      const series = (blurs: readonly (boolean | undefined)[]) =>
+        buildSparklineOptions(withBlurs(blurs), 'line', COLOR)
+          .series?.[0] as Highcharts.SeriesLineOptions;
+
+      expect(series([true, false])).toMatchObject({ zoneAxis: 'x', zones: [{ value: 1.5 }, {}] });
+      // `HighchartsReact` merges new series options into the old ones, so an omitted `zones` would
+      // keep the dimming of the highlight that was just cleared.
+      expect(series([undefined, undefined]).zones).toEqual([]);
     });
   });
 

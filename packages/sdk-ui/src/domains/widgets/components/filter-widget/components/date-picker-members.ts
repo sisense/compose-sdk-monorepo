@@ -15,6 +15,7 @@ import { asCalendarDay, formatDateInput, parseDateInput } from './date-text';
 import type { DateMask } from './date-text';
 
 /** A member's date part — the picker only ever deals in whole days. */
+// eslint-disable-next-line security/detect-unsafe-regex -- anchored, with no quantified group nested in another quantifier, so matching is linear.
 const MEMBER_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/;
 
 /** Midnight, the instant every Day-level member is stored at. */

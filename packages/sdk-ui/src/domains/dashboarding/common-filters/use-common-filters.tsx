@@ -4,16 +4,13 @@ import { useTranslation } from 'react-i18next';
 import type { Filter, FilterRelations } from '@sisense/sdk-data';
 
 import type { FilterWidgetChangeEvent } from '@/domains/widgets/change-events.js';
-import {
-  getFilterWidgetDimensions,
-  isMultiDimensionFilterWidget,
-} from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
+import { getFilterWidgetDimensions } from '@/domains/widgets/components/filter-widget/filter-widget-dimensions.js';
 import { isFilterWidgetProps } from '@/domains/widgets/components/widget-by-id/utils.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definitions';
 import { abilitiesOf } from '@/domains/widgets/widget-identity';
 import type { BeforeMenuOpenHandler, OpenMenuFn } from '@/infra/contexts/menu-provider/types.js';
-import { isSameAttribute } from '@/shared/utils/filters.js';
+import { cloneFilterAndToggleDisabled, isSameAttribute } from '@/shared/utils/filters.js';
 
 import { connectWidgetToCommonFilters } from './connect-widget-to-common-filters.js';
 import {
@@ -37,6 +34,12 @@ type ConnectToWidgetPropsOptions = CommonFiltersOptions & {
    * taking the type that shows it; omitted, a dimension only shows filters its type can.
    */
   filterWidgetClaims?: { widgetId: string; claims: readonly FilterWidgetClaim[] };
+  /**
+   * Whether filter widgets show the on/off switch on their filters — the filters panel's own
+   * `toggleFilter.visible`, so a role that may not switch a filter off in the panel cannot from a
+   * widget either. Omitted, a widget keeps what its props say.
+   */
+  toggleVisible?: boolean;
 };
 
 const NO_FILTERS: Filter[] = [];
@@ -122,9 +125,8 @@ export const useCommonFilters = (options: UseCommonFiltersOptions = {}) => {
       // self-filtering would collapse the dropdown to the current selection.
       // A plugin declaring `data: 'members'` has no filter-widget protocol: it takes the query path.
       if (abilities.data === 'members' && isFilterWidgetProps(widgetProps)) {
-        /* Each dimension is connected on its own, with its own link; a widget with
-           one dimension keeps the single link it always had. */
-        const isMultiDimension = isMultiDimensionFilterWidget(widgetProps);
+        /* Each dimension is connected on its own, with its own link — the first dimension's is
+           also the widget's `filterId`, so a link saved before several dimensions still reads. */
         const dimensions = getFilterWidgetDimensions(widgetProps);
         const { filterWidgetClaims } = options;
         const connections = dimensions.map((dimension, index) =>
@@ -137,9 +139,7 @@ export const useCommonFilters = (options: UseCommonFiltersOptions = {}) => {
             link: filterWidgetLinkAt(options.filterWidgetOptions, index),
             setLink: (link) =>
               options.setFilterWidgetOptions?.(
-                isMultiDimension
-                  ? withFilterWidgetLinkAt(options.filterWidgetOptions, index, link.filterId)
-                  : link,
+                withFilterWidgetLinkAt(options.filterWidgetOptions, index, link.filterId),
               ),
           })({ attribute: dimension.attribute, filterType: dimension.filterType }),
         );
@@ -168,17 +168,12 @@ export const useCommonFilters = (options: UseCommonFiltersOptions = {}) => {
         );
         return {
           ...widgetProps,
-          ...(isMultiDimension ? {} : followed[0]),
           filter: connections[0]?.filter ?? null,
-          ...(isMultiDimension
-            ? {
-                dimensions: dimensions.map((dimension, index) => ({
-                  ...dimension,
-                  ...followed[index],
-                  filter: connections[index].filter,
-                })),
-              }
-            : {}),
+          dimensions: dimensions.map((dimension, index) => ({
+            ...dimension,
+            ...followed[index],
+            filter: connections[index].filter,
+          })),
           // Dashboard canvas: compact "Set up filter" unless the host already chose.
           // The editor mounts FilterWidget directly, so it keeps the illustration.
           emptyState:
@@ -190,14 +185,44 @@ export const useCommonFilters = (options: UseCommonFiltersOptions = {}) => {
           // disabled (view-only and public Dashboard). A host-provided handler
           // is kept via the spread above; restated here so it cannot be dropped.
           onSetup: widgetProps.onSetup,
+          ...(options.toggleVisible !== undefined ? { toggleVisible: options.toggleVisible } : {}),
           ...(dashboardParentFilters.length
             ? {
                 parentFilters: [...(widgetProps.parentFilters ?? []), ...dashboardParentFilters],
               }
             : {}),
           onChange: (event: FilterWidgetChangeEvent) => {
+            /* A locked filter is read-only for the widget: neither a new selection nor a new
+               level of its dimension is written or passed on. */
+            if (
+              (event.type === 'filter/changed' || event.type === 'dateLevel/changed') &&
+              connections[event.payload.index ?? 0]?.filter?.config.locked
+            ) {
+              return;
+            }
             if (event.type === 'filter/changed') {
               connections[event.payload.index ?? 0]?.onChange(event.payload.filter);
+            }
+            /* The switch: the dimension's filter turned off or on, with its clause untouched, as
+               the filters panel's switch writes it — through the same setter as every widget
+               write, so a change held back for Apply and persistence behave as the panel's. Not
+               through the connection's `onChange`, which writes a selection. A locked filter, or
+               one already in the reported state, is left alone. */
+            if (event.type === 'filterDisabled/changed') {
+              const shown = connections[event.payload.index ?? 0]?.filter;
+              if (
+                shown &&
+                !shown.config.locked &&
+                Boolean(shown.config.disabled) !== event.payload.disabled
+              ) {
+                setFilterWidgetFilters(
+                  filterWidgetFilters.map((filter) =>
+                    filter.config.guid === shown.config.guid
+                      ? cloneFilterAndToggleDisabled(filter)
+                      : filter,
+                  ),
+                );
+              }
             }
             originalOnChange?.(event);
           },

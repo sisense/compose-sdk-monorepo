@@ -1,5 +1,11 @@
 import { TranslatableError } from '../../../translation/translatable-error.js';
-import type { Attribute, BaseMeasure, Filter, MembersFilterConfig } from '../../interfaces.js';
+import type {
+  Attribute,
+  BaseMeasure,
+  CalculatedMeasure,
+  Filter,
+  MembersFilterConfig,
+} from '../../interfaces.js';
 import * as filterFactory from '../factory.js';
 import { simplifyFilterConfig } from '../filter-config-utils.js';
 import { createMeasureFromRankingFilterJaql } from './attribute-measure-util.js';
@@ -13,6 +19,8 @@ const isMembersCondition = (filter: ConditionFilterJaql): boolean =>
   !!filter.members && !!filter.isCondition;
 const isWithinCondition = (filter: ConditionFilterJaql): boolean =>
   filter.last?.anchor !== undefined || filter.next?.anchor !== undefined;
+const isBetweenNotEqualCondition = (filter: ConditionFilterJaql): boolean =>
+  filter.fromNotEqual !== undefined && filter.toNotEqual !== undefined;
 const isGreaterThanCondition = (filter: ConditionFilterJaql): boolean =>
   filter.fromNotEqual !== undefined;
 const isGreaterThanOrEqualCondition = (filter: ConditionFilterJaql): boolean =>
@@ -58,6 +66,8 @@ export const getSelectedConditionOption = (filter: ConditionFilterJaql): Conditi
   if (isTopCondition(filter)) return ConditionFilterType.TOP;
   if (isExcludeCondition(filter)) return ConditionFilterType.IS_NOT;
   if (isWithinCondition(filter)) return ConditionFilterType.IS_WITHIN;
+  // Checked before GREATER_THAN and LESS_THAN, which would each keep only one of the two bounds.
+  if (isBetweenNotEqualCondition(filter)) return ConditionFilterType.BETWEEN_NOT_EQUAL;
   if (isGreaterThanCondition(filter)) return ConditionFilterType.GREATER_THAN;
   if (isLessThanCondition(filter)) return ConditionFilterType.LESS_THAN;
   if (isEqualsCondition(filter)) return ConditionFilterType.EQUALS;
@@ -202,6 +212,13 @@ export const createAttributeFilterFromConditionFilterJaql = (
         conditionFilterJaql.to as number,
         { guid },
       );
+    case ConditionFilterType.BETWEEN_NOT_EQUAL:
+      return filterFactory.betweenNotEqual(
+        attribute,
+        conditionFilterJaql.fromNotEqual as number,
+        conditionFilterJaql.toNotEqual as number,
+        { guid },
+      );
 
     case ConditionFilterType.IS_NOT_BETWEEN:
       return filterFactory.exclude(
@@ -267,13 +284,14 @@ export const createAttributeFilterFromConditionFilterJaql = (
 /**
  * Creates a measure filter from the provided measure and condition filter JAQL object.
  *
- * @param measure - Provided measure.
+ * @param measure - Provided measure: a base measure, or a calculated measure from a formula.
  * @param conditionFilterJaql - Condition filter JAQL object.
  * @param guid - GUID for the filter.
  * @returns Measure filter.
+ * @throws {@link TranslatableError} When the condition is not supported for the measure.
  */
 export const createMeasureFilterFromConditionFilterJaql = (
-  measure: BaseMeasure,
+  measure: BaseMeasure | CalculatedMeasure,
   conditionFilterJaql: ConditionFilterJaql,
   guid: string,
 ): Filter => {
@@ -314,6 +332,13 @@ export const createMeasureFilterFromConditionFilterJaql = (
         measure,
         conditionFilterJaql.from as number,
         conditionFilterJaql.to as number,
+        { guid },
+      );
+    case ConditionFilterType.BETWEEN_NOT_EQUAL:
+      return filterFactory.measureBetweenNotEqual(
+        measure,
+        conditionFilterJaql.fromNotEqual as number,
+        conditionFilterJaql.toNotEqual as number,
         { guid },
       );
     case ConditionFilterType.IS_NOT_BETWEEN:

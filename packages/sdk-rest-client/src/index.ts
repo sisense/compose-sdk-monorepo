@@ -18,4 +18,5 @@ export type {
   TranslationDictionary,
   PACKAGE_NAMESPACE as translationNamespace,
 } from './translation/resources/index.js';
+export { isHttpResponseError, type HttpResponseDetails } from './translation/translatable-error.js';
 export { isWatAuthenticator, WatAuthenticator } from './wat-authenticator.js';

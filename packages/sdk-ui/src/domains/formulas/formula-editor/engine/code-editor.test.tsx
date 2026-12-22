@@ -209,7 +209,7 @@ describe('CodeEditor', () => {
     const { container, rerender } = render(<CodeEditor {...props} />);
     const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement);
     view?.dispatch({ selection: { anchor: 4 } });
-    const typingCard = () => screen.queryByTestId('function-card-signature');
+    const typingCard = () => screen.queryByTestId('csdk-function-card-signature');
     await waitFor(() => expect(typingCard()).toBeInTheDocument());
 
     rerender(<CodeEditor {...props} otherCardOpen />);

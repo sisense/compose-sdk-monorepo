@@ -10,6 +10,12 @@ import formatInTimeZone from 'date-fns-tz/formatInTimeZone';
 import type { DateFormat } from './apply-date-format.js';
 import { newDateFormat } from './new-date-format.js';
 
+/**
+ * Replaces the `sss` milliseconds mask with its Unicode equivalent `SSS`.
+ *
+ * @param oldFormat - The date format to expand.
+ * @returns The date format with `SSS` in place of `sss`, or `oldFormat` if it has no `sss`.
+ */
 export function newDateFormatWithUnicodeMillisecondsMasks(oldFormat: DateFormat): DateFormat {
   if (!oldFormat.includes('sss')) {
     return oldFormat;
@@ -26,6 +32,14 @@ export function newDateFormatWithUnicodeMillisecondsMasks(oldFormat: DateFormat)
   return newFormat;
 }
 
+/**
+ * Replaces the `a` and `A` masks with the quoted lowercase or uppercase AM/PM text of the date.
+ *
+ * @param oldFormat - The date format to expand.
+ * @param date - The date whose AM/PM period is substituted.
+ * @param timeZone - The IANA time zone the period is computed in.
+ * @returns The date format with the AM/PM masks expanded, or `oldFormat` if it has none.
+ */
 export function newDateFormatWithExpandedAMPM(
   oldFormat: DateFormat,
   date: Date,
@@ -101,6 +115,10 @@ function matchLetterRun(s: string): string | undefined {
  * section, or the end of the string is reached.
  *
  * Returns the collected literal text and the index after the last consumed character.
+ *
+ * @param format - The date format to scan.
+ * @param startIndex - Index of the first character of the literal region.
+ * @returns The collected literal text and the index after the last consumed character.
  */
 function collectLiteralRegion(
   format: string,
@@ -134,6 +152,9 @@ function collectLiteralRegion(
  * Adjacent non-token sequences (separated only by non-letter characters) are merged
  * into a single quoted region to avoid `''` being interpreted as an escaped single
  * quote by `date-fns`.
+ *
+ * @param format - The date format to escape.
+ * @returns The date format with every non-token letter sequence quoted.
  */
 export function newDateFormatWithEscapedNonTokenChars(format: DateFormat): DateFormat {
   const result: string[] = [];
@@ -177,6 +198,15 @@ export function newDateFormatWithEscapedNonTokenChars(format: DateFormat): DateF
   return result.join('');
 }
 
+/**
+ * Replaces the `Z` mask with the time zone offset of the date, e.g. `+0200`.
+ *
+ * @param oldFormat - The date format to expand.
+ * @param date - The date whose time zone offset is substituted.
+ * @param timeZone - The IANA time zone the offset is computed in.
+ * @param locale - Locale for formatting.
+ * @returns The date format with the offset in place of `Z`, or `oldFormat` if it has no `Z`.
+ */
 export function newDateFormatWithExpandedTimezoneOffset(
   oldFormat: DateFormat,
   date: Date,

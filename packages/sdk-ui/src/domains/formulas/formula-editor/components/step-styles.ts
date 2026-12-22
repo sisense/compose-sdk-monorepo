@@ -5,6 +5,15 @@ import { tokens as T } from '../tokens';
 import { scrollArea } from './common-styles';
 
 /**
+ * The root of one view (editor, edit, a step, a dialog), the scope a test finds its footer buttons
+ * in: `display: contents`, so it takes no room of its own, and `none` while the view is hidden.
+ * Footer buttons carry the id of their action (`apply`, `back`, `save`…), the same in every view.
+ */
+export const ViewRoot = styled.div<{ $hidden?: boolean }>`
+  display: ${({ $hidden }) => ($hidden ? 'none' : 'contents')};
+`;
+
+/**
  * A step's body: it fills the frame where the editor's body was, and scrolls.
  */
 export const StepBody = styled.div`

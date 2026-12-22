@@ -17,7 +17,7 @@ import type { createDateDimension, createDimension } from '../dimensions/dimensi
 import { create } from '../factory.js';
 import type { Attribute, AttributeContext, DateLevelJaql, LevelAttribute } from '../interfaces.js';
 import { simpleColumnType } from '../simple-column-types.js';
-import type { AnyObject, DateLevel, JaqlDataSource, JSONObject } from '../types.js';
+import type { AnyObject, DateLevel, Jaql, JaqlDataSource, JSONObject } from '../types.js';
 import {
   CALCULATED_DIMENSION_JAQL_TYPE,
   DateLevels,
@@ -33,6 +33,64 @@ import {
   translateGranularityToJaql,
   translateJaqlToGranularity,
 } from './date-level-jaql.js';
+
+/**
+ * The `{ jaql }` element an attribute's `jaql()` returns.
+ */
+type AttributeJaqlElement<TJaql> = {
+  jaql: TJaql;
+  panel?: string;
+  format?: { mask: Record<string, string> };
+};
+
+/**
+ * The JAQL of a plain attribute, as its `jaql(true)` returns it.
+ */
+type AttributeJaql = {
+  title: string;
+  dim: string;
+  datatype: string;
+  sort?: string;
+};
+
+/**
+ * The JAQL of a calculated attribute, as its `jaql(true)` returns it.
+ */
+type CalculatedAttributeJaql = {
+  type: string;
+  title: string;
+  formula: string;
+  context: Record<string, unknown>;
+  datatype?: string;
+  sort?: string;
+};
+
+/**
+ * The fields the attribute factories read from their JSON input. The constructors take the
+ * expression and the granularity as they are given, so those fields are typed as present.
+ */
+type AttributeJson = {
+  name?: string;
+  title?: string;
+  attribute: string;
+  expression: string;
+  dim: string;
+  formula: string;
+  granularity: string;
+  type?: string;
+  desc?: string;
+  description?: string;
+  sort?: Sort;
+  format?: string;
+  dataSource?: JaqlDataSource;
+  panel?: string;
+  indexed?: boolean;
+  merged?: boolean;
+  datatype?: string;
+  context?: Record<string, unknown>;
+  composeCode?: string;
+  __serializable?: string;
+};
 
 /**
  * Maps a data-source column type name to the JAQL `datatype` of an attribute.
@@ -150,14 +208,15 @@ export class DimensionalAttribute extends DimensionalElement implements Attribut
    * @returns With `nested` set to `true`, the inner JAQL object (`dim`, `datatype`, `title`, `sort`);
    *   otherwise the `{ jaql }` element, plus `panel` when set.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
-    const result = {
+    const result: AttributeJaqlElement<AttributeJaql> = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
       },
-    } as any;
+    };
     if (this.panel) {
       result.panel = this.panel;
     }
@@ -393,15 +452,16 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
    * @returns With `nested` set to `true`, the inner JAQL object (`dim`, `datatype`, level fields,
    *   `sort`); otherwise the `{ jaql }` element, plus `panel` and the level's `format.mask` when set.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
-    const r = {
+    const r: AttributeJaqlElement<AttributeJaql & DateLevelJaql> = {
       jaql: {
         title: this.title,
         dim: this.expression,
         datatype: jaqlSimpleColumnType(this.type),
         ...this.translateGranularityToJaql(),
       },
-    } as any;
+    };
 
     if (this.panel) {
       r.panel = this.panel;
@@ -429,8 +489,8 @@ export class DimensionalLevelAttribute extends DimensionalAttribute implements L
     return translateGranularityToJaql(this.granularity);
   }
 
-  static translateJaqlToGranularity(json: any) {
-    return translateJaqlToGranularity(json);
+  static translateJaqlToGranularity(json: unknown) {
+    return translateJaqlToGranularity(json as DateLevelJaql);
   }
 
   static getDefaultFormatForGranularity(granularity: string): string {
@@ -663,7 +723,7 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
 
     result.expression = this.expression;
 
-    const context = this.context as Record<string, any>;
+    const context = this.context;
     result.context = Object.fromEntries(
       Object.getOwnPropertyNames(context).map((key) => [
         key,
@@ -702,8 +762,9 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
    *   `context`, `datatype`, `sort`); otherwise the `{ jaql }` element, plus `panel` when set. Date
    *   granularity is stripped from the context entries so the formula runs on raw column values.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
   jaql(nested?: boolean): any {
-    const context: Record<string, any> = {};
+    const context: Record<string, unknown> = {};
     Object.getOwnPropertyNames(this.context).forEach((key) => {
       const value = this.context[key];
       // The formula runs on the raw column value: a date's granularity would truncate it first.
@@ -712,14 +773,14 @@ export class DimensionalCalculatedAttribute extends DimensionalElement implement
       );
     });
 
-    const result = {
+    const result: AttributeJaqlElement<CalculatedAttributeJaql> = {
       jaql: {
         type: CALCULATED_DIMENSION_JAQL_TYPE,
         title: this.title,
         formula: this.expression,
         context,
       },
-    } as any;
+    };
 
     // The analytical engine resolves a formula element's result type from its `datatype`; preserve
     // it so calculated-dimension filters/queries don't fail element data-type extraction. An unknown
@@ -1056,27 +1117,28 @@ export const asCalculatedLevelAttribute = (
  * @returns An Attribute instance.
  * @group Data Model Utilities
  */
-export function createAttribute(json: any): Attribute {
+export function createAttribute(json: unknown): Attribute {
   if (MetadataTypes.isCalculatedAttribute(json)) {
     return createCalculatedAttribute(json);
   }
-  const { name, title } = resolveElementNames(json);
+  const attributeJson = json as AttributeJson;
+  const { name, title } = resolveElementNames(attributeJson);
 
-  if (json.granularity) {
-    return createLevel(json);
+  if (attributeJson.granularity) {
+    return createLevel(attributeJson);
   }
 
   return new DimensionalAttribute(
     name,
-    json.attribute || json.expression || json.dim,
-    json.type,
-    json.desc || json.description,
-    json.sort,
-    json.dataSource,
+    attributeJson.attribute || attributeJson.expression || attributeJson.dim,
+    attributeJson.type,
+    attributeJson.desc || attributeJson.description,
+    attributeJson.sort,
+    attributeJson.dataSource,
     undefined,
     undefined,
-    json.indexed,
-    json.merged,
+    attributeJson.indexed,
+    attributeJson.merged,
     title,
   );
 }
@@ -1089,21 +1151,22 @@ export function createAttribute(json: any): Attribute {
  *   `expression` or `dim`), granularity and format.
  * @internal
  */
-export function createLevel(json: any): LevelAttribute {
-  const { name, title } = resolveElementNames(json);
+export function createLevel(json: unknown): LevelAttribute {
+  const attributeJson = json as AttributeJson;
+  const { name, title } = resolveElementNames(attributeJson);
 
   return new DimensionalLevelAttribute(
     name,
-    json.attribute || json.expression || json.dim,
-    json.granularity,
-    json.format,
-    json.desc || json.description,
-    json.sort,
-    json.dataSource,
+    attributeJson.attribute || attributeJson.expression || attributeJson.dim,
+    attributeJson.granularity,
+    attributeJson.format,
+    attributeJson.desc || attributeJson.description,
+    attributeJson.sort,
+    attributeJson.dataSource,
     undefined,
     undefined,
-    json.indexed,
-    json.merged,
+    attributeJson.indexed,
+    attributeJson.merged,
     title,
   );
 }
@@ -1119,22 +1182,27 @@ export function createLevel(json: any): LevelAttribute {
  * @returns A new calculated attribute instance.
  * @internal
  */
-export function createCalculatedAttribute(json: any): Attribute {
-  const { name, title } = resolveElementNames(json);
-  const expression = json.expression || json.formula;
-  const desc = json.desc || json.description;
-  const sort = json.sort;
+export function createCalculatedAttribute(json: unknown): Attribute {
+  const attributeJson = json as AttributeJson;
+  const { name, title } = resolveElementNames(attributeJson);
+  const expression = attributeJson.expression || attributeJson.formula;
+  const desc = attributeJson.desc || attributeJson.description;
+  const sort = attributeJson.sort;
 
-  const context: Record<string, any> = {};
-  Object.getOwnPropertyNames(json.context || {}).forEach((key) => {
-    const entry = json.context[key];
+  const context: Record<string, unknown> = {};
+  const jsonContext = attributeJson.context || {};
+  Object.getOwnPropertyNames(jsonContext).forEach((key) => {
+    const entry = jsonContext[key];
     // A raw JAQL context entry (e.g. from a filter created in Fusion) has no `type`, so the generic
     // factory would turn it into a text dimension; translate it like widget rows instead to keep the
     // column's real data type.
     const isRawJaqlEntry =
-      entry && typeof entry === 'object' && !entry.type && !entry.__serializable;
+      typeof entry === 'object' &&
+      entry !== null &&
+      !('type' in entry && entry.type) &&
+      !('__serializable' in entry && entry.__serializable);
     context[key] = isRawJaqlEntry
-      ? createDimensionalElementFromJaql(asCalculatedDimensionContextEntry(entry))
+      ? createDimensionalElementFromJaql(asCalculatedDimensionContextEntry(entry as Jaql))
       : create(entry);
   });
 
@@ -1142,8 +1210,8 @@ export function createCalculatedAttribute(json: any): Attribute {
   // attribute can reference it by code instead of serializing the instance.
   // trust a stored compose code only on a serialized element, not on raw dashboard JAQL
   const composeCode =
-    (json.__serializable && json.composeCode) ||
-    getCalculatedAttributeComposeCode(title ?? name, expression, context, json.datatype);
+    (attributeJson.__serializable && attributeJson.composeCode) ||
+    getCalculatedAttributeComposeCode(title ?? name, expression, context, attributeJson.datatype);
 
   const attribute = new DimensionalCalculatedAttribute(
     name,
@@ -1151,19 +1219,23 @@ export function createCalculatedAttribute(json: any): Attribute {
     context,
     desc,
     sort,
-    json.dataSource,
+    attributeJson.dataSource,
     composeCode,
-    json.panel,
-    json.indexed,
-    json.merged,
+    attributeJson.panel,
+    attributeJson.indexed,
+    attributeJson.merged,
     title,
-    json.datatype,
+    attributeJson.datatype,
   );
 
   // Read exactly what was stored: a level makes a leveled calculated dimension, no level a plain one
-  const granularity = readCalculatedDimensionGranularity(json);
+  const granularity = readCalculatedDimensionGranularity(attributeJson);
   return granularity
-    ? asCalculatedLevelAttribute(attribute, granularity, readStoredLevelFormat(json, granularity))
+    ? asCalculatedLevelAttribute(
+        attribute,
+        granularity,
+        readStoredLevelFormat(attributeJson, granularity),
+      )
     : attribute;
 }
 

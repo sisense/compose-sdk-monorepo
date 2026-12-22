@@ -15,10 +15,7 @@ import {
 } from '../chart-options-processor/translations/types';
 import { isRange } from './../chart-options-processor/translations/types';
 import { withTrendForecastColumns } from './advanced-analytics-table-columns';
-import type {
-  adaptMeasuresForQuery,
-  AdaptMeasuresForQueryOptions,
-} from './apply-styled-options-to-query';
+import type { AdaptMeasuresForQueryOptions } from './apply-styled-options-to-query';
 import { getColorConditionMeasures } from './coloring/conditional-coloring';
 import { translateBoxplotDataOptions } from './translate-boxplot-data-options';
 import { translateRangeChartDataOptions } from './translate-range-data-options';
@@ -57,6 +54,73 @@ import type { DataColumnNamesMapping } from './validate-data-options';
 import { applyUniqueDataColumnsNames } from './validate-data-options';
 
 /**
+ * Translates categorical (pie, funnel, treemap, sunburst) data options to the internal shape:
+ * `value` becomes `y` and `category` becomes `breakBy`.
+ *
+ * @param categorical - Categorical data options as the user passed them.
+ * @returns The internal data options.
+ */
+export const translateCategoricalChartDataOptions = (
+  categorical: CategoricalChartDataOptions,
+): CategoricalChartDataOptionsInternal => {
+  return {
+    y: categorical.value.map((c) => normalizeMeasureColumn(c)),
+    breakBy: categorical.category.map((c) => normalizeColumn(c)),
+    seriesToColorMap: categorical.seriesToColorMap,
+  };
+};
+
+/**
+ * Returns a function that applies the default aggregation to the passed value.
+ *
+ * @param defaultAggregation - The name of the aggregate function to use as the default. For example, `'sum'` or `'count'`.
+ * @returns A function that applies the default aggregation to the passed value if the aggregation is not specified.
+ */
+const withDefaultAggregation =
+  (defaultAggregation: string) => (targetColumn: StyledMeasureColumn) => {
+    const { column } = targetColumn;
+    const aggregation = ('aggregation' in column && column.aggregation) || defaultAggregation;
+    return {
+      ...targetColumn,
+      column: safeMerge(column, { aggregation }),
+    };
+  };
+
+const translateIndicatorChartDataOptions = (
+  indicatorChartDataOptions: IndicatorChartDataOptions,
+): IndicatorChartDataOptionsInternal => {
+  const value = indicatorChartDataOptions.value?.map((c) => normalizeMeasureColumn(c));
+  const colorConditionMeasures = getColorConditionMeasures(value?.[0]?.color);
+
+  return {
+    value,
+    secondary: indicatorChartDataOptions.secondary?.map((c) => normalizeMeasureColumn(c)),
+    min: indicatorChartDataOptions.min
+      ?.map((c) => normalizeMeasureColumn(c))
+      ?.map(withDefaultAggregation('min')),
+    max: indicatorChartDataOptions.max
+      ?.map((c) => normalizeMeasureColumn(c))
+      ?.map(withDefaultAggregation('max')),
+    ...(colorConditionMeasures.length && { colorConditionMeasures }),
+  };
+};
+
+// TODO: review Styled*Column types for x and y
+const translateScatterChartDataOptions = (
+  scatter: ScatterChartDataOptions,
+): ScatterChartDataOptionsInternal => {
+  const { x, y, breakByPoint, breakByColor, size, seriesToColorMap } = scatter;
+  return {
+    x: x && normalizeAnyColumn(x),
+    y: y && normalizeAnyColumn(y),
+    breakByPoint: breakByPoint && normalizeColumn(breakByPoint),
+    breakByColor: breakByColor && normalizeAnyColumn(breakByColor),
+    size: size && normalizeMeasureColumn(size),
+    seriesToColorMap: seriesToColorMap,
+  };
+};
+
+/**
  * Translates user chart data options to the internal shape of the chart type's family.
  *
  * @param chartType - The chart type the options are for.
@@ -86,73 +150,6 @@ export function translateChartDataOptions(
     return translateRangeChartDataOptions(dataOptions as RangeChartDataOptions);
   } else throw new TranslatableError('errors.unexpectedChartType', { chartType });
 }
-
-/**
- * Translates categorical (pie, funnel, treemap, sunburst) data options to the internal shape:
- * `value` becomes `y` and `category` becomes `breakBy`.
- *
- * @param categorical - Categorical data options as the user passed them.
- * @returns The internal data options.
- */
-export const translateCategoricalChartDataOptions = (
-  categorical: CategoricalChartDataOptions,
-): CategoricalChartDataOptionsInternal => {
-  return {
-    y: categorical.value.map((c) => normalizeMeasureColumn(c)),
-    breakBy: categorical.category.map((c) => normalizeColumn(c)),
-    seriesToColorMap: categorical.seriesToColorMap,
-  };
-};
-
-const translateIndicatorChartDataOptions = (
-  indicatorChartDataOptions: IndicatorChartDataOptions,
-): IndicatorChartDataOptionsInternal => {
-  const value = indicatorChartDataOptions.value?.map((c) => normalizeMeasureColumn(c));
-  const colorConditionMeasures = getColorConditionMeasures(value?.[0]?.color);
-
-  return {
-    value,
-    secondary: indicatorChartDataOptions.secondary?.map((c) => normalizeMeasureColumn(c)),
-    min: indicatorChartDataOptions.min
-      ?.map((c) => normalizeMeasureColumn(c))
-      ?.map(withDefaultAggregation('min')),
-    max: indicatorChartDataOptions.max
-      ?.map((c) => normalizeMeasureColumn(c))
-      ?.map(withDefaultAggregation('max')),
-    ...(colorConditionMeasures.length && { colorConditionMeasures }),
-  };
-};
-
-/**
- * Returns a function that applies the default aggregation to the passed value.
- *
- * @param defaultAggregation - The name of the aggregate function to use as the default. For example, `'sum'` or `'count'`.
- * @returns A function that applies the default aggregation to the passed value if the aggregation is not specified.
- */
-const withDefaultAggregation =
-  (defaultAggregation: string) => (targetColumn: StyledMeasureColumn) => {
-    const { column } = targetColumn;
-    const aggregation = ('aggregation' in column && column.aggregation) || defaultAggregation;
-    return {
-      ...targetColumn,
-      column: safeMerge(column, { aggregation }),
-    };
-  };
-
-// TODO: review Styled*Column types for x and y
-const translateScatterChartDataOptions = (
-  scatter: ScatterChartDataOptions,
-): ScatterChartDataOptionsInternal => {
-  const { x, y, breakByPoint, breakByColor, size, seriesToColorMap } = scatter;
-  return {
-    x: x && normalizeAnyColumn(x),
-    y: y && normalizeAnyColumn(y),
-    breakByPoint: breakByPoint && normalizeColumn(breakByPoint),
-    breakByColor: breakByColor && normalizeAnyColumn(breakByColor),
-    size: size && normalizeMeasureColumn(size),
-    seriesToColorMap: seriesToColorMap,
-  };
-};
 
 /**
  * `ChartDataOptionsInternal` is a union without a string index; keys are resolved per chart type.
@@ -277,7 +274,7 @@ export function getMeasures(
  * @param dataOptions - The table data options to translate.
  * @param options - When `includeTrendAndForecast` is `true` (the default), any measure column
  * carrying `.trend`/`.forecast` is expanded into its base measure plus Trend/Forecast companion
- * columns (reusing {@link adaptMeasuresForQuery} — the same synthesis the narrative path uses).
+ * columns (reusing `adaptMeasuresForQuery` — the same synthesis the narrative path uses).
  * Pass `includeTrendAndForecast: false` to leave `.trend`/`.forecast` unexpanded, e.g. for a
  * caller that wants to decide separately whether/how to expand them.
  *

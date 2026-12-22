@@ -284,9 +284,9 @@ function checkExportTags(entryNames, entries, tags, name) {
   const audience = [
     ...new Set(tiers.map(({ tier }) => tier).filter((tier) => tier !== 'maturity')),
   ];
-  const sorted = [...new Set(tags)].sort();
-  const same = (/** @type {string[]} */ expected) =>
-    sorted.length === tags.length && sorted.join() === [...expected].sort().join();
+  // Only two extra tags are allowed: `@sisenseInternal` beside `@alpha` (a public candidate the
+  // host uses) and beside `@internal` (shared across packages and used by the host too).
+  const maturityTags = tags.filter((tag) => MATURITY_TAGS.includes(tag));
 
   // shortcut: an `allowInternal` entry treats `@internal` as its tier until its internal APIs move out
   if (
@@ -303,11 +303,24 @@ function checkExportTags(entryNames, entries, tags, name) {
     return `is exported by both public and in-company entries`;
   }
   if (maturity.length > 0) {
-    return tags.length === 1 && MATURITY_TAGS.includes(tags[0])
+    return maturityTags.length === 1 &&
+      tags.every(
+        (tag) =>
+          MATURITY_TAGS.includes(tag) ||
+          (tag === '@sisenseInternal' && maturityTags[0] === '@alpha'),
+      )
       ? null
-      : `needs exactly one of ${MATURITY_TAGS.join(', ')}`;
+      : `needs exactly one of ${MATURITY_TAGS.join(
+          ', ',
+        )}, plus @sisenseInternal only beside @alpha`;
   }
-  return same(/** @type {string[]} */ (audience)) ? null : `needs exactly ${audience.join(', ')}`;
+  return audience.every((tag) => tags.includes(/** @type {string} */ (tag))) &&
+    tags.every(
+      (tag) =>
+        audience.includes(tag) || (tag === '@sisenseInternal' && audience.includes('@internal')),
+    )
+    ? null
+    : `needs ${audience.join(', ')}, plus @sisenseInternal only beside @internal`;
 }
 
 /**

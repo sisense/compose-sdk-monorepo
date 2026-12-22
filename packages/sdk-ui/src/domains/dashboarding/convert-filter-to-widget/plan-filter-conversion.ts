@@ -91,7 +91,7 @@ const planWidget = (
     linkedFilter: {
       instanceid: item.instanceid,
       jaql: planLinkedFilterJaql(jaql, resetsToIncludeAll),
-      locked: false,
+      locked: item.locked === true,
       isPrimary: false,
     },
   };

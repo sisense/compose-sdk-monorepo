@@ -18,6 +18,12 @@ type UseSearchFilterReturn = {
    */
   onSearchInputUpdate: (value: string) => void;
 };
+/**
+ * Keeps a search input value together with a debounced copy of it to query with.
+ *
+ * @param initialValue - The initial value of both the input and the search filter.
+ * @returns The debounced search filter, the current input value and the input update handler.
+ */
 export const useSearchFilter = (initialValue?: string): UseSearchFilterReturn => {
   const [searchFilter, setSearchFilter] = useState(initialValue || '');
   const [searchInputValue, setSearchInputValue] = useState(initialValue || '');

@@ -159,7 +159,7 @@ describe('built-in widget slot lists', () => {
       sankey: [category] (items)
       scatter: [x, y, breakByPoint, breakByColor] (items)
       indicator: [] (items)
-      kpi: [] (items)
+      kpi: [category] (items)
       boxplot: [category] (items)
       scattermap: [geo] (items)
       areamap: [geo] (items)

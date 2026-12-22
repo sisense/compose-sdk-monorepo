@@ -1,8 +1,13 @@
-import { DateLevels, filterFactory } from '@sisense/sdk-data';
-import type { Attribute } from '@sisense/sdk-data';
+import { DateLevels, filterFactory, measureFactory } from '@sisense/sdk-data';
+import type { Attribute, CascadingFilter, Filter, MembersFilter } from '@sisense/sdk-data';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { translateKpiChartDataOptions } from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/data-options/data-options.js';
+import {
+  toKpiDataPoint,
+  toKpiSparklineDataPoint,
+} from '@/domains/visualizations/components/chart/restructured-charts/kpi-chart/renderer/helpers.js';
 import type { WidgetProps } from '@/domains/widgets/components/widget/types';
 
 import type {
@@ -17,6 +22,7 @@ import {
   convertKpiToDataPoint,
   filterByAllowedDimensions,
   getFiltersFromDataPoint,
+  getFiltersFromKpiDataPoint,
   getFiltersFromRegularDataPoint,
   getFiltersFromScatterDataPoint,
   getFormulaContextFilters,
@@ -28,14 +34,20 @@ import {
 } from './jtd-filters.js';
 import type { JtdConfig } from './jtd-types.js';
 
+/** The filter fields the helpers below compare; `members` exists on members filters only. */
+type ComparedFilter = Pick<Filter, 'attribute' | 'filterType'> & { members?: unknown };
+
+/** A stub data option: the code under test reads only the entry attribute and value. */
+type EntryDataOption = BasicDataPointEntry['dataOption'];
+
 // Helper function to compare filters without GUID
-const expectFilterMatch = (actualFilter: any, expectedFilter: any) => {
+const expectFilterMatch = (actualFilter: ComparedFilter, expectedFilter: ComparedFilter) => {
   expect(actualFilter.attribute).toEqual(expectedFilter.attribute);
   expect(actualFilter.members).toEqual(expectedFilter.members);
   expect(actualFilter.filterType).toEqual(expectedFilter.filterType);
 };
 
-const expectFiltersToContain = (filters: any[], expectedFilter: any) => {
+const expectFiltersToContain = (filters: ComparedFilter[], expectedFilter: ComparedFilter) => {
   const matchingFilter = filters.find(
     (filter) =>
       filter.attribute === expectedFilter.attribute &&
@@ -143,7 +155,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: 'Male',
             displayValue: 'Male',
@@ -160,7 +172,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByPoint: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockCategoryAttribute,
             value: 'PDAs',
             displayValue: 'PDAs',
@@ -177,13 +189,13 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: 'Male',
             displayValue: 'Male',
           } as DataPointEntry,
           breakByPoint: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockCategoryAttribute,
             value: 'PDAs',
             displayValue: 'PDAs',
@@ -200,7 +212,7 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAttribute,
               value: 'Test Value',
               displayValue: 'Test Value',
@@ -221,7 +233,7 @@ describe('jtd-filters', () => {
           value: [],
           breakBy: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -261,7 +273,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: 'Female',
             displayValue: 'Female',
@@ -281,7 +293,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByPoint: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockCategoryAttribute,
             value: 'Laptops',
             displayValue: 'Laptops',
@@ -301,13 +313,13 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: 'Male',
             displayValue: 'Male',
           } as DataPointEntry,
           breakByPoint: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockCategoryAttribute,
             value: 'PDAs',
             displayValue: 'PDAs',
@@ -328,7 +340,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: null,
             displayValue: null,
@@ -347,7 +359,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByPoint: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockCategoryAttribute,
             value: undefined,
             displayValue: undefined,
@@ -366,7 +378,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             value: 'Male',
             displayValue: 'Male',
           } as DataPointEntry,
@@ -384,7 +396,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           x: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             value: 100,
             displayValue: '100',
           } as DataPointEntry,
@@ -402,7 +414,7 @@ describe('jtd-filters', () => {
         y: 200,
         entries: {
           breakByColor: {
-            dataOption: {} as any,
+            dataOption: {} as EntryDataOption,
             attribute: mockGenderAttribute,
             value: 123,
             displayValue: '123',
@@ -424,7 +436,7 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAttribute,
               value: 'Test Value',
               displayValue: 'Test Value',
@@ -448,7 +460,7 @@ describe('jtd-filters', () => {
           value: [],
           breakBy: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -469,7 +481,7 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAgeRangeAttribute,
               value: '25-34',
               displayValue: '25-34',
@@ -478,7 +490,7 @@ describe('jtd-filters', () => {
           value: [],
           breakBy: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Female',
               displayValue: 'Female',
@@ -500,13 +512,13 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAttribute,
               value: 'First Value',
               displayValue: 'First Value',
             },
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAgeRangeAttribute,
               value: '35-44',
               displayValue: '35-44',
@@ -531,13 +543,13 @@ describe('jtd-filters', () => {
           value: [],
           breakBy: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
             },
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: 'Electronics',
               displayValue: 'Electronics',
@@ -562,13 +574,13 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAttribute,
               value: null,
               displayValue: null,
             } as unknown as DataPointEntry,
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAgeRangeAttribute,
               value: '25-34',
               displayValue: '25-34',
@@ -584,13 +596,37 @@ describe('jtd-filters', () => {
       expectFilterMatch(filters[0], filterFactory.members(mockAgeRangeAttribute, ['25-34']));
     });
 
+    it('makes no category filter for a chart point without a category value', () => {
+      // The shape `getDataPoint` gives a cartesian point without `xValue`: no category entry.
+      const dataPoint: DataPoint = {
+        value: 100,
+        entries: {
+          category: [],
+          value: [],
+          breakBy: [
+            {
+              dataOption: { column: DM.Commerce.AgeRange },
+              attribute: DM.Commerce.AgeRange,
+              value: '25-34',
+              displayValue: '25-34',
+            },
+          ],
+        },
+      };
+
+      const filters = getFiltersFromRegularDataPoint(dataPoint);
+
+      expect(filters).toHaveLength(1);
+      expectFilterMatch(filters[0], filterFactory.members(DM.Commerce.AgeRange, ['25-34']));
+    });
+
     it('should skip entries without attributes', () => {
       const dataPoint: DataPoint = {
         value: 100,
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: 'Test Value',
               displayValue: 'Test Value',
             },
@@ -611,7 +647,7 @@ describe('jtd-filters', () => {
           category: [],
           value: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: 100,
               displayValue: '100',
             },
@@ -630,7 +666,7 @@ describe('jtd-filters', () => {
         entries: {
           category: [
             {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockAttribute,
               value: 456,
               displayValue: '456',
@@ -723,7 +759,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 'Test Value',
                 displayValue: 'Test Value',
@@ -746,13 +782,13 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: null,
                 displayValue: 'Test Value',
               } as unknown as DataPointEntry,
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: undefined,
                 displayValue: 'Test Value',
@@ -776,7 +812,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAgeRangeAttribute,
                 value: '45-54',
                 displayValue: '45-54',
@@ -785,7 +821,7 @@ describe('jtd-filters', () => {
             value: [],
             breakBy: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockGenderAttribute,
                 value: 'Male',
                 displayValue: 'Male',
@@ -810,28 +846,28 @@ describe('jtd-filters', () => {
           breakByColor: 'Male',
           entries: {
             x: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: '2772.223388671875',
               displayValue: '2772.223388671875',
             } as DataPointEntry,
             y: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: '6',
               displayValue: '6',
             } as DataPointEntry,
             size: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: '5881.611423492432',
               displayValue: '5881.611423492432',
             } as DataPointEntry,
             breakByPoint: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: 'PDAs',
               displayValue: 'PDAs',
             } as DataPointEntry,
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -852,28 +888,29 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAgeRangeAttribute,
                 value: '25-34',
                 displayValue: '25-34',
-              } as DataPointEntry,
+              },
             ],
             value: [],
             breakBy: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockGenderAttribute,
                 value: 'Female',
                 displayValue: 'Female',
-              } as DataPointEntry,
+              },
             ],
             breakByPoint: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: 'Laptops',
               displayValue: 'Laptops',
             } as DataPointEntry,
-          } as any,
+            // mixes in a scatter-only key on purpose
+          } as DataPoint['entries'],
         };
 
         const filters = getFiltersFromDataPoint(dataPoint);
@@ -891,7 +928,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 'Test Value',
                 displayValue: 'Test Value',
@@ -916,19 +953,20 @@ describe('jtd-filters', () => {
             value: [],
             breakBy: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockGenderAttribute,
                 value: null,
                 displayValue: 'Male',
               } as unknown as DataPointEntry,
             ],
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: undefined,
               displayValue: 'PDAs',
             } as unknown as DataPointEntry,
-          } as any,
+            // mixes in a scatter-only key on purpose
+          } as DataPoint['entries'],
         };
 
         const filters = getFiltersFromDataPoint(dataPoint);
@@ -944,7 +982,7 @@ describe('jtd-filters', () => {
           breakByColor: 'Male',
           entries: {
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -957,7 +995,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 'Test Value',
                 displayValue: 'Test Value',
@@ -987,7 +1025,7 @@ describe('jtd-filters', () => {
           entries: {
             // Scatter-specific properties
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -995,7 +1033,7 @@ describe('jtd-filters', () => {
             // This would exist in regular charts but should be ignored for scatter charts
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 'Should Not Process',
                 displayValue: 'Should Not Process',
@@ -1018,7 +1056,7 @@ describe('jtd-filters', () => {
             // Regular chart properties
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 'Test Value',
                 displayValue: 'Test Value',
@@ -1027,7 +1065,7 @@ describe('jtd-filters', () => {
             value: [],
             // Scatter chart property mixed with regular properties
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
@@ -1052,13 +1090,13 @@ describe('jtd-filters', () => {
           breakByPoint: 'PDAs',
           entries: {
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Male',
               displayValue: 'Male',
             } as DataPointEntry,
             breakByPoint: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: 'PDAs',
               displayValue: 'PDAs',
@@ -1080,7 +1118,7 @@ describe('jtd-filters', () => {
           breakByColor: 'Female',
           entries: {
             breakByColor: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockGenderAttribute,
               value: 'Female',
               displayValue: 'Female',
@@ -1101,7 +1139,7 @@ describe('jtd-filters', () => {
           breakByPoint: 'Laptops',
           entries: {
             breakByPoint: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               attribute: mockCategoryAttribute,
               value: 'Laptops',
               displayValue: 'Laptops',
@@ -1123,7 +1161,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAgeRangeAttribute,
                 value: '25-34',
                 displayValue: '25-34',
@@ -1132,7 +1170,7 @@ describe('jtd-filters', () => {
             value: [],
             breakBy: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockGenderAttribute,
                 value: 'Female',
                 displayValue: 'Female',
@@ -1154,12 +1192,12 @@ describe('jtd-filters', () => {
           y: 200,
           entries: {
             x: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: 100,
               displayValue: '100',
             } as DataPointEntry,
             y: {
-              dataOption: {} as any,
+              dataOption: {} as EntryDataOption,
               value: 200,
               displayValue: '200',
             } as DataPointEntry,
@@ -1178,7 +1216,7 @@ describe('jtd-filters', () => {
             category: [],
             value: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 value: 100,
                 displayValue: '100',
               },
@@ -1221,7 +1259,7 @@ describe('jtd-filters', () => {
           entries: {
             category: [
               {
-                dataOption: {} as any,
+                dataOption: {} as EntryDataOption,
                 attribute: mockAttribute,
                 value: 123, // Number value
                 displayValue: '123',
@@ -1298,6 +1336,125 @@ describe('jtd-filters', () => {
         };
 
         expect(getFiltersFromDataPoint(kpiDataPoint)).toHaveLength(0);
+      });
+
+      describe('origin-aware (built by the KPI renderer helpers)', () => {
+        // Points come from the KPI renderer's own builders, so a change to the KPI point shape
+        // that JTD can no longer read breaks these tests rather than slipping past hand-made shapes.
+        const revenue = measureFactory.sum(DM.Commerce.Revenue);
+        const yearsOptions = translateKpiChartDataOptions({
+          value: revenue,
+          category: DM.Commerce.Date.Years,
+        });
+        const monthsOptions = translateKpiChartDataOptions({
+          value: revenue,
+          category: DM.Commerce.Date.Months,
+        });
+
+        const sparkline2012 = toKpiSparklineDataPoint(
+          { x: Date.UTC(2012, 0, 1), y: 120, categoryValue: '2012-01-01T00:00:00' },
+          yearsOptions,
+        );
+        const card2013 = toKpiDataPoint(
+          { value: 90, valueTitle: 'Total Revenue' },
+          yearsOptions,
+          '2013-01-01T00:00:00',
+        );
+
+        it("should filter a sparkline point on its own bucket's year", () => {
+          expect(sparkline2012.origin).toBe('sparkline');
+
+          const filters = getFiltersFromDataPoint(sparkline2012);
+
+          expect(filters).toHaveLength(1);
+          expectFilterMatch(
+            filters[0],
+            filterFactory.members(DM.Commerce.Date.Years, ['2012-01-01T00:00:00']),
+          );
+        });
+
+        it("should move a sparkline point's mid-month date to the start of its month", () => {
+          const point = toKpiSparklineDataPoint(
+            { x: Date.UTC(2012, 2, 15), y: 40, categoryValue: '2012-03-15T00:00:00' },
+            monthsOptions,
+          );
+
+          const filters = getFiltersFromDataPoint(point);
+
+          expect(filters).toHaveLength(1);
+          expectFilterMatch(
+            filters[0],
+            filterFactory.members(DM.Commerce.Date.Months, ['2012-03-01T00:00:00']),
+          );
+        });
+
+        it('should still filter on the bucket of a sparkline gap point, which has no value', () => {
+          const gapPoint = toKpiSparklineDataPoint(
+            { x: Date.UTC(2012, 0, 1), y: null, categoryValue: '2012-01-01T00:00:00' },
+            yearsOptions,
+          );
+          expect(gapPoint.entries).not.toHaveProperty('value');
+
+          const filters = getFiltersFromDataPoint(gapPoint);
+
+          expect(filters).toHaveLength(1);
+          expectFilterMatch(
+            filters[0],
+            filterFactory.members(DM.Commerce.Date.Years, ['2012-01-01T00:00:00']),
+          );
+        });
+
+        it("should filter a card point on the headline bucket's year", () => {
+          expect(card2013.origin).toBe('card');
+
+          const filters = getFiltersFromDataPoint(card2013);
+
+          expect(filters).toHaveLength(1);
+          expectFilterMatch(
+            filters[0],
+            filterFactory.members(DM.Commerce.Date.Years, ['2013-01-01T00:00:00']),
+          );
+        });
+
+        it('should recognize both origins as KPI points', () => {
+          expect(isKpiDataPoint(sparkline2012)).toBe(true);
+          expect(isKpiDataPoint(card2013)).toBe(true);
+        });
+
+        it('should extract a KPI point by its origin, the way getFiltersFromDataPoint does', () => {
+          const sparklineFilters = getFiltersFromKpiDataPoint(sparkline2012);
+          const cardFilters = getFiltersFromKpiDataPoint(card2013);
+
+          expect(sparklineFilters).toHaveLength(1);
+          expectFilterMatch(
+            sparklineFilters[0],
+            filterFactory.members(DM.Commerce.Date.Years, ['2012-01-01T00:00:00']),
+          );
+          expect(cardFilters).toHaveLength(1);
+          expectFilterMatch(
+            cardFilters[0],
+            filterFactory.members(DM.Commerce.Date.Years, ['2013-01-01T00:00:00']),
+          );
+        });
+
+        it('should give no filter for a sparkline point that names no bucket', () => {
+          // Never reported by the card (see `isReportableSparklinePoint`), but a point a consumer
+          // rebuilt without its bucket must not jump with some other bucket's filter.
+          const point: KpiDataPoint = { origin: 'sparkline', entries: {} };
+
+          expect(getFiltersFromKpiDataPoint(point)).toEqual([]);
+        });
+
+        it("should give no filter for a card in valueMode 'total', whose headline spans every bucket", () => {
+          const totalCard = toKpiDataPoint(
+            { value: 90, valueTitle: 'Total Revenue' },
+            yearsOptions,
+            undefined,
+          );
+
+          expect(totalCard.origin).toBe('card');
+          expect(getFiltersFromKpiDataPoint(totalCard)).toEqual([]);
+        });
       });
     });
   });
@@ -1376,10 +1533,11 @@ describe('jtd-filters', () => {
       jaql: () => ({ jaql: 'mock' }),
     } as unknown as Attribute;
 
-    const createMockWidgetProps = (dataOptions: any): WidgetProps => ({
+    const createMockWidgetProps = (dataOptions: unknown): WidgetProps => ({
       id: 'test-widget',
       title: 'Test Widget',
-      dataOptions,
+      // loose data options that carry only the formula context the code under test reads
+      dataOptions: dataOptions as Extract<WidgetProps, { widgetType: 'chart' }>['dataOptions'],
       chartType: 'column',
       widgetType: 'chart',
       filters: [],
@@ -1494,7 +1652,8 @@ describe('jtd-filters', () => {
             },
           ],
         },
-      } as any;
+        // deliberately invalid widget props
+      } as unknown as WidgetProps;
 
       const jtdConfig = createMockJtdConfig();
       const filters = getFormulaContextFilters(invalidWidget, jtdConfig);
@@ -1529,7 +1688,7 @@ describe('jtd-filters', () => {
       return {
         ...filterFactory.members(attr, ['test']),
         filterType,
-      } as any;
+      } as Filter;
     };
 
     it('should return all filters when no duplicates exist', () => {
@@ -1608,7 +1767,11 @@ describe('jtd-filters', () => {
         createMockFilter('[Commerce.Gender]'),
       ];
 
-      const result = handleFormulaDuplicateFilters(filters, 'other' as any);
+      const result = handleFormulaDuplicateFilters(
+        filters,
+        // deliberately unknown setting, which the type does not allow
+        'other' as unknown as Parameters<typeof handleFormulaDuplicateFilters>[1],
+      );
       expect(result).toHaveLength(2);
       expect(result.find((f) => f.attribute.expression === '[Commerce.Cost]')).toBeDefined();
     });
@@ -1759,7 +1922,7 @@ describe('jtd-filters', () => {
       const result = filterByAllowedDimensions(filters, ['[Commerce.Cost]', '[Commerce.Gender]']);
       expect(result).toHaveLength(1);
       expect(result[0].filterType).toBe('cascading');
-      expect((result[0] as any).filters).toHaveLength(2);
+      expect((result[0] as CascadingFilter).filters).toHaveLength(2);
     });
 
     it('should handle mixed regular and cascading filters', () => {
@@ -1846,13 +2009,19 @@ describe('jtd-filters', () => {
       // mergeFilters should handle the deduplication,
       // but generated filters should have highest priority
       expect(result).toHaveLength(1);
-      expect((result[0] as any).members).toEqual(['generated']);
+      expect((result[0] as MembersFilter).members).toEqual(['generated']);
     });
 
     it('should handle undefined/null filter arrays gracefully', () => {
       const generatedFilters = [createMockFilter('[Test]')];
 
-      const result = mergeJtdFilters(generatedFilters, null as any, undefined as any, []);
+      // deliberately missing filter arrays, which the types do not allow
+      const result = mergeJtdFilters(
+        generatedFilters,
+        null as unknown as Filter[],
+        undefined as unknown as Filter[],
+        [],
+      );
 
       expect(result).toHaveLength(1);
     });

@@ -1,7 +1,10 @@
 import type { TFunction } from '@sisense/sdk-common';
 import { describe, expect, test, vi } from 'vitest';
 
-import type { AxisSettings } from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
+import type {
+  AxisSettings,
+  StackLabel,
+} from '@/domains/visualizations/core/chart-options-processor/translations/axis-section.js';
 import type { CompleteThemeSettingsInternal, SeriesLabels } from '@/types';
 
 import type { BuildContext } from '../../../../types.js';
@@ -35,6 +38,17 @@ vi.mock('@/domains/visualizations/core/chart-options-processor/defaults/cartesia
   },
 }));
 
+/** Stack labels as `withStacking` builds them: a `StackLabel` plus the formatter it adds. */
+type StackLabelWithFormatter = StackLabel & {
+  formatter?: (this: { value: string | number; total?: number }) => string;
+};
+
+/** Returns the stack-labels formatter `withStacking` set on the given axis, if any. */
+function getStackFormatter(axis: AxisSettings) {
+  const stackLabels: StackLabelWithFormatter | undefined = axis.stackLabels;
+  return stackLabels?.formatter;
+}
+
 describe('stacking', () => {
   describe('withStacking', () => {
     const createMockBuildContext = (
@@ -49,7 +63,7 @@ describe('stacking', () => {
         series: [],
         xAxisCount: 1,
         xValues: [],
-      } as any,
+      },
       dataOptions: {
         x: [{ column: { name: 'Category', type: 'string' }, sortType: 'sortNone' }],
         y: [
@@ -213,11 +227,11 @@ describe('stacking', () => {
         expect(result[0].stackLabels?.crop).toBe(true);
         expect(result[0].stackLabels?.allowOverlap).toBe(false);
         expect(result[0].stackLabels?.labelrank).toBe(99999);
-        expect((result[0].stackLabels as any)?.formatter).toBeDefined();
+        expect(getStackFormatter(result[0])).toBeDefined();
 
         expect(result[1].stackLabels?.enabled).toBe(true);
         expect(result[1].stackLabels?.rotation).toBe(45);
-        expect((result[1].stackLabels as any)?.formatter).toBeDefined();
+        expect(getStackFormatter(result[1])).toBeDefined();
       });
 
       test('should not show total when seriesLabels is provided but showTotal is false', () => {
@@ -258,7 +272,7 @@ describe('stacking', () => {
         expect(result[1].stackLabels?.rotation).toBe(-30);
 
         // Test stack labels formatter
-        const stackFormatter = (result[0].stackLabels as any)?.formatter;
+        const stackFormatter = getStackFormatter(result[0]);
         expect(stackFormatter).toBeDefined();
         const mockStackThis = { value: 100, total: 100 };
         const stackFormattedResult = stackFormatter?.call(mockStackThis);
@@ -335,8 +349,8 @@ describe('stacking', () => {
         // Both axes should have formatters, but they use different number format configs
         expect(result[0].labels?.formatter).toBeDefined();
         expect(result[1].labels?.formatter).toBeDefined();
-        expect((result[0].stackLabels as any)?.formatter).toBeDefined();
-        expect((result[1].stackLabels as any)?.formatter).toBeDefined();
+        expect(getStackFormatter(result[0])).toBeDefined();
+        expect(getStackFormatter(result[1])).toBeDefined();
       });
 
       test('should handle missing number format config gracefully', () => {
@@ -393,7 +407,7 @@ describe('stacking', () => {
         const basicAxisSettings = createMockAxisSettings();
         const result = withStacking(ctx)(basicAxisSettings);
 
-        const stackFormatter = (result[0].stackLabels as any)?.formatter;
+        const stackFormatter = getStackFormatter(result[0]);
         expect(stackFormatter).toBeDefined();
         const mockThis = { value: 500, total: 1000 };
         const formattedResult = stackFormatter?.call(mockThis);
@@ -405,7 +419,7 @@ describe('stacking', () => {
         const basicAxisSettings = createMockAxisSettings();
         const result = withStacking(ctx)(basicAxisSettings);
 
-        const stackFormatter = (result[0].stackLabels as any)?.formatter;
+        const stackFormatter = getStackFormatter(result[0]);
         expect(stackFormatter).toBeDefined();
         const mockThis = { value: 500 }; // No total property
         const formattedResult = stackFormatter?.call(mockThis);
@@ -429,7 +443,7 @@ describe('stacking', () => {
         const basicAxisSettings = createMockAxisSettings();
         const result = withStacking(ctx)(basicAxisSettings);
 
-        const stackFormatter = (result[0].stackLabels as any)?.formatter;
+        const stackFormatter = getStackFormatter(result[0]);
         expect(stackFormatter).toBeDefined();
         const mockThis = { value: 100, total: 200 };
         const formattedResult = stackFormatter?.call(mockThis);
@@ -536,7 +550,7 @@ describe('stacking', () => {
         const result = withStacking(ctx)(axisSettingsWithoutStackLabels);
 
         expect(result[0].stackLabels?.enabled).toBe(true);
-        expect((result[0].stackLabels as any)?.formatter).toBeDefined();
+        expect(getStackFormatter(result[0])).toBeDefined();
       });
 
       test('should handle missing y data options gracefully', () => {
@@ -548,7 +562,7 @@ describe('stacking', () => {
 
         // Should still work, using default number format config
         expect(result[0].labels?.formatter).toBeDefined();
-        expect((result[0].stackLabels as any)?.formatter).toBeDefined();
+        expect(getStackFormatter(result[0])).toBeDefined();
       });
     });
 

@@ -1,3 +1,8 @@
+/**
+ * Measures the width of the browser window's vertical scrollbar.
+ *
+ * @returns The scrollbar width in pixels, or `0` outside a browser.
+ */
 export const getScrollbarWidth = (): number => {
   if (
     typeof window === 'undefined' ||

@@ -25,13 +25,13 @@ import type {
 } from '../../../../core/chart-options-processor/translations/types';
 import '../../chart.css';
 import { getLoadDataFunction } from '../../helpers/get-load-data-function';
+import { useTranslatedDataOptions } from '../../helpers/translate-data-options';
 import { useChartDataPreparation } from '../../helpers/use-chart-data-preparation';
 import { useChartOnReady } from '../../helpers/use-chart-on-ready';
 import { useChartRendererProps } from '../../helpers/use-chart-renderer-props';
 import { useSyncedData } from '../../helpers/use-synced-data';
-import { useTranslatedDataOptions } from '../../helpers/use-translated-data-options';
-import { getChartBuilder } from '../../restructured-charts/chart-builder-factory';
-import { hasForecastOrTrend, isRestructuredChartType } from '../../restructured-charts/utils';
+import type { ChartBuilder } from '../../restructured-charts/types';
+import { hasForecastOrTrend } from '../../restructured-charts/utils';
 import { IndicatorCanvas, isIndicatorCanvasProps } from '../indicator-canvas';
 import { isScattermapProps, Scattermap } from '../scattermap/scattermap';
 import { isSisenseChartProps, isSisenseChartType, SisenseChart } from '../sisense-chart';
@@ -51,6 +51,23 @@ Roughly speaking, there are 10 steps to transform chart props to highcharts opti
   9. Apply event handlers to highcharts options
   10. Apply themeSettings to highcharts options
 */
+
+/**
+ * What the shared chart body hands its renderer: the public props of a non-tabular chart plus the
+ * builder of its chart type.
+ *
+ * The builder is the only way the render path reaches one. The body of the chart type closes over
+ * it — its definition module builds the body with `asChartBody(manifest, builder)` — and hands it
+ * on to each chart helper as an argument, so nothing below this point resolves a builder by chart
+ * type. It is `undefined` for the chart types the restructured architecture does not build, which
+ * `SisenseChart`, `Scattermap` and `IndicatorCanvas` draw instead. The key is required, so a
+ * caller that forgets the builder does not compile and silently draw a restructured chart type
+ * with the legacy renderers.
+ */
+export type ChartRenderProps = RegularChartProps & {
+  /** Builder of the chart type, `undefined` for a chart type drawn by the legacy renderers. */
+  chartBuilder: ChartBuilder | undefined;
+};
 
 /**
  * Checks whether a chart type is drawn again on every container resize.
@@ -73,9 +90,10 @@ const shouldRerenderOnResize = (chartType: ChartType) => {
  * @param props - The chart props.
  * @returns The chart, or `null` when there is nothing to render yet.
  */
-export const RegularChart = (props: RegularChartProps) => {
+export const RegularChart = (props: ChartRenderProps) => {
   const {
     chartType,
+    chartBuilder,
     dataSet,
     dataOptions: chartDataOptions,
     filters,
@@ -109,14 +127,19 @@ export const RegularChart = (props: RegularChartProps) => {
     attributes,
     measures,
     dataColumnNamesMapping,
-  } = useTranslatedDataOptions(chartDataOptions, chartType, isForecastOrTrendChart);
+  } = useTranslatedDataOptions(
+    chartBuilder?.dataOptions,
+    chartDataOptions,
+    chartType,
+    isForecastOrTrendChart,
+  );
 
   /** Indicates if the provided data options has no dimensions. */
   const hasNoDimensions = attributes.length === 0 && measures.length === 0;
 
   const loadData = useMemo(() => {
-    return getLoadDataFunction(chartType, isForecastOrTrendChart);
-  }, [chartType, isForecastOrTrendChart]);
+    return getLoadDataFunction(chartBuilder, chartType, isForecastOrTrendChart);
+  }, [chartBuilder, chartType, isForecastOrTrendChart]);
 
   const { data, dataOptions, isLoading } = useSyncedData({
     dataSet,
@@ -137,8 +160,8 @@ export const RegularChart = (props: RegularChartProps) => {
       return null;
     }
 
-    return prepareChartDesignOptions(chartType, dataOptions, styleOptions);
-  }, [chartDataOptions, chartType, dataOptions, styleOptions, hasNoDimensions]);
+    return prepareChartDesignOptions(chartBuilder, chartType, dataOptions, styleOptions);
+  }, [chartBuilder, chartDataOptions, chartType, dataOptions, styleOptions, hasNoDimensions]);
 
   // The SYNCED options (updated in the same state write as `data`), not `syncDataOptions`: the
   // preparation memo keys off them, and only this pair is guaranteed to describe the same result.
@@ -147,6 +170,7 @@ export const RegularChart = (props: RegularChartProps) => {
     data,
     chartDataOptions: dataOptions,
     chartType,
+    chartBuilder,
     isForecastOrTrendChart,
     attributes,
     measures,
@@ -159,6 +183,7 @@ export const RegularChart = (props: RegularChartProps) => {
   // signal and fires the consumer callback; non-participating types no-op.
   const { onRendererReady } = useChartOnReady({
     chartType,
+    chartBuilder,
     isLoading,
     hasNoDimensions,
     chartData,
@@ -176,7 +201,6 @@ export const RegularChart = (props: RegularChartProps) => {
     onDataPointContextMenu,
     onDataPointsSelected,
     onReady: onRendererReady,
-    filters,
   });
 
   const renderChartWithSize = useCallback(
@@ -194,11 +218,9 @@ export const RegularChart = (props: RegularChartProps) => {
         return <VisualizationLoadingIndicator variant={skeletonVariant} />;
       }
 
-      // Check if chart should use restructured architecture
-      const shouldUseRestructured = isRestructuredChartType(chartType) && !isForecastOrTrendChart;
-
-      if (shouldUseRestructured) {
-        const chartBuilder = getChartBuilder(chartType);
+      // The chart type's own builder draws it, when its body was built with one and the data
+      // options ask for no trend or forecast, which only the legacy path serves.
+      if (chartBuilder && !isForecastOrTrendChart) {
         if (chartBuilder.renderer.isCorrectRendererProps(chartRendererProps)) {
           return (
             <VisualizationLoadingOverlay
@@ -220,7 +242,7 @@ export const RegularChart = (props: RegularChartProps) => {
             isVisible={isLoading}
             isRefresh={!!chartData}
           >
-            <Scattermap {...chartRendererProps} />
+            <Scattermap {...chartRendererProps} filters={filters} />
           </VisualizationLoadingOverlay>
         );
       }
@@ -257,7 +279,16 @@ export const RegularChart = (props: RegularChartProps) => {
 
       return null;
     },
-    [chartData, isLoading, chartType, hasNoDimensions, isForecastOrTrendChart, chartRendererProps],
+    [
+      chartData,
+      isLoading,
+      chartType,
+      chartBuilder,
+      hasNoDimensions,
+      isForecastOrTrendChart,
+      chartRendererProps,
+      filters,
+    ],
   );
 
   // Allow the container when dimensions are missing even if renderer props are
@@ -283,10 +314,10 @@ export const RegularChart = (props: RegularChartProps) => {
  * @param data - The value to check, usually a chart's `dataSet`.
  * @returns `true` when the value is `Data` rather than a data source.
  */
-export function isData(data: any): data is Data {
+export function isData(data: unknown): data is Data {
   return (
-    data &&
     typeof data === 'object' &&
+    data !== null &&
     'columns' in data &&
     isArray(data.columns) &&
     'rows' in data &&

@@ -23,11 +23,14 @@ import { stringifyWidgets } from './stringify-widgets.js';
 const dashboardByIdTemplateKey: CodeTemplateKey = 'dashboardByIdTmpl';
 const dashboardTemplateKey: CodeTemplateKey = 'dashboardTmpl';
 
-export const toDashboardCodeById = ({
-  dashboardOid,
-  uiFramework = 'react',
-  config,
-}: ByIdDashboardCodeParams): string => {
+/**
+ * Generates the code of a `DashboardById` component.
+ *
+ * @param params - The dashboard ID, its config and the UI framework.
+ * @returns The generated code.
+ */
+export const toDashboardCodeById = (params: ByIdDashboardCodeParams): string => {
+  const { dashboardOid, uiFramework = 'react', config } = params;
   const hasConfig = config && Object.keys(config).length > 0;
 
   const configString = hasConfig ? stringifyProps(config, CODE_TEMPLATES_INDENT) : '{}';
@@ -40,10 +43,14 @@ export const toDashboardCodeById = ({
   return generateCode(dashboardByIdTemplateKey, codeProps, uiFramework);
 };
 
-export const toDashboardCodeClientSide = ({
-  dashboardProps,
-  uiFramework = 'react',
-}: ClientSideDashboardCodeParams): string => {
+/**
+ * Generates the code of a client-side `Dashboard` component from its props.
+ *
+ * @param params - The dashboard props and the UI framework.
+ * @returns The generated code.
+ */
+export const toDashboardCodeClientSide = (params: ClientSideDashboardCodeParams): string => {
+  const { dashboardProps, uiFramework = 'react' } = params;
   const templateKey = dashboardTemplateKey;
   const hasMeasures = dashboardProps.widgets.some(
     (widget) =>

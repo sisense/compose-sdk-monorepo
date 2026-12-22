@@ -1,10 +1,11 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FallbackProps } from 'react-error-boundary';
 import { ErrorBoundary } from 'react-error-boundary';
 
 import { FORECAST_PREFIX, isDataSource, TREND_PREFIX } from '@sisense/sdk-data';
 import cloneDeep from 'lodash-es/cloneDeep';
+import isEqual from 'lodash-es/isEqual';
 
 import {
   extractForecastMeasures,
@@ -13,11 +14,9 @@ import {
 import { useWidgetErrorsAndWarnings } from '@/domains/widgets/shared/widget-errors-and-warnings-context.js';
 import type { CartesianChartDataOptions } from '@/index';
 import { TranslatableError } from '@/infra/translation/translatable-error.js';
-import { useHasChanged } from '@/shared/hooks/use-has-changed.js';
 
-import type { RegularChartProps } from '../../../../../../props.js';
 import '../../chart.css';
-import { RegularChart } from '../regular-chart/regular-chart.js';
+import { type ChartRenderProps, RegularChart } from '../regular-chart/regular-chart.js';
 
 const SINGLE_ANALYTICS_FUNCTION_ERROR_CODE = 'BE#081586';
 const MULTIPLE_ANALYTICS_FUNCTION_ERROR_CODE = 'BE#733473';
@@ -44,6 +43,30 @@ const asError = (thrown: unknown): Error => {
     // a value whose own string conversion throws, such as an object with a null prototype
     return new TranslatableError('errors.componentRenderError');
   }
+};
+
+/**
+ * Extracts error messages from the error text.
+ * Used specifically for BE#733473 error that provides multiple error messages in a single string.
+ * Otherwise it just wraps the error text to an array.
+ *
+ * @param errorText - The error text to extract messages from.
+ * @returns An array of error messages.
+ */
+const extractErrorMessages = (errorText: string): string[] => {
+  if (errorText.includes(MULTIPLE_ANALYTICS_FUNCTION_ERROR_CODE)) {
+    const prefixPattern = /Error: BE#733473 More than 1 Function failed, aggregated failures:\s*/;
+
+    if (prefixPattern.test(errorText)) {
+      const stripped = errorText.replace(prefixPattern, '');
+      return stripped
+        .split(';')
+        .map((e) => e.trim())
+        .filter(Boolean);
+    }
+  }
+
+  return [errorText.trim()];
 };
 
 type UnretryableFailureReporterProps = {
@@ -84,7 +107,7 @@ const UnretryableFailureReporter = (props: UnretryableFailureReporterProps) => {
  * @param props - The chart props; `dataSet` must be a data source.
  * @returns The chart wrapped in its retry error boundaries.
  */
-export const AdvancedChart = (props: RegularChartProps) => {
+export const AdvancedChart = (props: ChartRenderProps) => {
   const [refreshCounter, setRefreshCounter] = useState(0);
 
   /**
@@ -96,36 +119,55 @@ export const AdvancedChart = (props: RegularChartProps) => {
 
   const { setErrors, errors } = useWidgetErrorsAndWarnings();
 
-  const couldDataChange = useHasChanged(props, ['dataOptions', 'filters']);
-  const hasMounted = useRef(false);
-
   useEffect(() => {
-    // `useHasChanged` reports a change on the FIRST render, because it has no previous value to
-    // compare against. Before this component re-threw, a failure kept the same instance mounted
-    // and that first render was the widget's first; now the throw reaches the chart's own
-    // boundary, which mounts a fresh `AdvancedChart` while the widget errors context — which
-    // lives above it — still holds the failure. Re-keying on that mount would run the query a
-    // second time for data that did not change, so the retry is limited to a real change. The
-    // stale errors are still cleared, so the header's list belongs to the render on screen.
-    if (!hasMounted.current) {
-      hasMounted.current = true;
-      if (errors.length === 0) return;
-      // Drop the messages this mount inherited, and ONLY those. A child boundary's `onError` runs
-      // during the commit, before this passive effect, so a failure of this very mount is already
-      // in the list by now; replacing the whole list would erase it and leave the header showing
-      // no error for a chart that failed. The context keeps its messages unique, so membership
-      // identifies them.
-      const inherited = errors;
-      setErrors((current: string[]) => current.filter((message) => !inherited.includes(message)));
-      return;
-    }
+    // Before this component re-threw, a failure kept the same instance mounted. Now the throw
+    // reaches the chart's own boundary, which mounts a fresh `AdvancedChart` while the widget
+    // errors context — which lives above it — still holds the failure. The retry below is limited
+    // to a real change of the data, so this mount does not re-key and run the query a second time
+    // for data that did not change; the stale errors are still cleared, so the header's list
+    // belongs to the render on screen.
+    if (errors.length === 0) return;
+    // Drop the messages this mount inherited, and ONLY those. A child boundary's `onError` runs
+    // during the commit, before this passive effect, so a failure of this very mount is already
+    // in the list by now; replacing the whole list would erase it and leave the header showing
+    // no error for a chart that failed. The context keeps its messages unique, so membership
+    // identifies them.
+    const inherited = errors;
+    setErrors((current: string[]) => current.filter((message) => !inherited.includes(message)));
+  }, []);
+
+  /*
+   * A change of data options or filters after a failure retries trend/forecast rendering. The
+   * commit that receives the change still renders the boundaries as they are; then the errors
+   * are cleared, and the render that sees the cleared list re-keys the boundaries. State is
+   * adjusted while rendering, and only the errors, which live in the widget's context, are
+   * cleared from an effect.
+   */
+  const [seenData, setSeenData] = useState({
+    dataOptions: props.dataOptions,
+    filters: props.filters,
+  });
+  /** The errors list a retry is clearing, until the context hands back another list. */
+  const [clearingErrors, setClearingErrors] = useState<string[] | null>(null);
+  if (seenData.dataOptions !== props.dataOptions || seenData.filters !== props.filters) {
+    setSeenData({ dataOptions: props.dataOptions, filters: props.filters });
+    const couldDataChange =
+      !isEqual(seenData.dataOptions, props.dataOptions) ||
+      !isEqual(seenData.filters, props.filters);
     if (couldDataChange && errors.length > 0) {
-      // retry trend/forecast rendering
-      setRefreshCounter(refreshCounter + 1);
-      setErrors([]);
-      setUnretryableFailure(null);
+      setClearingErrors(errors);
     }
-  }, [props.dataOptions, props.filters]);
+  }
+  if (clearingErrors !== null && errors !== clearingErrors) {
+    setClearingErrors(null);
+    setRefreshCounter((counter) => counter + 1);
+    setUnretryableFailure(null);
+  }
+  useEffect(() => {
+    if (clearingErrors !== null) {
+      setErrors([]);
+    }
+  }, [clearingErrors]);
 
   if (!isDataSource(props.dataSet)) throw new TranslatableError('errors.missingDataSource');
   const cartesianDataOptions = cloneDeep(props.dataOptions) as CartesianChartDataOptions;
@@ -135,6 +177,40 @@ export const AdvancedChart = (props: RegularChartProps) => {
   // add forecast measure for any measure with forecast option
   const measureWithForecast = extractForecastMeasures(cartesianDataOptions);
   cartesianDataOptions.value.push(...measureWithForecast);
+
+  /**
+   * Second fallback error handler for the advanced chart.
+   * This function is called when the advanced chart fails to render for the second time,
+   * It will try to determine if the error is related to trend/forecast measures.
+   *
+   * If so, it falls back to rendering a regular chart.
+   * This is part of the backward compatibility for the old APIs
+   * that do not validate all analytics functions,
+   * and instead fail the entire query on the first error.
+   *
+   * Otherwise the retry has nothing left to try, so the failure is handed to the chart's own
+   * boundary: these boundaries exist to retry a failed analytics measure, never to terminate an
+   * error. It is reported rather than thrown from here, so that this fallback still commits and
+   * this boundary's `onError` records the message in the widget errors context.
+   *
+   * @param error - The error that occurred during rendering.
+   * @returns A React element that represents the fallback chart.
+   */
+  const fallbackErrorHandler = useCallback(
+    ({ error }: FallbackProps) => {
+      const failure = asError(error);
+      console.debug('Error occurred when rendering fallback chart:', failure);
+      // if chart still have analytics function errors, render regular chart
+      // might be an old api that fails without validating other analytics functions
+      if (failure.toString().includes(SINGLE_ANALYTICS_FUNCTION_ERROR_CODE)) {
+        return <RegularChart {...props} />;
+      }
+      // if it's not trend/forecast and chart rendering still fails,
+      // hand the error to the chart's own error boundary
+      return <UnretryableFailureReporter error={failure} report={setUnretryableFailure} />;
+    },
+    [props],
+  );
 
   /**
    * Handles errors that occur during the rendering of advanced charts.
@@ -182,66 +258,11 @@ export const AdvancedChart = (props: RegularChartProps) => {
         </ErrorBoundary>
       );
     },
-    [props, errors],
+    // `refreshCounter` keys the inner boundary. It changes in the render that sees the cleared
+    // errors, but on that render's restart (state adjusted while rendering), where `errors` is
+    // the same as on the pass before it, so it must be a dependency of its own.
+    [props, errors, refreshCounter],
   );
-
-  /**
-   * Second fallback error handler for the advanced chart.
-   * This function is called when the advanced chart fails to render for the second time,
-   * It will try to determine if the error is related to trend/forecast measures.
-   *
-   * If so, it falls back to rendering a regular chart.
-   * This is part of the backward compatibility for the old APIs
-   * that do not validate all analytics functions,
-   * and instead fail the entire query on the first error.
-   *
-   * Otherwise the retry has nothing left to try, so the failure is handed to the chart's own
-   * boundary: these boundaries exist to retry a failed analytics measure, never to terminate an
-   * error. It is reported rather than thrown from here, so that this fallback still commits and
-   * this boundary's `onError` records the message in the widget errors context.
-   *
-   * @param error - The error that occurred during rendering.
-   * @returns A React element that represents the fallback chart.
-   */
-  const fallbackErrorHandler = useCallback(
-    ({ error }: FallbackProps) => {
-      const failure = asError(error);
-      console.debug('Error occurred when rendering fallback chart:', failure);
-      // if chart still have analytics function errors, render regular chart
-      // might be an old api that fails without validating other analytics functions
-      if (failure.toString().includes(SINGLE_ANALYTICS_FUNCTION_ERROR_CODE)) {
-        return <RegularChart {...props} />;
-      }
-      // if it's not trend/forecast and chart rendering still fails,
-      // hand the error to the chart's own error boundary
-      return <UnretryableFailureReporter error={failure} report={setUnretryableFailure} />;
-    },
-    [props],
-  );
-
-  /**
-   * Extracts error messages from the error text.
-   * Used specifically for BE#733473 error that provides multiple error messages in a single string.
-   * Otherwise it just wraps the error text to an array.
-   *
-   * @param errorText - The error text to extract messages from.
-   * @returns An array of error messages.
-   */
-  const extractErrorMessages = (errorText: string): string[] => {
-    if (errorText.includes(MULTIPLE_ANALYTICS_FUNCTION_ERROR_CODE)) {
-      const prefixPattern = /Error: BE#733473 More than 1 Function failed, aggregated failures:\s*/;
-
-      if (prefixPattern.test(errorText)) {
-        const stripped = errorText.replace(prefixPattern, '');
-        return stripped
-          .split(';')
-          .map((e) => e.trim())
-          .filter(Boolean);
-      }
-    }
-
-    return [errorText.trim()];
-  };
 
   // a failure neither boundary could retry away belongs to the chart's own boundary. Thrown here,
   // from this component's own body, it is caught by no boundary this component renders. It is

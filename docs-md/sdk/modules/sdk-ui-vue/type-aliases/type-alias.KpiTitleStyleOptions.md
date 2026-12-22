@@ -46,7 +46,8 @@ true
 
 Boolean flag that defines whether the current category bucket caption
 (e.g. 'DEC 2013' for a date category, or the bucket's own text — 'FEMALE' — for one that
-isn't) is shown within the title section. Applicable when
+isn't) is shown within the title section. While a highlight is active it names the
+highlighted buckets instead (see `KpiValueMode`). Applicable when
 [KpiChartDataOptions.category](../interfaces/interface.KpiChartDataOptions.md#category) is set.
 
 #### Default

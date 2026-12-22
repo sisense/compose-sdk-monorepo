@@ -28,14 +28,17 @@ export type FusionWindow = Window &
       | undefined;
   };
 
+const readAntiCsrfToken = (): string | undefined =>
+  window.document?.cookie?.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1];
+
 /**
  * Authenticates requests from code running inside Fusion by reusing the host page's session.
  *
- * Each `authenticate()` call reads the anti-CSRF token from the `XSRF-TOKEN` cookie, and keeps
- * the stored one when the cookie is absent. In a token-based session it also overwrites the stored
- * web session token and hashed web access token with whatever Fusion returns, empty values
- * included. `applyHeaders()` sends the anti-CSRF token when one is stored, and the two session
- * tokens only when both are non-empty.
+ * Each `authenticate()` call stores the anti-CSRF token of the `XSRF-TOKEN` cookie, and keeps the
+ * stored one when the cookie is absent. In a token-based session it also overwrites the stored web
+ * session token and hashed web access token with whatever Fusion returns, empty values included.
+ * `applyHeaders()` sends the anti-CSRF token the cookie holds at that moment, or the stored one when
+ * the cookie is absent, and the two session tokens only when both are non-empty.
  *
  * The result is settled by the first call: `true` if Fusion had a signed-in user at that moment,
  * `false` otherwise. Later calls return that same result, even after a user signs in.
@@ -55,7 +58,7 @@ export class FusionAuthenticator extends BaseAuthenticator {
     const hasUser = !!(window as FusionWindow).prism?.user?._id;
     this._resolve(hasUser);
 
-    const antiCsrfToken = window.document?.cookie?.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1];
+    const antiCsrfToken = readAntiCsrfToken();
     if (antiCsrfToken) this.antiCsrfToken = antiCsrfToken;
 
     try {
@@ -68,7 +71,7 @@ export class FusionAuthenticator extends BaseAuthenticator {
         this.wat = environment.getWebSessionToken();
         this.watInitialiser = environment.getHashedWebAccessToken();
       }
-    } catch (e) {
+    } catch {
       // Silently ignore errors if the environment is not available
     }
 
@@ -76,9 +79,11 @@ export class FusionAuthenticator extends BaseAuthenticator {
   }
 
   applyHeaders(headers: HeadersInit): void {
-    if (this.antiCsrfToken) {
+    // Fusion issues a new token when a user signs in without a page reload, so read the current one
+    const antiCsrfToken = readAntiCsrfToken() ?? this.antiCsrfToken;
+    if (antiCsrfToken) {
       appendHeaders(headers, {
-        'X-Xsrf-Token': this.antiCsrfToken,
+        'X-Xsrf-Token': antiCsrfToken,
       });
     }
     if (this.wat && this.watInitialiser) {

@@ -46,6 +46,12 @@ export const CONTENT_WRAPPER = 'table-grid__content__wrapper';
 export const CONTENT_INNER = 'table-grid__content__inner';
 export const ICON_SORTING_SETTINGS = 'table-grid__sorting-settings-icon'; // this class is always added to all cells where sorting settings can be called
 export const ICON_SORTING_SETTINGS_PERSISTENT = 'table-grid__cell--sort-icon-persistent';
+export const CELL_HEADER_FILTER = 'table-grid__cell--header-filter';
+export const CELL_HEADER_FILTER_MEMBER = 'table-grid__cell--header-filter-member';
+export const CELL_HEADER_FILTER_SHOWN = 'table-grid__cell--header-filter-shown';
+export const ICON_HEADER_FILTER = 'table-grid__header-filter-icon';
+export const ICON_HEADER_FILTER_ACTIVE = 'table-grid__header-filter-icon--active';
+export const ICON_HEADER_FILTER_MEMBER = 'table-grid__header-filter-icon--member';
 
 export const ROW_INDEX = (index: number) => `${ROW}-${index}`;
 export const COLUMN_INDEX = (index: number) => `${COLUMN}-${index}`;

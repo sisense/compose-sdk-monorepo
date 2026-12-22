@@ -201,7 +201,7 @@ export function RankedByStep(props: RankedByStepProps) {
   };
 
   return (
-    <StepView $hidden={hidden}>
+    <StepView $hidden={hidden} data-testid="csdk-formula-editor-ranked-view">
       <RankedByBody ref={bodyRef} tabIndex={-1}>
         {formula && onEditFormula && (
           <StepBand>
@@ -247,7 +247,11 @@ export function RankedByStep(props: RankedByStepProps) {
             { name, interpolation: { escapeValue: false } },
           )}
         </StepNote>
-        <StepBackButton type="button" onClick={onBack}>
+        <StepBackButton
+          type="button"
+          onClick={onBack}
+          data-testid="csdk-formula-editor-back-button"
+        >
           {t('formulaEditor.common.back')}
         </StepBackButton>
       </StepFooter>

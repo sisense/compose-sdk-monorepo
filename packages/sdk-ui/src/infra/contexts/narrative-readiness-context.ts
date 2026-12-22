@@ -17,6 +17,8 @@ export const NarrativeReadinessContext = createContext<NarrativeReadinessContext
 /**
  * Returns the current NarrativeReadinessContext value, or null when rendered
  * outside a Dashboard (e.g. standalone WidgetNarrative usage).
+ *
+ * @returns The context value, or `null` outside a Dashboard.
  */
 export const useNarrativeReadinessContext = (): NarrativeReadinessContextValue | null =>
   useContext(NarrativeReadinessContext);

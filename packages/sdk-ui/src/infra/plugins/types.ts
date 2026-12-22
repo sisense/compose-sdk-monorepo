@@ -32,13 +32,34 @@ export interface BasePluginInfo {
    *
    * Supported comparators: `^x.y.z`, `~x.y.z`, `x.y.z`, `>=x.y.z`, `>x.y.z`, `<=x.y.z`, `<x.y.z`.
    *
-   * @example "^2.9.0" — any 2.x from 2.9.0 up (same major)
-   * @example "2.20.0" — exact version only
-   * @example "~2.9.0" — 2.9.x only (same major and minor)
-   * @example ">=2.0.0" — minimum version
-   * @example "^2.0.0 || ^3.0.0" — 2.x from 2.0.0 or 3.x from 3.0.0 (OR)
-   * @example ">1.2.3 <=2.3.1" — between 1.2.3 and 2.3.1 inclusive (AND)
-   * @example ">1.2.3 <=2.3.1 || ^3.0.0" — that range or any 3.x (AND + OR)
+   * @example
+   * ```ts
+   * "^2.9.0" // any 2.x from 2.9.0 up (same major)
+   * ```
+   * @example
+   * ```ts
+   * "2.20.0" // exact version only
+   * ```
+   * @example
+   * ```ts
+   * "~2.9.0" // 2.9.x only (same major and minor)
+   * ```
+   * @example
+   * ```ts
+   * ">=2.0.0" // minimum version
+   * ```
+   * @example
+   * ```ts
+   * "^2.0.0 || ^3.0.0" // 2.x from 2.0.0 or 3.x from 3.0.0 (OR)
+   * ```
+   * @example
+   * ```ts
+   * ">1.2.3 <=2.3.1" // above 1.2.3 (exclusive) up to 2.3.1 (inclusive) (AND)
+   * ```
+   * @example
+   * ```ts
+   * ">1.2.3 <=2.3.1 || ^3.0.0" // that range or any 3.x (AND + OR)
+   * ```
    */
   requiredApiVersion: string;
 }

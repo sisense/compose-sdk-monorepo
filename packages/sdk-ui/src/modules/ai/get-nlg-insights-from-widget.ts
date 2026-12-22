@@ -1,5 +1,6 @@
 import type { HttpClient } from '@sisense/sdk-rest-client';
 
+import type { WidgetNarrativeConfig } from '@/domains/narrative/core/widget-narrative-config.js';
 import {
   buildWidgetNarrativeRequests,
   MISSING_DATASOURCE_NLG_ERROR,

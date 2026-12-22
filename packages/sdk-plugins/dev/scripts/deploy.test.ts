@@ -62,13 +62,13 @@ describe('run', () => {
     });
 
     // Use mockImplementation so early-exit tests don't leave stale queued values
-    mockedReadFile.mockImplementation(async (filePath: unknown) => {
+    mockedReadFile.mockImplementation((filePath: unknown) => {
       const p = String(filePath);
-      if (p.endsWith('plugin.json')) return JSON.stringify(PLUGIN_CONFIG);
-      return Buffer.from('zip-bytes'); // zip file
+      if (p.endsWith('plugin.json')) return Promise.resolve(JSON.stringify(PLUGIN_CONFIG));
+      return Promise.resolve(Buffer.from('zip-bytes')); // zip file
     });
 
-    mockFetch.mockResolvedValue({ status: 200, text: async () => 'ok' });
+    mockFetch.mockResolvedValue({ status: 200, text: () => Promise.resolve('ok') });
   });
 
   afterEach(() => {
@@ -130,8 +130,8 @@ describe('run', () => {
 
   it('continues to upload even when DELETE returns a non-2xx status', async () => {
     mockFetch
-      .mockResolvedValueOnce({ status: 404, text: async () => 'not found' }) // DELETE
-      .mockResolvedValueOnce({ status: 200, text: async () => 'ok' }); // POST
+      .mockResolvedValueOnce({ status: 404, text: () => Promise.resolve('not found') }) // DELETE
+      .mockResolvedValueOnce({ status: 200, text: () => Promise.resolve('ok') }); // POST
     await run();
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });

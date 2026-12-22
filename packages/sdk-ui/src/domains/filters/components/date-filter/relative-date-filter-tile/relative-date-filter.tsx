@@ -1,5 +1,5 @@
 import type { FunctionComponent } from 'react';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type {
@@ -43,7 +43,12 @@ export interface RelativeDateFilterProps {
   };
 }
 
-/** Editor for a relative date filter. */
+/**
+ * Editor for a relative date filter.
+ *
+ * @param props - Filter, arrangement, update callback, disabled flag and date limits.
+ * @returns The rendered editor.
+ */
 export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (props) => {
   const { filter, arrangement = 'horizontal', onUpdate, disabled, limit } = props;
   const operator = filter.operator;
@@ -57,7 +62,7 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
 
   const { t } = useTranslation();
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const { themeSettings } = useThemeContext();
 
   const onAnyValueChange = (
@@ -121,6 +126,7 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
             elements={Object.keys(DATE_OPS_MAP).map((op) => {
               return (
                 <div
+                  key={op}
                   onClick={() => {
                     if (operator !== op) {
                       onAnyValueChange(op, undefined, undefined, undefined, filter.config);
@@ -154,6 +160,7 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
             elements={Object.keys(DATE_LEVELS_MAP).map((level) => {
               return (
                 <div
+                  key={level}
                   onClick={() => {
                     if (levelAttr.granularity !== level) {
                       onAnyValueChange(undefined, undefined, level, undefined, filter.config);
@@ -169,7 +176,7 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
         </div>
       </div>
       <div
-        ref={anchorRef}
+        ref={setAnchorEl}
         className="csdk-flex csdk-justify-end csdk-items-center csdk-h-6 csdk-my-1"
       >
         <div className="csdk-text-[13px] csdk-ml-[5px] csdk-mr-2">{t('dateFilter.from')}</div>
@@ -185,9 +192,9 @@ export const RelativeDateFilter: FunctionComponent<RelativeDateFilterProps> = (p
           id={'simple-popover'}
           open={calendarOpen}
           position={
-            anchorRef.current
+            anchorEl
               ? {
-                  anchorEl: anchorRef.current,
+                  anchorEl,
                   anchorOrigin: {
                     vertical: 'bottom',
                     horizontal: 'center',

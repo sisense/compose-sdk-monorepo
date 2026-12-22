@@ -32,7 +32,12 @@ type BoxType = (typeof BOX_TYPES)[number];
  */
 const isBoxType = (value: unknown): value is BoxType => BOX_TYPES.some((type) => type === value);
 
-/** Maps NLQ styleOptions.subtype to BoxWhiskerType for boxplot charts. */
+/**
+ * Maps NLQ styleOptions.subtype to BoxWhiskerType for boxplot charts.
+ *
+ * @param subtype - The chart JSON's `styleOptions.subtype`, such as `'boxplot/extremums'`.
+ * @returns The box type named after the `/` of the subtype, or `'iqr'` when there is none.
+ */
 function getBoxTypeFromSubtype(subtype: unknown): BoxType {
   if (typeof subtype !== 'string') return 'iqr';
   const suffix = subtype.split('/')[1];
@@ -47,6 +52,8 @@ function getBoxTypeFromSubtype(subtype: unknown): BoxType {
  *
  * @example
  * Input:
+ *
+ * ```ts
  * {
  *   chartType: 'column',
  *   dataOptions: {
@@ -60,8 +67,11 @@ function getBoxTypeFromSubtype(subtype: unknown): BoxType {
  *     { function: 'filterFactory.members', args: ['DM.Commerce.Date.Years', ['2024-01-01T00:00:00']] }
  *   ]
  * }
+ * ```
  *
  * Output:
+ *
+ * ```ts
  * {
  *   chartType: 'column',
  *   dataSet: { ... },
@@ -72,6 +82,7 @@ function getBoxTypeFromSubtype(subtype: unknown): BoxType {
  *   },
  *   filters: [Filter(...), ...]
  * }
+ * ```
  *
  * @param input - ChartInput object containing chartJSON and data schema context.
  * @param options - The widget types the JSON is translated against; without them the built-in

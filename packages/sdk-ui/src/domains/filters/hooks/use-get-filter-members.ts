@@ -18,8 +18,13 @@ import type { Member, SelectedMember } from '../components/member-filter-tile/in
 
 /**
  * Returns new `members` array with members transformed to required type.
+ *
+ * @param members - Members as the query returned them.
+ * @param type - Data type of the filter attribute.
+ * @returns The members as strings for a non-numeric attribute, or as numbers for a numeric one;
+ *   a member that is not a number stays as it is.
  */
-function castMembersToType(members: any[], type: string) {
+function castMembersToType(members: string[], type: string) {
   return members.map((member) => {
     if (!isNumber(type)) {
       return member.toString();
@@ -217,16 +222,21 @@ export type GetFilterMembersResult = FilterMembersState & {
  * {@link useGetFilterMembers} without tracking to be used inside other hooks or components in Compose SDK.
  *
  * @param params - Parameters of the query.
+ * @returns The query state, the filter's selected, excluded and available members, and the
+ *   paging helpers.
  */
-export const useGetFilterMembersInternal = ({
-  filter,
-  defaultDataSource,
-  parentFilters = [],
-  count,
-  enabled,
-  allowMissingMembers = false,
-  includeTotalCount = false,
-}: GetFilterMembersParams): GetFilterMembersResult => {
+export const useGetFilterMembersInternal = (
+  params: GetFilterMembersParams,
+): GetFilterMembersResult => {
+  const {
+    filter,
+    defaultDataSource,
+    parentFilters = [],
+    count,
+    enabled,
+    allowMissingMembers = false,
+    includeTotalCount = false,
+  } = params;
   if (!isMembersFilter(filter)) {
     throw new TranslatableError('errors.notAMembersFilter');
   }
@@ -310,7 +320,8 @@ export const useGetFilterMembersInternal = ({
       .filter((member) => !queriedMemberData.includes(member))
       .map((member) => ({
         data: member,
-        text: isDatetime(filterAttribute.type) ? formatDate(member) : member.toString(),
+        // A date attribute is not numeric, so its members are already strings
+        text: isDatetime(filterAttribute.type) ? formatDate(String(member)) : member.toString(),
       }));
 
     // Find deactivated members that are not in the queried data
@@ -318,7 +329,8 @@ export const useGetFilterMembersInternal = ({
       .filter((member) => !queriedMemberData.includes(member) && !members.includes(member))
       .map((member) => ({
         data: member,
-        text: isDatetime(filterAttribute.type) ? formatDate(member) : member.toString(),
+        // A date attribute is not numeric, so its members are already strings
+        text: isDatetime(filterAttribute.type) ? formatDate(String(member)) : member.toString(),
       }));
 
     return [...missingMembers, ...missingDeactivatedMembers, ...queriedMembers];

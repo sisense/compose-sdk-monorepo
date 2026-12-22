@@ -178,6 +178,7 @@ export interface SisenseFusionPluginOptions {
  */
 export function sisenseFusionPlugin(options: SisenseFusionPluginOptions): Plugin[] {
   const manifestPathResolved = resolve(process.cwd(), options.manifest);
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- manifest path comes from the plugin's own vite config
   if (!existsSync(manifestPathResolved)) {
     throw new Error(
       `Sisense Fusion plugin: manifest file not found at "${manifestPathResolved}" (manifest: "${options.manifest}").`,
@@ -212,7 +213,9 @@ export function sisenseFusionPlugin(options: SisenseFusionPluginOptions): Plugin
         ...(preactBuildConfig(manifestPath, pluginIdentifier) as any),
       });
     },
-    fusion: async () => {
+    // Synchronous write; the Promise only satisfies the shared hook signature. Rollup invokes
+    // closeBundle inside a promise chain, so a throw from writeFileSync still surfaces as a rejection.
+    fusion: () => {
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       writeFileSync(
         resolve(process.cwd(), distFusionFolder, pluginConfigFileName),
@@ -231,6 +234,7 @@ export function sisenseFusionPlugin(options: SisenseFusionPluginOptions): Plugin
           2,
         ),
       );
+      return Promise.resolve();
     },
   };
 

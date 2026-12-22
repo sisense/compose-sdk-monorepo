@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { i18nextInstance } from '@/infra/translation/initialize-i18n';
 
+import { GroupedFilterTooltip } from './grouped-filter-tooltip';
 import { QueryPill } from './query-pill';
 import type { QueryPillItem } from './types';
 
@@ -39,5 +40,41 @@ describe('GroupedFilterTooltip', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Country: V10');
     expect(screen.queryByRole('button', { name: /Show less/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Show 1 more/i })).not.toBeInTheDocument();
+  });
+
+  it('collapses again and drops the link hover once the hosting tooltip closes', async () => {
+    const user = userEvent.setup();
+    const lines = Array.from({ length: 11 }, (_, i) => ({
+      column: 'Country',
+      value: `V${i}`,
+    }));
+    const { rerender } = renderWithI18n(<GroupedFilterTooltip lines={lines} open />);
+    const rerenderOpen = (open: boolean) =>
+      rerender(
+        <I18nextProvider i18n={i18nextInstance}>
+          <GroupedFilterTooltip lines={lines} open={open} />
+        </I18nextProvider>,
+      );
+
+    await user.hover(screen.getByRole('button', { name: /Show 1 more/i }));
+    expect(screen.getByRole('button', { name: /Show 1 more/i })).toHaveStyle({
+      color: '#1FCCF3',
+    });
+    rerenderOpen(false);
+    rerenderOpen(true);
+    expect(screen.getByRole('button', { name: /Show 1 more/i })).toHaveStyle({
+      color: '#1FAFF3',
+    });
+
+    await user.click(screen.getByRole('button', { name: /Show 1 more/i }));
+    expect(screen.getAllByText('Country')).toHaveLength(11);
+    expect(screen.queryByRole('button', { name: /Show 1 more/i })).not.toBeInTheDocument();
+    // Staying open keeps the expansion.
+    rerenderOpen(true);
+    expect(screen.queryByRole('button', { name: /Show 1 more/i })).not.toBeInTheDocument();
+
+    rerenderOpen(false);
+    rerenderOpen(true);
+    expect(screen.getByRole('button', { name: /Show 1 more/i })).toBeInTheDocument();
   });
 });

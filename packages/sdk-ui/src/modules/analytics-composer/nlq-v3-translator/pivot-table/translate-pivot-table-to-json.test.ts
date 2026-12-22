@@ -1,3 +1,5 @@
+import { defined } from '@/__test-helpers__/defined';
+
 import { SAMPLE_ECOMMERCE_PIVOT_TABLE } from '../../__mocks__/example-charts.js';
 import {
   MOCK_DATA_SOURCE_SAMPLE_ECOMMERCE,
@@ -20,15 +22,16 @@ describe('translatePivotTableToJSON', () => {
     const pivotProps = fromResult.success ? fromResult.data : null;
     expect(pivotProps).not.toBeNull();
 
-    const toResult = translatePivotTableToJSON(pivotProps!);
+    const toResult = translatePivotTableToJSON(defined(pivotProps, 'pivotProps'));
 
     expect(toResult.success).toBe(true);
     const pivotJSON = toResult.success ? toResult.data : null;
     expect(pivotJSON).not.toBeNull();
-    expect(pivotJSON!.dataOptions.rows).toHaveLength(1);
-    expect(pivotJSON!.dataOptions.columns).toHaveLength(1);
-    expect(pivotJSON!.dataOptions.values).toHaveLength(1);
-    expect(pivotJSON!.dataOptions.grandTotals).toEqual({ rows: true, columns: true });
+    const json = defined(pivotJSON, 'pivotJSON');
+    expect(json.dataOptions.rows).toHaveLength(1);
+    expect(json.dataOptions.columns).toHaveLength(1);
+    expect(json.dataOptions.values).toHaveLength(1);
+    expect(json.dataOptions.grandTotals).toEqual({ rows: true, columns: true });
   });
 
   it('should return error when dataOptions is missing', () => {

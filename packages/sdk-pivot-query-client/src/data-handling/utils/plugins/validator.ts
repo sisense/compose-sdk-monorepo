@@ -11,45 +11,42 @@ import {
 } from './types.js';
 
 /**
- * Validate metadata by target type
+ * Whether the target matches any of the metadata items by the given fields.
  *
- * @param {DimensionTarget | ValueTarget} target - object of target rules
- * @param {Array<DimensionMetadata | MeasureMetadata>} metadata - Array of cell metadata
- * @param {DimensionOptions | MeasureOptions} options - array of fields to compare
- * @returns {boolean} validation result
+ * This is the Pivot 2.0 rule, which existing scripts rely on: a field restricts nothing when it is
+ * empty (`''`, `0`, `null`) in the target or in the cell. A cell that has no such field at all does
+ * not match.
+ *
+ * @param target - The target rules.
+ * @param metadata - The metadata items of the cell.
+ * @param options - The fields to compare.
+ * @returns Whether an item matches.
  */
-// eslint-disable-next-line sonarjs/cognitive-complexity
 function fieldsComparator(
   target: DimensionTarget | ValueTarget,
   metadata: Array<DimensionMetadata | MeasureMetadata>,
   options: DimensionOptions | MeasureOptions,
 ) {
-  if (!metadata || !metadata.length) {
-    return false;
-  }
+  // Plugin field names are dynamic, so index the union targets/metadata as records.
+  const targetRecord = target as Record<string, unknown>;
 
   return metadata.some((metadataItem) => {
-    let fieldsValid = true;
+    const metadataRecord = metadataItem as Record<string, unknown>;
 
-    if (options && options.fields && options.fields.length) {
-      options.fields.forEach((field: string) => {
-        // Plugin field names are dynamic, so index the union targets/metadata as records.
-        const targetRecord = target as Record<string, unknown>;
-        const metadataRecord = metadataItem as Record<string, unknown>;
-        if (targetRecord[field] !== undefined && metadataRecord[field] === undefined) {
-          fieldsValid = false;
-        } else if (targetRecord[field] !== undefined && metadataRecord[field] !== undefined) {
-          if (Array.isArray(targetRecord[field])) {
-            fieldsValid =
-              fieldsValid &&
-              (targetRecord[field] as unknown[]).indexOf(metadataRecord[field]) !== -1;
-          } else {
-            fieldsValid = fieldsValid && targetRecord[field] === metadataRecord[field];
-          }
-        }
-      });
-    }
-    return fieldsValid;
+    return options.fields.every((field) => {
+      const expected = targetRecord[field];
+      const actual = metadataRecord[field];
+      if (!expected) {
+        return true;
+      }
+      if (actual === undefined) {
+        return false;
+      }
+      if (!actual) {
+        return true;
+      }
+      return Array.isArray(expected) ? expected.includes(actual) : expected === actual;
+    });
   });
 }
 
@@ -106,14 +103,15 @@ const isValidDimension = (
       }
 
       if (dimTarget.dim) {
-        dimTarget.name = dimTarget.dim;
-        if (dimTarget.members) {
-          dimTarget.member = dimTarget.members;
-        }
+        const namedTarget: DimensionTarget = {
+          ...dimTarget,
+          name: dimTarget.dim,
+          member: dimTarget.members || dimTarget.member,
+        };
 
         valid =
           valid &&
-          fieldsComparator(dimTarget, dimMetadata, {
+          fieldsComparator(namedTarget, dimMetadata, {
             fields: [PluginsPanelFields.NAME, PluginsPanelFields.MEMBER],
           });
       }
@@ -152,7 +150,6 @@ const isValidMeasure = (target: Array<ValueTarget>, measureMetadata: Array<Measu
       }
 
       if (measureTarget.dim) {
-        measureTarget.name = measureTarget.dim;
         valid =
           valid &&
           fieldsComparator(measureTarget, measureMetadata, {

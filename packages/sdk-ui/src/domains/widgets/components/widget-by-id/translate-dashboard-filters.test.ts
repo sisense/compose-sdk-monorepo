@@ -1,5 +1,6 @@
 import type { FilterJaql } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
 import { sampleHealthcareDashboard } from '@/domains/dashboarding/dashboard-model/__mocks__/sample-healthcare-dashboard.js';
 
 import type {
@@ -16,6 +17,21 @@ import { WidgetDashboardFilterMode } from './types.js';
 
 let dummyDashboard: DashboardDto;
 let dummyWidget: WidgetDto;
+
+/** Returns the filters of the dummy dashboard, failing the test when it has none. */
+function dashboardFilters() {
+  return defined(dummyDashboard.filters, 'dashboard filters');
+}
+
+/** Returns the dummy dashboard filter at `index`, read as a regular filter. */
+function dashboardFilter(index: number) {
+  return dashboardFilters()[index] as FilterDto;
+}
+
+/** Returns the dummy dashboard filter at `index`, read as a cascading filter. */
+function cascadingDashboardFilter(index: number) {
+  return dashboardFilters()[index] as CascadingFilterDto;
+}
 
 beforeEach(() => {
   dummyDashboard = {
@@ -98,12 +114,12 @@ describe('extractCombinedFilters', () => {
       filter: widgetFilterJaql.filter,
     });
     expect(highlights[0].jaql().jaql).toMatchObject({
-      dim: (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-      filter: (dummyDashboard.filters![0] as FilterDto).jaql.filter,
+      dim: dashboardFilter(0).jaql.dim,
+      filter: dashboardFilter(0).jaql.filter,
     });
     expect(highlights[1].jaql().jaql).toMatchObject({
-      dim: (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-      filter: (dummyDashboard.filters![1] as FilterDto).jaql.filter,
+      dim: dashboardFilter(1).jaql.dim,
+      filter: dashboardFilter(1).jaql.filter,
     });
   });
 
@@ -164,34 +180,24 @@ describe('extractDashboardFiltersForWidget', () => {
 
     expect(filters).toHaveLength(0);
     expect(highlights).toHaveLength(2);
-    expect(highlights[0].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-    );
-    expect(highlights[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.filter,
-    );
-    expect(highlights[1].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-    );
-    expect(highlights[1].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![1] as FilterDto).jaql.filter,
-    );
+    expect(highlights[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(highlights[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter);
+    expect(highlights[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
+    expect(highlights[1].jaql().jaql.filter).toEqual(dashboardFilter(1).jaql.filter);
   });
 
   it('should extract "highlight" filters that not disabled in widget options', () => {
     // disables second dashboard filter
-    dummyWidget.metadata.ignore?.ids.push(dummyDashboard.filters![1].instanceid!);
+    dummyWidget.metadata.ignore?.ids.push(
+      defined(dashboardFilters()[1].instanceid, 'dashboard filter instanceid'),
+    );
 
     const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
     expect(filters).toHaveLength(0);
     expect(highlights).toHaveLength(1);
-    expect(highlights[0].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-    );
-    expect(highlights[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.filter,
-    );
+    expect(highlights[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(highlights[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter);
   });
 
   it('should extract "highlight" filters that applicable to widget, other will be "slice" filters', () => {
@@ -201,21 +207,15 @@ describe('extractDashboardFiltersForWidget', () => {
 
     expect(filters).toHaveLength(1);
     expect(highlights).toHaveLength(1);
-    expect(highlights[0].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-    );
-    expect(highlights[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.filter,
-    );
-    expect(filters[0].jaql().jaql.dim).toEqual((dummyDashboard.filters![1] as FilterDto).jaql.dim);
-    expect(filters[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![1] as FilterDto).jaql.filter,
-    );
+    expect(highlights[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(highlights[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter);
+    expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
+    expect(filters[0].jaql().jaql.filter).toEqual(dashboardFilter(1).jaql.filter);
   });
 
   it('should extract no filters when all dashboard filters are blocked in widget options', () => {
     // set widget to ignore all dashboard filters
-    dummyWidget.metadata.ignore!.all = true;
+    defined(dummyWidget.metadata.ignore, 'widget ignore options').all = true;
     const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
     expect(filters).toHaveLength(0);
@@ -224,19 +224,16 @@ describe('extractDashboardFiltersForWidget', () => {
 
   it('should extract all "slice" filters', () => {
     // set "filter/slice" mode in widget options
-    dummyWidget.options!.dashboardFiltersMode = WidgetDashboardFilterMode.FILTER;
+    defined(dummyWidget.options, 'widget options').dashboardFiltersMode =
+      WidgetDashboardFilterMode.FILTER;
     const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
     expect(filters).toHaveLength(2);
     expect(highlights).toHaveLength(0);
-    expect(filters[0].jaql().jaql.dim).toEqual((dummyDashboard.filters![0] as FilterDto).jaql.dim);
-    expect(filters[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.filter,
-    );
-    expect(filters[1].jaql().jaql.dim).toEqual((dummyDashboard.filters![1] as FilterDto).jaql.dim);
-    expect(filters[1].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![1] as FilterDto).jaql.filter,
-    );
+    expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(filters[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter);
+    expect(filters[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
+    expect(filters[1].jaql().jaql.filter).toEqual(dashboardFilter(1).jaql.filter);
   });
 
   it('should treat matching dashboard filters as highlights for sankey category panel', () => {
@@ -247,18 +244,157 @@ describe('extractDashboardFiltersForWidget', () => {
         items: [{ jaql: { dim: '[Commerce.Age Range]' } }, { jaql: { dim: '[Commerce.Gender]' } }],
       },
     ] as Panel[];
-    dummyWidget.options!.dashboardFiltersMode = WidgetDashboardFilterMode.SELECT;
+    defined(dummyWidget.options, 'widget options').dashboardFiltersMode =
+      WidgetDashboardFilterMode.SELECT;
 
     const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
     expect(filters).toHaveLength(0);
     expect(highlights).toHaveLength(2);
-    expect(highlights[0].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-    );
-    expect(highlights[1].jaql().jaql.dim).toEqual(
-      (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-    );
+    expect(highlights[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(highlights[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
+  });
+
+  it('should highlight a KPI by its category, and slice by the measures it compares', () => {
+    // The KPI's headline follows a highlight on its category; the value and comparison panels hold
+    // measures, which a dashboard filter never highlights.
+    dummyWidget.type = 'kpi';
+    dummyWidget.metadata.panels = [
+      { name: 'value', items: [{ jaql: { dim: '[Commerce.Revenue]', agg: 'sum' } }] },
+      { name: 'category', items: [{ jaql: { dim: '[Commerce.Age Range]' } }] },
+      { name: 'comparisonValue', items: [{ jaql: { dim: '[Commerce.Gender]' } }] },
+    ] as Panel[];
+    dummyWidget.options = {
+      selector: true,
+      ...dummyWidget.options,
+      dashboardFiltersMode: WidgetDashboardFilterMode.SELECT,
+    };
+
+    const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+    expect(highlights.map((h) => h.jaql().jaql.dim)).toEqual(['[Commerce.Age Range]']);
+    expect(filters.map((f) => f.jaql().jaql.dim)).toEqual(['[Commerce.Gender]']);
+  });
+
+  /** A relative-date dashboard filter on `[Commerce.Date]`: the last two years. */
+  const lastTwoYearsFilter: FilterDto = {
+    jaql: {
+      dim: '[Commerce.Date]',
+      datatype: 'datetime',
+      table: 'Commerce',
+      column: 'Date',
+      title: 'Date',
+      level: 'years',
+      filter: { last: { count: 2, offset: 0 } },
+    },
+    instanceid: 'range',
+  };
+
+  it("should slice a KPI by a non-member filter on its category, like the KPI's own loader", () => {
+    // A relative-date filter on the category reaches the KPI's highlight panel, but only member selections
+    // highlight a KPI: the rest must slice, here as in the chart's loader, so that callers querying
+    // the widget's data themselves (useExecuteQueryByWidgetId) get the rows the card shows.
+    dummyDashboard = {
+      filters: [
+        {
+          jaql: { dim: '[Commerce.Age Range]', filter: { members: ['0-18'] } },
+          instanceid: 'members',
+        },
+        lastTwoYearsFilter,
+      ],
+    } as DashboardDto;
+    dummyWidget.type = 'kpi';
+    dummyWidget.metadata.panels = [
+      { name: 'value', items: [{ jaql: { dim: '[Commerce.Revenue]', agg: 'sum' } }] },
+      {
+        name: 'category',
+        items: [{ jaql: { dim: '[Commerce.Age Range]' } }, { jaql: { dim: '[Commerce.Date]' } }],
+      },
+    ] as Panel[];
+    dummyWidget.options = {
+      selector: true,
+      ...dummyWidget.options,
+      dashboardFiltersMode: WidgetDashboardFilterMode.SELECT,
+    };
+
+    const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+    expect(highlights.map((h) => h.jaql().jaql.dim)).toEqual(['[Commerce.Age Range]']);
+    expect(filters.map((f) => f.jaql().jaql.dim)).toEqual(['[Commerce.Date]']);
+    // Its instance id survives, so the dashboard's filter relations still find it.
+    expect(filters[0].config.guid).toBe('range');
+  });
+
+  it("should keep a KPI's non-member category filter in its place among the dashboard filters", () => {
+    // Order matters downstream: `mergeFilters` replaces the first filter on the same attribute.
+    dummyDashboard = {
+      filters: [
+        lastTwoYearsFilter,
+        {
+          jaql: { dim: '[Commerce.Gender]', filter: { members: ['Male'] } },
+          instanceid: 'gender',
+        },
+      ],
+    } as DashboardDto;
+    dummyWidget.type = 'kpi';
+    dummyWidget.metadata.panels = [
+      { name: 'value', items: [{ jaql: { dim: '[Commerce.Revenue]', agg: 'sum' } }] },
+      { name: 'category', items: [{ jaql: { dim: '[Commerce.Date]' } }] },
+    ] as Panel[];
+    dummyWidget.options = {
+      selector: true,
+      ...dummyWidget.options,
+      dashboardFiltersMode: WidgetDashboardFilterMode.SELECT,
+    };
+
+    const { filters, highlights } = extractCombinedFilters(dummyDashboard, dummyWidget);
+
+    expect(highlights).toHaveLength(0);
+    expect(filters.map((f) => f.config.guid)).toEqual(['range', 'gender']);
+  });
+
+  it('should keep an exclude-members filter on a KPI category a highlight', () => {
+    // An exclusion is a members filter too, as it is to the KPI chart's own loader.
+    dummyDashboard = {
+      filters: [
+        {
+          jaql: { dim: '[Commerce.Age Range]', filter: { exclude: { members: ['65+'] } } },
+          instanceid: 'exclude',
+        },
+      ],
+    } as DashboardDto;
+    dummyWidget.type = 'kpi';
+    dummyWidget.metadata.panels = [
+      { name: 'value', items: [{ jaql: { dim: '[Commerce.Revenue]', agg: 'sum' } }] },
+      { name: 'category', items: [{ jaql: { dim: '[Commerce.Age Range]' } }] },
+    ] as Panel[];
+    dummyWidget.options = {
+      selector: true,
+      ...dummyWidget.options,
+      dashboardFiltersMode: WidgetDashboardFilterMode.SELECT,
+    };
+
+    const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+    expect(filters).toHaveLength(0);
+    expect(highlights.map((h) => h.jaql().jaql.dim)).toEqual(['[Commerce.Age Range]']);
+  });
+
+  it('should keep a non-member highlight of any other widget type a highlight', () => {
+    dummyDashboard = { filters: [lastTwoYearsFilter] } as DashboardDto;
+    dummyWidget.metadata.panels = [
+      { name: 'categories', items: [{ jaql: { dim: '[Commerce.Date]' } }] },
+    ] as Panel[];
+    dummyWidget.options = {
+      selector: true,
+      ...dummyWidget.options,
+      dashboardFiltersMode: WidgetDashboardFilterMode.SELECT,
+    };
+
+    const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
+
+    expect(filters).toHaveLength(0);
+    expect(highlights.map((h) => h.jaql().jaql.dim)).toEqual(['[Commerce.Date]']);
   });
 
   it.each(['pivot', 'pivot2'] as const)(
@@ -343,18 +479,19 @@ describe('extractDashboardFiltersForWidget', () => {
   });
 
   it('should extract "slice" filters that not disabled in widget options', () => {
-    dummyWidget.options!.dashboardFiltersMode = WidgetDashboardFilterMode.FILTER;
+    defined(dummyWidget.options, 'widget options').dashboardFiltersMode =
+      WidgetDashboardFilterMode.FILTER;
     // disables second dashboard filter
-    dummyWidget.metadata.ignore?.ids.push(dummyDashboard.filters![1].instanceid!);
+    dummyWidget.metadata.ignore?.ids.push(
+      defined(dashboardFilters()[1].instanceid, 'dashboard filter instanceid'),
+    );
 
     const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
     expect(filters).toHaveLength(1);
     expect(highlights).toHaveLength(0);
-    expect(filters[0].jaql().jaql.dim).toEqual((dummyDashboard.filters![0] as FilterDto).jaql.dim);
-    expect(filters[0].jaql().jaql.filter).toEqual(
-      (dummyDashboard.filters![0] as FilterDto).jaql.filter,
-    );
+    expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+    expect(filters[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter);
   });
 
   it('should extract no filters when all dashboard filters are disabled', () => {
@@ -397,62 +534,44 @@ describe('extractDashboardFiltersForWidget', () => {
 
       expect(filters).toHaveLength(0);
       expect(highlights).toHaveLength(2);
-      expect(highlights[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].dim,
-      );
+      expect(highlights[0].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[0].dim);
       expect(highlights[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].filter,
+        cascadingDashboardFilter(0).levels[0].filter,
       );
-      expect(highlights[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].dim,
-      );
+      expect(highlights[1].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[1].dim);
       expect(highlights[1].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].filter,
+        cascadingDashboardFilter(0).levels[1].filter,
       );
     });
 
     it('should extract all "slice" filters', () => {
       // set "filter/slice" mode in widget options
-      dummyWidget.options!.dashboardFiltersMode = WidgetDashboardFilterMode.FILTER;
+      defined(dummyWidget.options, 'widget options').dashboardFiltersMode =
+        WidgetDashboardFilterMode.FILTER;
 
       const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
       expect(filters).toHaveLength(2);
       expect(highlights).toHaveLength(0);
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].dim,
-      );
-      expect(filters[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].filter,
-      );
-      expect(filters[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].dim,
-      );
-      expect(filters[1].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].filter,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[0].dim);
+      expect(filters[0].jaql().jaql.filter).toEqual(cascadingDashboardFilter(0).levels[0].filter);
+      expect(filters[1].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[1].dim);
+      expect(filters[1].jaql().jaql.filter).toEqual(cascadingDashboardFilter(0).levels[1].filter);
     });
 
     it('should extract filters', () => {
       // set "filter/slice" mode in widget options
-      dummyWidget.options!.dashboardFiltersMode = WidgetDashboardFilterMode.FILTER;
+      defined(dummyWidget.options, 'widget options').dashboardFiltersMode =
+        WidgetDashboardFilterMode.FILTER;
 
       const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
       expect(filters).toHaveLength(2);
       expect(highlights).toHaveLength(0);
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].dim,
-      );
-      expect(filters[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].filter,
-      );
-      expect(filters[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].dim,
-      );
-      expect(filters[1].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].filter,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[0].dim);
+      expect(filters[0].jaql().jaql.filter).toEqual(cascadingDashboardFilter(0).levels[0].filter);
+      expect(filters[1].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[1].dim);
+      expect(filters[1].jaql().jaql.filter).toEqual(cascadingDashboardFilter(0).levels[1].filter);
     });
 
     it('should extract "highlight" filters that applicable to widget, other will be "slice" filters', () => {
@@ -463,18 +582,12 @@ describe('extractDashboardFiltersForWidget', () => {
 
       expect(filters).toHaveLength(1);
       expect(highlights).toHaveLength(1);
-      expect(highlights[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].dim,
-      );
+      expect(highlights[0].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[0].dim);
       expect(highlights[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[0].filter,
+        cascadingDashboardFilter(0).levels[0].filter,
       );
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].dim,
-      );
-      expect(filters[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as CascadingFilterDto).levels[1].filter,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(cascadingDashboardFilter(0).levels[1].dim);
+      expect(filters[0].jaql().jaql.filter).toEqual(cascadingDashboardFilter(0).levels[1].filter);
     });
 
     it('should extract no filters when cascading dashboard filters is disabled', () => {
@@ -532,7 +645,7 @@ describe('extractDashboardFiltersForWidget', () => {
     it('should extract background filters as "slice" filters', () => {
       const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
-      const dashboardFiltersSplited = dummyDashboard.filters!.map((filterItem) => {
+      const dashboardFiltersSplited = dashboardFilters().map((filterItem) => {
         const { filter: backgroundFilter, ...filter } = (filterItem as FilterDto).jaql.filter;
         return {
           filter,
@@ -542,46 +655,30 @@ describe('extractDashboardFiltersForWidget', () => {
 
       expect(filters).toHaveLength(2);
       expect(highlights).toHaveLength(2);
-      expect(highlights[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-      );
+      expect(highlights[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
       expect(highlights[0].jaql().jaql.filter).toEqual(dashboardFiltersSplited[0].filter);
-      expect(highlights[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-      );
+      expect(highlights[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
       expect(highlights[1].jaql().jaql.filter).toEqual(dashboardFiltersSplited[1].filter);
       // background filters check
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
       expect(filters[0].jaql().jaql.filter).toEqual(dashboardFiltersSplited[0].backgroundFilter);
-      expect(filters[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-      );
+      expect(filters[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
       expect(filters[1].jaql().jaql.filter).toEqual(dashboardFiltersSplited[1].backgroundFilter);
     });
 
     it('should extract background filters even when dashboard filters disabled in widget options', () => {
       // set widget to ignore all dashboard filters
-      dummyWidget.metadata.ignore!.all = true;
+      defined(dummyWidget.metadata.ignore, 'widget ignore options').all = true;
       const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
       expect(filters).toHaveLength(2);
       expect(highlights).toHaveLength(0);
 
       // background filters check
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-      );
-      expect(filters[0].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![0] as FilterDto).jaql.filter.filter,
-      );
-      expect(filters[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-      );
-      expect(filters[1].jaql().jaql.filter).toEqual(
-        (dummyDashboard.filters![1] as FilterDto).jaql.filter.filter,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
+      expect(filters[0].jaql().jaql.filter).toEqual(dashboardFilter(0).jaql.filter.filter);
+      expect(filters[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
+      expect(filters[1].jaql().jaql.filter).toEqual(dashboardFilter(1).jaql.filter.filter);
     });
 
     it('should extract only background filters when dashboard filters are disabled', () => {
@@ -591,7 +688,7 @@ describe('extractDashboardFiltersForWidget', () => {
       });
       const { filters, highlights } = extractDashboardFiltersForWidget(dummyDashboard, dummyWidget);
 
-      const dashboardFiltersSplited = dummyDashboard.filters!.map((filterItem) => {
+      const dashboardFiltersSplited = dashboardFilters().map((filterItem) => {
         const { filter: backgroundFilter, ...filter } = (filterItem as FilterDto).jaql.filter;
         return {
           filter,
@@ -602,13 +699,9 @@ describe('extractDashboardFiltersForWidget', () => {
       expect(filters).toHaveLength(2);
       expect(highlights).toHaveLength(0);
       // background filters check
-      expect(filters[0].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![0] as FilterDto).jaql.dim,
-      );
+      expect(filters[0].jaql().jaql.dim).toEqual(dashboardFilter(0).jaql.dim);
       expect(filters[0].jaql().jaql.filter).toEqual(dashboardFiltersSplited[0].backgroundFilter);
-      expect(filters[1].jaql().jaql.dim).toEqual(
-        (dummyDashboard.filters![1] as FilterDto).jaql.dim,
-      );
+      expect(filters[1].jaql().jaql.dim).toEqual(dashboardFilter(1).jaql.dim);
       expect(filters[1].jaql().jaql.filter).toEqual(dashboardFiltersSplited[1].backgroundFilter);
     });
   });

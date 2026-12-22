@@ -28,7 +28,15 @@ const StyledIconButton = styled(IconButton, {
   min-height: ${({ iconSize }) => iconSize ?? DEFAULT_SIZE}px;
 `;
 
-export const MenuButton = ({ color, onClick, ariaLabel, size, ...restProps }: MenuButtonProps) => {
+/**
+ * Icon button showing three dots, used to open a menu.
+ *
+ * @param props - Menu button props: icon `color` (also the base of the hover background), click
+ *   handler, accessible label, minimum button `size` in pixels (28 by default) and `disabled` state.
+ * @returns The button element.
+ */
+export const MenuButton = (props: MenuButtonProps) => {
+  const { color, onClick, ariaLabel, size, ...restProps } = props;
   const getHoverColor = useCallback(() => {
     return getSlightlyDifferentColor(color ?? '', undefined, 0.1);
   }, [color]);

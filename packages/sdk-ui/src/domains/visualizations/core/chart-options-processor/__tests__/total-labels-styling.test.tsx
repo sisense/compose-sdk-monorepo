@@ -28,7 +28,13 @@ const mockDataOptions = {
 // Helper function to safely access yAxis stackLabels
 const getStackLabels = (options: HighchartsOptions) => {
   const yAxis = Array.isArray(options.yAxis) ? options.yAxis[0] : options.yAxis;
-  return yAxis?.stackLabels as any;
+  return yAxis?.stackLabels;
+};
+
+// `stackLabels.animation` may be a boolean; only the object form carries `defer`
+const getAnimationDefer = (stackLabels: ReturnType<typeof getStackLabels>) => {
+  const animation = stackLabels?.animation;
+  return typeof animation === 'object' ? animation.defer : undefined;
 };
 
 describe('Total Labels Styling Tests', () => {
@@ -312,7 +318,7 @@ describe('Total Labels Styling Tests', () => {
 
       it('should apply delay property to total labels animation', async () => {
         const onBeforeRender = vi.fn((options: HighchartsOptions) => {
-          expect(getStackLabels(options)?.animation?.defer).toBe(500);
+          expect(getAnimationDefer(getStackLabels(options))).toBe(500);
           return options;
         });
 
@@ -528,7 +534,7 @@ describe('Total Labels Styling Tests', () => {
           expect(stackLabels?.borderWidth).toBe(1);
           expect(stackLabels?.x).toBe(0);
           expect(stackLabels?.y).toBe(0);
-          expect(stackLabels?.animation?.defer).toBe(200);
+          expect(getAnimationDefer(stackLabels)).toBe(200);
           return options;
         });
 

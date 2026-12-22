@@ -1,5 +1,4 @@
-import type { FunctionComponent } from 'react';
-import { type MouseEvent, useMemo } from 'react';
+import type { FunctionComponent, MouseEvent } from 'react';
 
 import styled from '@emotion/styled';
 import DOMPurify from 'dompurify';
@@ -33,14 +32,24 @@ import type { TextWidgetProps } from './types';
  * @param props - The value to check.
  * @returns `true` when the value can render a text widget.
  */
-export function isTextWidgetProps(props: any): props is TextWidgetProps {
+export function isTextWidgetProps(props: unknown): props is TextWidgetProps {
+  if (props === null || typeof props !== 'object' || !('styleOptions' in props)) {
+    return false;
+  }
+  const { styleOptions } = props;
+  if (typeof styleOptions !== 'object') {
+    return false;
+  }
+  if (styleOptions === null) {
+    throw new TypeError('Text widget style options must not be null');
+  }
   return (
-    props !== null &&
-    typeof props === 'object' &&
-    typeof props.styleOptions === 'object' &&
-    typeof props.styleOptions.html === 'string' &&
-    typeof props.styleOptions.bgColor === 'string' &&
-    typeof props.styleOptions.vAlign === 'string'
+    'html' in styleOptions &&
+    typeof styleOptions.html === 'string' &&
+    'bgColor' in styleOptions &&
+    typeof styleOptions.bgColor === 'string' &&
+    'vAlign' in styleOptions &&
+    typeof styleOptions.vAlign === 'string'
   );
 }
 

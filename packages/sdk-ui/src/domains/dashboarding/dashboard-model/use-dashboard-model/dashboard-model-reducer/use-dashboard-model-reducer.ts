@@ -1,15 +1,18 @@
 import flow from 'lodash-es/flow';
 
 import type { DashboardModel } from '@/domains/dashboarding/dashboard-model';
+import { withPanelsSnapshotOf } from '@/domains/dashboarding/dashboard-model/with-saved-panels.js';
 import { deepMerge } from '@/domains/dashboarding/persistence/deep-merge.js';
 import type { WidgetPropsUpdate } from '@/domains/dashboarding/persistence/update-types.js';
 import type { WidgetModel } from '@/domains/widgets/widget-model';
 import type { ContextfulTransformer } from '@/shared/utils/utility-types/transformer';
 
+import type { useDashboardModel } from '../use-dashboard-model';
 import type { UseDashboardModelInternalAction, UseDashboardModelState } from './types.js';
 import { UseDashboardModelActionType, UseDashboardModelActionTypeInternal } from './types.js';
 import { appendWidgetToFirstCell, parseAddWidgetPayload } from './utils.js';
 import { withFilterWidgetUpdate } from './with-filter-widget-update.js';
+import { withWidgetFilters } from './with-widget-filters.js';
 
 /**
  * Deep-merges a partial `styleOptions` subtree into the widget's existing
@@ -56,6 +59,9 @@ const withTitle: ContextfulTransformer<WidgetModel, WidgetPropsUpdate['title']> 
  * semantics) — fields outside the supported set are silently ignored
  * (TypeScript guards against this at call sites, since `WidgetPropsUpdate`
  * only carries supported keys).
+ * @param widget - The widget model to update.
+ * @param update - The partial widget props update.
+ * @returns The updated widget model.
  */
 function applyWidgetPropsUpdate(widget: WidgetModel, update: WidgetPropsUpdate): WidgetModel {
   return flow(
@@ -63,14 +69,16 @@ function applyWidgetPropsUpdate(widget: WidgetModel, update: WidgetPropsUpdate):
     withCustomOptions(update.customOptions),
     withTitle(update.title),
     withFilterWidgetUpdate(update.filterWidget),
+    withWidgetFilters(update.filters),
   )(widget);
 }
 
 /**
  * Reducer for the dashboard model state used in {@link useDashboardModel}.
  *
- * @param state
- * @param action
+ * @param state - The current dashboard model state.
+ * @param action - The action to apply.
+ * @returns The next dashboard model state.
  */
 export function dashboardReducer(
   state: UseDashboardModelState,
@@ -89,12 +97,20 @@ export function dashboardReducer(
       };
     case UseDashboardModelActionType.UPDATE_WIDGET: {
       const model = state as DashboardModel;
-      const { widgetOid, update } = action.payload;
+      const { widgetOid, update, widgetDto } = action.payload;
       return {
         ...model,
         widgets: model.widgets.map((widget) =>
           widget.oid === widgetOid ? applyWidgetPropsUpdate(widget, update) : widget,
         ),
+        // A widget written whole is saved as written: the next write overlays that, not what was
+        // loaded, so a saved filter the user replaced since does not come back.
+        ...(widgetDto && {
+          widgetsOptions: {
+            ...model.widgetsOptions,
+            [widgetOid]: withPanelsSnapshotOf(widgetDto)(model.widgetsOptions?.[widgetOid]),
+          },
+        }),
       };
     }
     case UseDashboardModelActionType.WIDGETS_PANEL_LAYOUT_UPDATE:

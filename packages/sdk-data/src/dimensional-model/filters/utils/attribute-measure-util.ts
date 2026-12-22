@@ -12,7 +12,7 @@ import type {
 } from '../../interfaces.js';
 import { isDatetime } from '../../simple-column-types.js';
 import type { FilterJaql } from '../../types.js';
-import { Sort } from '../../types.js';
+import { MetadataTypes, Sort } from '../../types.js';
 import type { CustomFormulaJaql, FilterJaqlInternal, RankingFilterJaql } from './types.js';
 
 /**
@@ -62,6 +62,21 @@ export const createMeasureFromFilterJaql = (jaql: FilterJaqlInternal): BaseMeasu
     title,
     dataSource,
   });
+};
+
+/**
+ * Creates the calculated measure a measure filter filters on, when its JAQL holds a formula rather
+ * than an aggregated column. Such JAQL has a `formula` and a `context` and no `dim`.
+ *
+ * @param jaql - Filter JAQL object.
+ * @returns Calculated measure, or `undefined` when the JAQL is not a formula measure.
+ */
+export const createCalculatedMeasureFromFilterJaql = (
+  jaql: FilterJaqlInternal,
+): CalculatedMeasure | undefined => {
+  const { formula, title, context, datasource, datatype } = jaql;
+  if (!formula || !MetadataTypes.isCalculatedMeasure(jaql)) return undefined;
+  return createCalculatedMeasureHelper({ title, formula, context, datasource, datatype });
 };
 
 /**

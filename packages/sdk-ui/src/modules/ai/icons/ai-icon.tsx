@@ -1,6 +1,13 @@
 import type { Themable } from '@/infra/contexts/theme-provider/types';
 
-export default function AiIcon({ theme }: Themable) {
+/**
+ * AI sparkle icon drawn in the theme brand color.
+ *
+ * @param props - Theme settings used to color the icon.
+ * @returns The icon as an SVG element.
+ */
+export default function AiIcon(props: Themable) {
+  const { theme } = props;
   const iconColor = theme.general.brandColor;
 
   return (

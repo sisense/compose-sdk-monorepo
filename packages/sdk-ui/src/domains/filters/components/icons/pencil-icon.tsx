@@ -2,6 +2,13 @@ import type { SVGProps } from 'react';
 
 import { DEFAULT_TEXT_COLOR } from '@/shared/const';
 
+/**
+ * Pencil (edit) icon.
+ *
+ * @param props - SVG props passed through to the root `svg`; `color` sets the pencil color and
+ *   defaults to the default text color.
+ * @returns The icon element.
+ */
 export const PencilIcon = (
   props: Pick<SVGProps<SVGElement>, 'className' | 'width' | 'height' | 'onClick'> & {
     color?: string;

@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 
-import { useExecuteCsvQueryInternal } from '@/domains/query-execution/hooks/use-execute-csv-query/use-execute-csv-query.js';
+import { getFilterListAndRelationsJaql } from '@sisense/sdk-data';
+
+import { executeCsvQuery } from '@/domains/query-execution/core/execute-query.js';
 import type { ExecuteCsvQueryParams } from '@/domains/query-execution/types.js';
-import {
-  downloadBlobAsFile,
-  normalizeFileName,
-} from '@/domains/widgets/helpers/download-blob-as-file.js';
+import { normalizeFileName } from '@/domains/widgets/helpers/download-blob-as-file.js';
+import { useFileDownloadRun } from '@/domains/widgets/hooks/use-file-download-run.js';
+import { useSisenseContext } from '@/infra/contexts/sisense-context/sisense-context.js';
+import { TranslatableError } from '@/infra/translation/translatable-error.js';
 
 const DEFAULT_CSV_FILENAME = 'data.csv';
 
@@ -25,34 +27,44 @@ export type UseCsvQueryLoaderResult = {
  * Hook that executes a CSV query on demand and triggers a browser file download.
  * Call `execute` with query params to start the download; no params are needed at hook initialisation.
  *
+ * Each call runs the query at once. Only the latest call downloads, and nothing downloads after the
+ * component unmounts. A failure is logged to the console and nothing is downloaded.
+ *
  * @returns `execute` callback.
  */
 export function useCsvQueryFileLoader(): UseCsvQueryLoaderResult {
-  const [pendingParams, setPendingParams] = useState<CsvExecuteParams | null>(null);
+  const { isInitialized, app } = useSisenseContext();
+  const startRun = useFileDownloadRun('csv');
 
-  const csvState = useExecuteCsvQueryInternal({
-    ...(pendingParams ?? { dimensions: [], measures: [] }),
-    enabled: !!pendingParams,
-    config: { asDataStream: true },
-  });
-
-  useEffect(() => {
-    if (!pendingParams) return;
-
-    if (csvState.isSuccess && csvState.data) {
-      downloadBlobAsFile(
-        csvState.data as Blob,
-        normalizeFileName(pendingParams.filename ?? DEFAULT_CSV_FILENAME),
-      );
-      setPendingParams(null);
-    } else if (csvState.isError) {
-      setPendingParams(null);
-    }
-  }, [pendingParams, csvState.isSuccess, csvState.isError, csvState.data]);
-
-  const execute = useCallback((params: CsvExecuteParams) => {
-    setPendingParams(params);
-  }, []);
+  const execute = useCallback(
+    (params: CsvExecuteParams) => {
+      const { filename, dataSource, dimensions, measures, filters, highlights, count, offset } =
+        params;
+      startRun(normalizeFileName(filename ?? DEFAULT_CSV_FILENAME), async () => {
+        if (!isInitialized || !app) {
+          throw new TranslatableError('errors.executeQueryNoSisenseContext');
+        }
+        const { filters: filterList, relations: filterRelations } =
+          getFilterListAndRelationsJaql(filters);
+        return executeCsvQuery(
+          {
+            dataSource,
+            dimensions,
+            measures,
+            ungroup: params.ungroup,
+            filters: filterList,
+            filterRelations,
+            highlights,
+            count,
+            offset,
+          },
+          app,
+          { onBeforeQuery: params.onBeforeQuery },
+        );
+      });
+    },
+    [app, isInitialized, startRun],
+  );
 
   return { execute };
 }

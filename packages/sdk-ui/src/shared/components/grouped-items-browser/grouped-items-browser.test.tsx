@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GroupedItemsBrowser } from './grouped-items-browser.js';
@@ -173,5 +174,42 @@ describe('GroupedItemsBrowser', () => {
     await waitFor(() => {
       expect(screen.getByText('Item One')).toBeInTheDocument();
     });
+  });
+  it('resets every group to the `collapseAll` value only when it changes', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <GroupedItemsBrowser groupedItems={groupedItems} collapseAll={false} />,
+    );
+    expect(screen.getByText('Item One')).toBeInTheDocument();
+    expect(screen.getByText('Item Three')).toBeInTheDocument();
+
+    // Collapse "Group One" by hand.
+    await user.click(screen.getByText('Group One'));
+    await waitFor(() => {
+      expect(screen.queryByText('Item One')).not.toBeInTheDocument();
+    });
+
+    // A re-render with the same `collapseAll` keeps the manual state.
+    rerender(<GroupedItemsBrowser groupedItems={[...groupedItems]} collapseAll={false} />);
+    expect(screen.queryByText('Item One')).not.toBeInTheDocument();
+    expect(screen.getByText('Item Three')).toBeInTheDocument();
+
+    // Changing `collapseAll` collapses every group.
+    rerender(<GroupedItemsBrowser groupedItems={groupedItems} collapseAll={true} />);
+    await waitFor(() => {
+      expect(screen.queryByText('Item Three')).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText('Item One')).not.toBeInTheDocument();
+
+    // Changing it back opens every group, including the one collapsed by hand.
+    rerender(<GroupedItemsBrowser groupedItems={groupedItems} collapseAll={false} />);
+    expect(screen.getByText('Item One')).toBeInTheDocument();
+    expect(screen.getByText('Item Three')).toBeInTheDocument();
+  });
+
+  it('starts collapsed when `collapseAll` is set on mount', () => {
+    render(<GroupedItemsBrowser groupedItems={groupedItems} collapseAll={true} />);
+    expect(screen.getByText('Group One')).toBeInTheDocument();
+    expect(screen.queryByText('Item One')).not.toBeInTheDocument();
   });
 });

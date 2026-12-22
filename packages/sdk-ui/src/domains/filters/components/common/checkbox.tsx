@@ -10,6 +10,14 @@ type CheckboxProps = {
   labelProps?: React.HTMLProps<HTMLLabelElement>;
 } & InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Checkbox with an optional label, which can be shown as inactive, and support for the
+ * indeterminate state.
+ *
+ * @param props - Label, wrapper and label element props, the indeterminate flag, plus the native
+ *   input attributes passed through to the checkbox.
+ * @returns The rendered component.
+ */
 export const Checkbox: FunctionComponent<CheckboxProps> = (props) => {
   const {
     wrapperClassName,

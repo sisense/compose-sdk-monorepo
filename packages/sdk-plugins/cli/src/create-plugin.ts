@@ -441,19 +441,21 @@ async function fetchExampleFromGitHub(exampleName: string, destSrcPath: string):
 
   // Filter to blob entries under the requested template directory
   const prefix = `${EXAMPLES_DIR}/${exampleName}/`;
-  const files = tree.filter((item) => item.type === 'blob' && item.path?.startsWith(prefix));
+  const filePaths = tree.flatMap((item) =>
+    item.type === 'blob' && item.path?.startsWith(prefix) ? [item.path] : [],
+  );
 
-  if (files.length === 0) {
+  if (filePaths.length === 0) {
     throw new Error(`Template '${exampleName}' not found in repository`);
   }
 
   // Download all files in parallel via raw content URL (not subject to REST rate limits)
   await Promise.all(
-    files.map(async (item) => {
-      const relativePath = item.path!.slice(prefix.length);
+    filePaths.map(async (filePath) => {
+      const relativePath = filePath.slice(prefix.length);
       const destFilePath = path.join(destSrcPath, relativePath);
       await mkdir(path.dirname(destFilePath), { recursive: true });
-      const response = await fetch(rawContentUrl(item.path!));
+      const response = await fetch(rawContentUrl(filePath));
       if (response.ok) {
         await writeFile(destFilePath, await response.text());
       }
@@ -637,7 +639,7 @@ const handler = async (options: Arguments<CreatePluginOptions>) => {
     embeddedWidgets = await loadEmbeddedWidgets();
     try {
       githubExamples = await loadExamples();
-    } catch (e) {
+    } catch {
       console.error(
         'Error: Could not load the data from github - please check network connection\n---------------------------------------\n',
       );

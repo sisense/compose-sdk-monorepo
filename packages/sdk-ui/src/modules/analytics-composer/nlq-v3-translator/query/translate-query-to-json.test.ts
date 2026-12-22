@@ -1,3 +1,4 @@
+import type { Filter, Measure } from '@sisense/sdk-data';
 import { createAttribute, filterFactory, measureFactory, Sort } from '@sisense/sdk-data';
 import { describe, expect, it } from 'vitest';
 
@@ -249,7 +250,7 @@ describe('translateQueryToJSON', () => {
     });
 
     it('should return structured error when measure is missing composeCode', () => {
-      const invalidMeasure = { ...measureFactory.sum(Revenue), composeCode: undefined } as any;
+      const invalidMeasure = { ...measureFactory.sum(Revenue), composeCode: undefined } as Measure;
 
       const query: ExecuteQueryParams = {
         dimensions: [],
@@ -272,7 +273,7 @@ describe('translateQueryToJSON', () => {
       const invalidFilter = {
         ...filterFactory.members(Category, ['A']),
         composeCode: undefined,
-      } as any;
+      } as Filter;
 
       const query: ExecuteQueryParams = {
         dimensions: [],
@@ -295,7 +296,7 @@ describe('translateQueryToJSON', () => {
       const filter1 = filterFactory.members(Category, ['A']);
       const filter2 = filterFactory.members(Brand, ['B']);
       const invalidRelations = filterFactory.logic.and(filter1, filter2);
-      (invalidRelations as any).composeCode = undefined;
+      invalidRelations.composeCode = undefined;
 
       const query: ExecuteQueryParams = {
         dimensions: [],
@@ -336,7 +337,7 @@ describe('translateQueryToJSON', () => {
 
     it('should collect multiple errors from different categories', () => {
       const invalidAttribute = { ...Category, composeCode: undefined };
-      const invalidMeasure = { ...measureFactory.sum(Revenue), composeCode: undefined } as any;
+      const invalidMeasure = { ...measureFactory.sum(Revenue), composeCode: undefined } as Measure;
 
       const query: ExecuteQueryParams = {
         dimensions: [invalidAttribute],

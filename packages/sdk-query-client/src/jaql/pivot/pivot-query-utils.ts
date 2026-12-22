@@ -75,9 +75,10 @@ export function preparePivotRowJaqlSortOptions(
   const sortDetails: MetadataItemJaql['sortDetails'] = {
     dir: sortDirection,
     initialized: true,
+    // A `valuesIndex` key holding `undefined` gives `NaN`, as adding `undefined` always has.
     field:
       sort.by && 'valuesIndex' in sort.by
-        ? metadataStats.rowsCount + metadataStats.columnsCount + sort.by.valuesIndex!
+        ? metadataStats.rowsCount + metadataStats.columnsCount + (sort.by.valuesIndex ?? NaN)
         : rowIndex,
   };
 
@@ -140,11 +141,16 @@ export function normalizeLastRowSorting(
   const lastRowMetadata = metadata[lastRowIndex];
   const { sortDetails, sort, ...jaqlWithoutSortOptions } = lastRowMetadata.jaql;
 
+  const sortField = sortDetails?.field;
+
   const isSortedByMeasure =
-    sortDetails && sortDetails.field !== lastRowIndex && sortDetails.field! < metadata.length;
+    sortDetails &&
+    sortField !== undefined &&
+    sortField !== lastRowIndex &&
+    sortField < metadata.length;
 
   if (isSortedByMeasure) {
-    const targetMeasureMetadata = metadata[sortDetails.field!];
+    const targetMeasureMetadata = metadata[sortField];
     targetMeasureMetadata.jaql.sortDetails = sortDetails;
     targetMeasureMetadata.jaql.sort = sort;
     lastRowMetadata.jaql = jaqlWithoutSortOptions;

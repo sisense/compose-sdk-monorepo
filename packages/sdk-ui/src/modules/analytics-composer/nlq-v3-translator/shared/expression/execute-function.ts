@@ -11,6 +11,11 @@ import type { FactoryFunction, ProcessedArg, QueryElement } from '../../types.js
 
 /**
  * Safe factory function lookup helper.
+ *
+ * @param factory - The factory object (or `filterFactory.logic`) to look the function up on.
+ * @param functionName - Name of the function on the factory, without the factory prefix.
+ * @returns The factory function.
+ * @throws Error if the factory has no function with that name.
  */
 function getFactoryFunction(
   factory:
@@ -32,6 +37,11 @@ function getFactoryFunction(
 
 /**
  * Execute measureFactory functions directly.
+ *
+ * @param functionPath - Full factory path, for example `measureFactory.sum`.
+ * @param args - Processed arguments to apply to the factory function.
+ * @returns The measure the factory produced.
+ * @throws Error if the function is unknown or does not return a measure.
  */
 function executeMeasureFactoryFunction(functionPath: string, args: ProcessedArg[]): Measure {
   const functionName = functionPath.replace('measureFactory.', '');
@@ -47,6 +57,11 @@ function executeMeasureFactoryFunction(functionPath: string, args: ProcessedArg[
 
 /**
  * Execute filterFactory.logic functions (and, or).
+ *
+ * @param functionPath - Full factory path, for example `filterFactory.logic.and`.
+ * @param args - Processed arguments to apply to the logic function.
+ * @returns The filter relations the function produced.
+ * @throws Error if the function is unknown or does not return filter relations.
  */
 function executeFilterLogicFunction(functionPath: string, args: ProcessedArg[]): FilterRelations {
   const logicFunction = functionPath.replace('filterFactory.logic.', '');
@@ -62,6 +77,11 @@ function executeFilterLogicFunction(functionPath: string, args: ProcessedArg[]):
 
 /**
  * Execute filterFactory functions directly, including nested logic functions.
+ *
+ * @param functionPath - Full factory path, for example `filterFactory.members`.
+ * @param args - Processed arguments to apply to the factory function.
+ * @returns The filter or filter relations the factory produced.
+ * @throws Error if the function is unknown or returns neither a filter nor filter relations.
  */
 function executeFilterFactoryFunction(
   functionPath: string,
@@ -106,6 +126,13 @@ function executeAttributeFactoryFunction(functionPath: string, args: ProcessedAr
 
 /**
  * Executes a factory function with validated arguments using direct factory access.
+ *
+ * @param functionPath - Full factory path; its first segment selects `measureFactory`,
+ *   `filterFactory` or `attributeFactory`.
+ * @param args - Processed (already validated) arguments to apply to the factory function.
+ * @returns The query element the factory produced.
+ * @throws Error if the factory is unsupported, or the function is unknown or returns an element
+ *   of the wrong kind.
  */
 export function executeFunction(functionPath: string, args: ProcessedArg[]): QueryElement {
   const parts = functionPath.split('.');

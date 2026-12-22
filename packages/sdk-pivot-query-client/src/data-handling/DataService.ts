@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-types */
-import EventEmitter from 'events';
+import { EventEmitter } from 'events';
 
 import { MessageType } from '../data-load/constants.js';
 import { DataLoadServiceI, JaqlPanel, JaqlRequest } from '../data-load/types.js';
@@ -555,6 +555,10 @@ export class DataService implements DataServiceI {
         .catch((data) => {
           if (this.loadPromiseReject) {
             this.loadPromiseReject(data.error);
+          }
+          // The rest of the data will not arrive either
+          if (this.loadAllPromiseReject) {
+            this.loadAllPromiseReject(data.error);
           }
         });
     }

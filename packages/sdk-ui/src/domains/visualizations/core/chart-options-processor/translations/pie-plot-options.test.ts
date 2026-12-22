@@ -79,8 +79,8 @@ describe('getPiePlotOptions', () => {
         chartDataOptions: { y: [measureWithoutConfig], breakBy: [] },
         defaultNumberFormattingEnabled: false,
       });
-      const formatter = (options.pie as any) /* PlotOptions.pie.dataLabels.formatter is not typed */
-        .dataLabels.formatter;
+      const formatter = options.pie?.dataLabels.formatter;
+      if (!formatter) throw new Error('pie dataLabels formatter is missing');
       const result = formatter.call({
         y: 54321,
         point: { name: 'Cat', y: 54321 },
@@ -101,8 +101,8 @@ describe('getPiePlotOptions', () => {
         chartDataOptions: { y: [measureWithConfig], breakBy: [] },
         defaultNumberFormattingEnabled: false,
       });
-      const formatter = (options.pie as any) /* PlotOptions.pie.dataLabels.formatter is not typed */
-        .dataLabels.formatter;
+      const formatter = options.pie?.dataLabels.formatter;
+      if (!formatter) throw new Error('pie dataLabels formatter is missing');
       // 42 * 100 = 4,200% — confirms formatting was applied, not raw String(42)
       const result = formatter.call({
         y: 42,

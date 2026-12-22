@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
+import type { PlotSunburstLevelsOptions, PlotTreemapLevelsOptions } from '@sisense/sisense-charts';
+
 import { colorChineseSilver } from '@/domains/visualizations/core/chart-data-options/coloring/consts';
 import { TranslatableError } from '@/infra/translation/translatable-error';
 
@@ -44,7 +46,7 @@ export type HighchartsType = ChartType | 'spline' | 'areaspline' | 'bubble' | 'h
 export type HighchartsSeriesValues = {
   name: string;
   data: SeriesPointStructure[];
-  levels?: any;
+  levels?: ReadonlyArray<PlotTreemapLevelsOptions | PlotSunburstLevelsOptions>;
 };
 
 /** One Highcharts series point, with the custom values Compose SDK attaches to it. */
@@ -203,6 +205,9 @@ export const indexMapWhenOnlyY = (categories: string[], index: number) =>
  * @param axisClipped - Flags describing whether the Y-axis range was clipped by the user.
  * @param granularity - Date granularity of the X-axis. Month, quarter, and year granularities
  * advance by calendar period so placeholder points stay on period boundaries.
+ * @param formatDisplayFromX - Whether the display value of each point with data is formatted
+ * from its timestamp with `dateFormatter`, like the axis labels and the placeholder points,
+ * instead of taken from its cell text, which can name another day or time.
  * @returns The series with placeholder points inserted for empty periods.
  */
 export const formatSeriesContinuousXAxis = (
@@ -215,6 +220,7 @@ export const formatSeriesContinuousXAxis = (
   yAxisSettings: AxisSettings,
   axisClipped: AxisClipped,
   granularity?: string,
+  formatDisplayFromX?: boolean,
 ): HighchartsSeriesValues => {
   const input = formatData(series, treatNullDataAsZeros);
   const { title, ...seriesWithoutTitle } = series;
@@ -232,6 +238,7 @@ export const formatSeriesContinuousXAxis = (
       yAxisSettings,
       axisClipped,
       granularity,
+      formatDisplayFromX,
     ),
   };
 };
@@ -255,6 +262,7 @@ const translateNumbersContinuousXAxis = (
   yAxisSettings: AxisSettings,
   axisClipped: AxisClipped,
   granularity?: string,
+  formatDisplayFromX?: boolean,
 ): SeriesPointStructure[] => {
   const seriesData = indexMap.map((index: number, indexOfIndex: number): SeriesPointStructure => {
     if (index < 0) {
@@ -269,13 +277,15 @@ const translateNumbersContinuousXAxis = (
     };
 
     const x = xCompareValue ? (xCompareValue[0] as number) : NaN;
+    const displayValue =
+      formatDisplayFromX && Number.isFinite(x) ? [dateFormatter(x)] : xDisplayValue || xValue;
     return {
       x,
       y: value,
       selected: !!blur,
       ...(hasMarker && { marker }),
       ...(color && { color }),
-      custom: { rawValue, xValue, xDisplayValue: xDisplayValue || xValue },
+      custom: { rawValue, xValue, xDisplayValue: displayValue },
     };
   });
 

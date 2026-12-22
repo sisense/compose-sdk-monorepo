@@ -931,7 +931,7 @@ function extractPieChartStyleOptions(
     ...extractDataLimitsOptions(widgetStyle),
     ...(widgetStyle.convolution && {
       convolution: {
-        enabled: widgetStyle.convolution.enabled!,
+        enabled: widgetStyle.convolution.enabled ?? false,
         independentSlicesCount: widgetStyle.convolution.independentSlicesCount,
         minimalIndependentSlicePercentage:
           widgetStyle.convolution.minimalIndependentSlicePercentage,
@@ -1238,12 +1238,16 @@ function extractCalendarHeatmapChartStyleOptions(
 /**
  * Helper function to extract pivot table chart style options from WidgetDto.
  *
+ * The whole-widget styling (`style.pivotStyle.widget`) adds only the fields it sets, so a widget
+ * without it gets the same options as before.
+ *
  * @param widget - Fusion pivot widget DTO.
  * @returns Pivot table style options; `highlightClickableCells` is on only for a selector widget
  * in select dashboard filter mode.
  */
 export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyleOptions {
   const widgetStyle = widget.style as PivotWidgetStyle;
+  const wholeStyle = widgetStyle.pivotStyle?.widget;
   return {
     rowsPerPage: parseInt(`${widgetStyle.pageSize}`),
     isAutoHeight: widgetStyle.automaticHeight,
@@ -1257,6 +1261,18 @@ export function extractPivotTableStyleOptions(widget: WidgetDto): PivotTableStyl
     highlightClickableCells:
       widget.options?.selector &&
       widget.options?.dashboardFiltersMode === WidgetDashboardFilterMode.SELECT,
+    ...(wholeStyle?.fontFamily !== undefined && { fontFamily: wholeStyle.fontFamily }),
+    ...(wholeStyle?.fontSize !== undefined && { fontSize: wholeStyle.fontSize }),
+    ...(wholeStyle?.textColor !== undefined && { textColor: wholeStyle.textColor }),
+    ...(wholeStyle?.backgroundColor !== undefined && {
+      tableBackgroundColor: wholeStyle.backgroundColor,
+    }),
+    ...(wholeStyle?.alternatingRowsColor !== undefined && {
+      alternatingRowsFillColor: wholeStyle.alternatingRowsColor,
+    }),
+    ...(wholeStyle?.alternatingColumnsColor !== undefined && {
+      alternatingColumnsFillColor: wholeStyle.alternatingColumnsColor,
+    }),
   };
 }
 

@@ -74,7 +74,7 @@ describe('useExecuteExcelQueryInternal', () => {
   });
 
   it('calls export when enabled and reaches success', async () => {
-    /** Same object identity across renders (as with `useMemo` in {@link useExcelQueryFileLoader}). */
+    /** Same object identity across renders (as with `useMemo` in `useExcelQueryFileLoader`). */
     const props: ExecuteExcelQueryParams = {
       ...baseParams,
       enabled: true,

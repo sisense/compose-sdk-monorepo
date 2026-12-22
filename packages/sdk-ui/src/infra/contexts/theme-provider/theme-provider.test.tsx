@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CompleteThemeSettingsInternal } from '../../../types';
 import type { ThemeSettings } from '../../../types';
+import type { ClientApplication } from '../../app/types';
 import { getThemeSettingsByOid } from '../../themes/theme-loader';
 import { useSisenseContext } from '../sisense-context/sisense-context';
 import { getDefaultThemeSettings } from './default-theme-settings';
@@ -35,7 +36,7 @@ describe('ThemeProvider', () => {
     // Reset all mocks before each test
     vi.restoreAllMocks();
     useSisenseContextMock.mockReturnValue({
-      app: { httpClient: {} } as any,
+      app: { httpClient: {} } as ClientApplication,
       isInitialized: true,
       tracking: {
         enabled: false,
@@ -132,7 +133,7 @@ describe('ThemeProvider', () => {
 
     const onError = vi.fn();
     useSisenseContextMock.mockReturnValue({
-      app: { httpClient: {} } as any,
+      app: { httpClient: {} } as ClientApplication,
       isInitialized: true,
       tracking: {
         enabled: false,

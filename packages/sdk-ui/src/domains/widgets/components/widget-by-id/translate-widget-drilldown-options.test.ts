@@ -1,5 +1,7 @@
 import type { Attribute } from '@sisense/sdk-data';
 
+import { defined } from '@/__test-helpers__/defined';
+
 import type { Hierarchy } from '../../../../domains/drilldown/hierarchy-model';
 import type {
   CartesianChartDataOptions,
@@ -59,24 +61,50 @@ describe('translate widget drilldown options', () => {
       ) as CartesianChartDataOptions;
       const drilldownOptions = extractDrilldownOptions('chart/column', panels);
 
-      verifyColumn(dataOptions.category[0], panels[0].items[0].parent!.parent!);
-      verifyColumn(drilldownOptions?.drilldownPaths![1] as Attribute, panels[0].items[0]);
-      verifyColumn(drilldownOptions?.drilldownPaths![0] as Attribute, panels[0].items[0].parent!);
-
-      verifyColumn(drilldownOptions?.drilldownSelections![1].nextDimension, panels[0].items[0]);
-      verifyColumn(
-        drilldownOptions?.drilldownSelections![0].nextDimension,
-        panels[0].items[0].parent!,
+      const parentItem = defined(panels[0].items[0].parent, 'parent panel item');
+      const drilldownPaths = defined(drilldownOptions?.drilldownPaths, 'drilldownPaths');
+      const drilldownSelections = defined(
+        drilldownOptions?.drilldownSelections,
+        'drilldownSelections',
       );
-      expect(drilldownOptions?.drilldownSelections![1].points).toEqual([
+
+      verifyColumn(dataOptions.category[0], defined(parentItem.parent, 'grandparent panel item'));
+      verifyColumn(drilldownPaths[1] as Attribute, panels[0].items[0]);
+      verifyColumn(drilldownPaths[0] as Attribute, parentItem);
+
+      verifyColumn(drilldownSelections[1].nextDimension, panels[0].items[0]);
+      verifyColumn(drilldownSelections[0].nextDimension, parentItem);
+      expect(drilldownSelections[1].points).toEqual([
         { categoryValue: 'Cell Phones' },
         { categoryValue: 'Digital Cameras' },
       ]);
-      expect(drilldownOptions?.drilldownSelections![0].points).toEqual([
+      expect(drilldownSelections[0].points).toEqual([
         { categoryValue: '2010-01-01T00:00:00', categoryDisplayValue: '2010' },
       ]);
       expect((drilldownOptions?.drilldownPaths?.[2] as Hierarchy).title).toBe('Calendar Hierarchy');
       expect(drilldownOptions?.drilldownPaths?.[3]).toBe('12345');
+    });
+
+    it('keeps a drilled selection whose filter lists no members, with no points', () => {
+      const panels: Panel[] = [
+        {
+          name: 'categories',
+          items: [
+            {
+              jaql: jaqlMock.ageRange,
+              parent: { jaql: jaqlMock.category },
+              through: { jaql: { ...jaqlMock.category, filter: { all: true as const } } },
+            },
+          ],
+        },
+        { name: 'values', items: [{ jaql: jaqlMock.costAggregated }] },
+      ];
+
+      const selections = extractDrilldownOptions('chart/column', panels)?.drilldownSelections;
+
+      expect(selections).toHaveLength(1);
+      verifyColumn(defined(selections?.[0], 'selection').nextDimension, panels[0].items[0]);
+      expect(selections?.[0].points).toEqual([]);
     });
 
     it('formats a drilled sub-day selection from a mask that only carries `dateAndTime`', () => {
@@ -183,14 +211,15 @@ describe('translate widget drilldown options', () => {
       // Previously this would have returned no drilldown options because multiple items exist
       expect(drilldownOptions).toBeDefined();
       expect(drilldownOptions?.drilldownPaths).toBeDefined();
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThan(0);
+      const drilldownPaths = defined(drilldownOptions?.drilldownPaths, 'drilldownPaths');
+      expect(drilldownPaths.length).toBeGreaterThan(0);
 
       // Verify that drilldown paths include attributes from the first drillable item
       // The fix allows drilldown even when multiple drillable items exist
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThanOrEqual(1);
+      expect(drilldownPaths.length).toBeGreaterThanOrEqual(1);
 
       // Check that at least one of the expected attributes is in the drilldown paths
-      const expressions = drilldownOptions?.drilldownPaths!.map((p) => (p as Attribute).expression);
+      const expressions = drilldownPaths.map((p) => (p as Attribute).expression);
       const hasExpectedAttribute =
         expressions.includes('[Commerce.Category]') || expressions.includes('[Commerce.Age Range]');
       expect(hasExpectedAttribute).toBe(true);
@@ -237,13 +266,14 @@ describe('translate widget drilldown options', () => {
       // Should extract drilldown options using the first drillable (non-measure) item
       expect(drilldownOptions).toBeDefined();
       expect(drilldownOptions?.drilldownPaths).toBeDefined();
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThan(0);
+      const drilldownPaths = defined(drilldownOptions?.drilldownPaths, 'drilldownPaths');
+      expect(drilldownPaths.length).toBeGreaterThan(0);
 
       // Verify that drilldown paths include attributes from the first non-measure drillable item
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThanOrEqual(1);
+      expect(drilldownPaths.length).toBeGreaterThanOrEqual(1);
 
       // Check that at least one of the expected attributes is in the drilldown paths
-      const expressions = drilldownOptions?.drilldownPaths!.map((p) => (p as Attribute).expression);
+      const expressions = drilldownPaths.map((p) => (p as Attribute).expression);
       const hasExpectedAttribute =
         expressions.includes('[Commerce.Category]') || expressions.includes('[Commerce.Age Range]');
       expect(hasExpectedAttribute).toBe(true);
@@ -290,13 +320,14 @@ describe('translate widget drilldown options', () => {
       // Should extract drilldown options using the first drillable (non-formula) item
       expect(drilldownOptions).toBeDefined();
       expect(drilldownOptions?.drilldownPaths).toBeDefined();
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThan(0);
+      const drilldownPaths = defined(drilldownOptions?.drilldownPaths, 'drilldownPaths');
+      expect(drilldownPaths.length).toBeGreaterThan(0);
 
       // Verify that drilldown paths include attributes from the first non-formula drillable item
-      expect(drilldownOptions?.drilldownPaths!.length).toBeGreaterThanOrEqual(1);
+      expect(drilldownPaths.length).toBeGreaterThanOrEqual(1);
 
       // Check that at least one of the expected attributes is in the drilldown paths
-      const expressions = drilldownOptions?.drilldownPaths!.map((p) => (p as Attribute).expression);
+      const expressions = drilldownPaths.map((p) => (p as Attribute).expression);
       const hasExpectedAttribute =
         expressions.includes('[Commerce.Category]') || expressions.includes('[Commerce.Age Range]');
       expect(hasExpectedAttribute).toBe(true);
@@ -339,8 +370,12 @@ describe('translate widget drilldown options', () => {
       const drilldownOptions = extractDrilldownOptions('sankey', panels);
 
       expect(drilldownOptions.drilldownSelections).toHaveLength(1);
-      verifyColumn(drilldownOptions.drilldownSelections![0].nextDimension, panels[0].items[0]);
-      expect(drilldownOptions.drilldownSelections![0].points).toEqual([{ categoryValue: '35-44' }]);
+      const drilldownSelections = defined(
+        drilldownOptions.drilldownSelections,
+        'drilldownSelections',
+      );
+      verifyColumn(drilldownSelections[0].nextDimension, panels[0].items[0]);
+      expect(drilldownSelections[0].points).toEqual([{ categoryValue: '35-44' }]);
     });
 
     it('should pick the drilled sankey stage when a later category item is drilled', () => {
@@ -374,10 +409,12 @@ describe('translate widget drilldown options', () => {
       const drilldownOptions = extractDrilldownOptions('sankey', panels);
 
       expect(drilldownOptions.drilldownSelections).toHaveLength(1);
-      verifyColumn(drilldownOptions.drilldownSelections![0].nextDimension, panels[0].items[1]);
-      expect(drilldownOptions.drilldownSelections![0].points).toEqual([
-        { categoryValue: 'Cell Phones' },
-      ]);
+      const drilldownSelections = defined(
+        drilldownOptions.drilldownSelections,
+        'drilldownSelections',
+      );
+      verifyColumn(drilldownSelections[0].nextDimension, panels[0].items[1]);
+      expect(drilldownSelections[0].points).toEqual([{ categoryValue: 'Cell Phones' }]);
     });
 
     it('prefers the later drilled sankey stage when multiple stages have drill selection', () => {
@@ -421,10 +458,12 @@ describe('translate widget drilldown options', () => {
       const drilldownOptions = extractDrilldownOptions('sankey', panels);
 
       expect(drilldownOptions.drilldownSelections).toHaveLength(1);
-      verifyColumn(drilldownOptions.drilldownSelections![0].nextDimension, panels[0].items[1]);
-      expect(drilldownOptions.drilldownSelections![0].points).toEqual([
-        { categoryValue: 'Cell Phones' },
-      ]);
+      const drilldownSelections = defined(
+        drilldownOptions.drilldownSelections,
+        'drilldownSelections',
+      );
+      verifyColumn(drilldownSelections[0].nextDimension, panels[0].items[1]);
+      expect(drilldownSelections[0].points).toEqual([{ categoryValue: 'Cell Phones' }]);
     });
 
     describe.each(['pivot', 'pivot2'] as const)('pivot table widget of type "%s"', (widgetType) => {

@@ -1,107 +1,289 @@
-import { act, renderHook } from '@testing-library/react';
+/** @vitest-environment jsdom */
+import type { DataSource, Filter } from '@sisense/sdk-data';
+import { filterFactory } from '@sisense/sdk-data';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as DM from '@/__test-helpers__/sample-ecommerce';
+import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context.js';
+import { TranslatableError } from '@/infra/translation/translatable-error.js';
 
 import { useCsvQueryFileLoader } from './use-csv-query-file-loader.js';
 
-const csvQueryState = vi.hoisted(() => ({
-  current: {
-    isSuccess: false,
-    isError: false,
-    data: undefined as Blob | undefined,
-  },
+const downloadBlobAsFile = vi.hoisted(() => vi.fn());
+
+vi.mock('@/infra/contexts/sisense-context/sisense-context.js', () => ({
+  useSisenseContext: useSisenseContextMock,
 }));
 
-const urlDownloadMocks = vi.hoisted(() => ({
-  createObjectURL: vi.fn().mockReturnValue('blob:mock-url'),
-  revokeObjectURL: vi.fn(),
+vi.mock('@/domains/widgets/helpers/download-blob-as-file.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  downloadBlobAsFile,
 }));
 
-vi.mock('@/domains/query-execution/hooks/use-execute-csv-query/use-execute-csv-query.js', () => ({
-  useExecuteCsvQueryInternal: () => csvQueryState.current,
-}));
+type Deferred<T> = {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (error: Error) => void;
+};
+
+function createDeferred<T>(): Deferred<T> {
+  let resolve: (value: T) => void = () => {};
+  let reject: (error: Error) => void = () => {};
+  const promise = new Promise<T>((_resolve, _reject) => {
+    resolve = _resolve;
+    reject = _reject;
+  });
+  return { promise, resolve, reject };
+}
+
+const dataSource: DataSource = 'Sample ECommerce';
+const csvBlob = new Blob(['a,b'], { type: 'text/csv' });
 
 describe('useCsvQueryFileLoader', () => {
-  let lastAnchor: HTMLAnchorElement | null;
-  let lastAnchorClick: ReturnType<typeof vi.fn<() => void>>;
+  let executeCsvQueryMock: ReturnType<typeof vi.fn>;
+  let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+
+  const mockContext = (isInitialized = true, withDefaultDataSource = true) => {
+    useSisenseContextMock.mockReturnValue({
+      app: {
+        queryClient: { executeCsvQuery: executeCsvQueryMock },
+        httpClient: {},
+        defaultDataSource: withDefaultDataSource ? dataSource : undefined,
+        settings: { translationConfig: { language: 'en-US' } },
+      },
+      isInitialized,
+    });
+  };
 
   beforeEach(() => {
-    lastAnchor = null;
-    lastAnchorClick = vi.fn<() => void>();
-    csvQueryState.current = { isSuccess: false, isError: false, data: undefined };
-    urlDownloadMocks.createObjectURL.mockClear();
-    urlDownloadMocks.revokeObjectURL.mockClear();
-    // jsdom's URL often omits blob helpers; install mocks for downloadBlobAsFile.
-    vi.stubGlobal(
-      'URL',
-      class PatchedURL extends URL {
-        static createObjectURL = urlDownloadMocks.createObjectURL;
-
-        static revokeObjectURL = urlDownloadMocks.revokeObjectURL;
-      },
-    );
-    const originalCreate = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation((tag: string, options?: unknown) => {
-      if (tag === 'a') {
-        const el = originalCreate('a', options as never);
-        el.click = lastAnchorClick;
-        lastAnchor = el;
-        return el;
-      }
-      return originalCreate(tag, options as never);
-    });
+    downloadBlobAsFile.mockClear();
+    executeCsvQueryMock = vi.fn(() => ({ resultPromise: Promise.resolve(csvBlob) }));
+    consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockContext();
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('on success triggers download with normalized filename and clears pending state', async () => {
-    const { result, rerender } = renderHook(() => useCsvQueryFileLoader());
-    const blob = new Blob(['a,b'], { type: 'text/csv' });
+  it('downloads the query result with the normalized filename', async () => {
+    const { result } = renderHook(() => useCsvQueryFileLoader());
 
     act(() => {
       result.current.execute({ dimensions: [], measures: [], filename: 'My Report.csv' });
     });
 
-    csvQueryState.current = { isSuccess: true, isError: false, data: blob };
-    await act(async () => {
-      rerender();
-    });
-
-    expect(urlDownloadMocks.createObjectURL).toHaveBeenCalledWith(blob);
-    expect(lastAnchor?.download).toBe('MyReport.csv');
-    expect(lastAnchorClick).toHaveBeenCalled();
-
-    csvQueryState.current = { isSuccess: false, isError: false, data: undefined };
-    await act(async () => {
-      rerender();
-    });
-
-    act(() => {
-      result.current.execute({ dimensions: [], measures: [] });
-    });
-    csvQueryState.current = { isSuccess: true, isError: false, data: blob };
-    await act(async () => {
-      rerender();
-    });
-    expect(urlDownloadMocks.createObjectURL).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledTimes(1));
+    expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'MyReport.csv');
   });
 
-  it('on error clears pending state without downloading', async () => {
-    const { result, rerender } = renderHook(() => useCsvQueryFileLoader());
+  it('uses the default filename when none is given', async () => {
+    const { result } = renderHook(() => useCsvQueryFileLoader());
 
     act(() => {
       result.current.execute({ dimensions: [], measures: [] });
     });
 
-    const callsAfterExecute = urlDownloadMocks.createObjectURL.mock.calls.length;
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'data.csv'));
+  });
 
-    csvQueryState.current = { isSuccess: false, isError: true, data: undefined };
+  it('downloads on the first retry after a failed download', async () => {
+    executeCsvQueryMock
+      .mockImplementationOnce(() => ({ resultPromise: Promise.reject(new Error('Network down')) }))
+      .mockImplementation(() => ({ resultPromise: Promise.resolve(csvBlob) }));
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'My Report.csv' });
+    });
+    await waitFor(() => expect(executeCsvQueryMock).toHaveBeenCalledTimes(1));
     await act(async () => {
-      rerender();
+      await Promise.resolve();
     });
 
-    expect(urlDownloadMocks.createObjectURL).toHaveBeenCalledTimes(callsAfterExecute);
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'My Report.csv' });
+    });
+    await waitFor(() => expect(executeCsvQueryMock).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledTimes(1));
+    expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'MyReport.csv');
+  });
+
+  it('logs a failed download with the format and filename and downloads nothing', async () => {
+    const error = new Error('Server error');
+    executeCsvQueryMock.mockImplementation(() => ({ resultPromise: Promise.reject(error) }));
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'My Report.csv' });
+    });
+
+    await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledTimes(1));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('csv'),
+      expect.stringContaining('MyReport.csv'),
+      error,
+    );
+    expect(downloadBlobAsFile).not.toHaveBeenCalled();
+  });
+
+  it('logs the not-initialized error without running the query', async () => {
+    mockContext(false);
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [] });
+    });
+
+    await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledTimes(1));
+    const loggedError = consoleErrorSpy.mock.calls[0][2] as Error;
+    expect(loggedError.message).toBe(
+      new TranslatableError('errors.executeQueryNoSisenseContext').message,
+    );
+    expect(executeCsvQueryMock).not.toHaveBeenCalled();
+    expect(downloadBlobAsFile).not.toHaveBeenCalled();
+  });
+
+  it('logs a missing data source instead of throwing', async () => {
+    mockContext(true, false);
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    expect(() =>
+      act(() => {
+        result.current.execute({ dimensions: [], measures: [] });
+      }),
+    ).not.toThrow();
+
+    await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledTimes(1));
+    const loggedError = consoleErrorSpy.mock.calls[0][2] as Error;
+    expect(loggedError.message).toBe(
+      new TranslatableError('errors.executeQueryNoDataSource').message,
+    );
+    expect(downloadBlobAsFile).not.toHaveBeenCalled();
+  });
+
+  it('passes filters, filter relations, highlights, paging and onBeforeQuery to the query', async () => {
+    const filterA: Filter = filterFactory.members(DM.Commerce.AgeRange, ['0-18']);
+    const filterB: Filter = filterFactory.members(DM.Commerce.Gender, ['Male']);
+    const highlight: Filter = filterFactory.members(DM.Commerce.Condition, ['New']);
+    const onBeforeQuery = vi.fn((jaql: unknown) => jaql);
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({
+        dimensions: [DM.Commerce.AgeRange],
+        measures: [],
+        filters: filterFactory.logic.or(filterA, filterB),
+        highlights: [highlight],
+        count: 10,
+        offset: 5,
+        ungroup: true,
+        onBeforeQuery,
+      });
+    });
+
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledTimes(1));
+    expect(executeCsvQueryMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dataSource,
+        attributes: [DM.Commerce.AgeRange],
+        filters: [filterA, filterB],
+        filterRelations: expect.objectContaining({ operator: 'OR' }),
+        highlights: [highlight],
+        count: 10,
+        offset: 5,
+        ungroup: true,
+      }),
+      { onBeforeQuery },
+    );
+  });
+
+  it('downloads only the latest of two overlapping runs and does not log the earlier failure', async () => {
+    const first = createDeferred<Blob>();
+    const second = createDeferred<Blob>();
+    executeCsvQueryMock
+      .mockImplementationOnce(() => ({ resultPromise: first.promise }))
+      .mockImplementationOnce(() => ({ resultPromise: second.promise }));
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'First.csv' });
+      result.current.execute({ dimensions: [], measures: [], filename: 'Second.csv' });
+    });
+    await waitFor(() => expect(executeCsvQueryMock).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      first.reject(new Error('Superseded'));
+      second.resolve(csvBlob);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledTimes(1));
+    expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'Second.csv');
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not download an earlier run that resolves after the latest one', async () => {
+    const first = createDeferred<Blob>();
+    const second = createDeferred<Blob>();
+    const firstBlob = new Blob(['first'], { type: 'text/csv' });
+    executeCsvQueryMock
+      .mockImplementationOnce(() => ({ resultPromise: first.promise }))
+      .mockImplementationOnce(() => ({ resultPromise: second.promise }));
+    const { result } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'First.csv' });
+      result.current.execute({ dimensions: [], measures: [], filename: 'Second.csv' });
+    });
+    await waitFor(() => expect(executeCsvQueryMock).toHaveBeenCalledTimes(2));
+
+    await act(async () => {
+      second.resolve(csvBlob);
+      await second.promise;
+    });
+    await act(async () => {
+      first.resolve(firstBlob);
+      await first.promise;
+    });
+
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledTimes(1));
+    expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'Second.csv');
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('neither downloads nor logs when the component unmounts before the query resolves', async () => {
+    const pending = createDeferred<Blob>();
+    executeCsvQueryMock.mockImplementation(() => ({ resultPromise: pending.promise }));
+    const { result, unmount } = renderHook(() => useCsvQueryFileLoader());
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [] });
+    });
+    await waitFor(() => expect(executeCsvQueryMock).toHaveBeenCalledTimes(1));
+    unmount();
+
+    await act(async () => {
+      pending.resolve(csvBlob);
+      await pending.promise;
+    });
+
+    expect(downloadBlobAsFile).not.toHaveBeenCalled();
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it('downloads under StrictMode', async () => {
+    const { result } = renderHook(() => useCsvQueryFileLoader(), { reactStrictMode: true });
+
+    act(() => {
+      result.current.execute({ dimensions: [], measures: [], filename: 'My Report.csv' });
+    });
+
+    await waitFor(() => expect(downloadBlobAsFile).toHaveBeenCalledWith(csvBlob, 'MyReport.csv'));
   });
 });

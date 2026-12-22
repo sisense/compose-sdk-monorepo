@@ -74,24 +74,23 @@ const StyledText = styled.span<{ isPlaceholder?: boolean }>`
  * Inline text editor for editable titles.
  * Renders as plain text when not editing; switches to an input when in edit mode.
  * Supports double-click to enter edit mode, Enter/blur to commit, Escape to cancel.
+ *
+ * @param props - Inline text editor props.
+ * @returns The plain text, or the input while editing.
  */
-export function InlineTextEditor({
-  value,
-  isEditing,
-  onCommit,
-  onEditingChange,
-  onCancel,
-  placeholder,
-}: InlineTextEditorProps): React.ReactElement {
+export function InlineTextEditor(props: InlineTextEditorProps): React.ReactElement {
+  const { value, isEditing, onCommit, onEditingChange, onCancel, placeholder } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   const [draftValue, setDraftValue] = useState(value);
+  const [syncedProps, setSyncedProps] = useState({ isEditing, value });
 
   // Sync draft when value changes externally (e.g. after commit) or when entering edit mode
-  useEffect(() => {
+  if (syncedProps.isEditing !== isEditing || syncedProps.value !== value) {
+    setSyncedProps({ isEditing, value });
     if (isEditing) {
       setDraftValue(value);
     }
-  }, [isEditing, value]);
+  }
 
   const handleCommit = useCallback(() => {
     const trimmed = draftValue.trim();

@@ -1,3 +1,8 @@
+/**
+ * Icon for a text attribute: a letter "T" in a box (24x24).
+ *
+ * @returns The SVG element.
+ */
 export const TextAttributeIcon = () => {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

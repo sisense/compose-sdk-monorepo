@@ -52,11 +52,11 @@ export const categoricalData = (
   dataTable: DataTable,
   defaultNumberFormattingEnabled = true,
 ): CategoricalChartData => {
-  const cartesianChartDataOptions = {
-    ...dataOptions,
+  const cartesianChartDataOptions: CartesianChartDataOptionsInternal = {
     x: dataOptions.breakBy,
+    y: dataOptions.y,
     breakBy: [],
-  } as CartesianChartDataOptionsInternal;
+  };
   let cartesianChartData = cartesianData(
     cartesianChartDataOptions,
     dataTable,

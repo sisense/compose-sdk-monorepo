@@ -82,7 +82,7 @@ export const getCartesianChartOptions = (
   dataOptions: CartesianChartDataOptionsInternal,
   translate: TFunction,
   themeSettings?: CompleteThemeSettingsInternal,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ): OptionsWithAlerts<HighchartsOptionsInternal> => {
   const alerts: OptionsWithAlerts<HighchartsOptionsInternal>['alerts'] = [];
 
@@ -269,7 +269,7 @@ export const getCartesianChartOptions = (
       plotOptions: {
         series: {
           dataLabels: chartState.isPolarChart
-            ? getPolarDataLabelsSettings(chartDesignOptions.seriesLabels, chartState.polarType!)
+            ? getPolarDataLabelsSettings(chartDesignOptions.seriesLabels, chartState.polarType)
             : getDataLabelsSettings(
                 xAxisOrientation,
                 chartDesignOptions.seriesLabels,
@@ -288,6 +288,9 @@ export const getCartesianChartOptions = (
         },
       },
       tooltip: getCartesianTooltipSettings(dataOptions, translate),
+      // Points of a continuous date axis sit on UTC boundaries, so ticks have to be computed
+      // in UTC too: browser-local ticks land hours away from the points.
+      ...(continuousDatetimeXAxis && { time: { useUTC: true } }),
     },
   );
 

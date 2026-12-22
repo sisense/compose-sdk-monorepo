@@ -21,7 +21,7 @@ function isPivotJumpTarget(
 /**
  * Core business logic for determining JTD actionability.
  * @param jtdConfig - The JTD configuration.
- * @param hasMatchingTarget - Whether a matching target was found.
+ * @param matchingTarget - The matching target, if one was found.
  * @returns Object with actionable status and matching target.
  */
 function getJtdActionabilityResult(
@@ -209,7 +209,8 @@ export function getPivotTargetActionability(
 /**
  * Creates a data cell formatter that applies hyperlink styling for JTD navigation.
  *
- * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor.
+ * @param hyperlinkColor - The color to use for hyperlink text (uses theme's hyperlinkColor).
+ * @param jtdConfig - The JTD configuration that decides which cells are actionable.
  * @returns Data cell formatter function.
  */
 export function createJtdHyperlinkDataCellFormatter(

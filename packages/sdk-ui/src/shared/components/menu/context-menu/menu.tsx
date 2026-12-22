@@ -34,7 +34,15 @@ const getOrigins = (
   };
 };
 
-export const Menu = ({ children, open, position, onClose, alignment }: MenuProps) => {
+/**
+ * Themed popup menu anchored at a screen position.
+ *
+ * @param props - Menu props: content, open state, anchor `position`, close handler and alignment
+ *   relative to the position.
+ * @returns The menu element.
+ */
+export const Menu = (props: MenuProps) => {
+  const { children, open, position, onClose, alignment } = props;
   const { themeSettings } = useThemeContext();
   const origins = useMemo(() => getOrigins(alignment), [alignment]);
 

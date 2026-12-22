@@ -6,6 +6,10 @@ import type {
   CustomDataCellFormatter,
   CustomHeaderCellFormatter,
 } from '@/domains/visualizations/components/pivot-table/formatters/types';
+import type {
+  PivotScriptCellEventHandler,
+  PivotScripts,
+} from '@/domains/visualizations/components/pivot-table/pivot-scripts';
 import type { PivotTableDataOptions } from '@/domains/visualizations/core/chart-data-options/types';
 import type {
   PivotTableWidgetChangeEvent,
@@ -182,4 +186,98 @@ export interface PivotTableWidgetProps {
    * @internal
    */
   onChange?: (event: PivotTableWidgetChangeEvent) => void;
+
+  /**
+   * Sanitizes the HTML of pivot cells in place of the built-in sanitizing, so the host app owns
+   * the policy, including whether HTML is sanitized at all. It is called with the HTML of each
+   * cell that renders HTML and returns the HTML to render.
+   *
+   * Without it, cell HTML is sanitized with DOMPurify when the app's HTML content settings ask for
+   * it. Pass the same function on every render: a new one sanitizes every HTML cell on screen
+   * again.
+   *
+   * @internal
+   */
+  htmlSanitizer?: (html: string) => string;
+
+  /**
+   * The widget's own filters: the ones header filtering edits, as opposed to `filters`, the
+   * filters the query applies. Inside a `Dashboard` it defaults to the widget's `filters` as
+   * passed, before the dashboard filters are merged in.
+   *
+   * @sisenseInternal
+   */
+  widgetFilters?: Filter[];
+
+  /**
+   * Whether the user can filter the pivot from its Rows and Columns headers. Header filtering also
+   * needs `onFiltersChange`. Off by default.
+   *
+   * @sisenseInternal
+   */
+  allowHeaderFilters?: boolean;
+
+  /**
+   * Called when the user applies a header filter, with the widget's full new filter list:
+   * `widgetFilters` with the field's filter replaced or removed, the others unchanged.
+   *
+   * The widget does not apply the list itself: the host saves it and passes it back as the
+   * widget's filters.
+   *
+   * @param filters - The widget's new filters.
+   * @sisenseInternal
+   */
+  onFiltersChange?: (filters: Filter[]) => void;
+
+  /**
+   * Filters the user cannot override from the headers: the header filter of a field one of them
+   * filters opens read-only, showing the field's filter. Inside a `Dashboard`, it defaults to the
+   * locked dashboard filters outside edit mode.
+   *
+   * @sisenseInternal
+   */
+  lockedFilters?: Filter[];
+
+  /**
+   * Calls the provided callback each time the pivot table shows the result of a query: once the
+   * first page of the table is drawn, or once the no-results overlay is shown for an empty result.
+   * A reload (for example after a filter change) calls it again. A failed query calls the error
+   * boundary's `onError` instead.
+   *
+   * @category Callbacks
+   * @sisenseInternal
+   */
+  onReady?: () => void;
+
+  /**
+   * Cell transforms and global styles that the host app collects from its widget scripts. They are
+   * applied after the cell formatters. Pass the same object while nothing changes: a change loads
+   * the data again.
+   *
+   * @sisenseInternal
+   */
+  pivotScripts?: PivotScripts;
+
+  /**
+   * Callback function that is called when any pivot cell is clicked or right-clicked, totals and
+   * headers included, before `onDataPointClick` and `onDataPointContextMenu`.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellClick?: PivotScriptCellEventHandler;
+
+  /**
+   * Callback function that is called when the pointer stays on a pivot cell for a moment.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellEnter?: PivotScriptCellEventHandler;
+
+  /**
+   * Callback function that is called when the pointer leaves a pivot cell that
+   * `onPivotCellEnter` was called for.
+   *
+   * @sisenseInternal
+   */
+  onPivotCellLeave?: PivotScriptCellEventHandler;
 }

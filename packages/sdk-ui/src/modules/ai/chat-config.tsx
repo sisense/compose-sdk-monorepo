@@ -120,14 +120,27 @@ const ChatConfigContext = createContext<ChatConfig>({
   ...DEFAULTS,
 });
 
+/** Props of {@link ChatConfigProvider}. */
 export type ChatConfigProviderProps = {
   children: ReactNode;
   value: Partial<ChatConfig>;
 };
 
+/**
+ * Returns the chatbot config from the nearest `ChatConfigProvider`.
+ *
+ * @returns The chat config, or the defaults outside a provider.
+ */
 export const useChatConfig = () => useContext(ChatConfigContext);
 
-export const ChatConfigProvider = ({ children, value }: ChatConfigProviderProps) => {
+/**
+ * Provides the chatbot config: the given values over the defaults.
+ *
+ * @param props - The children and the config values to set.
+ * @returns The children wrapped in the chat config context.
+ */
+export const ChatConfigProvider = (props: ChatConfigProviderProps) => {
+  const { children, value } = props;
   const { t } = useTranslation();
   const config = Object.entries(value).reduce<ChatConfig>(
     (acc, [key, val]) => {

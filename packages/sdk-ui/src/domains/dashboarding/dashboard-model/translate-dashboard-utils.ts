@@ -28,6 +28,7 @@ import type {
   JumpToDashboardConfigForPivot,
   TriggerMethod,
 } from '@/domains/dashboarding/hooks/jtd/jtd-types';
+import type { useJtdWidget } from '@/domains/dashboarding/hooks/use-jtd-widget';
 import type { TabberConfig, TabbersConfig } from '@/domains/dashboarding/hooks/use-tabber';
 import {
   applyPartialDtoStyle,
@@ -69,6 +70,7 @@ import {
 } from '@/shared/utils/filter-relations';
 
 import type { SpecificWidgetOptions, WidgetsOptions, WidgetsPanelColumnLayout } from './types';
+import { withSavedFiltersPanel } from './with-saved-filters';
 import { panelsSnapshotOf, withSavedPanels } from './with-saved-panels';
 
 type WidgetJtdDtoSlice = Pick<WidgetDto, 'oid' | 'type' | 'metadata' | 'drillToDashboardConfig'>;
@@ -76,6 +78,13 @@ type WidgetJtdDtoSlice = Pick<WidgetDto, 'oid' | 'type' | 'metadata' | 'drillToD
 /** Default width (100%) when Fusion omits it for a single-widget subcell. */
 const DEFAULT_SUBCELL_WIDTH = 100;
 
+/**
+ * Translates a Fusion layout DTO to a widgets panel column layout. Each subcell becomes a cell
+ * that takes the size limits of its first element; a subcell without a width counts as 100, and
+ * when a row's widths add up to less than 100 they are scaled up to fill the column.
+ * @param layout - The Fusion layout DTO.
+ * @returns The widgets panel column layout.
+ */
 export const translateLayout = (layout: LayoutDto): WidgetsPanelColumnLayout => ({
   columns: (layout.columns || []).map((c) => ({
     widthPercentage: c.width,
@@ -156,6 +165,15 @@ const createFilterFromCascadingFilterDto = (cascadingFilterDto: CascadingFilterD
   return filterFactory.cascading(innerFilters, { guid: instanceid, disabled, locked });
 };
 
+/**
+ * Translates the dashboard filter DTOs (cascading ones included) to filters and, when the
+ * dashboard defines non-trivial filter relations, combines them with those relations.
+ * @param dashboardFilters - The dashboard filter DTOs.
+ * @param filterRelationsDtoOptions - The dashboard's filter relations DTOs, one per group; the
+ *   groups are combined with AND.
+ * @returns A flat array of filters when there are no relations, or only trivial ones; otherwise
+ *   the filters combined with their relations.
+ */
 export function extractDashboardFilters(
   dashboardFilters: Array<FilterDto | CascadingFilterDto>,
   filterRelationsDtoOptions?: DashboardDto['filterRelations'],
@@ -191,6 +209,8 @@ export function extractDashboardFilters(
  * Type guard to check if a widget DTO is a Tabber widget.
  * Checks the DTO subtype which is 'WidgetsTabber' in Fusion.
  * Note: This is the DTO type, not the CSDK component type ('tabber-buttons').
+ * @param widget - The widget DTO to check.
+ * @returns `true` when the widget DTO is a tabber widget.
  */
 const isTabberWidgetDto = (widget: WidgetDto): widget is TabberWidgetDto => {
   return widget.subtype === 'WidgetsTabber';
@@ -214,6 +234,14 @@ const translateNavigateType = (navigateType: number): TriggerMethod => {
   return 'click';
 };
 
+/**
+ * Resolves the JTD trigger method of a widget from its DTO. A widget without a JTD config
+ * defaults to `'rightclick'`; pivot and chart widgets read their own navigate type; a pie chart
+ * without categories, an indicator and a text widget always use `'click'`; any other widget
+ * uses `'rightclick'`.
+ * @param widget - The widget DTO, or the subset of fields used for JTD translation.
+ * @returns The JTD trigger method.
+ */
 export const getJtdNavigateType = (widget: WidgetJtdDtoSlice): TriggerMethod => {
   const jtdConfigDto = widget.drillToDashboardConfig;
   if (!jtdConfigDto) {
@@ -241,6 +269,14 @@ export const getJtdNavigateType = (widget: WidgetJtdDtoSlice): TriggerMethod => 
   return 'rightclick';
 };
 
+/**
+ * Converts pivot panel item instance ids to positional pivot dimension ids (for example
+ * `rows.0`), looking them up in the `columns`, `rows` and `values` panels in that order.
+ * @param widget - The pivot widget DTO, or the subset of fields used for JTD translation.
+ * @param dimensionIds - The panel item instance ids to convert.
+ * @returns The positional ids, in the same order; an id not found in any panel is returned
+ *   unchanged, with a warning.
+ */
 export const convertDimensionsToDimIndexes = (
   widget: WidgetJtdDtoSlice,
   dimensionIds: string[],
@@ -419,8 +455,9 @@ function jumpToDashboardConfigFromJtdDtoSlice(
 }
 
 /**
- * Converts a Fusion {@link WidgetDto}'s `drillToDashboardConfig` into Compose SDK JumpToDashboardConfig | JumpToDashboardConfigForPivot
- * {@link JumpToDashboardConfig} {@link JumpToDashboardConfigForPivot} for use with {@link useJtdWidget}.
+ * Converts a Fusion {@link WidgetDto}'s `drillToDashboardConfig` into a Compose SDK
+ * {@link JumpToDashboardConfig} or {@link JumpToDashboardConfigForPivot} for use with
+ * {@link useJtdWidget}.
  * @param widget - Fusion widget DTO (or the subset of fields used for JTD translation).
  * @returns JTD config, or `undefined` when there is no versioned JTD DTO or the widget type does not support JTD.
  */
@@ -430,6 +467,13 @@ export function jumpToDashboardConfigFromWidgetDto(
   return jumpToDashboardConfigFromJtdDtoSlice(widget);
 }
 
+/**
+ * Builds the per-widget options of a dashboard from its widget DTOs: common filters options,
+ * the JTD config when the widget has one, and a snapshot of the DTO parts the widget model does
+ * not capture (options, unsupported style fields, saved panels) for lossless persistence.
+ * @param widgets - The widget DTOs of the dashboard.
+ * @returns The widget options, keyed by widget oid.
+ */
 export function translateWidgetsOptions(widgets: WidgetDto[] = []): WidgetsOptions {
   const widgetsOptionsMap: WidgetsOptions = {};
 
@@ -504,6 +548,8 @@ const triggerMethodToNavigateType = (method: TriggerMethod): number =>
  * Both the array (non-pivot) and Map (pivot) serializers layer their `dashboardIds`
  * on top of this. The pivot variant reuses these fields because
  * {@link JumpToDashboardConfigForPivot} is `JumpToDashboardConfig` minus `targets`.
+ * @param config - The JTD config, without its targets.
+ * @returns The JTD config DTO with an empty `dashboardIds` list.
  */
 function jtdConfigDtoCommonFields(config: Omit<JumpToDashboardConfig, 'targets'>): JtdConfigDto {
   const triggerMethod = config.interaction?.triggerMethod ?? 'rightclick';
@@ -535,6 +581,8 @@ function jtdConfigDtoCommonFields(config: Omit<JumpToDashboardConfig, 'targets'>
 
 /**
  * Translates a non-pivot {@link JumpToDashboardConfig} (array targets) to {@link JtdConfigDto}.
+ * @param config - The non-pivot JTD config.
+ * @returns The JTD config DTO.
  */
 function jtdConfigToDto(config: JumpToDashboardConfig): JtdConfigDto {
   return {
@@ -561,6 +609,10 @@ function jtdConfigToDto(config: JumpToDashboardConfig): JtdConfigDto {
  * match) is stamped with a deterministic one (the positional pivot-dim id, e.g. `"rows.0"`)
  * so the targets resolve again on reload — `findDimensionByInstanceId` matches it by string
  * equality. Returns the (possibly newly-stamped) panels alongside the config.
+ * @param config - The pivot JTD config.
+ * @param panels - The pivot widget's panels; they are copied, not changed, when an item needs
+ *   an `instanceid`.
+ * @returns The JTD config DTO and the panels to save with it.
  */
 function pivotJtdConfigToDto(
   config: JumpToDashboardConfigForPivot,
@@ -619,6 +671,8 @@ function pivotJtdConfigToDto(
 /**
  * Applies {@link SpecificWidgetOptions} to a {@link WidgetDto}.
  * Merges filtersOptions and jtdConfig into the DTO for persistence.
+ * @param widgetOptions - The widget's options; when `undefined`, the DTO is returned unchanged.
+ * @returns A transformer over a widget DTO that applies the options.
  */
 export function withSpecificWidgetOptions(
   widgetOptions?: SpecificWidgetOptions,
@@ -651,11 +705,13 @@ export function withSpecificWidgetOptions(
     // targets additionally stamp `instanceid`s on the referenced panel items so the
     // per-dimension targets resolve on reload (see `pivotJtdConfigToDto`).
     let drillToDashboardConfig = widgetDto.drillToDashboardConfig;
-    // The saved panels belong to the widget type they were saved with (aliases resolved).
+    // The saved panels and metadata belong to the widget type they were saved with (aliases
+    // resolved).
+    const isSavedType =
+      partialDtoOptions?.type !== undefined &&
+      widgetKeyOfFusionType(partialDtoOptions.type) === widgetKeyOfFusionType(widgetDto.type);
     let panels =
-      partialDtoOptions?.panels &&
-      partialDtoOptions.type !== undefined &&
-      widgetKeyOfFusionType(partialDtoOptions.type) === widgetKeyOfFusionType(widgetDto.type)
+      isSavedType && partialDtoOptions?.panels
         ? withSavedPanels(partialDtoOptions.panels)(widgetDto.metadata.panels)
         : widgetDto.metadata.panels;
     // A restored disabled item shifts every pivot item after it, and Fusion drops a sort whose
@@ -674,8 +730,17 @@ export function withSpecificWidgetOptions(
       }
     }
 
+    // The saved metadata keys the model does not rebuild go under the rebuilt ones: the server
+    // replaces the whole `metadata` of a widget it updates.
+    const savedMetadata = isSavedType ? partialDtoOptions?.metadata : undefined;
+    // The saved filter items the model does not hold go back into the written `filters` panel.
+    if (partialDtoOptions?.filters) {
+      panels = withSavedFiltersPanel(partialDtoOptions.filters)(panels);
+    }
     const metadataBase =
-      panels === widgetDto.metadata.panels ? widgetDto.metadata : { ...widgetDto.metadata, panels };
+      panels === widgetDto.metadata.panels && !savedMetadata
+        ? widgetDto.metadata
+        : { ...savedMetadata, ...widgetDto.metadata, panels };
     const metadata =
       filtersOptions?.ignoreFilters != null
         ? {
@@ -727,6 +792,8 @@ export type WidgetContext = {
  * does not know about other widgets' ids. This overlays the dashboard-level
  * show/hide mapping back onto those tabs by index. No-op for non-tabber DTOs or
  * when there is no tabber config.
+ * @param tabberConfig - The dashboard-level tabber config of the widget, if any.
+ * @returns A transformer over a widget DTO that overlays the tabber config.
  */
 export function withTabberWidgetConfig(
   tabberConfig?: TabberConfig,
@@ -754,6 +821,8 @@ export function withTabberWidgetConfig(
  *
  * This is the single seam that re-attaches dashboard-level widget config on
  * add/duplicate; a new per-widget side-channel adds its projection here.
+ * @param context - The dashboard-level context of the widget.
+ * @returns A transformer over a widget DTO that projects the context onto it.
  */
 export function withDashboardWidgetContext(
   context: WidgetContext,
@@ -761,6 +830,12 @@ export function withDashboardWidgetContext(
   return flow(withSpecificWidgetOptions(context.options), withTabberWidgetConfig(context.tabber));
 }
 
+/**
+ * Builds the dashboard-level tabber config from the tabber widget DTOs: the widget ids each tab
+ * shows. Reads the tabs from `style.tabs`, falling back to the legacy top-level `tabs`.
+ * @param widgets - The widget DTOs of the dashboard; non-tabber widgets are skipped.
+ * @returns The tabber configs, keyed by tabber widget oid.
+ */
 export function translateTabbersOptions(widgets: WidgetDto[] = []): TabbersConfig {
   const tabberOptionsMap: Record<string, TabberConfig> = {};
 
@@ -780,7 +855,7 @@ export function translateTabbersOptions(widgets: WidgetDto[] = []): TabbersConfi
 }
 
 /**
- * Replace all shared formulas, which defined by id references, in the dashboard with their actual values.
+ * Replace all shared formulas, which are defined by id references, in the dashboard with their actual values.
  * @param dashboard - The dashboard DTO to replace shared formulas in.
  * @param api - The REST API instance.
  * @returns The dashboard DTO with shared formulas, defined by id references, replaced.
@@ -806,6 +881,34 @@ export async function withSharedFormulas(
 }
 
 /**
+ * Replace all shared formulas, which are defined by id references, in a single widget with their actual values.
+ * The widget-level counterpart of {@link withSharedFormulas}, for loaders that fetch one widget.
+ * A reference whose formula cannot be loaded (for example, a deleted formula) is kept as is, so the
+ * widget still loads, as it did before references were resolved.
+ * @param widget - The widget DTO to replace shared formulas in.
+ * @param api - The REST API instance.
+ * @returns The widget DTO with every loadable shared formula reference replaced.
+ */
+export async function withWidgetSharedFormulas(
+  widget: WidgetDto,
+  api: RestApi,
+): Promise<WidgetDto> {
+  const sharedFormulasIds = getSharedFormulas([widget]);
+  if (sharedFormulasIds.length === 0) {
+    return widget;
+  }
+  const sharedFormulasDictionary = await api.getSharedFormulas(sharedFormulasIds, {
+    skipUnavailable: true,
+  });
+  const unavailableIds = sharedFormulasIds.filter((id) => !(id in sharedFormulasDictionary));
+  if (unavailableIds.length > 0) {
+    const ids = unavailableIds.join(', ');
+    console.warn(`Loading shared formulas failed, their references are kept as is: ${ids}`);
+  }
+  return applySharedFormulas(widget, sharedFormulasDictionary, { keepUnresolved: true });
+}
+
+/**
  * Extracts unique shared formulas ids from widgets.
  * @param widgets - An array of widgets to extract shared formulas from.
  * @returns An array of unique shared formulas ids.
@@ -826,16 +929,24 @@ function getSharedFormulas(widgets: WidgetDto[]): string[] {
   return Array.from(new Set(sharedFormulas));
 }
 
+type ApplySharedFormulasOptions = {
+  /** Keeps a reference missing from the dictionary as is, instead of replacing it. */
+  keepUnresolved?: boolean;
+};
+
 /**
  * Applies shared formulas to a widget.
  * @param widget - The widget to apply shared formulas to.
  * @param sharedFormulasDictionary - A dictionary of shared formulas.
+ * @param options - Whether to keep references missing from the dictionary; off by default.
  * @returns The widget with shared formulas applied.
  */
 function applySharedFormulas(
   widget: WidgetDto,
   sharedFormulasDictionary: Record<string, FormulaJaql>,
+  options: ApplySharedFormulasOptions = {},
 ): WidgetDto {
+  const { keepUnresolved } = options;
   const updatedPanels = widget.metadata.panels.map((panel) => {
     const updatedPanelItems = panel.items.map((panelItem) => {
       const { jaql } = panelItem;
@@ -845,7 +956,8 @@ function applySharedFormulas(
 
       const newContext = Object.fromEntries(
         Object.entries(jaql.context).map(([key, value]) =>
-          isSharedFormulaReferenceContext(value)
+          isSharedFormulaReferenceContext(value) &&
+          (!keepUnresolved || value.formulaRef in sharedFormulasDictionary)
             ? [key, sharedFormulasDictionary[value.formulaRef]]
             : [key, value],
         ),

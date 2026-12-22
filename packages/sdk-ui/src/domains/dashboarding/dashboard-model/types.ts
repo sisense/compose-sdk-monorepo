@@ -4,7 +4,7 @@ import type {
   JumpToDashboardConfigForPivot,
 } from '@/domains/dashboarding/hooks/jtd/jtd-types';
 import type { UnsupportedStyleOptions } from '@/domains/widgets/components/widget-by-id/translate-widget-style-options/extract-unsupported-style-options.js';
-import type { Panel, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
+import type { Panel, PanelItem, WidgetDto } from '@/domains/widgets/components/widget-by-id/types';
 import type { ColorPaletteTheme } from '@/types';
 
 export type {
@@ -135,6 +135,15 @@ export type SpecificWidgetOptions = {
    * disabled items, Fusion item keys, the drill chain, member colour flags and custom panel names.
    * `type` is the DTO type they were saved with; they are overlaid only on a DTO of that type.
    *
+   * `metadata` holds the other saved `metadata` keys the model does not rebuild (such as
+   * `drillHistory` and `usedFormulasMapping`), everything but `panels` and `ignore`. They go
+   * under the rebuilt metadata on a DTO of the same `type`, because the server replaces the
+   * whole `metadata` of a widget it updates.
+   *
+   * `filters` holds the saved items of the `filters` panel. They are overlaid on the written
+   * filter items (`withSavedFilters`), so a widget whose filters are written keeps the filters
+   * the model does not hold (disabled ones) and the saved form of those it holds unchanged.
+   *
    * @internal
    */
   partialDtoOptions?: {
@@ -142,6 +151,8 @@ export type SpecificWidgetOptions = {
     style?: UnsupportedStyleOptions;
     panels?: Panel[];
     type?: WidgetDto['type'];
+    metadata?: Omit<WidgetDto['metadata'], 'panels' | 'ignore'>;
+    filters?: PanelItem[];
   };
   /**
    * Dashboard-level link between a filter widget and its backing dashboard filter.

@@ -24,15 +24,18 @@ export type CheckboxProps = {
   inputCheckboxClassName?: string;
 } & MuiCheckboxProps & { theme?: CheckboxTheme };
 
-const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-  ({ theme = checkboxTheme, dataTestId, ...rest }, ref) => (
+const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Checkbox(
+  { theme = checkboxTheme, dataTestId, ...rest },
+  ref,
+) {
+  return (
     <EmotionCacheProvider>
       <ThemeProvider theme={theme}>
         <MuiCheckbox data-testid={dataTestId} ref={ref} {...rest} />
       </ThemeProvider>
     </EmotionCacheProvider>
-  ),
-);
+  );
+});
 
 export default Checkbox;
 export { Checkbox };

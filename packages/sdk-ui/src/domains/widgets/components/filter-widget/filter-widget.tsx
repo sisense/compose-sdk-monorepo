@@ -16,8 +16,7 @@ import { ThemeProvider, useThemeContext } from '@/infra/contexts/theme-provider'
 import { asSisenseComponent } from '@/infra/decorators/component-decorators/as-sisense-component';
 import { useElementHeight } from '@/shared/hooks/use-element-height';
 
-import { isChipsControl } from './chips-control';
-import { isMultiDimensionFilterWidget } from './filter-widget-dimensions';
+import { getFilterWidgetDimensions } from './filter-widget-dimensions';
 import { FilterWidgetDropdown } from './filter-widget-dropdown';
 import { FilterWidgetLoadingIndicator } from './filter-widget-loading-indicator';
 import { FilterWidgetRow } from './filter-widget-row';
@@ -27,8 +26,8 @@ import type { FilterWidgetProps } from './types';
 const AUTO_HEIGHT_MIN_BODY = 64;
 
 /**
- * Widget component that renders as a compact searchable dropdown and drives
- * a dashboard-level filter for the configured dimension.
+ * Widget component that renders each of its dimensions as a filter control under a label,
+ * and drives a dashboard-level filter for each one.
  *
  * When placed inside a Dashboard component, the `filter` and `onChange`
  * props are injected automatically. For standalone use, pass them explicitly.
@@ -55,6 +54,7 @@ const AUTO_HEIGHT_MIN_BODY = 64;
  * @returns Filter widget component.
  * @group Filter Widgets
  * @alpha
+ * @sisenseInternal
  */
 export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseComponent({
   componentName: 'FilterWidget',
@@ -63,32 +63,26 @@ export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseCompo
 })((props) => {
   const { isContextReady } = useWidgetContextGate();
   const {
-    attribute,
     dataSource,
     title,
     styleOptions,
     config,
     containerless = false,
-    filter = null,
     onChange,
     parentFilters,
     dimensionFilters,
-    isMultiselect,
-    filterType,
     onReady,
-    excludedDateLevels,
     emptyState,
     onSetup,
-    timeFrames,
-    showAsChips,
     onContentHeightChange,
     onValuesCountChange,
     onFitHeightChange,
-    rankBy,
-    dimensions,
+    toggleVisible = false,
   } = props;
-  /* Several dimensions, each its own filter, in a row. */
-  const isMultiDimension = isMultiDimensionFilterWidget(props);
+  /* Every widget draws its dimensions as the row — one dimension is a row of one. */
+  const dimensions = getFilterWidgetDimensions(props);
+  /* No dimension picked yet: the empty state ("Set up filter" or the editor's guide) instead. */
+  const hasDimension = dimensions.some((dimension) => !!dimension.attribute.expression);
 
   /* Split once: the control's own styling goes to the control, and the rest — the widget
      chrome — to the container, which has no use for `control`. */
@@ -98,21 +92,14 @@ export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseCompo
     ...containerStyleOptions
   } = styleOptions ?? {};
 
-  /* Auto height applies to the filter types whose control can outgrow the widget — the controls
-     drawn as chips (`isChipsControl`: the Time Frame shown as chips on a date attribute, value
-     chips on any other), whose rows wrap or stack; every other filter widget keeps its configured
-     or inherited height, whatever `styleOptions.isAutoHeight` says. With its own container the
-     widget sizes itself to the control, as an auto-height narrative does; a host that draws the
-     chrome (`containerless`) sizes it from `onContentHeightChange`. Never below the body a
-     one-line control gets, so it keeps its height while the chips fit. */
-  const isChips = !isMultiDimension && isChipsControl({ attribute, filterType, showAsChips });
-  /* A row of several dimensions wraps onto more lines as chips do, so it can size itself too
-     — the host's editor preview grows with it. */
+  /* The row wraps onto more lines, and chips wrap or stack, so with `styleOptions.isAutoHeight`
+     the widget sizes itself to the row, as an auto-height narrative does — the host's editor
+     preview grows with it. Which widgets get the option is the host's call (a dashboard gives it
+     to chips only). A host that draws the chrome (`containerless`) sizes it from
+     `onContentHeightChange`. Never below the body a one-line control gets, so it keeps its height
+     while the row fits. */
   const isAutoHeight =
-    !containerless &&
-    abilitiesOfAnyKey('filter').layout.autoHeight &&
-    (isChips || isMultiDimension) &&
-    !!isAutoHeightOption;
+    !containerless && abilitiesOfAnyKey('filter').layout.autoHeight && !!isAutoHeightOption;
   const [naturalHeight, setNaturalHeight] = useState<number>();
   const { ref: outerRef, height: outerHeight } = useElementHeight<HTMLDivElement>();
   const { ref: contentAreaRef, height: contentAreaHeight } = useElementHeight<HTMLDivElement>();
@@ -150,10 +137,10 @@ export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseCompo
   const { themeSettings } = useThemeContext();
   const filterPanelBackground = themeSettings.filter.panel.backgroundColor;
 
-  /* A multi-dimension widget's title is only the one the user set — none is taken from a
-     dimension's name. */
+  /* The title is only the one the user set — none is taken from a dimension's name; each
+     dimension's name is its label in the row. */
   const headerConfigWithTitle = useWidgetHeaderTitle(config?.header, {
-    title: isMultiDimension ? title || '' : title || attribute.name,
+    title: title || '',
     styleOptions: styleOptions?.header,
     onChange,
   });
@@ -167,32 +154,9 @@ export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseCompo
     entityId: getWidgetEntityId(props, 'filter', getFilterWidgetName()),
   });
 
-  // Persist the attribute name as the widget title when the user has not set one,
-  // so the auto-title is saved (via the same title/changed channel as a manual
-  // rename) instead of only being displayed as a fallback. Emitted once per
-  // DIMENSION, and re-emitted only if the dimension changes while the title is still
-  // unset — picking a different field renames an unnamed widget, but choosing a
-  // different date level on a widget that already has its name does not. The level is
-  // part of the attribute's name (`Years in Date`), so keying this on the name renamed
-  // the widget, and its linked filter tile with it, on every granularity change.
-  const defaultedTitleForDimensionRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (
-      !isMultiDimension &&
-      !title &&
-      attribute.expression &&
-      attribute.name &&
-      onChange &&
-      defaultedTitleForDimensionRef.current !== attribute.expression
-    ) {
-      defaultedTitleForDimensionRef.current = attribute.expression;
-      onChange({ type: 'title/changed', payload: { title: attribute.name } });
-    }
-  }, [isMultiDimension, title, attribute.name, attribute.expression, onChange]);
-
   const dropdown = !isContextReady ? (
     <FilterWidgetLoadingIndicator controlStyleOptions={controlStyleOptions} />
-  ) : isMultiDimension && dimensions ? (
+  ) : hasDimension ? (
     <FilterWidgetRow
       dimensions={dimensions}
       dataSource={dataSource}
@@ -205,35 +169,24 @@ export const FilterWidget: FunctionComponent<FilterWidgetProps> = asSisenseCompo
       onDateLevelChange={(index, newAttribute) =>
         onChange?.({ type: 'dateLevel/changed', payload: { attribute: newAttribute, index } })
       }
+      toggleVisible={toggleVisible}
+      onToggleDisabled={(index, disabled) =>
+        onChange?.({ type: 'filterDisabled/changed', payload: { disabled, index } })
+      }
       onContentHeightChange={contentHeightHandler}
       onValuesCountChange={onValuesCountChange}
       onReady={onReady}
     />
   ) : (
     <FilterWidgetDropdown
-      attribute={attribute}
+      attribute={dimensions[0].attribute}
       dataSource={dataSource}
-      filter={filter}
-      filterType={filterType}
-      onFilterUpdate={(newFilter) =>
-        onChange?.({ type: 'filter/changed', payload: { filter: newFilter } })
-      }
-      parentFilters={parentFilters}
-      dimensionFilters={dimensionFilters}
-      isMultiselect={isMultiselect}
-      onDateLevelChange={(newAttribute) =>
-        onChange?.({ type: 'dateLevel/changed', payload: { attribute: newAttribute } })
-      }
+      filter={null}
       onReady={onReady}
-      excludedDateLevels={excludedDateLevels}
       controlStyleOptions={controlStyleOptions}
       emptyState={emptyState}
       onSetup={onSetup}
-      timeFrames={timeFrames}
-      showAsChips={showAsChips}
       onContentHeightChange={contentHeightHandler}
-      onValuesCountChange={onValuesCountChange}
-      rankBy={rankBy}
     />
   );
 

@@ -4,6 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { Mock } from 'vitest';
 
 import { useSisenseContextMock } from '@/infra/contexts/sisense-context/__mocks__/sisense-context.js';
+import { TranslatableError } from '@/infra/translation/translatable-error';
 
 import { useFetch } from './use-fetch.js';
 
@@ -133,6 +134,46 @@ describe('useFetch', () => {
           skipTrackingParam: true,
         },
       );
+    });
+  });
+
+  describe('error state', () => {
+    const renderWithoutRetry = (...props: Parameters<typeof useFetch>) => {
+      const noRetryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      return renderHook(() => useFetch(...props), {
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={noRetryClient}>{children}</QueryClientProvider>
+        ),
+      });
+    };
+
+    it('surfaces a rejected httpClient.call as the error state', async () => {
+      const callError = new Error('request failed');
+      mockHttpClient.call.mockRejectedValue(callError);
+
+      const { result } = renderWithoutRetry(URL);
+
+      await waitFor(() => {
+        expect(result.current.isError).toBe(true);
+      });
+      expect(result.current.error).toBe(callError);
+    });
+
+    it('surfaces a missing httpClient as the error state on manual refetch', async () => {
+      useSisenseContextMock.mockReturnValue({
+        app: {},
+        tracking: {
+          enabled: false,
+        },
+      });
+
+      const { result } = renderWithoutRetry(URL);
+
+      const refetchResult = await result.current.refetch();
+
+      expect(refetchResult.isError).toBe(true);
+      expect(refetchResult.error).toBeInstanceOf(TranslatableError);
+      expect(mockHttpClient.call).not.toHaveBeenCalled();
     });
   });
 });

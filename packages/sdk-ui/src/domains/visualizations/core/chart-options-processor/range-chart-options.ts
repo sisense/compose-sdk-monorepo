@@ -44,7 +44,7 @@ export const getRangeChartOptions = (
   dataOptions: RangeChartDataOptionsInternal,
   translate: TFunction,
   themeSettings?: CompleteThemeSettingsInternal,
-  dateFormatter?: (date: Date, format: string) => string,
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string,
 ) => {
   const lowerValues: StyledMeasureColumn[] = [];
   const upperValues: StyledMeasureColumn[] = [];

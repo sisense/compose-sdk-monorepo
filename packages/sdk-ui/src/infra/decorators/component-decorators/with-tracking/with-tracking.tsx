@@ -17,6 +17,7 @@ import {
 export type TrackingDecoratorConfig = {
   componentName: string;
   config: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published API type; typing it is a breaking change
     skip?: boolean | ((props: any) => boolean);
     transparent?: boolean;
     packageName?: string;
@@ -27,12 +28,12 @@ export type TrackingDecoratorConfig = {
 /**
  * Adds tracking to the component.
  *
+ * @param decoratorConfig - The component name and its tracking configuration.
+ * @returns A function that wraps a component with init and error tracking.
  * @sisenseInternal
  */
-export const withTracking: ComponentDecorator<TrackingDecoratorConfig> = ({
-  componentName,
-  config,
-}) => {
+export const withTracking: ComponentDecorator<TrackingDecoratorConfig> = (decoratorConfig) => {
+  const { componentName, config } = decoratorConfig;
   const { skip, transparent } = config || {};
   return (Component) => {
     return function Tracking(props) {

@@ -248,6 +248,16 @@ describe('CustomSuperJSON', () => {
       'some-measure-ranking-filter-compose-code',
     );
 
+    const calculatedMeasureRankingFilter = new MeasureRankingFilter(
+      calculatedMeasure,
+      'some-operator',
+      1,
+      {
+        guid: 'some-guid',
+      },
+      'some-calculated-measure-ranking-filter-compose-code',
+    );
+
     const numericFilter = new NumericFilter(
       attribute,
       'some-operator-a',
@@ -489,6 +499,12 @@ describe('CustomSuperJSON', () => {
       expect(CustomSuperJSON.parse(CustomSuperJSON.stringify(measureRankingFilter))).toStrictEqual(
         measureRankingFilter,
       );
+    });
+
+    it('should stringify and parse back MeasureRankingFilter on a calculated measure', () => {
+      expect(
+        CustomSuperJSON.parse(CustomSuperJSON.stringify(calculatedMeasureRankingFilter)),
+      ).toStrictEqual(calculatedMeasureRankingFilter);
     });
 
     it('should stringify and parse back NumericFilter', () => {

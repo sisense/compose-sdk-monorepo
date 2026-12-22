@@ -27,7 +27,7 @@ const createMockAttribute = (type: string): Attribute => ({
 });
 
 const createMockContext = (pathPrefix = ''): FunctionContext => ({
-  dataSource: {} as any,
+  dataSource: {} as FunctionContext['dataSource'],
   schemaIndex: createSchemaIndex([]),
   pathPrefix,
 });

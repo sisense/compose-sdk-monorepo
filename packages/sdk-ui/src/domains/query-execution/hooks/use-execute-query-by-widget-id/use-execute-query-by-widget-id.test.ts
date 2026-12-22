@@ -17,7 +17,11 @@ import { type ClientApplication } from '../../../../infra/app/types.js';
 import { useSisenseContext } from '../../../../infra/contexts/sisense-context/sisense-context.js';
 import type { WidgetDto } from '../../../widgets/components/widget-by-id/types.js';
 import { WidgetDashboardFilterMode } from '../../../widgets/components/widget-by-id/types.js';
-import { executePivotQuery, executeQuery } from '../../core/execute-query.js';
+import {
+  executePivotQuery,
+  executeQuery,
+  executeQueryWithRowCount,
+} from '../../core/execute-query.js';
 import type { ExecuteQueryByWidgetIdParams } from '../../types.js';
 import { useExecuteQueryByWidgetId, useParamsChanged } from './use-execute-query-by-widget-id.js';
 
@@ -48,6 +52,9 @@ vi.mock('@sisense/sdk-tracking', async () => {
 
 const executeQueryMock = executeQuery as Mock<typeof executeQuery>;
 const executePivotQueryMock = executePivotQuery as Mock<typeof executePivotQuery>;
+const executeQueryWithRowCountMock = executeQueryWithRowCount as Mock<
+  typeof executeQueryWithRowCount
+>;
 const useSisenseContextMock = useSisenseContext as Mock<typeof useSisenseContext>;
 const trackProductEventMock = trackProductEvent as Mock<typeof trackProductEvent>;
 
@@ -660,6 +667,75 @@ describe('useExecuteQueryByWidgetId', () => {
           ).members,
         ).toStrictEqual((mockDashboard.filters[0].jaql.filter as IncludeMembersFilterJaql).members);
       });
+    });
+  });
+
+  describe('state sequence', () => {
+    type Snapshot = {
+      status: string;
+      data: unknown;
+      error: unknown;
+      count: number | undefined;
+      rowCount: number | undefined;
+    };
+
+    it('exposes the executed query and row count together with the success state only', async () => {
+      const firstData: QueryResultData = { columns: [], rows: [[{ data: 1 }]] };
+      const secondData: QueryResultData = { columns: [], rows: [[{ data: 2 }]] };
+      const queryError = new Error('Data load error');
+      getWidgetMock.mockResolvedValue(mockChartWidget);
+      executeQueryWithRowCountMock
+        .mockResolvedValueOnce({ data: firstData, rowCount: 10 })
+        .mockResolvedValueOnce({ data: secondData, rowCount: 20 })
+        .mockRejectedValueOnce(queryError);
+
+      const snapshots: Snapshot[] = [];
+      const { rerender } = renderHook(
+        (hookParams: ExecuteQueryByWidgetIdParams) => {
+          const state = useExecuteQueryByWidgetId(hookParams);
+          snapshots.push({
+            status: state.status,
+            data: state.data,
+            error: state.error,
+            count: state.query?.count,
+            rowCount: state.rowCount,
+          });
+          return state;
+        },
+        { initialProps: { ...params, includeRowCount: true, count: 1 } },
+      );
+      await waitFor(() => expect(snapshots.at(-1)?.status).toBe('success'));
+
+      rerender({ ...params, includeRowCount: true, count: 2 });
+      await waitFor(() => expect(snapshots.at(-1)?.data).toBe(secondData));
+
+      rerender({ ...params, includeRowCount: true, count: 3 });
+      await waitFor(() => expect(snapshots.at(-1)?.status).toBe('error'));
+
+      // Consecutive identical snapshots are re-renders, not state changes.
+      const transitions = snapshots.filter(
+        (snapshot, index) =>
+          index === 0 ||
+          Object.keys(snapshot).some(
+            (key) =>
+              snapshot[key as keyof Snapshot] !== snapshots[index - 1][key as keyof Snapshot],
+          ),
+      );
+      expect(transitions).toEqual([
+        {
+          status: 'loading',
+          data: undefined,
+          error: undefined,
+          count: undefined,
+          rowCount: undefined,
+        },
+        { status: 'success', data: firstData, error: undefined, count: 1, rowCount: 10 },
+        { status: 'loading', data: firstData, error: undefined, count: 1, rowCount: 10 },
+        { status: 'success', data: secondData, error: undefined, count: 2, rowCount: 20 },
+        { status: 'loading', data: secondData, error: undefined, count: 2, rowCount: 20 },
+        // A failed query keeps the last executed query and row count.
+        { status: 'error', data: undefined, error: queryError, count: 2, rowCount: 20 },
+      ]);
     });
   });
 

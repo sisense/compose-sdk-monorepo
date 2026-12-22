@@ -5,6 +5,7 @@ import { delay, http, HttpResponse } from 'msw';
 import * as dashboardJSON from '@/__mocks__/data/mock-dashboard.json';
 import * as jaqlDrilldown from '@/__mocks__/data/mock-jaql-drilldown.json';
 import { mockToken, mockUrl, server } from '@/__mocks__/msw.js';
+import { defined } from '@/__test-helpers__/defined';
 import * as DM from '@/__test-helpers__/sample-ecommerce';
 import type { DashboardDto } from '@/infra/api/types/dashboard-dto.js';
 import { SisenseContextProvider } from '@/infra/contexts/sisense-context/sisense-context-provider.js';
@@ -41,20 +42,21 @@ vi.mock('@/domains/widgets/components/widget', async () => {
 
 const dashboard = dashboardJSON as DashboardDto;
 const dashboardId = dashboard.oid;
-const widgetId = dashboard.widgets![0].oid;
+const firstWidget = defined(dashboard.widgets, 'dashboard widgets')[0];
+const widgetId = firstWidget.oid;
 
 // Helper function to normalize props for stable snapshots
-const normalizePropsForSnapshot = (props: any) => {
+const normalizePropsForSnapshot = (props: unknown) => {
   const normalized = JSON.parse(JSON.stringify(props));
 
   // Recursively replace all GUID values with stable placeholders
-  const replaceGuids = (obj: any): any => {
+  const replaceGuids = (obj: unknown): unknown => {
     if (obj && typeof obj === 'object') {
       if (Array.isArray(obj)) {
         return obj.map(replaceGuids);
       }
 
-      const result: any = {};
+      const result: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(obj)) {
         if (key === 'guid' && typeof value === 'string') {
           result[key] = 'STABLE-GUID-PLACEHOLDER';
@@ -528,7 +530,7 @@ describe('WidgetById', () => {
     const widgetProps = widgetSpy.mock.calls[0][0];
 
     // Verify that undefined values don't override existing widget properties
-    expect(widgetProps.title).toBe(dashboard.widgets![0].title); // Should use original title
+    expect(widgetProps.title).toBe(firstWidget.title); // Should use original title
     expect(widgetProps.id).toBe(widgetId);
     expect(normalizePropsForSnapshot(widgetProps)).toMatchSnapshot(
       'widget-props-with-undefined-values-omitted',

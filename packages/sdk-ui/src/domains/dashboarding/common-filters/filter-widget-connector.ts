@@ -23,6 +23,11 @@ import { cloneFilter, isSameAttribute } from '@/shared/utils/filters.js';
  * non-members. Without this, a List Apply at the same date level as a Condition filter
  * stole the Condition guid, replaced the relative JAQL with members, and left the
  * Condition widget on Set filter while wiping the Condition expression.
+ *
+ * @param existing - The filter already in the dashboard under the guid to claim.
+ * @param incoming - The filter of the first selection.
+ * @returns `true` when `existing` is include-all or both filters are members filters or both are
+ *   not, otherwise `false`.
  */
 function canAdoptFilter(existing: Filter, incoming: Filter): boolean {
   if (isIncludeAllMembersFilter(existing)) return true;
@@ -123,6 +128,14 @@ function followedTypeOf(
  * Single source of truth for the resolution rule — every consumer (the connector
  * below, `filterWidgetLinkedIds` in useComposedDashboard) must use it so one derivation
  * cannot desync from the other.
+ *
+ * @param filters - The dashboard's filters.
+ * @param attribute - The widget dimension's attribute.
+ * @param link - The dimension's guid link, if any.
+ * @param options - Optional widget render mode and claim check that widen what may be adopted or
+ *   followed.
+ * @returns The resolved filter (or `null`), the link guid when still valid, the widget's own filter
+ *   at another level (or `null`), and the type the dimension takes to show the filter (or `null`).
  */
 export function resolveFilterWidgetFilter(
   filters: readonly Filter[],
@@ -206,6 +219,9 @@ export function resolveFilterWidgetFilter(
  * @param filters - The dashboard's filters.
  * @param dimensions - The widget's dimensions (`getFilterWidgetDimensions`).
  * @param links - The widget's links.
+ * @param isClaimedElsewhereAt - Optional; given a dimension's index, returns whether another
+ *   dimension holds the filter with a guid. Given, a dimension holding nothing may follow a filter
+ *   nobody holds.
  * @returns Each dimension's backing filter.
  */
 export function resolveFilterWidgetDimensionFilters(
@@ -416,6 +432,11 @@ type FilterWidgetConnection = {
  * Write path: establishes or repairs the link on selection (adopting an existing
  * same-attribute filter's guid, or using the new filter's auto-generated guid), then
  * replaces under the stable linked guid to preserve filterRelations references.
+ *
+ * @param input - The dashboard filters and their setter, the dimension's link and its setter, and
+ *   an optional claim check.
+ * @returns A function that takes the widget's attribute and filter type and returns the resolved
+ *   filter, its change handler and the followed type.
  */
 export function connectFilterWidgetToProps(
   input: ConnectorInput,
@@ -439,8 +460,15 @@ export function connectFilterWidgetToProps(
     // A filter the widget follows is claimed the same way: it is the filter the widget shows.
     const adoptionCandidate = validLinkGuid || ownFilterElsewhere ? null : filter;
 
+    /* The filter a write would replace, in the order below. A locked one is read-only for the
+       widget: no selection, clear or rebuild the widget makes by itself may write it. */
+    const writeTarget = validLinkGuid
+      ? filters.find((f) => f.config.guid === validLinkGuid)
+      : ownFilterElsewhere ?? adoptionCandidate;
+
     // --- Write path ---
     const onChange = (newFilter: Filter | null): void => {
+      if (writeTarget?.config.locked) return;
       if (newFilter === null) {
         /* Reset the filter this widget owns (valid link or its own at another level), and
            failing that the adoption candidate — the filter the widget is showing. The link is
@@ -468,18 +496,16 @@ export function connectFilterWidgetToProps(
       }
 
       const existingGuid = validLinkGuid;
+      const claimedFilter = ownFilterElsewhere ?? adoptionCandidate;
 
       if (existingGuid) {
         // Stable-guid update: reuse the linked guid so filterRelations refs stay valid.
         setFilters(replaceFilterUnderGuid(filters, existingGuid, newFilter));
-      } else if (
-        (ownFilterElsewhere || adoptionCandidate) &&
-        canAdoptFilter((ownFilterElsewhere ?? adoptionCandidate)!, newFilter)
-      ) {
+      } else if (claimedFilter && canAdoptFilter(claimedFilter, newFilter)) {
         /* Replace under the claimed filter's guid — the widget's own at the level it came from,
            or the one it is adopting. Keeping that guid is what holds a widget to ONE filter
            through a level change and keeps filterRelations references pointing at it. */
-        const claimedGuid = (ownFilterElsewhere ?? adoptionCandidate)!.config.guid;
+        const claimedGuid = claimedFilter.config.guid;
         const installed = withFilterGuid(newFilter, claimedGuid);
         setLink({ filterId: claimedGuid });
         setFilters(filters.map((f) => (f.config.guid === claimedGuid ? installed : f)));

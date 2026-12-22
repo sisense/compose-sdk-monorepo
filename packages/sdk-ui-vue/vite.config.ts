@@ -25,7 +25,6 @@ export default defineConfig(({ mode }) => ({
   build: {
     sourcemap: mode === 'production' ? false : true,
     lib: {
-      name: 'sdk-ui-vue',
       entry: {
         index: resolve(__dirname, './src/lib.ts'),
         ai: resolve(__dirname, './src/ai/index.ts'),

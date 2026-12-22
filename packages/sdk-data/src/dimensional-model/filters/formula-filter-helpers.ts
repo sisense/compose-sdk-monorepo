@@ -198,13 +198,16 @@ function removeMeasuredValueFilterReference(expression: string, bracketKey: stri
   const leadingArg = `${escaped}\\s*,\\s*`; // "[key], "
 
   const isMeasuredValueArg =
+    // eslint-disable-next-line security/detect-non-literal-regexp -- both patterns are built from the key escaped with escapeRegExp above.
     new RegExp(trailingArg).test(expression) || new RegExp(leadingArg).test(expression);
   if (!isMeasuredValueArg) {
     return null;
   }
 
   const stripped = expression
+    // eslint-disable-next-line security/detect-non-literal-regexp -- the pattern is built from the key escaped with escapeRegExp above.
     .replace(new RegExp(trailingArg, 'g'), '')
+    // eslint-disable-next-line security/detect-non-literal-regexp -- the pattern is built from the key escaped with escapeRegExp above.
     .replace(new RegExp(leadingArg, 'g'), '')
     .trim();
   // Bail out if removal would be unsafe: a degenerate result, or the key still appears elsewhere

@@ -32,14 +32,35 @@ const find = (name: string) => {
 };
 
 describe('the catalogue', () => {
-  it('is Fusion’s own — 118 functions in 5 groups', () => {
-    expect(catalog).toHaveLength(118);
+  it('is Fusion’s own — 121 functions in 5 groups', () => {
+    expect(catalog).toHaveLength(121);
     expect(FUNCTION_GROUP_ORDER).toEqual(['statistical', 'text', 'math', 'datetime', 'other']);
     expect(byGroup('statistical')).toHaveLength(27);
     expect(byGroup('text')).toHaveLength(11);
     expect(byGroup('math')).toHaveLength(22);
     expect(byGroup('datetime')).toHaveLength(50);
-    expect(byGroup('other')).toHaveLength(8);
+    expect(byGroup('other')).toHaveLength(11);
+  });
+
+  it('keeps SUBSTRING in the text group with its full three-argument form', () => {
+    const substring = find('SUBSTRING');
+    expect(substring.group).toBe('text');
+    expect(substring.signatures.at(-1)?.params).toBe('(expression, start position, length)');
+    expect(formExample(substring, substring.signatures.length - 1)).toBe(
+      'SUBSTRING([Product], 3, 5)',
+    );
+  });
+
+  it('shows SUBSTRING’s optional length as a second form, each with its own example', () => {
+    const substring = find('SUBSTRING');
+    expect(substring.signatures.map((signature) => signature.params)).toEqual([
+      '(expression, start position)',
+      '(expression, start position, length)',
+    ]);
+    expect(substring.signatures.map((_, form) => formExample(substring, form))).toEqual([
+      'SUBSTRING([Product], 3)',
+      'SUBSTRING([Product], 3, 5)',
+    ]);
   });
 
   it('gives every function an example, so the hover never makes one up', () => {
@@ -210,11 +231,15 @@ describe('filterCatalogForOutputType', () => {
     expect(measure.some((entry) => entry.name === 'CURRENTDATE')).toBe(false);
     expect(measure.some((entry) => entry.name === 'ADDYEARS')).toBe(false);
     expect(measure.some((entry) => entry.name === 'SUM')).toBe(true);
+    // The backend reads them only in a calculated dimension's CASE WHEN or IF condition.
+    expect(measure.some((entry) => entry.name === 'ISNOTNULL')).toBe(false);
+    expect(measure.some((entry) => entry.name === 'BETWEEN')).toBe(false);
+    expect(measure.some((entry) => entry.name === 'COALESCE')).toBe(false);
   });
 
-  it('leaves a calculated dimension the 37 Fusion offers there', () => {
+  it('leaves a calculated dimension the 41 Fusion offers there', () => {
     const calcDim = filterCatalogForOutputType(catalog, 'calculatedDimension');
-    expect(calcDim).toHaveLength(37);
+    expect(calcDim).toHaveLength(41);
     expect([...new Set(calcDim.map((entry) => entry.group))].sort()).toEqual([
       'datetime',
       'math',
@@ -258,6 +283,25 @@ describe('filterCatalogForOutputType', () => {
       inMode(measure, 'IF')?.signatures[0].params,
     );
     expect(inMode(calcDim, 'IF')).not.toHaveProperty('calculatedDimensionOverride');
+    // ISNULL tests any expression on each row; in a measure, an aggregation.
+    expect(inMode(calcDim, 'ISNULL')?.signatures[0].params).toBe('(expression)');
+    expect(inMode(measure, 'ISNULL')?.signatures[0].params).toBe('(aggregation)');
+    expect(inMode(calcDim, 'ISNULL')?.example).toBe(
+      "CASE WHEN ISNULL([Customer Email]) THEN 'Unknown' ELSE 'Known' END",
+    );
+    expect(inMode(measure, 'ISNULL')?.example).toBe('IF(ISNULL(SUM([Sales])), 0, SUM([Sales]))');
+    expect(inMode(calcDim, 'ISNOTNULL')?.example).toBe(
+      "CASE WHEN ISNOTNULL([Customer Email]) THEN 'Known' ELSE 'Unknown' END",
+    );
+    expect(inMode(calcDim, 'BETWEEN')?.signatures[0].params).toBe('(expression, low, high)');
+    expect(inMode(calcDim, 'BETWEEN')?.example).toBe(
+      "CASE WHEN BETWEEN([Cost], 1000, 5000) THEN 'mid-cost' ELSE 'other' END",
+    );
+    // Two or more arguments; the first that is not Null wins.
+    expect(inMode(calcDim, 'COALESCE')?.signatures[0].params).toBe(
+      '(expression 1, expression 2, …)',
+    );
+    expect(inMode(calcDim, 'COALESCE')?.example).toBe('COALESCE([Revenue], [Backup Revenue], 0)');
   });
 
   it('writes CASE bare, as a keyword and not a call, in both formula modes', () => {
@@ -311,7 +355,7 @@ describe('searchCatalog', () => {
   });
 
   it('returns everything for an empty query', () => {
-    expect(searchCatalog(catalog, '  ', groupLabel)).toHaveLength(118);
+    expect(searchCatalog(catalog, '  ', groupLabel)).toHaveLength(121);
   });
 });
 

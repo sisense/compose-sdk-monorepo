@@ -196,6 +196,22 @@ export type TickerOptions = CommonOptions & {
   width?: number;
 };
 
+/**
+ * The fonts and colors `Indicator.setTextOptions` writes onto the chart options before a renderer
+ * draws: a CSS font string and a color for each text key. The value color is missing when the
+ * options set no `value.color`.
+ */
+export type ResolvedTextStyles = {
+  titleFont: string;
+  titleColor: string;
+  valueFont: string;
+  valueColor?: string;
+  secondaryTitleFont: string;
+  secondaryTitleColor: string;
+  secondaryValueFont: string;
+  secondaryValueColor: string;
+};
+
 /** Drawing options of any legacy indicator chart type. */
 export type LegacyIndicatorChartOptions =
   | NumericBarOptions

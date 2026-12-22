@@ -3,25 +3,25 @@ import { useTranslation } from 'react-i18next';
 import type { CompleteThemeSettingsInternal } from '../../types.js';
 import { LoadingDots } from './loading-dots.js';
 
+type LoadingIndicatorProps = {
+  /** Theme settings to use for the loading indicator. */
+  themeSettings?: CompleteThemeSettingsInternal;
+  /** Function to call when cancel is clicked. */
+  onCancel?: () => void;
+};
+
 /**
  * Component that displays a loading indicator.
  *
  * @param props - Loading indicator props.
- * @param props.themeSettings - Theme settings to use for the loading indicator.
- * @param props.onCancel - Function to call when cancel is clicked.
  * @returns A loading indicator with optional cancel.
  *
  * @deprecated Use LoadingOverlay instead.
  *
  * @sisenseInternal
  */
-export const LoadingIndicator = ({
-  themeSettings,
-  onCancel,
-}: {
-  themeSettings?: CompleteThemeSettingsInternal;
-  onCancel?: () => void;
-}) => {
+export const LoadingIndicator = (props: LoadingIndicatorProps) => {
+  const { themeSettings, onCancel } = props;
   const { t } = useTranslation();
   const backgroundColor = themeSettings?.chart.backgroundColor
     ? { backgroundColor: themeSettings.chart.backgroundColor }

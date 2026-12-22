@@ -15,6 +15,13 @@ type InputProps = {
   label: string;
 } & InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Labeled search input with a search icon that shows an error message while its value is
+ * invalid.
+ *
+ * @param props - Label and variant, plus the native input attributes passed through to the input.
+ * @returns The rendered component.
+ */
 export const Input: FunctionComponent<InputProps> = (props) => {
   const { t } = useTranslation();
   const [isValid, setIsValid] = useState(true);

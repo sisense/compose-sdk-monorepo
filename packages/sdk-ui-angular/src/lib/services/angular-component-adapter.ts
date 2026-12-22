@@ -18,7 +18,7 @@ import type { DynamicRenderer } from './dynamic-renderer.service';
  * the ExternalComponentAdapterElement in sdk-ui-preact.
  */
 export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<Props> {
-  private componentRef: ComponentRef<any> | null = null;
+  private componentRef: ComponentRef<Props> | null = null;
 
   private element: HTMLElement | null = null;
 
@@ -63,28 +63,30 @@ export class AngularComponentAdapter<Props> implements ExternalComponentAdapter<
    * @param props - New props to apply to the component.
    */
   update(props: Props): void {
-    if (!this.componentRef || this.isDestroyed) {
+    const componentRef = this.componentRef;
+    if (!componentRef || this.isDestroyed) {
       return;
     }
 
     let hasDirectAssignments = false;
 
     Object.keys(props as Record<string, unknown>).forEach((key) => {
-      const value = props[key as keyof Props];
+      const propKey = key as keyof Props;
+      const value = props[propKey];
 
       if (this.inputNames.has(key)) {
         // Use setInput() for @Input properties - triggers ngOnChanges and marks OnPush as dirty
-        this.componentRef!.setInput(key, value);
+        componentRef.setInput(key, value);
       } else {
         // Direct assignment for non-input properties (e.g., callbacks)
-        this.componentRef!.instance[key] = value;
+        componentRef.instance[propKey] = value;
         hasDirectAssignments = true;
       }
     });
 
     // Trigger change detection only if we had direct assignments
     if (hasDirectAssignments) {
-      this.componentRef.changeDetectorRef.detectChanges();
+      componentRef.changeDetectorRef.detectChanges();
     }
   }
 

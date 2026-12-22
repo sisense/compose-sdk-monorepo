@@ -171,8 +171,9 @@ export function generateContinuousCalendarChartData(
   data.values.forEach((item) => {
     const itemDate = new Date(item.date);
     const monthKey = `${itemDate.getFullYear()}-${itemDate.getMonth()}`;
-    if (monthlyData.has(monthKey)) {
-      monthlyData.get(monthKey)!.push(item);
+    const monthValues = monthlyData.get(monthKey);
+    if (monthValues) {
+      monthValues.push(item);
     }
   });
 

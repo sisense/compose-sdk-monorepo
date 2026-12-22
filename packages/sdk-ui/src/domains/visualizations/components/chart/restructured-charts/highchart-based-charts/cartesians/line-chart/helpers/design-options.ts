@@ -185,6 +185,6 @@ const VALID_LINE_SUBTYPES: readonly string[] = ['line/basic', 'line/spline', 'li
 export function isLineStyleOptions(
   styleOptions: ChartStyleOptions,
 ): styleOptions is LineStyleOptions {
-  const hasSubtype = 'subtype' in styleOptions && styleOptions.subtype;
-  return hasSubtype ? VALID_LINE_SUBTYPES.includes(styleOptions.subtype!) : true;
+  const subtype = 'subtype' in styleOptions ? styleOptions.subtype : undefined;
+  return subtype ? VALID_LINE_SUBTYPES.includes(subtype) : true;
 }

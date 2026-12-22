@@ -13,7 +13,14 @@ import type { GetHierarchiesOptions } from './types';
  */
 export type GetHierarchyModelsOptions = GetHierarchiesOptions;
 
-/** @internal */
+/**
+ * @param http - The HTTP client used to call the hierarchies REST API.
+ * @param options - The dimension to retrieve the hierarchies for, plus optional data source,
+ *   hierarchy IDs and `alwaysIncluded` filter.
+ * @param defaultDataSource - The data source used when `options.dataSource` is not specified.
+ * @returns A promise that resolves to the hierarchy models.
+ * @internal
+ */
 export async function getHierarchyModels(
   http: HttpClient,
   options: GetHierarchyModelsOptions,

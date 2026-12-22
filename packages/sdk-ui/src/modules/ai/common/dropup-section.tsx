@@ -34,19 +34,27 @@ const DropupItem = styled.div<Themable>`
   }
 `;
 
+/** Props for {@link DropupSection}. */
 export interface DropupSectionProps {
+  /** Section header text, shown in upper case. */
   title: string;
+  /** Items listed in the section. */
   items: string[];
+  /** Called with the clicked item. */
   onSelect: (selection: string) => void;
+  /** Keeps the items shown regardless of the header toggle. Defaults to `false`. */
   alwaysExpanded?: boolean;
 }
 
-export default function DropupSection({
-  title,
-  items,
-  onSelect,
-  alwaysExpanded = false,
-}: DropupSectionProps) {
+/**
+ * Dropup menu section: a header that toggles a list of selectable items.
+ *
+ * @param props - The header text, the items, the selection handler and whether the section stays
+ *   expanded.
+ * @returns The dropup section element.
+ */
+export default function DropupSection(props: DropupSectionProps) {
+  const { title, items, onSelect, alwaysExpanded = false } = props;
   const [showItems, setShowItems] = useState(false);
 
   const { themeSettings } = useThemeContext();

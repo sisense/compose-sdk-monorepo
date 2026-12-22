@@ -9,7 +9,7 @@ import type { ChartStyleOptions, PieSeriesLabels } from '@/types';
 import type { PieChartDesignOptions, PieChartStyleOptions } from '../types.js';
 
 const DefaultPieType = 'classic';
-const DefaultPieSeriesLabels: PieSeriesLabels = {
+const DefaultPieSeriesLabels = {
   enabled: true,
   showCategory: true,
   showValue: false,
@@ -17,7 +17,7 @@ const DefaultPieSeriesLabels: PieSeriesLabels = {
     enabled: true,
     showDecimals: false,
   },
-};
+} satisfies PieSeriesLabels;
 
 /**
  * Gets data limits for pie charts.
@@ -67,11 +67,11 @@ export function translateStyleOptionsToDesignOptions(
         enabled:
           seriesLabels?.percentageLabels?.enabled ??
           labels?.percent ??
-          DefaultPieSeriesLabels.percentageLabels!.enabled,
+          DefaultPieSeriesLabels.percentageLabels.enabled,
         showDecimals:
           seriesLabels?.percentageLabels?.showDecimals ??
           labels?.decimals ??
-          DefaultPieSeriesLabels.percentageLabels!.showDecimals!,
+          DefaultPieSeriesLabels.percentageLabels.showDecimals,
       },
     },
     pieType,

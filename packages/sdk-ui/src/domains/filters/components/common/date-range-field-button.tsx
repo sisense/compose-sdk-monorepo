@@ -8,6 +8,7 @@ import { getSlightlyDifferentColor } from '@/shared/utils/color';
 
 import { DateIcon } from '../icons/index.js';
 
+/** Color variant of a date range field button. */
 export type Variant = 'white' | 'grey';
 
 type InputProps = {
@@ -18,6 +19,7 @@ type InputProps = {
 
 const isWhite = (variant: Variant | undefined) => variant === 'white';
 
+/** Props of {@link DateRangeFieldButton}. */
 export type DateRangeFieldButtonProps = InputProps & Themable;
 
 const disabledBg = 'rgb(240, 240, 240)';
@@ -61,6 +63,13 @@ const CalendarLabel = styled.label<Themable & Variantable>`
     isWhite(variant) ? theme.typography.primaryTextColor : theme.general.primaryButtonTextColor};
 `;
 
+/**
+ * Button that shows a date (its `value`) next to a calendar icon, with an optional label.
+ *
+ * @param props - Variant, label, active state and theme, plus the native button attributes passed
+ *   through to the button.
+ * @returns The rendered component.
+ */
 export const DateRangeFieldButton: FunctionComponent<DateRangeFieldButtonProps> = (props) => {
   const { variant = 'grey', label, isActive, theme } = props;
   const defaultClass = `csdk-text-left csdk-w-[152px] csdk-bg-[${DEFAULT_BACKGROUND_COLOR}] csdk-text-[13px] csdk-outline-0 csdk-border csdk-border-transparent csdk-p-input csdk-h-6 csdk-rounded-[4px] `;

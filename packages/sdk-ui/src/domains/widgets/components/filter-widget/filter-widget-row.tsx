@@ -1,11 +1,17 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import styled from '@emotion/styled';
+import Tooltip from '@mui/material/Tooltip';
 import type { Attribute, Filter } from '@sisense/sdk-data';
 import uniqueId from 'lodash-es/uniqueId';
 
+import { SisenseSwitchButton } from '@/domains/filters/components/common';
+import { useThemeContext } from '@/infra/contexts/theme-provider';
 import { useElementHeight } from '@/shared/hooks/use-element-height';
 
 import { useFieldPalette } from './components/field-palette';
+import { LockIcon } from './components/icons';
 import { resolveFilterWidgetControlStyle } from './filter-widget-design';
 import {
   type FilterWidgetRowItemKind,
@@ -30,6 +36,29 @@ export const FILTER_WIDGET_ROW_RANGE_WIDTH = 400;
 
 /** Between a filter's label and its control. */
 const LABEL_GAP = 8;
+/** The label line's height: the label's line, which the switch sits in without growing it. */
+const LABEL_LINE_HEIGHT = 20;
+/** The room the switch takes at the end of the label line, kept clear of the label's text. */
+const SWITCH_ROOM = 36;
+/** The switch's smallest hit area, each way. */
+const SWITCH_HIT_SIZE = 24;
+/** Between a locked filter's label and its lock. */
+const LOCK_GAP = 4;
+
+/* A filter's switch shows while the filter is hovered or holds the focus — and always while the
+   filter is off. Hidden by opacity, not visibility, so it stays in the tab order and shows once
+   the keyboard reaches it. */
+/* eslint-disable rulesdir/opacity-zero-needs-focus-visible -- shown on the filter's hover and :focus-within, which the switch's keyboard focus reaches */
+const RowItem = styled.div`
+  & [data-switch-visibility='on-hover'] {
+    opacity: 0;
+  }
+  &:hover [data-switch-visibility='on-hover'],
+  &:focus-within [data-switch-visibility='on-hover'] {
+    opacity: 1;
+  }
+`;
+/* eslint-enable rulesdir/opacity-zero-needs-focus-visible */
 const BORDER_BOX = 'border-box';
 const FLEX_START = 'flex-start';
 
@@ -69,6 +98,7 @@ type FilterWidgetRowProps = Pick<
   | 'onContentHeightChange'
   | 'onValuesCountChange'
   | 'onReady'
+  | 'toggleVisible'
 > & {
   /** The widget's dimensions, in order. */
   dimensions: FilterWidgetDimension[];
@@ -78,6 +108,8 @@ type FilterWidgetRowProps = Pick<
   onFilterUpdate: (index: number, filter: Filter | null) => void;
   /** A dimension's new date level. */
   onDateLevelChange: (index: number, attribute: Attribute) => void;
+  /** A dimension's filter turned off (`true`) or on with the switch on its label line. */
+  onToggleDisabled?: (index: number, disabled: boolean) => void;
 };
 
 /**
@@ -101,8 +133,12 @@ export function FilterWidgetRow(props: FilterWidgetRowProps) {
     onContentHeightChange,
     onValuesCountChange,
     onReady,
+    toggleVisible = false,
+    onToggleDisabled,
   } = props;
 
+  const { t } = useTranslation();
+  const { themeSettings } = useThemeContext();
   const palette = useFieldPalette(controlStyleOptions);
   /* Filter Style's Align places the whole row in the widget, as it places the one control of a
      widget with one dimension. */
@@ -197,48 +233,167 @@ export function FilterWidgetRow(props: FilterWidgetRowProps) {
     alignVertical: 'top' as const,
   };
 
-  const labelStyle: CSSProperties = {
-    display: 'block',
+  /* The label line: the name, and a locked filter's lock right after it. */
+  const labelLineStyle: CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: LOCK_GAP,
     marginBottom: LABEL_GAP,
+    boxSizing: BORDER_BOX,
+    /* No width of its own to offer: the filter's box is as wide as its control needs, never as
+       wide as a long name, which ends with an ellipsis at the control's width — the lock still
+       shown after it. */
+    width: 0,
+    minWidth: '100%',
+  };
+
+  const labelStyle: CSSProperties = {
     /* The label takes the control's own ink and font, so Filter Style and the
        Look & Feel theme reach it as they reach the control. */
     fontFamily: palette.fontFamily,
     fontSize: 13,
     fontWeight: 600,
-    lineHeight: '20px',
-    color: palette.textLabel,
+    lineHeight: `${LABEL_LINE_HEIGHT}px`,
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    /* No width of its own to offer: the filter's box is as wide as its control needs, never as
-       wide as a long name, which ends with an ellipsis at the control's width. */
-    width: 0,
-    minWidth: '100%',
+    minWidth: 0,
   };
 
   const items: ReactNode[] = dimensions.map((dimension, index) => {
     const labelId = `${idPrefix}-label-${index}`;
     const label = dimension.label ?? dimension.attribute.name;
     const key = itemKeys[index];
+    /* Off and on are the dimension's filter's own: the widget only shows them and reports a
+       change. */
+    /* A placeholder stands in for a filter the host does not have: it shows the control's empty
+       state and has nothing to switch or lock. */
+    const filter = dimension.isFilterPlaceholder ? null : dimension.filter ?? null;
+    const isOff = filter?.config.disabled === true;
+    /* A locked filter is read-only for every user: the lock after its label, and its control
+       disabled through the off state's own path. Never passed on as a control's `locked`, which
+       is another, focusable look. */
+    const isLocked = filter?.config.locked === true;
+    /* A dimension without a filter has nothing to switch, and a locked filter cannot be switched.
+       A locked filter that is off still shows its OFF switch, inert, so it reads apart from one
+       that applies — where the host shows switches at all. */
+    const canToggle = toggleVisible && !!filter && !isLocked;
+    const hasInertSwitch = toggleVisible && !!filter && isLocked && isOff;
+    const hasSwitch = canToggle || hasInertSwitch;
+    const labelColor = isOff ? palette.textSecondary : palette.textLabel;
+
+    const switchButton = (
+      <SisenseSwitchButton
+        checked={!isOff}
+        disabled={!canToggle}
+        size="small"
+        theme={themeSettings}
+        sx={{
+          /* ON in the widget's accent — the brand colour unless Filter Style sets
+             another — and OFF in its secondary ink; one class more specific than the
+             panel switch's own colours, which they replace. */
+          '&.MuiSwitch-root .MuiSwitch-track': { backgroundColor: palette.textSecondary },
+          '&.MuiSwitch-root .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+            backgroundColor: palette.accent,
+          },
+          /* The inert switch of a locked filter keeps the OFF look, not a faded one. */
+          '&.MuiSwitch-root .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track': { opacity: 1 },
+          '&.MuiSwitch-root:hover .MuiSwitch-switchBase.Mui-disabled .MuiSwitch-thumb': {
+            transform: 'none',
+          },
+          /* A hit area of at least 24×24: the root one pixel taller than the panel's
+             switch, and its input stretched over it — by default the input only
+             covers the thumb's 19px base. */
+          '&.MuiSwitch-root': { height: SWITCH_HIT_SIZE },
+          '& .MuiSwitch-input': { top: -2, height: SWITCH_HIT_SIZE },
+        }}
+        slotProps={{
+          input: {
+            role: 'switch',
+            'aria-label': t('filterTile.toggleSwitch'),
+            'aria-checked': !isOff,
+            // The input carries the switch's test id and state, as the reader's one control.
+            ...{
+              'data-testid': `filter-widget-row-switch-${index}`,
+              'data-state': isOff ? 'off' : 'on',
+            },
+          },
+        }}
+        onChange={() => {
+          if (canToggle) onToggleDisabled?.(index, !isOff);
+        }}
+        onKeyDown={(event) => {
+          /* Space toggles a switch natively; Enter does too, as the spec asks. */
+          if (canToggle && event.key === 'Enter') {
+            event.preventDefault();
+            onToggleDisabled?.(index, !isOff);
+          }
+        }}
+      />
+    );
+
     return (
-      <div
+      <RowItem
         key={key}
         role="group"
         aria-labelledby={labelId}
         data-testid={`filter-widget-row-item-${index}`}
         data-filter-row-kind={getFilterWidgetRowItemKind(dimension)}
+        data-locked={String(isLocked)}
         style={rowItemStyle(getFilterWidgetRowItemKind(dimension))}
       >
-        <span
-          id={labelId}
-          data-testid={`filter-widget-row-label-${index}`}
-          style={labelStyle}
-          title={label}
-        >
-          {label}
-        </span>
+        <div style={{ position: 'relative' }}>
+          <div
+            style={{
+              ...labelLineStyle,
+              ...(hasSwitch ? { paddingRight: SWITCH_ROOM } : {}),
+            }}
+          >
+            <span
+              id={labelId}
+              data-testid={`filter-widget-row-label-${index}`}
+              style={{ ...labelStyle, color: labelColor }}
+              title={label}
+            >
+              {label}
+            </span>
+            {isLocked && (
+              <LockIcon
+                label={t('filterWidget.lock.locked')}
+                data-testid={`filter-widget-row-lock-${index}`}
+                style={{ color: labelColor }}
+              />
+            )}
+          </div>
+          {hasSwitch && (
+            <span
+              data-switch-visibility={isOff ? 'always' : 'on-hover'}
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                height: LABEL_LINE_HEIGHT,
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {canToggle ? (
+                <Tooltip
+                  title={t(isOff ? 'filterWidget.switch.enable' : 'filterWidget.switch.disable')}
+                  describeChild
+                  placement="top"
+                >
+                  {switchButton}
+                </Tooltip>
+              ) : (
+                switchButton
+              )}
+            </span>
+          )}
+        </div>
         <FilterWidgetDropdown
           inRow
+          disabled={isOff || isLocked}
           attribute={dimension.attribute}
           dataSource={dataSource}
           filter={dimension.filter ?? null}
@@ -259,7 +414,7 @@ export function FilterWidgetRow(props: FilterWidgetRowProps) {
           onReady={() => handleReady(key)}
           onContentHeightChange={() => handleItemContentHeight(key)}
         />
-      </div>
+      </RowItem>
     );
   });
 

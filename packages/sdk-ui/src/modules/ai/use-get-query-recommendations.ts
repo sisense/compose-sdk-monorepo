@@ -73,6 +73,7 @@ export interface UseGetQueryRecommendationsState {
 
 /**
  * @param params - {@link UseGetQueryRecommendationsParams}.
+ * @returns Loading, error and success flags, the recommendations, the error and a refetch callback.
  */
 export const useGetQueryRecommendationsInternal = (
   params: UseGetQueryRecommendationsParams,

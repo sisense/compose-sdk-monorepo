@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 interface UseStateWithHistoryOptions<T> {
   /**
@@ -80,93 +80,95 @@ export function useStateWithHistory<T>(
 ): StateWithHistoryResult<T> {
   const { capacity = 10, initialHistory = [] } = options;
 
-  const historyRef = useRef<T[]>([
-    ...(initialHistory.length > 0 ? initialHistory.slice(-capacity) : []),
-    initialState,
-  ]);
-  const currentIndexRef = useRef<number>(historyRef.current.length - 1);
+  const [{ history, currentIndex }, setTimeline] = useState<Timeline<T>>(() => {
+    const initialEntries = [
+      ...(initialHistory.length > 0 ? initialHistory.slice(-capacity) : []),
+      initialState,
+    ];
+    return { history: initialEntries, currentIndex: initialEntries.length - 1 };
+  });
 
-  const [internalState, setInternalState] = useState<T>(initialState);
-  const [canUndo, setCanUndo] = useState<boolean>(currentIndexRef.current > 0);
-  const [canRedo, setCanRedo] = useState<boolean>(
-    currentIndexRef.current < historyRef.current.length - 1,
-  );
+  // The current state is always the history entry at the current index
+  const state = history[currentIndex];
 
   const setState = useCallback(
     (value: T | ((prev: T) => T)) => {
-      const newState =
-        typeof value === 'function' ? (value as (prev: T) => T)(internalState) : value;
-
-      setInternalState(newState);
-
-      if (currentIndexRef.current < historyRef.current.length - 1) {
-        historyRef.current = historyRef.current.slice(0, currentIndexRef.current + 1);
-      }
-
-      historyRef.current.push(newState);
-
-      if (historyRef.current.length > capacity) {
-        historyRef.current = historyRef.current.slice(-capacity);
-      }
-
-      currentIndexRef.current = historyRef.current.length - 1;
-
-      setCanUndo(currentIndexRef.current > 0);
-      setCanRedo(false);
+      // A functional update reads the state of the render this setter comes from
+      const newState = isUpdater(value) ? value(state) : value;
+      setTimeline((timeline) => withNewState(timeline, newState, capacity));
     },
-    [internalState, capacity],
+    [state, capacity],
   );
 
   const undo = useCallback(() => {
-    if (currentIndexRef.current <= 0) return;
-
-    currentIndexRef.current--;
-    const previousState = historyRef.current[currentIndexRef.current];
-    setInternalState(previousState);
-    setCanUndo(currentIndexRef.current > 0);
-    setCanRedo(true);
+    setTimeline((timeline) => withCurrentIndex(timeline, timeline.currentIndex - 1));
   }, []);
 
   const redo = useCallback(() => {
-    if (currentIndexRef.current >= historyRef.current.length - 1) return;
-
-    currentIndexRef.current++;
-    const nextState = historyRef.current[currentIndexRef.current];
-    setInternalState(nextState);
-    setCanUndo(true);
-    setCanRedo(currentIndexRef.current < historyRef.current.length - 1);
+    setTimeline((timeline) => withCurrentIndex(timeline, timeline.currentIndex + 1));
   }, []);
 
   const goTo = useCallback((index: number) => {
-    if (index < 0 || index >= historyRef.current.length || index === currentIndexRef.current) {
-      return;
-    }
-
-    currentIndexRef.current = index;
-    const targetState = historyRef.current[index];
-    setInternalState(targetState);
-    setCanUndo(index > 0);
-    setCanRedo(index < historyRef.current.length - 1);
+    setTimeline((timeline) => withCurrentIndex(timeline, index));
   }, []);
 
   const clearHistory = useCallback(() => {
-    const currentState = historyRef.current[currentIndexRef.current];
-    historyRef.current = [currentState];
-    currentIndexRef.current = 0;
-    setCanUndo(false);
-    setCanRedo(false);
+    setTimeline(({ history, currentIndex }) => ({
+      history: [history[currentIndex]],
+      currentIndex: 0,
+    }));
   }, []);
 
   return {
-    state: internalState,
-    history: historyRef.current,
-    currentIndex: currentIndexRef.current,
+    state,
+    history,
+    currentIndex,
     setState,
     undo,
     redo,
-    canUndo,
-    canRedo,
+    canUndo: currentIndex > 0,
+    canRedo: currentIndex < history.length - 1,
     goTo,
     clearHistory,
   };
+}
+
+/** History entries together with the index of the current one. */
+type Timeline<T> = {
+  readonly history: T[];
+  readonly currentIndex: number;
+};
+
+function isUpdater<T>(value: T | ((prev: T) => T)): value is (prev: T) => T {
+  return typeof value === 'function';
+}
+
+/**
+ * Appends a state after the current entry, dropping the entries that could be redone and the
+ * oldest entries beyond the capacity.
+ *
+ * @param timeline - The current timeline.
+ * @param newState - The state to append.
+ * @param capacity - Maximum number of history entries.
+ * @returns The timeline with the new state as its current, last entry.
+ */
+function withNewState<T>(timeline: Timeline<T>, newState: T, capacity: number): Timeline<T> {
+  const entries = [...timeline.history.slice(0, timeline.currentIndex + 1), newState];
+  const history = entries.length > capacity ? entries.slice(-capacity) : entries;
+  return { history, currentIndex: history.length - 1 };
+}
+
+/**
+ * Moves the current entry to the given index.
+ *
+ * @param timeline - The current timeline.
+ * @param index - Index of the new current entry.
+ * @returns The timeline at the given index, or the same timeline when the index is out of range
+ *   or already current.
+ */
+function withCurrentIndex<T>(timeline: Timeline<T>, index: number): Timeline<T> {
+  if (index < 0 || index >= timeline.history.length || index === timeline.currentIndex) {
+    return timeline;
+  }
+  return { ...timeline, currentIndex: index };
 }

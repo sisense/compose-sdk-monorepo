@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { screen } from '@testing-library/react';
 
 import { setup } from '@/__test-helpers__';
+import { defined } from '@/__test-helpers__/defined';
 import { getDefaultThemeSettings } from '@/infra/contexts/theme-provider/default-theme-settings.js';
 import { ThemeContext } from '@/infra/contexts/theme-provider/theme-context.js';
 import { i18nextInstance } from '@/infra/translation/initialize-i18n.js';
@@ -25,7 +26,7 @@ describe('FilterTileContainer', () => {
     expect(deleteButton).toBeInTheDocument();
   });
 
-  it('should not render delete button if onDelete is not provided', async () => {
+  it('should not render delete button if onDelete is not provided', () => {
     setup(<FilterTileContainer renderContent={() => <></>} />);
     const deleteButton = screen.queryByTestId('filter-delete-button');
     expect(deleteButton).toBeNull();
@@ -41,7 +42,7 @@ describe('FilterTileContainer', () => {
     expect(onDeleteMock).toHaveBeenCalled();
   });
 
-  it('should not render delete button by defult (no "onDelete" is not provided)', async () => {
+  it('should not render delete button by defult (no "onDelete" is not provided)', () => {
     setup(<FilterTileContainer renderContent={() => <></>} />);
     const editButton = screen.queryByTestId('filter-edit-button');
     expect(editButton).toBeNull();
@@ -100,7 +101,7 @@ describe('FilterTileContainer', () => {
       const expandButton = expandHost.closest('button');
       expect(expandButton).not.toBeNull();
       // expand button achieves 24×24 via p:'4px' + 16px icon (padding-based, not min-size)
-      const expandStyles = window.getComputedStyle(expandButton!);
+      const expandStyles = window.getComputedStyle(defined(expandButton, 'expand button'));
       expect(parseInt(expandStyles.paddingTop)).toBeGreaterThanOrEqual(4);
       expect(parseInt(expandStyles.paddingBottom)).toBeGreaterThanOrEqual(4);
 
@@ -165,7 +166,7 @@ describe('FilterTileContainer', () => {
       expect(tileSwitch).not.toBeChecked();
     });
 
-    it('should not render the switch when the tile is locked', async () => {
+    it('should not render the switch when the tile is locked', () => {
       setup(
         <I18nextProvider i18n={i18nextInstance}>
           <FilterTileContainer renderContent={() => <></>} locked={true} />
@@ -186,7 +187,7 @@ describe('FilterTileContainer', () => {
       ).toBeInTheDocument();
     });
 
-    it('should not render the switch when it is configured as not visible', async () => {
+    it('should not render the switch when it is configured as not visible', () => {
       setup(
         <I18nextProvider i18n={i18nextInstance}>
           <FilterTileContainer
@@ -199,7 +200,7 @@ describe('FilterTileContainer', () => {
       expect(screen.queryByRole('switch')).toBeNull();
     });
 
-    it('should drop the footer when the switch is hidden and there is nothing else in it', async () => {
+    it('should drop the footer when the switch is hidden and there is nothing else in it', () => {
       // The footer has a top border and a minimum height, so keeping it with no controls left
       // would render an empty bordered strip.
       setup(
@@ -210,7 +211,7 @@ describe('FilterTileContainer', () => {
       expect(screen.queryByRole('contentinfo')).toBeNull();
     });
 
-    it('should keep the footer when the switch is hidden but deletion is offered', async () => {
+    it('should keep the footer when the switch is hidden but deletion is offered', () => {
       setup(
         <I18nextProvider i18n={i18nextInstance}>
           <FilterTileContainer
@@ -223,7 +224,7 @@ describe('FilterTileContainer', () => {
       expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     });
 
-    it('should keep a locked tile’s footer, which holds no controls either way', async () => {
+    it('should keep a locked tile’s footer, which holds no controls either way', () => {
       // Nothing but `locked` can bring the footer back here: deletion is not offered and the switch
       // is withheld, so the assertion isolates the locked branch.
       setup(
@@ -241,12 +242,12 @@ describe('FilterTileContainer', () => {
       expect(await screen.findByTestId('expand-collapse-button')).toBeInTheDocument();
     });
 
-    it('should not render the expand/collapse control when it is configured as not visible', async () => {
+    it('should not render the expand/collapse control when it is configured as not visible', () => {
       setup(<FilterTileContainer renderContent={() => <></>} expandVisible={false} />);
       expect(screen.queryByTestId('expand-collapse-button')).toBeNull();
     });
 
-    it('should keep the tile collapsed when the expand/collapse control is hidden', async () => {
+    it('should keep the tile collapsed when the expand/collapse control is hidden', () => {
       // Hiding the control must not change which state the tile starts in.
       const renderContent = vi.fn(() => <></>);
       setup(<FilterTileContainer renderContent={renderContent} expandVisible={false} />);
@@ -268,7 +269,7 @@ describe('FilterTileContainer', () => {
       expect(indicator).toHaveTextContent('Linked to filter widget');
     });
 
-    it('does not render the indicator for a regular (non-linked) tile', async () => {
+    it('does not render the indicator for a regular (non-linked) tile', () => {
       setup(
         <I18nextProvider i18n={i18nextInstance}>
           <FilterTileContainer renderContent={() => <></>} />
@@ -359,7 +360,7 @@ describe('FilterTileContainer', () => {
   });
 
   describe('locked overlay', () => {
-    it('should not render the overlay when the tile is not locked', async () => {
+    it('should not render the overlay when the tile is not locked', () => {
       setup(<FilterTileContainer renderContent={() => <></>} />);
       expect(screen.queryByTestId('filter-tile-locked-overlay')).toBeNull();
     });

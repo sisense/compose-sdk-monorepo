@@ -88,23 +88,25 @@ function getSankeyChartData(
 
       // Capture raw value and blur for each node on first encounter.
       // blur=false (highlighted) takes priority over blur=true (blurred) across rows.
-      if (!nodeMetaById.has(fromId)) {
+      const fromMeta = nodeMetaById.get(fromId);
+      if (!fromMeta) {
         nodeMetaById.set(fromId, {
           rawValue: fromCell?.rawValue,
           blur: fromCell?.blur,
           name: fromName,
         });
       } else if (fromCell?.blur === false) {
-        nodeMetaById.get(fromId)!.blur = false;
+        fromMeta.blur = false;
       }
-      if (!nodeMetaById.has(toId)) {
+      const toMeta = nodeMetaById.get(toId);
+      if (!toMeta) {
         nodeMetaById.set(toId, {
           rawValue: toCell?.rawValue,
           blur: toCell?.blur,
           name: toName,
         });
       } else if (toCell?.blur === false) {
-        nodeMetaById.get(toId)!.blur = false;
+        toMeta.blur = false;
       }
     }
 

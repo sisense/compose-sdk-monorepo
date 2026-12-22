@@ -117,12 +117,8 @@ export interface UseEditModeToolbarResult {
  * @param props - Configuration options for the toolbar.
  * @returns Layout state and toolbar component.
  */
-export function useEditModeWithHistory({
-  initialLayout,
-  onApply,
-  onCancel,
-  historyCapacity = 20,
-}: UseEditModeToolbarProps): UseEditModeToolbarResult {
+export function useEditModeWithHistory(props: UseEditModeToolbarProps): UseEditModeToolbarResult {
+  const { initialLayout, onApply, onCancel, historyCapacity = 20 } = props;
   const { t } = useTranslation();
   const { themeSettings } = useThemeContext();
   const {

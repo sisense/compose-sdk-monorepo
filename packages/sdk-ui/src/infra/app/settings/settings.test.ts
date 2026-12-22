@@ -4,7 +4,13 @@ import * as mockGlobals from '@/__mocks__/data/mock-globals.json';
 import * as mockSystemSettings from '@/__mocks__/data/mock-system-settings.json';
 import { SYSTEM_TENANT_NAME } from '@/shared/const';
 
-import { getAppSettings } from './settings';
+import {
+  buildServerSettings,
+  getAppSettings,
+  loadServerSettings,
+  loadServerSettingsSources,
+} from './settings';
+import type { GlobalsObject } from './types';
 
 const mockGet = vi.fn().mockImplementation((url) => {
   switch (url) {
@@ -160,6 +166,36 @@ describe('getSettings function', () => {
     );
 
     expect(settings.ai.featureModelType).toBeUndefined();
+    expect(settings.ai.featureFlags.aiContextEnabled).toBe(false);
+  });
+
+  it('maps aiContextEnabled from the aiAssistant feature', async () => {
+    const clientWithAiContext = (aiContextEnabled: boolean) => ({
+      get: vi.fn().mockImplementation((url: string) => {
+        switch (url) {
+          case 'api/globals':
+            return Promise.resolve({
+              ...mockGlobals,
+              features: mockGlobals.features.map((f) =>
+                f.key === 'aiAssistant' ? { ...f, aiContextEnabled } : f,
+              ),
+            });
+          case 'api/v2/settings/ai':
+            return Promise.resolve({ narration: { enabled: false, sisenseAIEnabled: false } });
+          case 'api/palettes/Vivid':
+            return Promise.resolve({ colors: ['mockColor1', 'mockColor2'] });
+          default:
+            return null;
+        }
+      }),
+      url: 'http://test.com/',
+    });
+
+    const on = await getAppSettings({}, clientWithAiContext(true), false);
+    const off = await getAppSettings({}, clientWithAiContext(false), false);
+
+    expect(on.ai.featureFlags.aiContextEnabled).toBe(true);
+    expect(off.ai.featureFlags.aiContextEnabled).toBe(false);
   });
 
   it('resolves aiAssistantAccess from globals props', async () => {
@@ -281,5 +317,76 @@ describe('getSettings function', () => {
     // Index-signature access for forward-compat flags not yet known to CSDK.
     // Unknown keys must be readable (typed `boolean | undefined`) without a CSDK type bump.
     expect(settings.ai.featureFlags.someFutureFlag).toBeUndefined();
+  });
+});
+
+/** Freezes an object and everything in it, as Fusion does with its globals. */
+const deepFreeze = <T>(value: T): T => {
+  if (value !== null && typeof value === 'object') {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+};
+
+describe('loadServerSettingsSources', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('takes the globals the page already holds instead of requesting them', async () => {
+    const knownGlobals = JSON.parse(JSON.stringify(mockGlobals)) as GlobalsObject;
+
+    const sources = await loadServerSettingsSources(mockHttpClient, false, knownGlobals);
+
+    expect(sources.globals).toBe(knownGlobals);
+    expect(mockGet).not.toHaveBeenCalledWith('api/globals');
+    expect(mockGet).toHaveBeenCalledWith('api/palettes/Vivid');
+  });
+
+  it('sends no further request once the caller stops it after the globals', async () => {
+    let cancelled = false;
+    mockGet.mockImplementationOnce(() => {
+      cancelled = true;
+      return Promise.resolve(mockGlobals);
+    });
+    const stopIfCancelled = () => {
+      if (cancelled) throw new Error('stopped');
+    };
+
+    await expect(
+      loadServerSettingsSources(mockHttpClient, false, undefined, stopIfCancelled),
+    ).rejects.toThrow('stopped');
+
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledWith('api/globals');
+  });
+
+  it('does not request the AI settings once the caller stops it after the palette', async () => {
+    const knownGlobals = JSON.parse(JSON.stringify(mockGlobals)) as GlobalsObject;
+    let cancelled = false;
+    mockGet.mockImplementationOnce(() => {
+      cancelled = true;
+      return Promise.resolve({ colors: ['mockColor1'] });
+    });
+    const stopIfCancelled = () => {
+      if (cancelled) throw new Error('stopped');
+    };
+
+    await expect(
+      loadServerSettingsSources(mockHttpClient, false, knownGlobals, stopIfCancelled),
+    ).rejects.toThrow('stopped');
+
+    expect(mockGet).toHaveBeenCalledTimes(1);
+    expect(mockGet).toHaveBeenCalledWith('api/palettes/Vivid');
+  });
+
+  it('builds the same settings as loadServerSettings, without changing frozen globals', async () => {
+    const knownGlobals = deepFreeze(JSON.parse(JSON.stringify(mockGlobals)) as GlobalsObject);
+    const sources = await loadServerSettingsSources(mockHttpClient, false, knownGlobals);
+
+    expect(buildServerSettings(sources, mockHttpClient.url)).toEqual(
+      await loadServerSettings(mockHttpClient),
+    );
   });
 });

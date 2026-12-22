@@ -12,7 +12,7 @@ import { fieldEnd, readFormulaToken } from './formula-highlight';
  * The formula function catalogue — Fusion's own, not a curated subset.
  *
  * Transcribed from Fusion's own formula editor — its function grammar for the forms and grouping,
- * plus which functions a Live model supports and which ones each output type offers. **118
+ * plus which functions a Live model supports and which ones each output type offers. **121
  * functions in 5 groups**. The names, descriptions and argument names a person reads are not here:
  * they are in the translation files under `formulaEditor.functions`, keyed by the keyword, and
  * `resolveCatalog` reads them in the user's language.
@@ -360,8 +360,14 @@ export const defaultFunctionCatalog: FunctionDefinition[] = [
   {
     name: 'SUBSTRING',
     group: 'text',
-    signatures: [{ params: '(expression, start position, length)' }],
-    example: 'SUBSTRING([Product], 3, 5)',
+    signatures: [
+      { params: '(expression, start position)', example: 'SUBSTRING([Product], 3)' },
+      {
+        params: '(expression, start position, length)',
+        example: 'SUBSTRING([Product], 3, 5)',
+      },
+    ],
+    example: 'SUBSTRING([Product], 3)',
     calculatedDimension: 'yes',
   },
   {
@@ -941,6 +947,32 @@ export const defaultFunctionCatalog: FunctionDefinition[] = [
     group: 'other',
     signatures: [{ params: '(aggregation)' }],
     example: 'IF(ISNULL(SUM([Sales])), 0, SUM([Sales]))',
+    calculatedDimension: 'yes',
+    calculatedDimensionOverride: {
+      signatures: [{ params: '(expression)' }],
+      example: "CASE WHEN ISNULL([Customer Email]) THEN 'Unknown' ELSE 'Known' END",
+    },
+  },
+  {
+    name: 'ISNOTNULL',
+    group: 'other',
+    signatures: [{ params: '(expression)' }],
+    example: "CASE WHEN ISNOTNULL([Customer Email]) THEN 'Known' ELSE 'Unknown' END",
+    calculatedDimension: 'only',
+  },
+  {
+    name: 'BETWEEN',
+    group: 'other',
+    signatures: [{ params: '(expression, low, high)' }],
+    example: "CASE WHEN BETWEEN([Cost], 1000, 5000) THEN 'mid-cost' ELSE 'other' END",
+    calculatedDimension: 'only',
+  },
+  {
+    name: 'COALESCE',
+    group: 'other',
+    signatures: [{ params: '(expression 1, expression 2, …)' }],
+    example: 'COALESCE([Revenue], [Backup Revenue], 0)',
+    calculatedDimension: 'only',
   },
   {
     name: 'ORDERING',

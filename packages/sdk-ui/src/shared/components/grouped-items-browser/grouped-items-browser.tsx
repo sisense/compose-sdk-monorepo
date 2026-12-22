@@ -15,15 +15,19 @@ const GroupedItemsBrowserList = styled(List)`
 
 /**
  * A generic component that displays a list of grouped items.
+ *
+ * @param props - Grouped items browser props.
+ * @returns The scrollable list of groups.
  */
-export const GroupedItemsBrowser: React.FC<GroupedItemsBrowserProps> = ({
-  groupedItems,
-  groupSecondaryActionConfig,
-  itemActionConfig,
-  itemSecondaryActionConfig,
-  onScrolledToBottom,
-  collapseAll,
-}) => {
+export const GroupedItemsBrowser: React.FC<GroupedItemsBrowserProps> = (props) => {
+  const {
+    groupedItems,
+    groupSecondaryActionConfig,
+    itemActionConfig,
+    itemSecondaryActionConfig,
+    onScrolledToBottom,
+    collapseAll,
+  } = props;
   const handleScroll = useCallback(
     (event: React.UIEvent<HTMLUListElement>) => {
       const target = event.target as HTMLUListElement;

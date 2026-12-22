@@ -49,6 +49,9 @@ export type FiltersMergeStrategy = `${FiltersMergeStrategyEnum}`;
  * Returns true if any node in the filter-relations tree uses an OR operator.
  * Used to decide whether to show the AND/OR Formula tile — AND-only trees are the default
  * behavior and don't warrant a visible indicator.
+ *
+ * @param relations - Filter relations tree.
+ * @returns `true` if any node uses `OR`.
  */
 export function hasOrOperator(relations: FilterRelationsRules): boolean {
   if (!relations || !isRelationsRule(relations)) {
@@ -62,6 +65,10 @@ export function hasOrOperator(relations: FilterRelationsRules): boolean {
 /**
  * Textual representation of filter relations for debugging purposes.
  * Returns string like "(([Gender] AND [Country]) OR [Condition])".
+ *
+ * @param relations - Filter relations tree.
+ * @param filters - Filters the tree refers to by guid.
+ * @returns The relations as text, or an empty string when there are none.
  */
 export function getRelationsAsText(relations: FilterRelationsRules, filters: Filter[]): string {
   if (!relations) return '';
@@ -84,6 +91,10 @@ export function getRelationsAsText(relations: FilterRelationsRules, filters: Fil
 
 /**
  * Builds tooltip lines: adds `(` / `)` around each logical subtree from `splitFiltersAndRelations`.
+ *
+ * @param relations - Filter relations tree.
+ * @param filters - Filters the tree refers to by guid.
+ * @returns The description nodes: attributes, operators and brackets, in reading order.
  */
 export function getFilterRelationsDescription(
   relations: FilterRelationsRules,

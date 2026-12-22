@@ -7,8 +7,14 @@ type NotSupportedSectionProps = {
   selected: boolean;
 };
 
-/** Filter editor section shown when the filter is not supported. */
-export const NotSupportedSection = ({ selected }: NotSupportedSectionProps) => {
+/**
+ * Filter editor section shown when the filter is not supported.
+ *
+ * @param props - Whether the section is `selected`.
+ * @returns A disabled selectable section with the "unsupported filter" message.
+ */
+export const NotSupportedSection = (props: NotSupportedSectionProps) => {
+  const { selected } = props;
   const { t } = useTranslation();
   return (
     <SelectableSection

@@ -286,17 +286,12 @@ describe('filter-relations', () => {
       expect(result).toEqual(filterFactory.logic.and(memberCostFilter, memberGenderFilter));
     });
 
-    it('should handle relations with missing filters', () => {
+    it('should throw when a relations GUID matches no filter', () => {
       const filters = [memberCostFilter];
       const relations = simpleJaql;
-      const result = combineFiltersAndRelations(filters, relations);
-      expect(result).toEqual({
-        operator: 'AND',
-        left: memberCostFilter,
-        right: undefined,
-        // bypassed composeCode check
-        composeCode: (result as FilterRelations).composeCode,
-      });
+      expect(() => combineFiltersAndRelations(filters, relations)).toThrow(
+        `Broken filter relations. No filter with GUID "${memberGenderFilter.config.guid}" among the filters.`,
+      );
     });
 
     it('should handle extra filters not referenced in relations', () => {
@@ -1111,6 +1106,12 @@ describe('filter-relations', () => {
       expect(() => getFilterRelationsFromJaql([], [], simpleJaql)).toThrow(TranslatableError);
     });
 
+    it('should name the missing filter GUID in the error message', () => {
+      expect(() => getFilterRelationsFromJaql([], [], simpleJaql)).toThrow(
+        `Filter relationship contains a filter ${memberCostFilter.config.guid} which could not be found in the provided filters`,
+      );
+    });
+
     it('should return filters when highlights are present', () => {
       const result = getFilterRelationsFromJaql(
         [memberCostFilter],
@@ -1308,6 +1309,83 @@ describe('measure filters keep their own identity', () => {
     );
 
     expect(mergeFilters([maxDate], [sameAgain])).toHaveLength(1);
+  });
+
+  describe('value and ranking filters', () => {
+    const revenue = new DimensionalAttribute('Revenue', '[Commerce.Revenue]', 'numeric-attribute');
+    const cost = new DimensionalAttribute('Cost', '[Commerce.Cost]', 'numeric-attribute');
+    const margin = measureFactory.customFormula('Margin', '([R] - [C]) / [R]', {
+      R: measureFactory.sum(revenue),
+      C: measureFactory.sum(cost),
+    });
+    const perRevenue = measureFactory.customFormula('Per revenue', '[C] / [R]', {
+      R: measureFactory.sum(revenue),
+      C: measureFactory.sum(cost),
+    });
+    const revenueRange = filterFactory.between(revenue, 0, 100);
+
+    it('does not let a formula filter replace a dimension filter on its first operand', () => {
+      const marginFilter = filterFactory.measureGreaterThan(margin, 0.1);
+
+      expect(mergeFilters([revenueRange], [marginFilter])).toHaveLength(2);
+      expect(
+        mergeFilters([revenueRange], [filterFactory.measureTopRanking(margin, 5)]),
+      ).toHaveLength(2);
+    });
+
+    it('lets a base measure filter replace a dimension filter on its column, as Fusion does', () => {
+      const topRevenue = filterFactory.measureTopRanking(measureFactory.sum(revenue), 5);
+      const revenueAbove = filterFactory.measureGreaterThan(measureFactory.sum(revenue), 10);
+
+      expect(mergeFilters([revenueRange], [topRevenue])).toEqual([topRevenue]);
+      expect(mergeFilters([revenueRange], [revenueAbove])).toEqual([revenueAbove]);
+    });
+
+    it('keeps two formula filters whose formulas share a first operand', () => {
+      const filters = [
+        filterFactory.measureGreaterThan(margin, 0.1),
+        filterFactory.measureTopRanking(perRevenue, 5),
+      ];
+
+      expect(mergeFilters([], filters)).toHaveLength(2);
+    });
+
+    it('keeps two filters on the same formula text with different context', () => {
+      const tax = new DimensionalAttribute('Tax', '[Commerce.Tax]', 'numeric-attribute');
+      const marginAfterTax = measureFactory.customFormula('Margin after tax', '([R] - [C]) / [R]', {
+        R: measureFactory.sum(revenue),
+        C: measureFactory.sum(tax),
+      });
+      const filters = [
+        filterFactory.measureTopRanking(margin, 5),
+        filterFactory.measureTopRanking(marginAfterTax, 5),
+      ];
+
+      expect(mergeFilters([], filters)).toHaveLength(2);
+    });
+
+    it('merges two filters on the same formula whose context keys come in another order', () => {
+      const reordered = measureFactory.customFormula('Margin', '([R] - [C]) / [R]', {
+        C: measureFactory.sum(cost),
+        R: measureFactory.sum(revenue),
+      });
+
+      expect(
+        mergeFilters(
+          [filterFactory.measureGreaterThan(margin, 0.1)],
+          [filterFactory.measureGreaterThan(reordered, 0.5)],
+        ),
+      ).toHaveLength(1);
+    });
+
+    it('still merges two filters on the same formula', () => {
+      expect(
+        mergeFilters(
+          [filterFactory.measureGreaterThan(margin, 0.1)],
+          [filterFactory.measureLessThan(margin, 0.5)],
+        ),
+      ).toHaveLength(1);
+    });
   });
 });
 

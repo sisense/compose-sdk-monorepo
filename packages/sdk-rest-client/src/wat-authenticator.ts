@@ -60,7 +60,7 @@ export class WatAuthenticator extends BaseAuthenticator {
         this._webSessionToken = responseJson.webSessionToken;
         this._resolve(true);
       }
-    } catch (e: unknown) {
+    } catch {
       // rather than returning empty catch block
       // throw an error to be caught by Sisense context provider
       throw new TranslatableError('errors.tokenAuthFailed');

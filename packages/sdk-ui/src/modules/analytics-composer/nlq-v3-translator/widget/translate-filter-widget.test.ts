@@ -77,13 +77,15 @@ describe('translateWidgetToJSON — filter widget', () => {
     const result = translateWidgetToJSON(props);
 
     expect(result.success).toBe(true);
+    // A saved widget is read as the list of its one dimension, its header setting off.
     expect(getSuccessData(result)).toMatchObject({
       widgetType: 'filter',
       id: 'fw-gender',
       title: 'CHOOSE A GENDER',
-      attribute: 'DM.Commerce.Gender',
-      filterType: 'members',
-      isMultiselect: false,
+      dimensions: [
+        { attribute: 'DM.Commerce.Gender', filterType: 'members', isMultiselect: false },
+      ],
+      showTitleInViewMode: false,
       dataSource: 'Sample ECommerce',
     });
   });

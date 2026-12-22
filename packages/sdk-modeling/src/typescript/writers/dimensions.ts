@@ -91,7 +91,7 @@ export class DimensionWriter extends ElementWriter<Dimension> {
     }
   }
 
-  write(stream: NodeJS.WritableStream, ident: number): any {
+  write(stream: NodeJS.WritableStream, ident: number): void {
     if (!this.isNested) {
       // creating a dedicated interface for dimensions with multiple attributes
       this.writeInterface(stream);
@@ -119,7 +119,7 @@ export class DateDimensionWriter extends ElementWriter<DateDimension> {
   constructor(dimension: DateDimension, isNested: boolean) {
     super(dimension, normalizeName(dimension.name));
     this.isNested = isNested;
-    this.levels = dimension.attributes.map((l) => new LevelWriter(l as any as LevelAttribute));
+    this.levels = dimension.attributes.map((l) => new LevelWriter(l as LevelAttribute));
   }
 
   isCustom(): boolean {
@@ -189,7 +189,7 @@ export class DateDimensionWriter extends ElementWriter<DateDimension> {
     }
   }
 
-  write(stream: NodeJS.WritableStream, ident: number): any {
+  write(stream: NodeJS.WritableStream, ident: number): void {
     if (!this.isNested) {
       // creating a dedicated interface for dimensions with multiple attributes
       this.writeInterface(stream);
@@ -212,7 +212,7 @@ export class AttributeWriter extends ElementWriter<Attribute> {
     super(attribute, normalizeName(attribute.name));
   }
 
-  write(stream: NodeJS.WritableStream, ident: number): any {
+  write(stream: NodeJS.WritableStream, ident: number): void {
     const titleProperty =
       this.element.title && this.element.title !== this.element.name
         ? `${rnt(ident + 2)}title: '${escapeSpecialChars(this.element.title)}',`
@@ -245,7 +245,7 @@ export class LevelWriter extends ElementWriter<LevelAttribute> {
     super(level, normalizeName(level.name));
   }
 
-  write(stream: NodeJS.WritableStream, ident: number): any {
+  write(stream: NodeJS.WritableStream, ident: number): void {
     writeIndented(
       stream,
       `createAttribute({name: '${this.name}', expression: '${escapeSpecialChars(

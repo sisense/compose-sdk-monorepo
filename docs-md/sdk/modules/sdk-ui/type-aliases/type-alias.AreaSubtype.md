@@ -10,7 +10,7 @@ Property of [AreaStyleOptions](../interfaces/interface.AreaStyleOptions.md).
 
 Subtype of AreaChart.
 
-**Values**
+The possible values are:
 
 - `area/basic` - straight lines showing areas that overlap so that smaller areas appear on top of larger areas and cover them.
 - `area/stacked` - straight lines showing areas that are stacked on top of each other and do not overlap.

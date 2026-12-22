@@ -105,11 +105,11 @@ export const DEFAULT_DATE_MASK: DateMask = maskFromUnits(['month', 'day', 'year'
  * single-character separator between them. Anything else falls back to
  * {@link DEFAULT_DATE_MASK} rather than rendering a template the caret machinery cannot
  * walk — a textual month (`d MMMM y`), a missing or repeated unit, two different
- * separators, or a pattern carrying literals such as Hungarian's `y. MM. dd.` with its
- * two-character separators and trailing dot. That fallback is deliberate: **no locale the
- * SDK maps to a date-fns locale needs those shapes**, so the mask stays a plain
- * three-segment template rather than growing a literal-aware renderer for a case that
- * cannot arise. A host passing such a locale explicitly reads `MM/DD/YYYY`.
+ * separators, or a pattern carrying literals, such as the Hungarian pattern that puts a dot
+ * and a space after the year and the month and a trailing dot after the day. That fallback
+ * is deliberate: **no locale the SDK maps to a date-fns locale needs those shapes**, so the
+ * mask stays a plain three-segment template rather than growing a literal-aware renderer
+ * for a case that cannot arise. A host passing such a locale explicitly reads `MM/DD/YYYY`.
  * @param pattern - A date-fns short date pattern.
  * @returns The mask for that pattern, or the `en-US` mask when it is not a plain numeric one.
  */
@@ -177,6 +177,7 @@ function fullDateShape(mask: DateMask): RegExp {
   const groups = mask.segments.map((segment) =>
     segment.unit === 'year' ? '(\\d{4})' : '(\\d{1,2})',
   );
+  // eslint-disable-next-line security/detect-non-literal-regexp -- the separator is escaped by escaped() and the other parts are fixed digit groups.
   return new RegExp(`^${groups.join(escaped(mask.separator))}$`);
 }
 

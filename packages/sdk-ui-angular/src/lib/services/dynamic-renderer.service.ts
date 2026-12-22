@@ -1,4 +1,4 @@
-import type { ComponentRef, Type } from '@angular/core';
+import type { ComponentRef, EmbeddedViewRef, Type } from '@angular/core';
 import { ApplicationRef, EnvironmentInjector, Injector } from '@angular/core';
 import { createComponent, Injectable } from '@angular/core';
 import { ComponentAdapter } from '@sisense/sdk-ui-preact/internal';
@@ -28,7 +28,7 @@ export interface RenderedComponent<Props> {
    * Absent for a Preact-backed Angular wrapper, which has no Angular instance — use
    * {@link RenderedComponent.update} to apply props in that case.
    */
-  componentRef?: ComponentRef<any>;
+  componentRef?: ComponentRef<Props>;
 }
 
 /**
@@ -60,13 +60,13 @@ export class DynamicRenderer {
     });
 
     // Apply props to the component instance
-    Object.assign(componentRef.instance as any, props);
+    Object.assign(componentRef.instance as object, props);
 
     // Attach the component to the application
     this.appRef.attachView(componentRef.hostView);
 
     // Get the DOM element
-    const domElem = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
+    const domElem = (componentRef.hostView as EmbeddedViewRef<unknown>).rootNodes[0] as HTMLElement;
 
     // Create destroy function
     const destroy = () => {
@@ -82,7 +82,7 @@ export class DynamicRenderer {
       componentRef,
       destroy,
       update: (newProps: unknown) => {
-        Object.assign(componentRef.instance as any, newProps);
+        Object.assign(componentRef.instance as object, newProps);
         componentRef.changeDetectorRef.detectChanges();
       },
     };

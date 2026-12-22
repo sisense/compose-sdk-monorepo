@@ -224,6 +224,19 @@ describe('the Vue wrapper attaches the plugin connector wherever it mounts a pre
     expect(files).toContain('helpers/component-translator.ts');
   });
 
+  // Since the public `Chart` resolves its body in the registry too, every chart component of this
+  // package mounts a registry reader, not only the widget hosts. The folder is read rather than
+  // listed, so a chart component added later is covered without touching this test.
+  it('finds the mount site of every chart component, each of which resolves a body in the registry', () => {
+    const files = new Set(mountSites.map(({ file }) => file));
+    const chartComponents = sourceFiles(join(SRC_DIR, 'components/charts'))
+      .map((path) => relative(SRC_DIR, path).split('\\').join('/'))
+      .filter((file) => !file.endsWith('/index.ts'));
+
+    expect(chartComponents).toContain('components/charts/chart.ts');
+    expect(chartComponents.filter((file) => !files.has(file))).toEqual([]);
+  });
+
   it('uses the default context connectors at every mount site but the listed exceptions', () => {
     const without = mountSites
       .filter(({ usesDefaultConnectors }) => !usesDefaultConnectors)

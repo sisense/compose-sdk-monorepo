@@ -12,7 +12,14 @@ import { TranslatableError } from '@/infra/translation/translatable-error';
 
 dayjs.extend(quarterOfYear);
 
-/** Creates the anchor date of a relative date filter. */
+/**
+ * Creates the anchor date of a relative date filter: its `anchor` (today when unset), shifted by
+ * its `offset` in its level's units, back for a "last" filter and forward for a "next" filter.
+ *
+ * @param filter - Relative date filter on a year, quarter, month, week or day level.
+ * @returns The anchor date.
+ * @throws A `TranslatableError` when the filter attribute has any other level.
+ */
 export function createAnchorDateFromRelativeDateFilter(
   filter: RelativeDateFilterType,
 ): dayjs.Dayjs {

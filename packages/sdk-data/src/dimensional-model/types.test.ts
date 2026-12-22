@@ -124,3 +124,25 @@ describe('DateLevels', () => {
     });
   });
 });
+
+describe('MetadataTypes guards return booleans', () => {
+  it('isMeasureTemplate returns a boolean for objects', () => {
+    expect(MetadataTypes.isMeasureTemplate({ agg: '*' })).toBe(true);
+    expect(MetadataTypes.isMeasureTemplate({ type: 'MeasureTemplate' })).toBe(true);
+    expect(MetadataTypes.isMeasureTemplate({ type: '' })).toBe(false);
+    expect(MetadataTypes.isMeasureTemplate({ type: 1 })).toBe(false);
+  });
+
+  it('isBaseMeasure returns false, not the falsy field, when a field is missing', () => {
+    expect(MetadataTypes.isBaseMeasure({ dim: '[T.A]' })).toBe(false);
+    expect(MetadataTypes.isBaseMeasure({ agg: 'sum', expression: '' })).toBe(false);
+    expect(MetadataTypes.isBaseMeasure({ agg: 'sum', dim: '[T.A]' })).toBe(true);
+    expect(MetadataTypes.isMeasure({ agg: 'sum' })).toBe(false);
+  });
+
+  it('isDateDimension returns true, not the level, for a date JAQL element', () => {
+    expect(MetadataTypes.isDateDimension({ dim: '[T.Date]', level: 'years' })).toBe(true);
+    expect(MetadataTypes.isDateDimension({ dim: '[T.Date]' })).toBe(false);
+    expect(MetadataTypes.isDateDimension({ level: 'years' })).toBe(false);
+  });
+});

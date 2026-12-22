@@ -15,6 +15,10 @@ const {
 const {
   validatePublicApiEntry,
 } = require('../../sdk-ui/scripts/public-api-check/validate-public-api-entries.cjs');
+const {
+  listTranslationLocales,
+  validateTranslationEntries,
+} = require('../../sdk-ui/scripts/public-api-check/validate-translation-entries.cjs');
 
 /**
  * Tier barrel files: named exports only, each tagged with the barrel's tag.
@@ -89,10 +93,24 @@ const violations = [
   ),
 ];
 
-if (violations.length === 0) {
-  console.log('Public API check passed.');
-} else {
-  console.error(`Public API check failed. Total violation(s): ${violations.length}`);
-  violations.forEach(({ message, file, line }) => console.error(`- ${message} (${file}:${line})`));
-  process.exitCode = 1;
-}
+validateTranslationEntries(
+  packageRoot,
+  ['@sisense/sdk-ui-vue', '@sisense/sdk-ui-preact'],
+  listTranslationLocales(),
+)
+  .then((translationViolations) => {
+    const allViolations = [...violations, ...translationViolations];
+    if (allViolations.length === 0) {
+      console.log('Public API check passed.');
+    } else {
+      console.error(`Public API check failed. Total violation(s): ${allViolations.length}`);
+      allViolations.forEach(({ message, file, line }) =>
+        console.error(`- ${message} (${file}:${line})`),
+      );
+      process.exitCode = 1;
+    }
+  })
+  .catch((error) => {
+    console.error('Public API check failed to check the translations entries:', error);
+    process.exitCode = 1;
+  });

@@ -25,6 +25,7 @@ import {
   TextFilter,
   TextOperators,
 } from './filters.js';
+import { createFilterFromJaqlInternal } from './utils/filter-from-jaql-util.js';
 
 const textAttr = createAttribute({
   name: 'text',
@@ -987,12 +988,40 @@ describe('measure filters over a formula measure', () => {
     c: cost,
   });
 
+  it('writes a measure type, not a calculated-dimension one, for a formula on a calculated dimension', () => {
+    const maxMargin = measureFactory.customFormula('Max margin', 'MAX([M])', { M: margin });
+
+    const jaql = filterFactory.measureGreaterThan(maxMargin, 1).jaql().jaql;
+
+    expect(jaql.type).toBe('measure');
+    expect(createFilterFromJaqlInternal(jaql, 'guid')).toBeInstanceOf(MeasureFilter);
+  });
+
   it('resolves the attribute from a bare operand, the shape Fusion writes', () => {
     const formula = measureFactory.customFormula('Last sale', 'MAX([D])', {
       D: dateDimension.Days,
     });
 
     expect(filterFactory.measureEquals(formula, 1).attribute).toBe(dateDimension.Days);
+  });
+
+  it('types a numeric formula over date columns as numeric, not as its date attribute', () => {
+    // the shape Fusion saves for a day count: a number computed from two dates
+    const daysLate = measureFactory.customFormula('Days late', 'MAX(DDiff([a], [b]))', {
+      a: dateDimension.Days,
+      b: dateDimension.Days,
+    });
+
+    expect(filterFactory.measureEquals(daysLate, 0).jaql().jaql.datatype).toBe('numeric');
+    expect(filterFactory.measureTopRanking(daysLate, 5).jaql().jaql.datatype).toBe('numeric');
+  });
+
+  it('keeps the datetime type of a formula that answers with a date', () => {
+    const lastSale = measureFactory.customFormula('Last sale', 'MAX([D])', {
+      D: dateDimension.Days,
+    });
+
+    expect(filterFactory.measureEquals(lastSale, 1).jaql().jaql.datatype).toBe('datetime');
   });
 
   it('still resolves the attribute from a nested measure operand', () => {
@@ -1502,5 +1531,29 @@ describe('date dimension filters are untouched by the measure variants', () => {
 
     expect(item.agg).toBe('sum');
     expect(item.filter).toStrictEqual({ from: 100 });
+  });
+});
+
+describe('measure filters nested in a parent JAQL', () => {
+  const revenue = createAttribute({
+    name: 'Revenue',
+    type: 'numeric-attribute',
+    expression: '[Commerce.Revenue]',
+  });
+  const total = measureFactory.sum(revenue, 'Total Revenue');
+  const margin = measureFactory.customFormula('Margin', '[r] / 2', { r: total });
+
+  it.each([
+    ['measureGreaterThan on a base measure', () => filterFactory.measureGreaterThan(total, 1)],
+    ['measureBetween on a calculated measure', () => filterFactory.measureBetween(margin, 1, 5)],
+    ['measureTopRanking on a base measure', () => filterFactory.measureTopRanking(total, 5)],
+    [
+      'measureBottomRanking on a calculated measure',
+      () => filterFactory.measureBottomRanking(margin, 5),
+    ],
+  ])('returns the inner JAQL of %s', (_, create) => {
+    const filter = create();
+
+    expect(filter.jaql(true)).toEqual(filter.jaql().jaql);
   });
 });

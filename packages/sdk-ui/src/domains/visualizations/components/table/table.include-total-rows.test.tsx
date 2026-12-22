@@ -64,15 +64,15 @@ describe('Table with includeTotalRows', () => {
       return { columns: [col1, col2], rows };
     };
 
-    executeQueryMock.mockImplementation(
-      async (queryDescription: { offset: number; count: number }) =>
-        buildQueryResult(queryDescription),
+    executeQueryMock.mockImplementation((queryDescription: { offset: number; count: number }) =>
+      Promise.resolve(buildQueryResult(queryDescription)),
     );
     executeQueryWithRowCountMock.mockImplementation(
-      async (queryDescription: { offset: number; count: number }) => ({
-        data: buildQueryResult(queryDescription),
-        rowCount: TOTAL_ROW_COUNT,
-      }),
+      (queryDescription: { offset: number; count: number }) =>
+        Promise.resolve({
+          data: buildQueryResult(queryDescription),
+          rowCount: TOTAL_ROW_COUNT,
+        }),
     );
   });
 

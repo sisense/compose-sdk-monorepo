@@ -62,9 +62,9 @@ type ComparableDataFull = ComparableData & {
  * @returns The comparable data result.
  */
 function prepareComparableData(value: ComparableValue, type: string): ComparableDataFull {
-  const comparableData = isObject(value)
+  const comparableData: ComparableData = isObject(value)
     ? value
-    : ({ displayValue: value?.toString() } as ComparableData);
+    : { displayValue: value?.toString() ?? '' };
 
   // populates compareValue based on displayValue if it wasn't provided
   if (!comparableData.compareValue) {

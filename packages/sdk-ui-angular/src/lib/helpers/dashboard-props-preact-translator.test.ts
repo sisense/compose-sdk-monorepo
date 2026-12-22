@@ -169,7 +169,7 @@ describe('dashboard-props-preact-translator', () => {
             id: 'widget-2',
             widgetType: 'text',
           },
-        ] as any,
+        ] as DashboardPropsPreact['widgets'],
         layoutOptions: {},
       };
 
@@ -252,7 +252,7 @@ describe('dashboard-props-preact-translator', () => {
             id: 'widget-3',
             widgetType: 'text',
           },
-        ] as any,
+        ] as DashboardPropsPreact['widgets'],
       };
 
       const result = toDashboardProps(preactProps);

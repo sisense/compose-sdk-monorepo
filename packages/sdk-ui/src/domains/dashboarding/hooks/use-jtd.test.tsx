@@ -1,8 +1,12 @@
-import { type Attribute, filterFactory, Sort } from '@sisense/sdk-data';
+import { type Attribute, type Filter, filterFactory, Sort } from '@sisense/sdk-data';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChartWidgetProps } from '@/domains/widgets/components/chart-widget/types';
+import type { WidgetProps } from '@/domains/widgets/components/widget/types';
+import type { MenuOptions } from '@/infra/contexts/menu-provider/types';
+import type { DataPointEventHandler, DataPointsEventHandler } from '@/props';
+import type { DataPoint } from '@/types';
 
 import { normalizeToJumpToDashboardConfig } from './jtd/jtd-config-transformers.js';
 import { getFormulaContextFilters, handleFormulaDuplicateFilters } from './jtd/jtd-filters.js';
@@ -11,9 +15,12 @@ import type { JtdConfig, JumpToDashboardConfig } from './jtd/jtd-types.js';
 import { useJtdInternal } from './use-jtd.js';
 
 // Mock filterFactory.members to return proper filter objects
-const createMockFilter = (attribute: any, members: string[]) => ({
+const createMockFilter = (
+  attribute: Pick<Attribute, 'name' | 'expression'>,
+  members: string[],
+) => ({
   __serializable: 'MembersFilter',
-  attribute,
+  attribute: attribute as Attribute,
   members,
   filterType: 'members',
   // Properties required by Element interface
@@ -23,7 +30,7 @@ const createMockFilter = (attribute: any, members: string[]) => ({
   description: `Filter for ${attribute.expression}`,
   id: `${attribute.expression}_${members.join(',')}`,
   expression: `filter(${attribute.expression})`,
-  severity: 'info' as any,
+  severity: 'info',
   // Properties required by Filter interface
   isScope: false,
   config: {
@@ -55,11 +62,11 @@ const createMockFilter = (attribute: any, members: string[]) => ({
 });
 
 vi.mock('@sisense/sdk-data', async () => {
-  const actual = await vi.importActual('@sisense/sdk-data');
+  const actual = await vi.importActual<typeof import('@sisense/sdk-data')>('@sisense/sdk-data');
   return {
-    ...(actual as any),
+    ...actual,
     filterFactory: {
-      ...(actual as any).filterFactory,
+      ...actual.filterFactory,
       members: vi.fn((attribute: Attribute, members: string[]) =>
         createMockFilter(attribute, members),
       ),
@@ -117,7 +124,7 @@ vi.mock('@/domains/widgets/components/widget-by-id/utils', () => ({
   registerDataPointContextMenuHandler: vi.fn((widgetProps, handler) => {
     const existingHandler = widgetProps.onDataPointContextMenu;
     widgetProps.onDataPointContextMenu = existingHandler
-      ? (...args: any[]) => {
+      ? (...args: unknown[]) => {
           existingHandler(...args);
           handler(...args);
         }
@@ -126,7 +133,7 @@ vi.mock('@/domains/widgets/components/widget-by-id/utils', () => ({
   registerDataPointClickHandler: vi.fn((widgetProps, handler) => {
     const existingHandler = widgetProps.onDataPointClick;
     widgetProps.onDataPointClick = existingHandler
-      ? (...args: any[]) => {
+      ? (...args: unknown[]) => {
           existingHandler(...args);
           handler(...args);
         }
@@ -135,7 +142,7 @@ vi.mock('@/domains/widgets/components/widget-by-id/utils', () => ({
   registerDataPointsSelectedHandler: vi.fn((widgetProps, handler) => {
     const existingHandler = widgetProps.onDataPointsSelected;
     widgetProps.onDataPointsSelected = existingHandler
-      ? (...args: any[]) => {
+      ? (...args: unknown[]) => {
           existingHandler(...args);
           handler(...args);
         }
@@ -152,7 +159,9 @@ vi.mock('@/dashboard/components/jtd-dashboard', () => ({
 }));
 
 vi.mock('@/infra/contexts/sisense-context/sisense-context', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<
+    typeof import('@/infra/contexts/sisense-context/sisense-context')
+  >();
   return {
     ...actual,
     SisenseContext: {
@@ -173,7 +182,7 @@ vi.mock('@/infra/contexts/sisense-context/sisense-context', async (importOrigina
 });
 
 vi.mock('react', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<typeof import('react')>();
   return {
     ...actual,
     useCallback: vi.fn((callback) => callback),
@@ -186,7 +195,7 @@ vi.mock('react', async (importOriginal) => {
 });
 
 vi.mock('react-i18next', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<typeof import('react-i18next')>();
   return {
     ...actual,
     initReactI18next: {
@@ -206,7 +215,7 @@ vi.mock('react-i18next', async (importOriginal) => {
 });
 
 vi.mock('@/infra/contexts/theme-provider', async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
+  const actual = await importOriginal<typeof import('@/infra/contexts/theme-provider')>();
   return {
     ...actual,
     useThemeContext: vi.fn(() => ({
@@ -264,12 +273,13 @@ describe('useJtdInternal', () => {
       widgetType: 'chart',
       chartType: 'column',
     };
+    // Partial data point: entries carry no `value` list and the attribute is a bare expression
     const sampleDataPoint = {
       entries: {
         category: [{ attribute: { expression: '[Category]' }, value: 'Electronics' }],
         breakBy: [],
       },
-    };
+    } as unknown as DataPoint;
 
     beforeEach(() => {
       mockOpenModal.mockClear();
@@ -298,8 +308,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [],
@@ -335,8 +345,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [],
@@ -380,8 +390,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [],
@@ -418,8 +428,8 @@ describe('useJtdInternal', () => {
 
     it('should merge filters correctly from all sources', async () => {
       // Test with empty filters to avoid mocking complexity
-      const dashboardFilters: any[] = [];
-      const widgetFilters: any[] = [];
+      const dashboardFilters: Filter[] = [];
+      const widgetFilters: Filter[] = [];
 
       const jtdConfig = {
         enabled: true,
@@ -442,8 +452,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters,
@@ -468,8 +478,8 @@ describe('useJtdInternal', () => {
 
     it('should filter dashboard and widget filters based on allowed dimensions', async () => {
       // Test with empty filters to avoid mocking complexity
-      const dashboardFilters: any[] = [];
-      const widgetFilters: any[] = [];
+      const dashboardFilters: Filter[] = [];
+      const widgetFilters: Filter[] = [];
 
       const jtdConfig = {
         enabled: true,
@@ -492,8 +502,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters,
@@ -532,8 +542,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [], // empty dashboard filters
@@ -577,8 +587,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: customDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [],
@@ -659,8 +669,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: simpleWidget as any,
-          point: sampleDataPoint as any,
+          widgetProps: simpleWidget as WidgetProps,
+          point: sampleDataPoint,
         },
         {
           dashboardFilters: [], // empty dashboard filters
@@ -751,8 +761,8 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: dataPointWithEntries as any,
+          widgetProps: sampleWidget as WidgetProps,
+          point: dataPointWithEntries as DataPoint,
         },
         {
           dashboardFilters: [], // no dashboard filters
@@ -776,7 +786,7 @@ describe('useJtdInternal', () => {
 
       // Find the generated filters
       const generatedFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Category]' &&
           filter.jaql().jaql.filter.members.includes('Electronics'),
       );
@@ -784,7 +794,7 @@ describe('useJtdInternal', () => {
 
       // Verify that conflicting dashboard filters are not present
       const conflictingDashboardFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Category]' &&
           filter.jaql().jaql.filter.members.includes('Clothing'),
       );
@@ -792,7 +802,7 @@ describe('useJtdInternal', () => {
 
       // Verify that conflicting widget filters are not present
       const conflictingWidgetFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Brand]' &&
           filter.jaql().jaql.filter.members.includes('Samsung'),
       );
@@ -833,12 +843,13 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
+          widgetProps: sampleWidget as WidgetProps,
+          // minimal datapoint (entries carry no `value` list)
+          point: { entries: { category: [], breakBy: [] } } as unknown as DataPoint,
         },
         {
           dashboardFilters: [], // no dashboard filters
-          originalWidgetFilters: widgetFilters as any,
+          originalWidgetFilters: widgetFilters as Filter[],
         },
         {
           openModal: mockOpenModal,
@@ -878,8 +889,9 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
+          widgetProps: sampleWidget as WidgetProps,
+          // minimal datapoint (entries carry no `value` list)
+          point: { entries: { category: [], breakBy: [] } } as unknown as DataPoint,
         },
         {
           dashboardFilters: dashboardFilters,
@@ -925,8 +937,9 @@ describe('useJtdInternal', () => {
         {
           jtdConfig: jtdConfig as JtdConfig,
           jumpTarget: sampleDrillTarget,
-          widgetProps: sampleWidget as any,
-          point: { entries: { category: [], breakBy: [] } } as any, // minimal datapoint
+          widgetProps: sampleWidget as WidgetProps,
+          // minimal datapoint (entries carry no `value` list)
+          point: { entries: { category: [], breakBy: [] } } as unknown as DataPoint,
         },
         {
           dashboardFilters: dashboardFilters,
@@ -977,7 +990,7 @@ describe('useJtdInternal', () => {
       );
 
       const originalWidget = { id: 'widget-1', widgetType: 'chart', chartType: 'column' };
-      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as WidgetProps);
 
       // Verify no handlers were added
       expect(modifiedWidget).toBe(originalWidget);
@@ -1013,7 +1026,7 @@ describe('useJtdInternal', () => {
       );
 
       const originalWidget = { id: 'test' };
-      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as WidgetProps);
 
       expect(modifiedWidget).toBe(originalWidget);
     });
@@ -1050,7 +1063,7 @@ describe('useJtdInternal', () => {
       );
 
       const originalWidget = { id: 'widget-1', widgetType: 'chart', chartType: 'column' };
-      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as WidgetProps);
 
       // Widget should be returned unchanged (no onDataPointClick handler added)
       expect(modifiedWidget).toBe(originalWidget);
@@ -1089,7 +1102,7 @@ describe('useJtdInternal', () => {
       );
 
       const originalWidget = { id: 'widget-1', widgetType: 'chart', chartType: 'column' };
-      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as WidgetProps);
 
       // Handler should be added when enabled is true
       expect((modifiedWidget as ChartWidgetProps).onDataPointClick).toBeInstanceOf(Function);
@@ -1131,8 +1144,12 @@ describe('useJtdInternal', () => {
       const enabledWidget = { id: 'enabled-widget', widgetType: 'chart', chartType: 'column' };
       const disabledWidget = { id: 'disabled-widget', widgetType: 'chart', chartType: 'column' };
 
-      const modifiedEnabledWidget = result.current.connectToWidgetProps(enabledWidget as any);
-      const modifiedDisabledWidget = result.current.connectToWidgetProps(disabledWidget as any);
+      const modifiedEnabledWidget = result.current.connectToWidgetProps(
+        enabledWidget as WidgetProps,
+      );
+      const modifiedDisabledWidget = result.current.connectToWidgetProps(
+        disabledWidget as WidgetProps,
+      );
 
       // Enabled widget should have handler
       expect((modifiedEnabledWidget as ChartWidgetProps).onDataPointClick).toBeInstanceOf(Function);
@@ -1165,7 +1182,7 @@ describe('useJtdInternal', () => {
       );
 
       const originalWidget = { id: 'widget-1', widgetType: 'chart', chartType: 'column' };
-      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(originalWidget as WidgetProps);
 
       // Should be unchanged since config is disabled
       expect(modifiedWidget).toBe(originalWidget);
@@ -1216,7 +1233,7 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
 
       expect((modifiedWidget as ChartWidgetProps).onDataPointClick).toBeInstanceOf(Function);
     });
@@ -1247,7 +1264,7 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
 
       expect((modifiedWidget as ChartWidgetProps).onDataPointClick).toBeUndefined();
     });
@@ -1287,7 +1304,10 @@ describe('useJtdInternal', () => {
 
       const sampleConfig = {};
 
-      const filters = getFormulaContextFilters(sampleWidget as any, sampleConfig as any);
+      const filters = getFormulaContextFilters(
+        sampleWidget as WidgetProps,
+        sampleConfig as JtdConfig,
+      );
 
       expect(filters).toHaveLength(1);
       expect(filters[0]).toMatchObject({
@@ -1309,7 +1329,7 @@ describe('useJtdInternal', () => {
         widgetType: 'text',
       };
 
-      const filters = getFormulaContextFilters(textWidget as any, {} as any);
+      const filters = getFormulaContextFilters(textWidget as WidgetProps, {} as JtdConfig);
 
       expect(filters).toHaveLength(0);
     });
@@ -1325,7 +1345,10 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
       };
 
-      const filters = getFormulaContextFilters(widgetWithoutDataOptions as any, {} as any);
+      const filters = getFormulaContextFilters(
+        widgetWithoutDataOptions as WidgetProps,
+        {} as JtdConfig,
+      );
 
       expect(filters).toHaveLength(0);
     });
@@ -1340,33 +1363,33 @@ describe('useJtdInternal', () => {
     const filter3 = { attribute: { expression: dimension2 } };
 
     it('should include all filters when no duplicates exist', () => {
-      const result = handleFormulaDuplicateFilters([filter1, filter3] as any, undefined);
+      const result = handleFormulaDuplicateFilters([filter1, filter3] as Filter[], undefined);
       expect(result).toHaveLength(2);
     });
 
     it('should exclude all duplicate filters when sendFormulaFiltersDuplicate is "none"', () => {
-      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, 'none');
+      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], 'none');
       expect(result).toHaveLength(1); // Only filter3 (no duplicates)
     });
 
     it('should include first duplicate when sendFormulaFiltersDuplicate is 1', () => {
-      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, 1);
+      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], 1);
       expect(result).toHaveLength(2); // filter1 and filter3
       expect(result).toContain(filter1);
       expect(result).toContain(filter3);
     });
 
     it('should include second duplicate when sendFormulaFiltersDuplicate is 2', () => {
-      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, 2);
+      const result = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], 2);
       expect(result).toHaveLength(2); // filter2 and filter3
       expect(result).toContain(filter2);
       expect(result).toContain(filter3);
     });
 
     it('should treat invalid numbers as "none"', () => {
-      const result1 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, 0);
-      const result2 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, 99);
-      const result3 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as any, -1);
+      const result1 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], 0);
+      const result2 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], 99);
+      const result3 = handleFormulaDuplicateFilters([filter1, filter2, filter3] as Filter[], -1);
 
       expect(result1).toHaveLength(1); // Only filter3
       expect(result2).toHaveLength(1); // Only filter3
@@ -1375,8 +1398,9 @@ describe('useJtdInternal', () => {
 
     it('should include first duplicate for unexpected values', () => {
       const result = handleFormulaDuplicateFilters(
-        [filter1, filter2, filter3] as any,
-        'invalid' as any,
+        [filter1, filter2, filter3] as Filter[],
+        // Deliberately invalid value, outside the accepted `number | 'none'`
+        'invalid' as unknown as Parameters<typeof handleFormulaDuplicateFilters>[1],
       );
       expect(result).toHaveLength(2); // filter1 and filter3
       expect(result).toContain(filter1);
@@ -1424,13 +1448,13 @@ describe('useJtdInternal', () => {
       };
 
       expect(() => {
-        getFormulaContextFilters(widgetWithMalformedContext as any, {} as any);
+        getFormulaContextFilters(widgetWithMalformedContext as WidgetProps, {} as JtdConfig);
       }).not.toThrow();
     });
   });
 
   describe('Integration tests', () => {
-    it('should open modal when datapoint is clicked with single drill target', async () => {
+    it('should open modal when datapoint is clicked with single drill target', () => {
       const sampleJtdConfig = {
         enabled: true,
         navigateType: 'click',
@@ -1474,14 +1498,15 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
-      const sampleDataPoint = { entries: { category: [], breakBy: [] } };
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
+      // Partial data point: entries carry no `value` list
+      const sampleDataPoint = { entries: { category: [], breakBy: [] } } as unknown as DataPoint;
 
       // Simulate datapoint click
-      await act(async () => {
+      act(() => {
         const onDataPointClick = (modifiedWidget as ChartWidgetProps).onDataPointClick;
         if (onDataPointClick) {
-          onDataPointClick(sampleDataPoint as any, {} as any);
+          (onDataPointClick as DataPointEventHandler)(sampleDataPoint, {} as PointerEvent);
         }
       });
 
@@ -1494,7 +1519,7 @@ describe('useJtdInternal', () => {
       });
     });
 
-    it('should open context menu with multiple drill targets', async () => {
+    it('should open context menu with multiple drill targets', () => {
       const multiTargetConfig = {
         enabled: true,
         navigateType: 'click',
@@ -1534,16 +1559,17 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
-      const sampleDataPoint = { entries: { category: [], breakBy: [] } };
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
+      // Partial data point: entries carry no `value` list
+      const sampleDataPoint = { entries: { category: [], breakBy: [] } } as unknown as DataPoint;
       const mockEvent = { clientX: 100, clientY: 200 };
 
       // Simulate datapoint click
-      await act(async () => {
+      act(() => {
         if (modifiedWidget && 'onDataPointClick' in modifiedWidget) {
           const onDataPointClick = (modifiedWidget as ChartWidgetProps).onDataPointClick;
           if (typeof onDataPointClick === 'function') {
-            onDataPointClick(sampleDataPoint as any, mockEvent as any);
+            (onDataPointClick as DataPointEventHandler)(sampleDataPoint, mockEvent as PointerEvent);
           }
         }
       });
@@ -1564,7 +1590,7 @@ describe('useJtdInternal', () => {
       });
     });
 
-    it('should open context menu with custom drill caption', async () => {
+    it('should open context menu with custom drill caption', () => {
       const customMenuCaption = 'Custom Jump Menu';
       const multiTargetConfig = {
         enabled: true,
@@ -1606,16 +1632,17 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
-      const sampleDataPoint = { entries: { category: [], breakBy: [] } };
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
+      // Partial data point: entries carry no `value` list
+      const sampleDataPoint = { entries: { category: [], breakBy: [] } } as unknown as DataPoint;
       const mockEvent = { clientX: 100, clientY: 200 };
 
       // Simulate datapoint click
-      await act(async () => {
+      act(() => {
         if (modifiedWidget && 'onDataPointClick' in modifiedWidget) {
           const onDataPointClick = (modifiedWidget as ChartWidgetProps).onDataPointClick;
           if (typeof onDataPointClick === 'function') {
-            onDataPointClick(sampleDataPoint as any, mockEvent as any);
+            (onDataPointClick as DataPointEventHandler)(sampleDataPoint, mockEvent as PointerEvent);
           }
         }
       });
@@ -1636,7 +1663,7 @@ describe('useJtdInternal', () => {
       });
     });
 
-    it('should prioritize generated filters over other filter types', async () => {
+    it('should prioritize generated filters over other filter types', () => {
       // Create conflicting dashboard and widget filters that would conflict with generated filters
       const dashboardFilters = [createMockFilter(createTestAttribute('[Category]'), ['Clothing'])];
 
@@ -1744,14 +1771,19 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(widgetWithFormulaContext as any);
+      const modifiedWidget = result.current.connectToWidgetProps(
+        widgetWithFormulaContext as WidgetProps,
+      );
 
       // Simulate datapoint click
-      await act(async () => {
+      act(() => {
         if (modifiedWidget && 'onDataPointClick' in modifiedWidget) {
           const onDataPointClick = (modifiedWidget as ChartWidgetProps).onDataPointClick;
           if (typeof onDataPointClick === 'function') {
-            onDataPointClick(dataPointWithEntries as any, {} as any);
+            (onDataPointClick as DataPointEventHandler)(
+              dataPointWithEntries as DataPoint,
+              {} as PointerEvent,
+            );
           }
         }
       });
@@ -1766,7 +1798,7 @@ describe('useJtdInternal', () => {
 
       // Find the generated filters
       const generatedFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Category]' &&
           filter.jaql().jaql.filter.members.includes('Electronics'),
       );
@@ -1774,7 +1806,7 @@ describe('useJtdInternal', () => {
 
       // Verify that conflicting dashboard filters are not present
       const conflictingDashboardFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Category]' &&
           filter.jaql().jaql.filter.members.includes('Clothing'),
       );
@@ -1782,7 +1814,7 @@ describe('useJtdInternal', () => {
 
       // Verify that conflicting widget filters are not present
       const conflictingWidgetFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Brand]' &&
           filter.jaql().jaql.filter.members.includes('OldBrand'),
       );
@@ -1790,14 +1822,14 @@ describe('useJtdInternal', () => {
 
       // Verify that generated brand filters are present
       const generatedBrandFilters = dashboardProps.filters.filter(
-        (filter: any) =>
+        (filter: Filter) =>
           filter.attribute.expression === '[Brand]' &&
           filter.jaql().jaql.filter.members.includes('Apple'),
       );
       expect(generatedBrandFilters).toHaveLength(1);
     });
 
-    it('should register onDataPointsSelected handler for RIGHT_CLICK navigation', async () => {
+    it('should register onDataPointsSelected handler for RIGHT_CLICK navigation', () => {
       const jtdConfig = {
         enabled: true,
         navigateType: 'rightclick',
@@ -1832,11 +1864,11 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
 
       // Verify that onDataPointsSelected handler is registered
       expect(modifiedWidget).toHaveProperty('onDataPointsSelected');
-      expect(typeof (modifiedWidget as any).onDataPointsSelected).toBe('function');
+      expect(typeof (modifiedWidget as ChartWidgetProps).onDataPointsSelected).toBe('function');
 
       // Create multiple data points for selection
       const multipleDataPoints = [
@@ -1864,11 +1896,14 @@ describe('useJtdInternal', () => {
       const mockEvent = { clientX: 150, clientY: 250 } as MouseEvent;
 
       // Simulate multiple data points selection
-      await act(async () => {
+      act(() => {
         if (modifiedWidget && 'onDataPointsSelected' in modifiedWidget) {
-          const onDataPointsSelected = (modifiedWidget as any).onDataPointsSelected;
+          const onDataPointsSelected = (modifiedWidget as ChartWidgetProps).onDataPointsSelected;
           if (typeof onDataPointsSelected === 'function') {
-            onDataPointsSelected(multipleDataPoints, mockEvent);
+            (onDataPointsSelected as DataPointsEventHandler)(
+              multipleDataPoints as DataPoint[],
+              mockEvent,
+            );
           }
         }
       });
@@ -1889,7 +1924,7 @@ describe('useJtdInternal', () => {
       });
     });
 
-    it('should merge filters from multiple data points with same dimension', async () => {
+    it('should merge filters from multiple data points with same dimension', () => {
       const jtdConfig = {
         enabled: true,
         navigateType: 'rightclick',
@@ -1924,7 +1959,7 @@ describe('useJtdInternal', () => {
         }),
       );
 
-      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as any);
+      const modifiedWidget = result.current.connectToWidgetProps(sampleWidget as WidgetProps);
 
       // Create multiple data points with same dimension but different values
       const multipleDataPointsSameDimension = [
@@ -1962,9 +1997,9 @@ describe('useJtdInternal', () => {
 
       // Mock the menu click to trigger the actual filter creation
       let menuClickHandler: (() => void) | undefined;
-      mockOpenMenu.mockImplementation((menuOptions: any) => {
+      mockOpenMenu.mockImplementation((menuOptions: MenuOptions) => {
         // Extract the click handler from the menu item
-        const menuItem = menuOptions.itemSections[0]?.items[0];
+        const menuItem = menuOptions.itemSections[0]?.items?.[0];
         if (menuItem?.onClick) {
           menuClickHandler = menuItem.onClick;
         }
@@ -1973,11 +2008,14 @@ describe('useJtdInternal', () => {
       const mockEvent = { clientX: 150, clientY: 250 } as MouseEvent;
 
       // Simulate multiple data points selection to open menu
-      await act(async () => {
+      act(() => {
         if (modifiedWidget && 'onDataPointsSelected' in modifiedWidget) {
-          const onDataPointsSelected = (modifiedWidget as any).onDataPointsSelected;
+          const onDataPointsSelected = (modifiedWidget as ChartWidgetProps).onDataPointsSelected;
           if (typeof onDataPointsSelected === 'function') {
-            onDataPointsSelected(multipleDataPointsSameDimension, mockEvent);
+            (onDataPointsSelected as DataPointsEventHandler)(
+              multipleDataPointsSameDimension as DataPoint[],
+              mockEvent,
+            );
           }
         }
       });
@@ -1988,8 +2026,9 @@ describe('useJtdInternal', () => {
 
       // Simulate clicking the menu item to create filters
       if (menuClickHandler) {
-        await act(async () => {
-          menuClickHandler!();
+        const clickMenuItem = menuClickHandler;
+        act(() => {
+          clickMenuItem();
         });
       }
 
@@ -2000,7 +2039,7 @@ describe('useJtdInternal', () => {
 
       // Find filters for the Category dimension
       const categoryFilters = dashboardProps.filters.filter(
-        (filter: any) => filter.attribute.expression === '[Category]',
+        (filter: Filter) => filter.attribute.expression === '[Category]',
       );
 
       // Should have exactly one filter for Category dimension
@@ -2070,7 +2109,7 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(originalWidget);
 
@@ -2078,7 +2117,7 @@ describe('useJtdInternal', () => {
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('widget-1');
       // The widget should have event handlers added when JTD is enabled with RIGHT_CLICK
-      expect((transformedWidget as any).onDataPointsSelected).toBeDefined();
+      expect((transformedWidget as ChartWidgetProps).onDataPointsSelected).toBeDefined();
     });
 
     it('should handle JumpToDashboardConfig with extraFilters', () => {
@@ -2107,7 +2146,7 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(originalWidget);
 
@@ -2115,7 +2154,7 @@ describe('useJtdInternal', () => {
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('widget-1');
       // The widget should have event handlers added when JTD is enabled with CLICK
-      expect((transformedWidget as any).onDataPointClick).toBeDefined();
+      expect((transformedWidget as ChartWidgetProps).onDataPointClick).toBeDefined();
     });
 
     it('should handle empty extraFilters array', () => {
@@ -2145,14 +2184,14 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(originalWidget);
 
       // Verify that the widget has JTD functionality applied even with empty extraFilters
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('widget-1');
-      expect((transformedWidget as any).onDataPointClick).toBeDefined();
+      expect((transformedWidget as ChartWidgetProps).onDataPointClick).toBeDefined();
     });
 
     it('should handle undefined extraFilters', () => {
@@ -2181,14 +2220,14 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(originalWidget);
 
       // Verify that the widget has JTD functionality applied even with undefined extraFilters
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('widget-1');
-      expect((transformedWidget as any).onDataPointClick).toBeDefined();
+      expect((transformedWidget as ChartWidgetProps).onDataPointClick).toBeDefined();
     });
 
     it('should handle different widget types with extraFilters', () => {
@@ -2217,14 +2256,14 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(chartWidget);
 
       // Verify that chart widgets get right-click handler for RIGHT_CLICK navigation
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('chart-widget');
-      expect((transformedWidget as any).onDataPointsSelected).toBeDefined();
+      expect((transformedWidget as ChartWidgetProps).onDataPointsSelected).toBeDefined();
     });
 
     it('should transform JumpToDashboardConfig correctly', () => {
@@ -2265,14 +2304,14 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const transformedWidget = result.current.connectToWidgetProps(originalWidget);
 
       // Verify the JumpToDashboardConfig was properly transformed and applied
       expect(transformedWidget).toBeDefined();
       expect(transformedWidget.id).toBe('widget-1');
-      expect((transformedWidget as any).onDataPointsSelected).toBeDefined(); // RIGHT_CLICK navigation
+      expect((transformedWidget as ChartWidgetProps).onDataPointsSelected).toBeDefined(); // RIGHT_CLICK navigation
     });
 
     it('should not apply JTD when jumpTargets are empty', () => {
@@ -2301,7 +2340,7 @@ describe('useJtdInternal', () => {
         widgetType: 'chart',
         chartType: 'column',
         dataOptions: mockDataOptions,
-      } as any;
+      } as WidgetProps;
 
       const modifiedWidget = result.current.connectToWidgetProps(originalWidget);
 

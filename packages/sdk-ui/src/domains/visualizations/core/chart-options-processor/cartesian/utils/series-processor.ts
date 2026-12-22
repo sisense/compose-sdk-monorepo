@@ -1,4 +1,7 @@
-import { getDataOptionGranularity } from '@/domains/visualizations/core/chart-data-options/utils';
+import {
+  getDataOptionGranularity,
+  hasDateFormatOrGranularity,
+} from '@/domains/visualizations/core/chart-data-options/utils';
 import { prepareDataLabelsOptions } from '@/domains/visualizations/core/chart-options-processor/series-labels';
 
 import type { ChartType, CompleteThemeSettingsInternal } from '../../../../../../types';
@@ -46,7 +49,7 @@ interface SeriesProcessingConfig {
   xAxisSettings: AxisSettings[];
   stacking?: string;
   themeSettings?: CompleteThemeSettingsInternal;
-  dateFormatter?: (date: Date, format: string) => string;
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string;
 }
 
 /**
@@ -230,7 +233,7 @@ interface FormatSeriesDataConfig {
   xAxisSettings: AxisSettings[];
   yAxisSettings: AxisSettings[];
   axisClipped: AxisClipped[];
-  dateFormatter?: (date: Date, format: string) => string;
+  dateFormatter?: (date: Date, format: string, timeZone?: string) => string;
 }
 
 function formatSeriesData(config: FormatSeriesDataConfig) {
@@ -262,6 +265,9 @@ function formatSeriesData(config: FormatSeriesDataConfig) {
       yAxisSettings[index],
       axisClipped[index],
       getDataOptionGranularity(dataOptions.x[0]),
+      // Name points from x, like the axis labels, when the category says how to name them;
+      // otherwise (no formatter, or a raw date column) keep the cell text
+      !!dateFormatter && hasDateFormatOrGranularity(dataOptions.x[0]),
     );
   }
 
@@ -285,13 +291,13 @@ function formatSeriesData(config: FormatSeriesDataConfig) {
  * @returns New series entries; for a line chart each gets `step` (default `false`), other chart
  *   types get unchanged copies.
  */
-export function applySeriesTypeSpecificOptions(
-  series: any[],
+export function applySeriesTypeSpecificOptions<T extends object>(
+  series: readonly T[],
   chartType: ChartType,
   chartDesignOptions: ChartDesignOptions,
 ) {
   return series.map((seriesItem) => {
-    const additionalOptions: any = {};
+    const additionalOptions: { step?: LineChartDesignOptions['step'] | false } = {};
 
     // Add chart type specific configurations
     if (chartType === 'line') {

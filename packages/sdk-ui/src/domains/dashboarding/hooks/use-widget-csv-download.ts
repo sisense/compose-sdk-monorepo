@@ -5,7 +5,11 @@ import { useWidgetDefinitionRegistry } from '@/domains/widgets/widget-definition
 
 import { isDownloadableWidget } from './download-actions-config.js';
 
+/**
+ * Parameters of {@link useWidgetCsvDownload}.
+ */
 export type UseWidgetCsvDownloadParams = {
+  /** The dashboard widgets. */
   widgets: WidgetProps[];
   /**
    * CSV download enabled value from `config.widgetsPanel.actions.downloadCsv.enabled`.
@@ -26,9 +30,10 @@ export type UseWidgetCsvDownloadParams = {
  * @param params - Widgets and panel-level CSV toggle.
  * @returns Widgets with resolved `config.actions.downloadCsv.enabled`.
  */
-export function useWidgetCsvDownload({ widgets, enabled }: UseWidgetCsvDownloadParams): {
+export function useWidgetCsvDownload(params: UseWidgetCsvDownloadParams): {
   widgets: WidgetProps[];
 } {
+  const { widgets, enabled } = params;
   const registry = useWidgetDefinitionRegistry();
   return useMemo(() => {
     const widgetsWithDownloadCsv = widgets.map((widget): WidgetProps => {

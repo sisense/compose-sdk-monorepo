@@ -1,3 +1,4 @@
+/** Deployment properties (licensed features, limits, etc.), from `api/globals`. */
 export type DeploymentProps = {
   timeLeft: number;
   isHASupported: boolean;
@@ -17,8 +18,8 @@ export type DeploymentProps = {
   UsageAnalytics: boolean;
   pluginsInfo: {
     fileNames: string[];
-    enabledPlugins: any[];
-    enabledCDNUrls: any[];
+    enabledPlugins: unknown[];
+    enabledCDNUrls: unknown[];
   };
   isNewArchitecture: boolean;
   buildNodeHost: null;

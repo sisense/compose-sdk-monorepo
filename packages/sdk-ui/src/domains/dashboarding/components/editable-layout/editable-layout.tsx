@@ -185,16 +185,14 @@ export interface EditableLayoutProps {
 }
 
 /**
- * A React used to render a layout of widgets that can resize and rearrange their positions using drag-and-drop.
+ * A React component used to render a layout of widgets that can resize and rearrange their
+ * positions using drag-and-drop.
  *
  * @param props - {@link EditableLayoutProps}.
+ * @returns The editable layout element.
  */
-export const EditableLayout = ({
-  layout,
-  widgets,
-  onLayoutChange,
-  config,
-}: EditableLayoutProps) => {
+export const EditableLayout = (props: EditableLayoutProps) => {
+  const { layout, widgets, onLayoutChange, config } = props;
   const { themeSettings } = useThemeContext();
   const widgetRegistry = useWidgetDefinitionRegistry();
   const { t } = useTranslation();

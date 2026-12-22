@@ -251,6 +251,27 @@ describe('ValueChips — +N and its menu', () => {
     expect(more).toHaveAttribute('aria-haspopup', 'listbox');
   });
 
+  /* A switched-off filter: the selection stays readable, nothing takes focus or a click. */
+  it('disables every chip when the filter is off, the +N chip included', () => {
+    const { onPick } = setup({
+      members: manyValues(12),
+      selectedMembers: [{ key: 'Value 01', title: 'Value 01' }],
+      disabled: true,
+    });
+
+    const selected = screen.getByTestId('filter-widget-value-chip-Value 01');
+    expect(selected).toHaveAttribute('aria-pressed', 'true');
+    expect(selected).toBeDisabled();
+    fireEvent.click(selected);
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.getByTestId('filter-widget-value-chips-more')).toBeDisabled();
+    screen.queryAllByRole('button').forEach((button) => expect(button).toBeDisabled());
+    expect(screen.getByTestId('filter-widget-value-chips')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
   it('has no search box with 10 hidden values or fewer (AC-11)', () => {
     setup({ members: manyValues(17) });
     const menu = openMenu();

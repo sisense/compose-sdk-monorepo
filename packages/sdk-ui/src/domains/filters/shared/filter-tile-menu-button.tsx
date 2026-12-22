@@ -6,6 +6,7 @@ import { MenuButton } from '@/shared/components/menu/menu-button.js';
 import type { MenuItem } from '@/shared/types/menu-item.js';
 import { convertMenuItemToLegacySectionItem } from '@/shared/utils/menu-item-converters.js';
 
+/** Props of {@link FilterTileMenuButton}. */
 export interface FilterTileMenuButtonProps {
   /** Menu items to show. Prepared by the filter tile. */
   menuItems: MenuItem[];
@@ -20,7 +21,8 @@ export interface FilterTileMenuButtonProps {
  * @param props - Menu button props: `menuItems` to show and whether the button is `disabled`.
  * @returns The menu button element.
  */
-export const FilterTileMenuButton = ({ menuItems, disabled }: FilterTileMenuButtonProps) => {
+export const FilterTileMenuButton = (props: FilterTileMenuButtonProps) => {
+  const { menuItems, disabled } = props;
   const { themeSettings } = useThemeContext();
   const { openMenu } = useMenu();
 

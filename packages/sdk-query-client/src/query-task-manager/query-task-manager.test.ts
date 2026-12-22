@@ -1,12 +1,42 @@
 import { DateLevels, DimensionalLevelAttribute, measureFactory } from '@sisense/sdk-data';
+import type { PivotQueryClient } from '@sisense/sdk-pivot-query-client';
+import { Task } from '@sisense/task-manager';
 
+import type { QueryApiDispatcher } from '../query-api-dispatcher/query-api-dispatcher.js';
 import { getDataFromQueryResult } from '../query-result/get-data-from-query-result.js';
 import type { CountRowsResponse } from '../types.js';
 import {
   buildResultColumnsMetadata,
+  QueryTaskManager,
   validateCountRowsResponse,
   validateJaqlResponse,
 } from './query-task-manager.js';
+import { QueryTaskPassport } from './query-task-passport.js';
+
+describe('QueryTaskManager cancelling a data query', () => {
+  it('should not ask the server to cancel when no request is in flight', async () => {
+    const sendCancelJaqlQueryRequest = vi.fn().mockResolvedValue(undefined);
+    const queryApi = {
+      sendCancelJaqlQueryRequest,
+      parseCalculatedDimension: vi.fn(),
+    } as unknown as QueryApiDispatcher;
+    const manager = new QueryTaskManager(queryApi, {} as PivotQueryClient);
+    const passport = new QueryTaskPassport(
+      'SEND_JAQL_QUERY',
+      { dataSource: 'test', attributes: [], measures: [], filters: [], highlights: [] },
+      { shouldSkipHighlightsWithoutAttributes: false },
+    );
+
+    // The send step's cancel, reached with no request registered for the task: it was never sent
+    // or has already settled, so there is no running query to name.
+    const { cancelDataRetrievalQuery } = manager as unknown as {
+      cancelDataRetrievalQuery: (task: Task<QueryTaskPassport>) => Promise<void>;
+    };
+    await cancelDataRetrievalQuery.call(manager, new Task([], passport, []));
+
+    expect(sendCancelJaqlQueryRequest).not.toHaveBeenCalled();
+  });
+});
 
 describe('validateCountRowsResponse', () => {
   it('should throw error for empty response', () => {

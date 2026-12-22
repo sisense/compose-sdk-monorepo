@@ -16,7 +16,7 @@ See also functions [createDateDimension](function.createDateDimension.md) and [c
 
 | Parameter | Type | Description |
 | :------ | :------ | :------ |
-| `json` | `any` | JSON object representing the Dimension. |
+| `json` | `unknown` | JSON object representing the Dimension. |
 
 ## Returns
 

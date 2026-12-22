@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 
-import type { DataSourceField, DimensionalLevelAttribute } from '@sisense/sdk-data';
+import type {
+  DataSourceField,
+  DataSourceMetadata,
+  DimensionalLevelAttribute,
+} from '@sisense/sdk-data';
 import {
   type DataSource,
   getColumnNameFromAttribute,
@@ -58,6 +62,31 @@ type GetDashboardOptions = {
   skipErrorNotification?: boolean;
 };
 
+type GetSharedFormulaOptions = {
+  /**
+   * Suppresses the error notification hook for this request. Used by best-effort
+   * lookups whose failures are intentionally swallowed by the caller.
+   */
+  skipErrorNotification?: boolean;
+};
+
+type GetSharedFormulasOptions = {
+  /**
+   * Leaves out a formula that fails to load (for example, a deleted or inaccessible one),
+   * without an error notification, instead of failing the whole call.
+   */
+  skipUnavailable?: boolean;
+};
+
+type GetDataSourceFieldsOptions = {
+  offset?: number;
+  count?: number;
+  searchValue?: string;
+  live?: boolean;
+  displayNameConfig?: DisplayNameConfig;
+};
+
+/** Client for the Sisense REST endpoints used by the SDK (dashboards, widgets, palettes, etc.). */
 export class RestApi {
   private httpClient: HttpClient;
 
@@ -74,6 +103,9 @@ export class RestApi {
 
   /**
    * Get all dashboards.
+   *
+   * @param options - Title search, fields to return and resources to expand.
+   * @returns The dashboards, each with its `datasource` filled in when the list omitted it.
    */
   public getDashboards = async (options: GetDashboardsOptions = {}) => {
     const { fields, expand, searchByTitle } = options;
@@ -107,6 +139,10 @@ export class RestApi {
 
   /**
    * Get a specific dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param options - Fields to return, resources to expand, shared mode and admin access.
+   * @returns The dashboard; rejects with a translatable error when the request fails.
    */
   public getDashboard = (dashboardOid: string, options: GetDashboardOptions = {}) => {
     const { fields, expand, sharedMode, adminAccess } = options;
@@ -127,6 +163,11 @@ export class RestApi {
 
   /**
    * Get a specific dashboard using the legacy API version.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param options - Admin access and whether to skip the error notification; other fields are
+   *   ignored.
+   * @returns The dashboard; rejects with a translatable error when the request fails.
    */
   public getDashboardLegacy = (dashboardOid: string, options: GetDashboardOptions = {}) => {
     const { adminAccess, skipErrorNotification } = options;
@@ -143,6 +184,10 @@ export class RestApi {
 
   /**
    * Get all widgets of a specific dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The dashboard widgets; rejects with a translatable error when the request fails.
    */
   public getDashboardWidgets = (dashboardOid: string, sharedMode?: boolean) => {
     const queryParams = new URLSearchParams({
@@ -160,6 +205,11 @@ export class RestApi {
 
   /**
    * Get a specific widget from a dashboard.
+   *
+   * @param widgetOid - The widget OID.
+   * @param dashboardOid - The dashboard OID.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The widget; rejects with a translatable error when the request fails.
    */
   public getWidget = (widgetOid: string, dashboardOid: string, sharedMode?: boolean) => {
     const queryParams = new URLSearchParams({
@@ -180,6 +230,8 @@ export class RestApi {
 
   /**
    * Get a GeoJSON data for all countries.
+   *
+   * @returns The world countries GeoJSON feature collection.
    */
   public getCountriesGeoJson = () => {
     return this.httpClient.get<GeoJsonFeatureCollection>(`api/v1/geo/geojson/world`);
@@ -187,6 +239,8 @@ export class RestApi {
 
   /**
    * Get a GeoJSON data for all USA states.
+   *
+   * @returns The USA states GeoJSON feature collection.
    */
   public getUsaStatesGeoJson = () => {
     return this.httpClient.get<GeoJsonFeatureCollection>(`api/v1/geo/geojson/usa`);
@@ -194,6 +248,8 @@ export class RestApi {
 
   /**
    * Get all palettes.
+   *
+   * @returns The color palettes.
    */
   public getPalettes = () => {
     return this.httpClient.get<PaletteDto[]>(`api/palettes`);
@@ -201,13 +257,13 @@ export class RestApi {
 
   /**
    * Get hierarchies.
+   *
+   * @param options - The dimension to get hierarchies for, its data source (defaults to the default
+   *   data source), hierarchy ids to keep and whether to include always-included hierarchies.
+   * @returns The hierarchies of the dimension.
    */
-  public getHierarchies = ({
-    dataSource = this.defaultDataSource,
-    dimension,
-    ids,
-    alwaysIncluded,
-  }: GetHierarchiesOptions) => {
+  public getHierarchies = (options: GetHierarchiesOptions) => {
+    const { dataSource = this.defaultDataSource, dimension, ids, alwaysIncluded } = options;
     const isDateDimension = 'granularity' in dimension;
     let dateLevel = '';
 
@@ -247,6 +303,11 @@ export class RestApi {
 
   /**
    * Partially update a dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param dashboard - The dashboard fields to update.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The updated dashboard.
    */
   public patchDashboard = (
     dashboardOid: string,
@@ -265,6 +326,11 @@ export class RestApi {
 
   /**
    * Add widget to a dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param widgetDto - The widget to add.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The created widget.
    */
   public addWidgetToDashboard = (
     dashboardOid: string,
@@ -283,6 +349,11 @@ export class RestApi {
 
   /**
    * Delete widget from a dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param widgetOid - The widget OID.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns Promise that resolves with the response body of the delete request.
    */
   public deleteWidgetFromDashboard = (
     dashboardOid: string,
@@ -300,6 +371,12 @@ export class RestApi {
 
   /**
    * Partially update a widget in a dashboard.
+   *
+   * @param dashboardOid - The dashboard OID.
+   * @param widgetOid - The widget OID.
+   * @param patch - The widget fields to update.
+   * @param sharedMode - Whether the dashboard is in shared mode.
+   * @returns The updated widget.
    */
   public patchWidgetInDashboard = (
     dashboardOid: string,
@@ -347,12 +424,24 @@ export class RestApi {
    * Get shared formulas by ids.
    *
    * @param sharedFormulasIds - An array of shared formulas ids.
+   * @param options - Whether to skip formulas that fail to load; off by default.
    * @returns A dictionary of shared formulas.
    */
   public getSharedFormulas = async (
     sharedFormulasIds: string[],
+    options: GetSharedFormulasOptions = {},
   ): Promise<Record<string, SharedFormulaDto>> => {
-    const sharedFormulas = await Promise.all(sharedFormulasIds.map(this.getSharedFormula));
+    const { skipUnavailable } = options;
+    const sharedFormulas = await Promise.all(
+      sharedFormulasIds.map((id) =>
+        skipUnavailable
+          ? this.getSharedFormula(id, { skipErrorNotification: true }).catch((error: unknown) => {
+              console.warn(`Loading shared formula ${id} failed:`, error);
+              return undefined;
+            })
+          : this.getSharedFormula(id),
+      ),
+    );
     return sharedFormulas
       .filter(isSharedFormulaDto)
       .reduce<Record<string, SharedFormulaDto>>((acc, sharedFormula) => {
@@ -366,10 +455,17 @@ export class RestApi {
    * Uses flat=true so nested formula references are inlined in the response context.
    *
    * @param sharedFormulaId - A shared formula id.
+   * @param options - Whether a failed request skips the error notification.
    * @returns A shared formula.
    */
-  public getSharedFormula = async (sharedFormulaId: string) => {
-    return this.httpClient.get<SharedFormulaDto>(`api/v1/formulas/${sharedFormulaId}?flat=true`);
+  public getSharedFormula = async (
+    sharedFormulaId: string,
+    options: GetSharedFormulaOptions = {},
+  ) => {
+    const url = `api/v1/formulas/${sharedFormulaId}?flat=true`;
+    return options.skipErrorNotification
+      ? this.httpClient.get<SharedFormulaDto>(url, {}, { skipErrorNotification: true })
+      : this.httpClient.get<SharedFormulaDto>(url);
   };
 
   /**
@@ -384,13 +480,7 @@ export class RestApi {
    */
   public getDataSourceFields = (
     dataSource: string,
-    options?: {
-      offset?: number;
-      count?: number;
-      searchValue?: string;
-      live?: boolean;
-      displayNameConfig?: DisplayNameConfig;
-    },
+    options?: GetDataSourceFieldsOptions,
   ): Promise<DataSourceField[] | undefined> => {
     const { offset = 0, count = 9999, searchValue, live, displayNameConfig } = options || {};
     return this.queryApi.getDataSourceFields(dataSource, {
@@ -407,7 +497,7 @@ export class RestApi {
    *
    * @returns The data source list, with blank display names dropped.
    */
-  public getDataSourceList = () => {
+  public getDataSourceList = (): Promise<DataSourceMetadata[] | undefined> => {
     return this.queryApi.getDataSourceList();
   };
 
@@ -430,6 +520,11 @@ function isSharedFormulaDto(
   return !!sharedFormula;
 }
 
+/**
+ * Creates a {@link RestApi} for the app of the current Sisense context.
+ *
+ * @returns The REST API client (`undefined` until the app is ready) and whether it is ready.
+ */
 export const useRestApi = () => {
   const { app } = useSisenseContext();
   return {
@@ -438,6 +533,7 @@ export const useRestApi = () => {
   };
 };
 
+/** Error thrown when the REST API is used before the Sisense app is ready. */
 export class RestApiNotReadyError extends TranslatableError {
   constructor() {
     super('errors.restApiNotReady');

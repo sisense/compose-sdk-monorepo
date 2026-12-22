@@ -41,17 +41,30 @@ const stringifyChartType = (chartType: ChartType): string => {
   return chartType;
 };
 
-export const toWidgetCodeById = ({
-  dashboardOid,
-  widgetOid,
-  uiFramework = 'react',
-  includeChart = true,
-}: ByIdWidgetCodeParams): string => {
+/**
+ * Generates the code of a widget loaded by its ID.
+ *
+ * @param params - The dashboard and widget IDs, the UI framework, and whether to render the chart
+ *   (`WidgetById`) or only execute its query.
+ * @returns The generated code.
+ */
+export const toWidgetCodeById = (params: ByIdWidgetCodeParams): string => {
+  const { dashboardOid, widgetOid, uiFramework = 'react', includeChart = true } = params;
   const codeProps = { dashboardOid, widgetOid };
   const templateKey = widgetByIdTemplateKeys[Number(includeChart)];
   return generateCode(templateKey, codeProps, uiFramework);
 };
 
+/**
+ * Generates the code of a chart, pivot table or custom widget from its props.
+ *
+ * @param widgetProps - The widget props.
+ * @param uiFramework - The UI framework for the generated code.
+ * @param templateKeyMap - The code template to use for each widget type.
+ * @param removeDefaultProps - Whether to leave out data and style options that equal the defaults.
+ * @returns The generated code.
+ * @throws TranslatableError for any other widget type, or a chart type that is not supported.
+ */
 export const getWidgetCode = (
   widgetProps: WidgetProps,
   uiFramework: UiFramework,
@@ -134,11 +147,14 @@ export const getWidgetCode = (
   throw new TranslatableError('errors.otherWidgetTypesNotSupported');
 };
 
-export const toWidgetCodeClientSide = ({
-  widgetProps,
-  uiFramework = 'react',
-  removeDefaultProps = false,
-}: ClientSideWidgetCodeParams): string => {
+/**
+ * Generates the code of a client-side widget from its props.
+ *
+ * @param params - The widget props, the UI framework, and whether to leave out default options.
+ * @returns The generated code.
+ */
+export const toWidgetCodeClientSide = (params: ClientSideWidgetCodeParams): string => {
+  const { widgetProps, uiFramework = 'react', removeDefaultProps = false } = params;
   const templateKeyMap: TemplateKeyMapByWidgetType = {
     chart: widgetTemplateKey,
     pivot: pivotTableWidgetTemplateKey,

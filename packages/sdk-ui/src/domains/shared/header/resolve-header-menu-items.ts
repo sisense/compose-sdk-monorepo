@@ -19,6 +19,9 @@ export interface HeaderMenuConfig {
  * without making the item list a non-empty tuple, which would break `Array.filter` ergonomics for
  * callers. So emptiness is pruned here instead — otherwise an empty submenu renders as an arrow that
  * opens onto nothing.
+ *
+ * @param items - The menu items to prune.
+ * @returns The items without the submenus that are empty once their own empty submenus are gone.
  */
 const withoutEmptySubmenus = (items: readonly MenuItem[]): MenuItem[] =>
   items.reduce<MenuItem[]>((result, item) => {

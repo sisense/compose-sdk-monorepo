@@ -1,11 +1,18 @@
 import { createCalculatedAttribute } from '../../attributes/attributes.js';
-import type { Attribute, Filter, LevelAttribute, MembersFilterConfig } from '../../interfaces.js';
+import type {
+  Attribute,
+  CalculatedMeasure,
+  Filter,
+  LevelAttribute,
+  MembersFilterConfig,
+} from '../../interfaces.js';
 import type { FilterJaql } from '../../types.js';
 import { MetadataTypes } from '../../types.js';
 import * as filterFactory from '../factory.js';
 import { getDefaultBaseFilterConfig, simplifyFilterConfig } from '../filter-config-utils.js';
 import {
   createAttributeFromFilterJaql,
+  createCalculatedMeasureFromFilterJaql,
   createMeasureFromFilterJaql,
 } from './attribute-measure-util.js';
 import {
@@ -17,6 +24,7 @@ import type {
   BaseFilterJaql,
   ConditionFilterJaql,
   FilterJaqlInternal,
+  FilterJaqlWrapperWithType,
   FilterModalType,
   FilterMultiSelectJaql,
   PeriodFilterJaql,
@@ -253,6 +261,65 @@ const createNumericEmptyFilter = (
   return undefined;
 };
 
+const DECIMAL_NUMBER = /^-?\d*\.?\d+$/;
+
+/**
+ * Reads a list member as a number only when it is one: a finite number, or a string written as a
+ * plain decimal. `Number()` alone would read `null`, `''` and `true` as 0 or 1, and `'0x10'` as 16.
+ *
+ * @param member - A member of a members filter.
+ * @returns The number, or `undefined` when the member is not a plain number.
+ */
+const parseNumericMember = (member: unknown): number | undefined => {
+  if (typeof member === 'number') return Number.isFinite(member) ? member : undefined;
+  return typeof member === 'string' && DECIMAL_NUMBER.test(member) ? Number(member) : undefined;
+};
+
+/**
+ * Creates a filter on a calculated measure, from the filter JAQL of a formula. Such a filter has
+ * no attribute of its own, so only the filter types that compare the measure value apply.
+ *
+ * @param measure - The calculated measure the formula defines.
+ * @param filterJaqlWithType - The formula's filter JAQL, with its detected filter type.
+ * @param guid - GUID for the filter.
+ * @returns The measure filter, or `undefined` when the filter type does not apply to a measure.
+ */
+const createCalculatedMeasureFilter = (
+  measure: CalculatedMeasure,
+  filterJaqlWithType: FilterJaqlWrapperWithType['filter'],
+  guid: string,
+): Filter | undefined => {
+  // A nested `filter` (deactivated members, or a background filter) has no place in a measure
+  // filter, so translating would drop it. Keep the saved JAQL instead.
+  if ('filter' in filterJaqlWithType && filterJaqlWithType.filter !== undefined) return undefined;
+  switch (filterJaqlWithType.filterType) {
+    case FILTER_TYPES.CONDITION:
+      // An excluded condition becomes an ExcludeFilter, whose JAQL carries only the inner filter's
+      // attribute, so the formula and its context would be lost. Keep the saved JAQL instead.
+      if ((filterJaqlWithType as ConditionFilterJaql).exclude) return undefined;
+      return createMeasureFilterFromConditionFilterJaql(
+        measure,
+        filterJaqlWithType as ConditionFilterJaql,
+        guid,
+      );
+    case FILTER_TYPES.NUMERIC_RANGE: {
+      const { from, to } = filterJaqlWithType as RangeFilterJaql;
+      return filterFactory.measureBetween(measure, from as number, to as number, { guid });
+    }
+    case FILTER_TYPES.SPECIFIC_ITEMS: {
+      // A one-member list on a formula keeps the rows whose value equals that member. A list of
+      // several members, or a member that is not a plain number, stays pass-through.
+      const { members } = filterJaqlWithType as SpecificItemsFilterJaql;
+      const value = members.length === 1 ? parseNumericMember(members[0]) : undefined;
+      return value === undefined
+        ? undefined
+        : filterFactory.measureEquals(measure, value, { guid });
+    }
+    default:
+      return undefined;
+  }
+};
+
 /**
  * Creates a filter from a filter JAQL object.
  *
@@ -274,6 +341,18 @@ export const createFilterFromJaqlInternal = (jaql: FilterJaqlInternal, guid: str
 
     const { filter: filterJaqlWithType } = filterJaqlWrapperWithType;
     const { filterType } = filterJaqlWithType;
+
+    // A formula measure filter has a formula + context and no `dim`, so it has no attribute to
+    // build; it filters on the calculated measure the formula defines. A calculated dimension
+    // shares that shape but is not a calculated measure, so it takes the attribute path below.
+    const calculatedMeasure = createCalculatedMeasureFromFilterJaql(jaql);
+    if (calculatedMeasure) {
+      return (
+        createCalculatedMeasureFilter(calculatedMeasure, filterJaqlWithType, guid) ??
+        createGenericFilter(jaql, guid)
+      );
+    }
+
     const attribute = isCalculatedDimension
       ? createCalculatedAttribute(jaql)
       : createAttributeFromFilterJaql(jaql);

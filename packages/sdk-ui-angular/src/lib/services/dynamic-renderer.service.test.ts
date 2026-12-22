@@ -1,6 +1,5 @@
 /** @vitest-environment jsdom */
 import type { ApplicationRef, EnvironmentInjector, Injector } from '@angular/core';
-import { type PreactNode } from '@sisense/sdk-ui-preact/internal';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterAll, beforeEach, describe, expect, it, type Mocked, vi } from 'vitest';
 
@@ -18,8 +17,7 @@ vi.mock('../component-wrapper-helpers', async (importOriginal) => {
   };
 });
 
-const preactStub: PreactComponent<{ label: string }> = (props) =>
-  props.label as unknown as PreactNode;
+const preactStub: PreactComponent<{ label: string }> = (props) => props.label;
 
 /**
  * These tests cover the routing of a Preact-backed Angular wrapper to the Preact renderer. They do

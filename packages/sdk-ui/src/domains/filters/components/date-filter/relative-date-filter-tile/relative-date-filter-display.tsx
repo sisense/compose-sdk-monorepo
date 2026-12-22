@@ -21,6 +21,9 @@ export type RelativeDateFilterDisplayProps = {
 
 /**
  * Displays a relative date filter as a human-readable string.
+ *
+ * @param props - Relative date filter to display.
+ * @returns The rendered display.
  */
 export const RelativeDateFilterDisplay: FunctionComponent<RelativeDateFilterDisplayProps> = (
   props,

@@ -12,7 +12,13 @@ type ButtonProps = {
   'aria-label'?: string;
 };
 
-/** Themed radio button component. */
+/**
+ * Themed radio button component.
+ *
+ * @param props - Radio props: `checked` state, `value`, change handler that receives the new
+ *   checked state, `disabled` state and accessible label.
+ * @returns The radio button element.
+ */
 export const Radio = (props: ButtonProps) => {
   const { checked, value, disabled, onChange } = props;
   return (

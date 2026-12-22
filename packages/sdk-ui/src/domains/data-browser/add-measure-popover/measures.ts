@@ -84,7 +84,13 @@ const numericMeasures: MeasureConfig[] = [
 
 const dateTimeMeasures: MeasureConfig[] = [countDuplicates, countDistinct];
 
-/** Returns the measures that can be created for the given attribute. */
+/**
+ * Returns the measures that can be created for the given attribute.
+ *
+ * @param attribute - The attribute to aggregate.
+ * @returns The aggregations allowed for the attribute type (text, numeric or date level); for a
+ *   merged or indexed attribute only those marked as `merged`.
+ */
 export function getMeasuresListForAttribute(attribute: Attribute) {
   const typeLowered = attribute.type.toLowerCase();
 

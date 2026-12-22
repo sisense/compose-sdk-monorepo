@@ -18,6 +18,14 @@ export type MuiCheckbox =
   | Record<string, never>;
 
 /**
+ * The design settings `calcStyles` reads.
+ */
+type CheckboxDesignSettings = {
+  general: { primaryButtonTextColor: string };
+  typography: { primaryTextColor: string };
+};
+
+/**
  * Builds checkbox styles from design settings: the primary button text color at rest, and on hover
  * the primary text color over a round, theme-agnostic background. Currently unused: its only call
  * site, in `checkboxTheme.ts`, is commented out.
@@ -26,9 +34,7 @@ export type MuiCheckbox =
  * `typography.primaryTextColor` are read.
  * @returns The styles keyed by the `.MuiCheckbox-root` selector.
  */
-export const calcStyles: any /* CalcStyles */ = (
-  designSettings: any /* DesignSettings */,
-): MuiCheckbox => ({
+export const calcStyles = (designSettings: CheckboxDesignSettings): MuiCheckbox => ({
   '.MuiCheckbox-root': {
     color: designSettings.general.primaryButtonTextColor,
     '&:hover': {

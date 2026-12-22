@@ -24,6 +24,14 @@ type UseDrilldownCoreParams = {
   onDrilldownSelectionsChange?: (selections: DrilldownSelection[]) => void;
 };
 
+/**
+ * Holds the drilldown selections state and derives from it the drilldown filters, their display
+ * values, the current drilldown dimension and the drilldown paths still available.
+ *
+ * @param params - The drilldown paths, the initial dimension, the initial drilldown selections and
+ *   the callback for selection changes.
+ * @returns The drilldown state and the callbacks to select, slice and clear drilldown selections.
+ */
 export const useDrilldownCore = (params: UseDrilldownCoreParams) => {
   const { initialDimension, onDrilldownSelectionsChange } = params;
   const drilldownPaths = useMemo(() => params.drilldownPaths || [], [params.drilldownPaths]);
@@ -93,6 +101,11 @@ export const useDrilldownCore = (params: UseDrilldownCoreParams) => {
  * Updates the drilldown selections based on the current selections, the next data points,
  * and the specified hierarchy level.
  *
+ * @param currentSelections - The current drilldown selections.
+ * @param points - The data points selected for the drilldown.
+ * @param nextDimension - The dimension to drill into.
+ * @param hierarchy - The hierarchy the next dimension belongs to, if drilling by a hierarchy.
+ * @returns The updated drilldown selections.
  * @internal
  */
 export const updateDrilldownSelections = (
@@ -144,6 +157,11 @@ export const updateDrilldownSelections = (
 };
 
 /**
+ * @param drilldownSelections - The drilldown selections.
+ * @param initialDimension - The dimension the drilldown starts from.
+ * @param translate - The translation function, used for the display value of a selection without
+ *   points.
+ * @returns The drilldown filters, their display values and the current drilldown dimension.
  * @internal
  */
 export const processDrilldownSelections = (
@@ -176,6 +194,12 @@ export const processDrilldownSelections = (
   };
 };
 
+/**
+ * Returns the display name of the member a data point represents.
+ *
+ * @param point - The chart data point.
+ * @returns The point's category display value, else its category value, else an empty string.
+ */
 export function getDisplayMemberNameFromDataPoint(point: ChartDataPoint) {
   // only DataPoint is currently supported for drilldown
   if ('categoryDisplayValue' in point) {
@@ -187,6 +211,12 @@ export function getDisplayMemberNameFromDataPoint(point: ChartDataPoint) {
   }
 }
 
+/**
+ * Returns the name of the member a data point represents.
+ *
+ * @param point - The chart data point.
+ * @returns The point's category value, or an empty string when it has none.
+ */
 export function getMemberNameFromDataPoint(point: ChartDataPoint) {
   // only DataPoint is currently supported for drilldown
   if ('categoryValue' in point) {

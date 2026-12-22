@@ -2,7 +2,14 @@ type LoadingIconProps = {
   spin?: boolean;
 };
 
-export default function LoadingIcon({ spin }: LoadingIconProps) {
+/**
+ * Loading icon: a faint ring with a highlighted arc (24x24).
+ *
+ * @param props - `spin` animates the icon with a spinning rotation.
+ * @returns The SVG element.
+ */
+export default function LoadingIcon(props: LoadingIconProps) {
+  const { spin } = props;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

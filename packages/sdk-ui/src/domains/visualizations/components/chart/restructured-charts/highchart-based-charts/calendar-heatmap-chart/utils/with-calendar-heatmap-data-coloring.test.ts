@@ -237,7 +237,8 @@ describe('withCalendarHeatmapDataColoring', () => {
         },
         {
           date: new Date('2024-01-02'),
-          value: null as any, // Null value should get colored (treated as 0)
+          // Invalid on purpose: `null` is not a declared value, but should get colored (treated as 0)
+          value: null as unknown as number,
         },
         {
           date: new Date('2024-01-03'),
